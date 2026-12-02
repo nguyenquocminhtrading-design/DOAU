@@ -2,21 +2,76 @@ import openpyxl
 import json
 import os
 import re
+import glob
 from collections import defaultdict
 from datetime import datetime
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WORKBOOK_DIR = os.path.join(REPO_ROOT, "inputs", "workbooks")
-EXCEL_PATH = os.path.join(WORKBOOK_DIR, "FS DOAU Oct 26_adjust.xlsm")
-CF_EXCEL_PATH = os.path.join(
-    WORKBOOK_DIR, "FS_DOAU_Oct_26_CF_Indirect_Fixed_v2.xlsm"
-)
 DATA_OUTPUT_DIR = os.path.join(REPO_ROOT, "data", "generated")
 OUTPUT_FILE = os.path.join(DATA_OUTPUT_DIR, "extracted_data.json")
 
 
 def normalize_label(value):
+    if value is None:
+        return ""
     return re.sub(r"\s+", " ", str(value).replace("\u2013", "-").replace("\u2014", "-")).strip().casefold()
+
+
+def find_latest_workbook(dir_path):
+    """
+    Tự động tìm file Excel chính mới nhất trong thư mục dir_path.
+    Ưu tiên file có chứa sheet '007-DOAU data' hoặc file .xlsm có chứa 'FS DOAU'.
+    """
+    candidates = []
+    patterns = [os.path.join(dir_path, "*.xlsm"), os.path.join(dir_path, "*.xlsx")]
+    for p in patterns:
+        for f in glob.glob(p):
+            base = os.path.basename(f)
+            if base.startswith("~$") or "CF_" in base or "consol" in base.lower():
+                continue
+            # Ưu tiên các file có tên 'adjust' hoặc 'DOAU'
+            score = os.path.getmtime(f)
+            if "_adjust" in base.lower():
+                score += 1000000  # ưu tiên file đã hiệu chỉnh nếu cùng tháng
+            candidates.append((score, f))
+    if not candidates:
+        raise FileNotFoundError(f"No valid financial workbook found in {dir_path}")
+    candidates.sort(reverse=True)
+    return candidates[0][1]
+
+
+def find_latest_cf_workbook(dir_path):
+    """
+    Tự động tìm file Cash Flow chuyên biệt mới nhất nếu có.
+    """
+    candidates = []
+    patterns = [os.path.join(dir_path, "*CF*.xlsm"), os.path.join(dir_path, "*CF*.xlsx")]
+    for p in patterns:
+        for f in glob.glob(p):
+            base = os.path.basename(f)
+            if base.startswith("~$") or "consol" in base.lower():
+                continue
+            candidates.append((os.path.getmtime(f), f))
+    if not candidates:
+        return None
+    candidates.sort(reverse=True)
+    return candidates[0][1]
+
+
+def build_sheet_row_map(ws, max_cols=6):
+    """
+    Quét và tạo map từ label -> row index cho một worksheet.
+    """
+    row_map = {}
+    for r in range(1, ws.max_row + 1):
+        for c in range(1, min(ws.max_column + 1, max_cols + 1)):
+            v = ws.cell(r, c).value
+            if v:
+                norm = normalize_label(v)
+                if norm and norm not in row_map:
+                    row_map[norm] = r
+    return row_map
 
 
 def require_reconciles(label, calculated, reported, tolerance=0.05):
@@ -164,43 +219,67 @@ def parse_cash_flow_statement(path, expected_months):
     return result
 
 
-def extract_all():
-    print(f"Loading workbook: {EXCEL_PATH}")
-    wb = openpyxl.load_workbook(EXCEL_PATH, data_only=True)
+def extract_all(excel_path=None, cf_excel_path=None):
+    if excel_path is None:
+        excel_path = find_latest_workbook(WORKBOOK_DIR)
+    if cf_excel_path is None:
+        cf_excel_path = find_latest_cf_workbook(WORKBOOK_DIR) or excel_path
+
+    print(f"--> Using primary workbook: {excel_path}")
+    print(f"--> Using cash flow workbook: {cf_excel_path}")
     
+    wb = openpyxl.load_workbook(excel_path, data_only=True)
     data = {}
 
-    # 1. 007-DOAU data (Monthly & General financial data)
+    # 1. 007-DOAU data (Monthly & General financial progression)
     ws_data = wb["007-DOAU data"]
-    
-    # Months header from row 3 (Cols 7 to 16 for Jan to Oct 2026)
+    data_row_map = build_sheet_row_map(ws_data)
+
+    # Dynamic month columns detection from row 3
     months = []
     month_cols = {}
-    for col in range(7, 17):
+    r_rev = data_row_map.get("total revenue", 106)
+
+    for col in range(1, ws_data.max_column + 1):
         val = ws_data.cell(3, col).value
-        m_str = val.strftime("%b %Y") if hasattr(val, "strftime") else str(val)[:7]
-        months.append(m_str)
-        month_cols[m_str] = col
+        if isinstance(val, datetime):
+            # Kiểm tra xem tháng này có doanh thu > 0 hay không để xác định tháng đã đóng sổ
+            rev_val = float(ws_data.cell(r_rev, col).value or 0)
+            if rev_val > 0:
+                m_str = val.strftime("%b %Y")
+                months.append(m_str)
+                month_cols[m_str] = col
     
     data["months"] = months
-    
-    # Monthly financial progression
-    # Revenue (Row 106), COGS (Row 159), Gross Profit (Row 160), Admin Exp (Row 207), 
-    # Sales Exp (Row 219), Total Expense (Row 221), Net Operating Income (Row 234),
-    # Interest Exp (Row 229), Depreciation (Row 129), EBITDA (Row 246)
+    latest_month = months[-1] if months else "Current"
+    prior_month = months[-2] if len(months) >= 2 else latest_month
+    data["latest_month"] = latest_month
+    data["prior_month"] = prior_month
+
+    # Dynamic row lookup
+    r_cogs = data_row_map.get("total cogs", 159)
+    r_gp = data_row_map.get("gross profit", 160)
+    r_admin = data_row_map.get("total administration expenses", 207)
+    r_sales = data_row_map.get("total sales expenses", 219)
+    r_opex = data_row_map.get("total expense", 221)
+    r_net_op = data_row_map.get("net operating income", 234)
+    r_interest = data_row_map.get("interest expense", 229)
+    r_dep = data_row_map.get("depreciation expense", 129)
+    r_ebitda = data_row_map.get("ebitda", 246)
+
     monthly_trend = []
     for idx, m in enumerate(months):
         c = month_cols[m]
-        rev = float(ws_data.cell(106, c).value or 0)
-        cogs = float(ws_data.cell(159, c).value or 0)
-        gp = float(ws_data.cell(160, c).value or 0)
-        admin = float(ws_data.cell(207, c).value or 0)
-        sales = float(ws_data.cell(219, c).value or 0)
-        opex = float(ws_data.cell(221, c).value or 0)
-        net_op = float(ws_data.cell(234, c).value or 0)
-        interest = float(ws_data.cell(229, c).value or 0)
-        dep = float(ws_data.cell(129, c).value or 0)
-        ebitda = float(ws_data.cell(246, c).value or 0)
+        rev = float(ws_data.cell(r_rev, c).value or 0)
+        cogs = float(ws_data.cell(r_cogs, c).value or 0)
+        gp = float(ws_data.cell(r_gp, c).value or 0)
+        admin = float(ws_data.cell(r_admin, c).value or 0)
+        sales = float(ws_data.cell(r_sales, c).value or 0)
+        opex = float(ws_data.cell(r_opex, c).value or 0)
+        net_op = float(ws_data.cell(r_net_op, c).value or 0)
+        interest = float(ws_data.cell(r_interest, c).value or 0)
+        dep = float(ws_data.cell(r_dep, c).value or 0)
+        ebitda = float(ws_data.cell(r_ebitda, c).value or 0)
         
         monthly_trend.append({
             "month": m,
@@ -218,74 +297,92 @@ def extract_all():
         })
     data["monthly_trend"] = monthly_trend
 
-    # 2. September vs October Comparison
-    c_sep = 15
-    c_oct = 16
+    # 2. Sequential Comparison (Tháng N-1 vs Tháng N)
+    c_prior = month_cols[prior_month]
+    c_latest = month_cols[latest_month]
     data["sep_vs_oct"] = {
-        "revenue": {"sep": float(ws_data.cell(106, c_sep).value or 0), "oct": float(ws_data.cell(106, c_oct).value or 0)},
-        "cogs": {"sep": float(ws_data.cell(159, c_sep).value or 0), "oct": float(ws_data.cell(159, c_oct).value or 0)},
-        "gross_profit": {"sep": float(ws_data.cell(160, c_sep).value or 0), "oct": float(ws_data.cell(160, c_oct).value or 0)},
-        "admin_exp": {"sep": float(ws_data.cell(207, c_sep).value or 0), "oct": float(ws_data.cell(207, c_oct).value or 0)},
-        "sales_exp": {"sep": float(ws_data.cell(219, c_sep).value or 0), "oct": float(ws_data.cell(219, c_oct).value or 0)},
-        "total_opex": {"sep": float(ws_data.cell(221, c_sep).value or 0), "oct": float(ws_data.cell(221, c_oct).value or 0)},
-        "net_operating_income": {"sep": float(ws_data.cell(234, c_sep).value or 0), "oct": float(ws_data.cell(234, c_oct).value or 0)},
-        "other_income": {"sep": float(ws_data.cell(227, c_sep).value or 0), "oct": float(ws_data.cell(227, c_oct).value or 0)},
-        "other_expense": {"sep": float(ws_data.cell(232, c_sep).value or 0), "oct": float(ws_data.cell(232, c_oct).value or 0)},
-        "ebitda": {"sep": float(ws_data.cell(246, c_sep).value or 0), "oct": float(ws_data.cell(246, c_oct).value or 0)},
+        "prior_month": prior_month,
+        "latest_month": latest_month,
+        "revenue": {"sep": float(ws_data.cell(r_rev, c_prior).value or 0), "oct": float(ws_data.cell(r_rev, c_latest).value or 0)},
+        "cogs": {"sep": float(ws_data.cell(r_cogs, c_prior).value or 0), "oct": float(ws_data.cell(r_cogs, c_latest).value or 0)},
+        "gross_profit": {"sep": float(ws_data.cell(r_gp, c_prior).value or 0), "oct": float(ws_data.cell(r_gp, c_latest).value or 0)},
+        "admin_exp": {"sep": float(ws_data.cell(r_admin, c_prior).value or 0), "oct": float(ws_data.cell(r_admin, c_latest).value or 0)},
+        "sales_exp": {"sep": float(ws_data.cell(r_sales, c_prior).value or 0), "oct": float(ws_data.cell(r_sales, c_latest).value or 0)},
+        "total_opex": {"sep": float(ws_data.cell(r_opex, c_prior).value or 0), "oct": float(ws_data.cell(r_opex, c_latest).value or 0)},
+        "net_operating_income": {"sep": float(ws_data.cell(r_net_op, c_prior).value or 0), "oct": float(ws_data.cell(r_net_op, c_latest).value or 0)},
+        "other_income": {"sep": float(ws_data.cell(data_row_map.get("other income", 227), c_prior).value or 0), "oct": float(ws_data.cell(data_row_map.get("other income", 227), c_latest).value or 0)},
+        "other_expense": {"sep": float(ws_data.cell(data_row_map.get("other expense", 232), c_prior).value or 0), "oct": float(ws_data.cell(data_row_map.get("other expense", 232), c_latest).value or 0)},
+        "ebitda": {"sep": float(ws_data.cell(r_ebitda, c_prior).value or 0), "oct": float(ws_data.cell(r_ebitda, c_latest).value or 0)},
     }
 
-    # 3. PL YTD Aug 26 sheet (P&L YTD Jan-Oct 26 vs Jan-Oct 25)
-    ws_ytd = wb["PL YTD Aug 26"]
+    # 3. PL YTD sheet
+    ytd_sheet_name = [s for s in wb.sheetnames if "PL YTD" in s]
+    ws_ytd = wb[ytd_sheet_name[0]] if ytd_sheet_name else wb["PL YTD Aug 26"]
+    ytd_row_map = build_sheet_row_map(ws_ytd)
+
+    ry_rev = ytd_row_map.get("total revenue", 14)
+    ry_cogs = ytd_row_map.get("total cogs", 52)
+    ry_gp = ytd_row_map.get("gross profit", 53)
+    ry_admin = ytd_row_map.get("total administration expenses", 96)
+    ry_sales = ytd_row_map.get("total sales expenses", 106)
+    ry_opex = ytd_row_map.get("total expense", 107)
+    ry_noi = ytd_row_map.get("net ordinary income", 108)
+
     data["ytd_summary"] = {
-        "revenue_ytd26": float(ws_ytd.cell(14, 2).value or 0),
-        "revenue_ytd25": float(ws_ytd.cell(14, 3).value or 0),
-        "revenue_chg": float(ws_ytd.cell(14, 4).value or 0),
-        "revenue_chg_pct": float(ws_ytd.cell(14, 5).value or 0),
-        "sales_ytd26": float(ws_ytd.cell(12, 2).value or 0),
-        "sales_ytd25": float(ws_ytd.cell(12, 3).value or 0),
-        "custom_proc_ytd26": float(ws_ytd.cell(9, 2).value or 0),
-        "custom_proc_ytd25": float(ws_ytd.cell(9, 3).value or 0),
-        "discounts_ytd26": float(ws_ytd.cell(10, 2).value or 0),
-        "discounts_ytd25": float(ws_ytd.cell(10, 3).value or 0),
-        "cogs_ytd26": float(ws_ytd.cell(52, 2).value or 0),
-        "cogs_ytd25": float(ws_ytd.cell(52, 3).value or 0),
-        "gross_profit_ytd26": float(ws_ytd.cell(53, 2).value or 0),
-        "gross_profit_ytd25": float(ws_ytd.cell(53, 3).value or 0),
-        "direct_labor_ytd26": float(ws_ytd.cell(23, 2).value or 0),
-        "direct_labor_ytd25": float(ws_ytd.cell(23, 3).value or 0),
-        "factory_oh_ytd26": float(ws_ytd.cell(51, 2).value or 0),
-        "factory_oh_ytd25": float(ws_ytd.cell(51, 3).value or 0),
-        "admin_exp_ytd26": float(ws_ytd.cell(96, 2).value or 0),
-        "admin_exp_ytd25": float(ws_ytd.cell(96, 3).value or 0),
-        "sales_exp_ytd26": float(ws_ytd.cell(106, 2).value or 0),
-        "sales_exp_ytd25": float(ws_ytd.cell(106, 3).value or 0),
-        "total_opex_ytd26": float(ws_ytd.cell(107, 2).value or 0),
-        "total_opex_ytd25": float(ws_ytd.cell(107, 3).value or 0),
-        "net_ordinary_income_ytd26": float(ws_ytd.cell(108, 2).value or 0),
-        "net_ordinary_income_ytd25": float(ws_ytd.cell(108, 3).value or 0),
+        "revenue_ytd26": float(ws_ytd.cell(ry_rev, 2).value or 0),
+        "revenue_ytd25": float(ws_ytd.cell(ry_rev, 3).value or 0),
+        "revenue_chg": float(ws_ytd.cell(ry_rev, 4).value or 0),
+        "revenue_chg_pct": float(ws_ytd.cell(ry_rev, 5).value or 0),
+        "sales_ytd26": float(ws_ytd.cell(ytd_row_map.get("sales", 12), 2).value or 0),
+        "sales_ytd25": float(ws_ytd.cell(ytd_row_map.get("sales", 12), 3).value or 0),
+        "custom_proc_ytd26": float(ws_ytd.cell(ytd_row_map.get("total custom processing", 9), 2).value or 0),
+        "custom_proc_ytd25": float(ws_ytd.cell(ytd_row_map.get("total custom processing", 9), 3).value or 0),
+        "discounts_ytd26": float(ws_ytd.cell(ytd_row_map.get("discounts allowed", 10), 2).value or 0),
+        "discounts_ytd25": float(ws_ytd.cell(ytd_row_map.get("discounts allowed", 10), 3).value or 0),
+        "other_rev_ytd26": float(ws_ytd.cell(ytd_row_map.get("other revenue", 11), 2).value or 0),
+        "other_rev_ytd25": float(ws_ytd.cell(ytd_row_map.get("other revenue", 11), 3).value or 0),
+        "materials_cogs_ytd26": float(ws_ytd.cell(17, 2).value or 0),
+        "materials_cogs_ytd25": float(ws_ytd.cell(17, 3).value or 0),
+        "cogs_ytd26": float(ws_ytd.cell(ry_cogs, 2).value or 0),
+        "cogs_ytd25": float(ws_ytd.cell(ry_cogs, 3).value or 0),
+        "gross_profit_ytd26": float(ws_ytd.cell(ry_gp, 2).value or 0),
+        "gross_profit_ytd25": float(ws_ytd.cell(ry_gp, 3).value or 0),
+        "direct_labor_ytd26": float(ws_ytd.cell(ytd_row_map.get("total direct labor", 23), 2).value or 0),
+        "direct_labor_ytd25": float(ws_ytd.cell(ytd_row_map.get("total direct labor", 23), 3).value or 0),
+        "factory_oh_ytd26": float(ws_ytd.cell(ytd_row_map.get("total factory overhead", 51), 2).value or 0),
+        "factory_oh_ytd25": float(ws_ytd.cell(ytd_row_map.get("total factory overhead", 51), 3).value or 0),
+        "admin_exp_ytd26": float(ws_ytd.cell(ry_admin, 2).value or 0),
+        "admin_exp_ytd25": float(ws_ytd.cell(ry_admin, 3).value or 0),
+        "sales_exp_ytd26": float(ws_ytd.cell(ry_sales, 2).value or 0),
+        "sales_exp_ytd25": float(ws_ytd.cell(ry_sales, 3).value or 0),
+        "total_opex_ytd26": float(ws_ytd.cell(ry_opex, 2).value or 0),
+        "total_opex_ytd25": float(ws_ytd.cell(ry_opex, 3).value or 0),
+        "net_ordinary_income_ytd26": float(ws_ytd.cell(ry_noi, 2).value or 0),
+        "net_ordinary_income_ytd25": float(ws_ytd.cell(ry_noi, 3).value or 0),
         "interest_exp_ytd26": float(ws_ytd.cell(115, 2).value or 0),
         "interest_exp_ytd25": float(ws_ytd.cell(115, 3).value or 0),
-        "net_income_ytd26": float(ws_ytd.cell(118, 2).value or 0),
-        "net_income_ytd25": float(ws_ytd.cell(118, 3).value or 0),
+        "net_income_ytd26": float(ws_ytd.cell(ytd_row_map.get("net income", 118), 2).value or 0),
+        "net_income_ytd25": float(ws_ytd.cell(ytd_row_map.get("net income", 118), 3).value or 0),
     }
 
-    # 4. PL Sheet (October 2026 detailed P&L - Col 12 'After')
+    # 4. PL Sheet (Detailed periodic P&L - Col 12 'After')
     ws_pl = wb["PL"]
+    pl_row_map = build_sheet_row_map(ws_pl)
     data["pl_oct"] = {
-        "revenue_oct": float(ws_pl.cell(14, 12).value or 0),
-        "sales_oct": float(ws_pl.cell(12, 12).value or 0),
-        "custom_proc_oct": float(ws_pl.cell(9, 12).value or 0),
-        "cogs_oct": float(ws_pl.cell(44, 12).value or 0),
-        "direct_labor_oct": float(ws_pl.cell(22, 12).value or 0),
-        "factory_oh_oct": float(ws_pl.cell(43, 12).value or 0),
-        "gross_profit_oct": float(ws_pl.cell(45, 12).value or 0),
-        "admin_exp_oct": float(ws_pl.cell(77, 12).value or 0),
-        "sales_exp_oct": float(ws_pl.cell(87, 12).value or 0),
-        "total_opex_oct": float(ws_pl.cell(88, 12).value or 0),
-        "net_ordinary_income_oct": float(ws_pl.cell(89, 12).value or 0),
-        "interest_oct": float(ws_pl.cell(95, 12).value or 0),
-        "net_other_income_oct": float(ws_pl.cell(97, 12).value or 0),
-        "net_income_oct": float(ws_pl.cell(98, 12).value or 0),
+        "revenue_oct": float(ws_pl.cell(pl_row_map.get("total revenue", 14), 12).value or 0),
+        "sales_oct": float(ws_pl.cell(pl_row_map.get("sales", 12), 12).value or 0),
+        "custom_proc_oct": float(ws_pl.cell(pl_row_map.get("total custom processing", 9), 12).value or 0),
+        "cogs_oct": float(ws_pl.cell(pl_row_map.get("total cogs", 44), 12).value or 0),
+        "direct_labor_oct": float(ws_pl.cell(pl_row_map.get("total direct labor", 22), 12).value or 0),
+        "factory_oh_oct": float(ws_pl.cell(pl_row_map.get("total factory overhead", 43), 12).value or 0),
+        "gross_profit_oct": float(ws_pl.cell(pl_row_map.get("gross profit", 45), 12).value or 0),
+        "admin_exp_oct": float(ws_pl.cell(pl_row_map.get("total administration expenses", 78), 12).value or 0),
+        "sales_exp_oct": float(ws_pl.cell(pl_row_map.get("total sales expenses", 87), 12).value or 0),
+        "total_opex_oct": float(ws_pl.cell(pl_row_map.get("total expense", 88), 12).value or 0),
+        "net_ordinary_income_oct": float(ws_pl.cell(pl_row_map.get("net ordinary income", 89), 12).value or 0),
+        "interest_oct": float(ws_pl.cell(pl_row_map.get("interest expense", 95), 12).value or 0),
+        "net_other_income_oct": float(ws_pl.cell(pl_row_map.get("net other income", 97), 12).value or 0),
+        "net_income_oct": float(ws_pl.cell(pl_row_map.get("net income", 98), 12).value or 0),
     }
 
     # 5. Adjusted EBITDA Schedule (from sheet CF)
@@ -315,44 +412,45 @@ def extract_all():
             "adjusted_ebitda": float(ws_cf.cell(23, 13).value or 0)
         },
         "operational_ebitda": {
-            "oct": float(ws_data.cell(246, c_oct).value or 0),
-            "ytd": sum(float(ws_data.cell(246, c).value or 0) for c in range(7, 17))
+            "oct": float(ws_data.cell(r_ebitda, c_latest).value or 0),
+            "ytd": sum(float(ws_data.cell(r_ebitda, month_cols[m]).value or 0) for m in months)
         }
     }
 
-    # 6. BS Sheet (October 31, 2026 - Col 11 'After')
+    # 6. BS Sheet (As of latest period - Col 11 'After')
     ws_bs = wb["BS"]
+    bs_row_map = build_sheet_row_map(ws_bs)
     data["balance_sheet"] = {
-        "as_of": "October 31, 2026",
-        "cash_and_equiv": float(ws_bs.cell(10, 11).value or 0),
+        "as_of": f"{latest_month}",
+        "cash_and_equiv": float(ws_bs.cell(bs_row_map.get("total checking/savings", 10), 11).value or 0),
         "ar_gross": float(ws_bs.cell(14, 11).value or 0),
-        "ar_allowance": float(ws_bs.cell(13, 11).value or 0),
-        "ar_net": float(ws_bs.cell(15, 11).value or 0),
-        "inventory": float(ws_bs.cell(22, 11).value or 0),
-        "inventory_clearing": float(ws_bs.cell(19, 11).value or 0),
-        "inventory_wip": float(ws_bs.cell(20, 11).value or 0),
-        "inventory_other": float(ws_bs.cell(21, 11).value or 0),
-        "prepaid": float(ws_bs.cell(25, 11).value or 0),
-        "undeposited_funds": float(ws_bs.cell(24, 11).value or 0),
-        "total_current_assets": float(ws_bs.cell(26, 11).value or 0),
+        "ar_allowance": float(ws_bs.cell(bs_row_map.get("allowance for doubtful debts", 13), 11).value or 0),
+        "ar_net": float(ws_bs.cell(bs_row_map.get("total accounts receivable", 15), 11).value or 0),
+        "inventory": float(ws_bs.cell(bs_row_map.get("total inventory asset", 22), 11).value or 0),
+        "inventory_clearing": float(ws_bs.cell(bs_row_map.get("inventory clearing", 19), 11).value or 0),
+        "inventory_wip": float(ws_bs.cell(bs_row_map.get("work-in-process", 20), 11).value or 0),
+        "inventory_other": float(ws_bs.cell(bs_row_map.get("inventory asset - other", 21), 11).value or 0),
+        "prepaid": float(ws_bs.cell(bs_row_map.get("pre-paid", 23), 11).value or 0),
+        "undeposited_funds": float(ws_bs.cell(bs_row_map.get("undeposited funds", 24), 11).value or 0),
+        "total_current_assets": float(ws_bs.cell(bs_row_map.get("total current assets", 26), 11).value or 0),
         
-        "fixed_assets_cip": float(ws_bs.cell(36, 11).value or 0),
-        "fixed_assets_prod_equip": float(ws_bs.cell(39, 11).value or 0),
-        "fixed_assets_automation": float(ws_bs.cell(32, 11).value or 0),
+        "fixed_assets_cip": float(ws_bs.cell(bs_row_map.get("construction in progress", 36), 11).value or 0),
+        "fixed_assets_prod_equip": float(ws_bs.cell(bs_row_map.get("production equipment", 39), 11).value or 0),
+        "fixed_assets_automation": float(ws_bs.cell(bs_row_map.get("automation", 32), 11).value or 0),
         "fixed_assets_building_imp": float(ws_bs.cell(34, 11).value or 0) + float(ws_bs.cell(33, 11).value or 0),
-        "fixed_assets_auto": float(ws_bs.cell(31, 11).value or 0),
-        "fixed_assets_furniture_equipment": float(ws_bs.cell(37, 11).value or 0),
+        "fixed_assets_auto": float(ws_bs.cell(bs_row_map.get("auto", 31), 11).value or 0),
+        "fixed_assets_furniture_equipment": float(ws_bs.cell(bs_row_map.get("furniture and equipment", 37), 11).value or 0),
         "fixed_assets_office_computer": float(ws_bs.cell(35, 11).value or 0) + float(ws_bs.cell(38, 11).value or 0),
         "accum_depreciation": float(ws_bs.cell(30, 11).value or 0) + float(ws_bs.cell(28, 11).value or 0) + float(ws_bs.cell(29, 11).value or 0),
-        "total_fixed_assets": float(ws_bs.cell(40, 11).value or 0),
-        "total_assets": float(ws_bs.cell(45, 11).value or 0),
+        "total_fixed_assets": float(ws_bs.cell(bs_row_map.get("total fixed assets", 40), 11).value or 0),
+        "total_assets": float(ws_bs.cell(bs_row_map.get("total assets", 45), 11).value or 0),
         
-        "accounts_payable": float(ws_bs.cell(51, 11).value or 0),
-        "credit_cards": float(ws_bs.cell(57, 11).value or 0),
-        "accrued_expenses": float(ws_bs.cell(59, 11).value or 0),
+        "accounts_payable": float(ws_bs.cell(bs_row_map.get("total accounts payable", 51), 11).value or 0),
+        "credit_cards": float(ws_bs.cell(bs_row_map.get("total credit cards", 57), 11).value or 0),
+        "accrued_expenses": float(ws_bs.cell(bs_row_map.get("accrued expenses", 59), 11).value or 0),
         "loan_dan_d_pistachio": float(ws_bs.cell(64, 11).value or 0),
-        "payroll_liabilities": float(ws_bs.cell(67, 11).value or 0),
-        "total_current_liabilities": float(ws_bs.cell(69, 11).value or 0),
+        "payroll_liabilities": float(ws_bs.cell(bs_row_map.get("total payroll liabilities", 67), 11).value or 0),
+        "total_current_liabilities": float(ws_bs.cell(bs_row_map.get("total current liabilities", 69), 11).value or 0),
         
         "lt_loans": {
             "east_west_1": float(ws_bs.cell(71, 11).value or 0),
@@ -362,34 +460,41 @@ def extract_all():
             "ddp_llc": float(ws_bs.cell(75, 11).value or 0),
             "horseshoe": float(ws_bs.cell(76, 11).value or 0),
         },
-        "total_lt_liabilities": float(ws_bs.cell(77, 11).value or 0),
-        "total_liabilities": float(ws_bs.cell(78, 11).value or 0),
+        "total_lt_liabilities": float(ws_bs.cell(bs_row_map.get("total long term liabilities", 77), 11).value or 0),
+        "total_liabilities": float(ws_bs.cell(bs_row_map.get("total liabilities", 78), 11).value or 0),
         
-        "capital_stock": float(ws_bs.cell(80, 11).value or 0),
-        "members_equity": float(ws_bs.cell(81, 11).value or 0),
-        "retained_earnings": float(ws_bs.cell(82, 11).value or 0),
-        "net_income_bs": float(ws_bs.cell(83, 11).value or 0),
-        "total_equity": float(ws_bs.cell(84, 11).value or 0),
-        "total_liabilities_and_equity": float(ws_bs.cell(85, 11).value or 0)
+        "capital_stock": float(ws_bs.cell(bs_row_map.get("capital stock", 80), 11).value or 0),
+        "members_equity": float(ws_bs.cell(bs_row_map.get("members equity", 81), 11).value or 0),
+        "retained_earnings": float(ws_bs.cell(bs_row_map.get("retained earnings", 82), 11).value or 0),
+        "net_income_bs": float(ws_bs.cell(bs_row_map.get("net income", 83), 11).value or 0),
+        "total_equity": float(ws_bs.cell(bs_row_map.get("total equity", 84), 11).value or 0),
+        "total_liabilities_and_equity": float(ws_bs.cell(bs_row_map.get("total liabilities & equity", 85), 11).value or 0)
     }
 
     # 7. AR Aging Sheet
     ws_ar = wb["AR"]
     ar_rows = []
-    for r in range(2, 60):
+    tot_row_ar = 60
+    for r in range(2, ws_ar.max_row + 1):
         name = ws_ar.cell(r, 1).value
-        if not name or "total" in str(name).lower(): continue
+        if not name: continue
+        name_str = str(name).strip()
+        if name_str.upper() == "TOTAL":
+            tot_row_ar = r
+            break
+        if "total" in name_str.lower():
+            continue
         curr = float(ws_ar.cell(r, 2).value or 0)
         d1_30 = float(ws_ar.cell(r, 3).value or 0)
         d31_60 = float(ws_ar.cell(r, 4).value or 0)
         d61_90 = float(ws_ar.cell(r, 5).value or 0)
         d_over90 = float(ws_ar.cell(r, 7).value or 0)
         tot = float(ws_ar.cell(r, 8).value or 0)
-        nature = ws_ar.cell(r, 14).value or ("Interco" if "DOF" in str(name) or "Dan" in str(name) else "3rd Party")
+        nature = ws_ar.cell(r, 14).value or ("Interco" if "DOF" in name_str or "Dan" in name_str else "3rd Party")
         
         if tot != 0 or curr != 0 or d_over90 != 0:
             ar_rows.append({
-                "name": str(name).strip(),
+                "name": name_str,
                 "current": curr,
                 "d1_30": d1_30,
                 "d31_60": d31_60,
@@ -399,37 +504,71 @@ def extract_all():
                 "nature": nature
             })
     ar_rows.sort(key=lambda x: x["total"], reverse=True)
+    ar_3rd = {"current": 0.0, "d1_30": 0.0, "d31_60": 0.0, "d61_90": 0.0, "over90": 0.0, "total": 0.0}
+    ar_ico = {"current": 0.0, "d1_30": 0.0, "d31_60": 0.0, "d61_90": 0.0, "over90": 0.0, "total": 0.0}
+    for row in ar_rows:
+        target = ar_ico if "interco" in str(row.get("nature", "")).lower() else ar_3rd
+        for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total"):
+            target[k] += row[k]
+    for bucket_dict in (ar_3rd, ar_ico):
+        tot_b = bucket_dict["total"] or 1.0
+        for k in ("current", "d1_30", "d31_60", "d61_90", "over90"):
+            bucket_dict[f"{k}_pct"] = bucket_dict[k] / tot_b
+
+    ar_3rd_rows = [r for r in ar_rows if "interco" not in str(r.get("nature", "")).lower()]
+    ar_3rd_tot = ar_3rd["total"] or 1.0
+    top_ar_3rd = [
+        {
+            "name": r["name"],
+            "total": r["total"],
+            "prime": r["current"] + r["d1_30"],
+            "over90": r["over90"],
+            "share_pct": r["total"] / ar_3rd_tot,
+        }
+        for r in ar_3rd_rows[:7]
+    ]
+
     data["ar_aging"] = {
         "rows": ar_rows,
+        "third_party_buckets": ar_3rd,
+        "interco_buckets": ar_ico,
+        "top_third_party": top_ar_3rd,
         "totals": {
-            "current": float(ws_ar.cell(60, 2).value or 0),
-            "d1_30": float(ws_ar.cell(60, 3).value or 0),
-            "d31_60": float(ws_ar.cell(60, 4).value or 0),
-            "d61_90": float(ws_ar.cell(60, 5).value or 0),
-            "over90": float(ws_ar.cell(60, 7).value or 0),
-            "total": float(ws_ar.cell(60, 8).value or 0),
-            "intercompany": float(ws_ar.cell(62, 8).value or 0),
-            "third_party": float(ws_ar.cell(63, 8).value or 0),
+            "current": float(ws_ar.cell(tot_row_ar, 2).value or 0),
+            "d1_30": float(ws_ar.cell(tot_row_ar, 3).value or 0),
+            "d31_60": float(ws_ar.cell(tot_row_ar, 4).value or 0),
+            "d61_90": float(ws_ar.cell(tot_row_ar, 5).value or 0),
+            "over90": float(ws_ar.cell(tot_row_ar, 7).value or 0),
+            "total": float(ws_ar.cell(tot_row_ar, 8).value or 0),
+            "intercompany": float(ws_ar.cell(tot_row_ar + 2, 8).value or 0),
+            "third_party": float(ws_ar.cell(tot_row_ar + 3, 8).value or 0),
         }
     }
 
     # 8. AP Aging Sheet
     ws_ap = wb["AP"]
     ap_rows = []
-    for r in range(2, 89):
+    tot_row_ap = 89
+    for r in range(2, ws_ap.max_row + 1):
         name = ws_ap.cell(r, 1).value
-        if not name or "total" in str(name).lower(): continue
+        if not name: continue
+        name_str = str(name).strip()
+        if name_str.upper() == "TOTAL":
+            tot_row_ap = r
+            break
+        if "total" in name_str.lower():
+            continue
         curr = float(ws_ap.cell(r, 2).value or 0)
         d1_30 = float(ws_ap.cell(r, 4).value or 0)
         d31_60 = float(ws_ap.cell(r, 6).value or 0)
         d61_90 = float(ws_ap.cell(r, 8).value or 0)
         d_over90 = float(ws_ap.cell(r, 10).value or 0)
         tot = float(ws_ap.cell(r, 12).value or 0)
-        kind = ws_ap.cell(r, 13).value or "Advance to supplier" if tot < 0 else "3rd Party"
+        kind = ws_ap.cell(r, 13).value or ("Advance to supplier" if tot < 0 else "3rd Party")
         
         if tot != 0 or curr != 0:
             ap_rows.append({
-                "name": str(name).strip(),
+                "name": name_str,
                 "current": curr,
                 "d1_30": d1_30,
                 "d31_60": d31_60,
@@ -439,18 +578,58 @@ def extract_all():
                 "kind": kind
             })
     ap_rows.sort(key=lambda x: x["total"], reverse=True)
+    ap_3rd = {"current": 0.0, "d1_30": 0.0, "d31_60": 0.0, "d61_90": 0.0, "over90": 0.0, "total": 0.0}
+    ap_ico = {"current": 0.0, "d1_30": 0.0, "d31_60": 0.0, "d61_90": 0.0, "over90": 0.0, "total": 0.0}
+    ap_adv = {"current": 0.0, "d1_30": 0.0, "d31_60": 0.0, "d61_90": 0.0, "over90": 0.0, "total": 0.0}
+    for row in ap_rows:
+        kind_l = str(row.get("kind", "")).lower()
+        if "interco" in kind_l:
+            target = ap_ico
+        elif "advance" in kind_l:
+            target = ap_adv
+        else:
+            target = ap_3rd
+        for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total"):
+            target[k] += row[k]
+    for bucket_dict in (ap_3rd, ap_ico):
+        tot_b = bucket_dict["total"] or 1.0
+        for k in ("current", "d1_30", "d31_60", "d61_90", "over90"):
+            bucket_dict[f"{k}_pct"] = bucket_dict[k] / tot_b
+
+    ap_3rd_rows = [
+        r for r in ap_rows
+        if "interco" not in str(r.get("kind", "")).lower()
+        and "advance" not in str(r.get("kind", "")).lower()
+        and r["total"] > 0
+    ]
+    ap_3rd_tot = ap_3rd["total"] or 1.0
+    top_ap_3rd = [
+        {
+            "name": r["name"],
+            "total": r["total"],
+            "current": r["current"],
+            "over90": r["over90"],
+            "share_pct": r["total"] / ap_3rd_tot,
+        }
+        for r in ap_3rd_rows[:7]
+    ]
+
     data["ap_aging"] = {
         "rows": ap_rows,
+        "third_party_buckets": ap_3rd,
+        "interco_buckets": ap_ico,
+        "advances_buckets": ap_adv,
+        "top_third_party": top_ap_3rd,
         "totals": {
-            "current": float(ws_ap.cell(89, 2).value or 0),
-            "d1_30": float(ws_ap.cell(89, 4).value or 0),
-            "d31_60": float(ws_ap.cell(89, 6).value or 0),
-            "d61_90": float(ws_ap.cell(89, 8).value or 0),
-            "over90": float(ws_ap.cell(89, 10).value or 0),
-            "total": float(ws_ap.cell(89, 12).value or 0),
-            "advance_to_supplier": float(ws_ap.cell(93, 12).value or 0),
-            "intercompany": float(ws_ap.cell(94, 12).value or 0),
-            "payable_to_3rd": float(ws_ap.cell(95, 12).value or 0),
+            "current": float(ws_ap.cell(tot_row_ap, 2).value or 0),
+            "d1_30": float(ws_ap.cell(tot_row_ap, 4).value or 0),
+            "d31_60": float(ws_ap.cell(tot_row_ap, 6).value or 0),
+            "d61_90": float(ws_ap.cell(tot_row_ap, 8).value or 0),
+            "over90": float(ws_ap.cell(tot_row_ap, 10).value or 0),
+            "total": float(ws_ap.cell(tot_row_ap, 12).value or 0),
+            "advance_to_supplier": float(ws_ap.cell(tot_row_ap + 4, 12).value or 0),
+            "intercompany": float(ws_ap.cell(tot_row_ap + 5, 12).value or 0),
+            "payable_to_3rd": float(ws_ap.cell(tot_row_ap + 6, 12).value or 0),
         }
     }
 
@@ -555,16 +734,80 @@ def extract_all():
         "finished_goods_pack": float(ws_inv.cell(535, 9).value or 0),
         "total_assembly": float(ws_inv.cell(536, 9).value or 0),
         "total_inventory_asset_value": float(ws_inv.cell(538, 9).value or 0),
-        "bs_total_inventory": float(ws_bs.cell(22, 11).value or 0)
+        "bs_total_inventory": float(ws_bs.cell(bs_row_map.get("total inventory asset", 22), 11).value or 0)
     }
 
-    # 12. Cash-flow Statement parsed from its dedicated workbook
-    data["cash_flow"] = parse_cash_flow_statement(CF_EXCEL_PATH, months)
+    # 12. Cash-flow Statement
+    data["cash_flow"] = parse_cash_flow_statement(cf_excel_path, months)
+
+    # 12b. 2025 BS/Inventory, 2025 Pivot Customers, and 2026 Monthly CF (CFO/CFI/CFF)
+    wb_cf_extra = openpyxl.load_workbook(cf_excel_path, data_only=True, read_only=True)
+    cf_monthly_2026 = []
+    if "CF" in wb_cf_extra.sheetnames:
+        ws_cf_m = wb_cf_extra["CF"]
+        cfo_row = cfi_row = cff_row = None
+        for r in ws_cf_m.iter_rows(min_row=1, max_row=60, values_only=True):
+            lbl = str(r[0] or "").lower()
+            if "net cash from operating" in lbl:
+                cfo_row = r
+            elif "net cash from investing" in lbl:
+                cfi_row = r
+            elif "net cash from financing" in lbl:
+                cff_row = r
+        for idx_m, m_lbl in enumerate(months):
+            col_i = 3 + idx_m
+            cf_monthly_2026.append({
+                "month": m_lbl,
+                "cfo": float(cfo_row[col_i] or 0) if cfo_row and col_i < len(cfo_row) else 0.0,
+                "cfi": float(cfi_row[col_i] or 0) if cfi_row and col_i < len(cfi_row) else 0.0,
+                "cff": float(cff_row[col_i] or 0) if cff_row and col_i < len(cff_row) else 0.0,
+            })
+    data["cf_monthly_2026"] = cf_monthly_2026
+
+    bs_2025_oct = {}
+    inv_trend_2025 = []
+    if "DOAU 2025" in wb_cf_extra.sheetnames:
+        ws_25 = wb_cf_extra["DOAU 2025"]
+        rows_25 = {r_idx: r for r_idx, r in enumerate(ws_25.iter_rows(min_row=1, max_row=30, values_only=True), 1)}
+        r_cash = rows_25.get(11, ())
+        r_ar = rows_25.get(15, ())
+        r_inv = rows_25.get(20, ())
+        r_ca = rows_25.get(24, ())
+        bs_2025_oct = {
+            "cash": float(r_cash[15] or 0) if len(r_cash) > 15 else 0.0,
+            "ar": float(r_ar[15] or 0) if len(r_ar) > 15 else 0.0,
+            "inventory": float(r_inv[15] or 0) if len(r_inv) > 15 else 0.0,
+            "total_current_assets": float(r_ca[15] or 0) if len(r_ca) > 15 else 0.0,
+        }
+        m25_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]
+        for i_m, mn in enumerate(m25_names):
+            c_i = 6 + i_m
+            inv_trend_2025.append({
+                "month": f"{mn} 2025",
+                "inventory": float(r_inv[c_i] or 0) if len(r_inv) > c_i else 0.0,
+            })
+    data["bs_2025_oct"] = bs_2025_oct
+    data["inv_trend_2025"] = inv_trend_2025
+
+    customers_2025_pivot = []
+    if "Pivot " in wb_cf_extra.sheetnames:
+        ws_piv = wb_cf_extra["Pivot "]
+        for r in ws_piv.iter_rows(min_row=4, max_row=25, values_only=True):
+            name = str(r[0] or "").strip()
+            if not name or name.lower() == "grand total":
+                continue
+            customers_2025_pivot.append({
+                "name": name,
+                "revenue": float(r[1] or 0),
+                "share": float(r[2] or 0),
+            })
+    data["customers_2025_pivot"] = customers_2025_pivot
+    wb_cf_extra.close()
 
     # 13. HR Report & Payroll Data
     data["hr_payroll"] = {
         "monthly_oct": {
-            "direct_labor": float(ws_pl.cell(22, 12).value or 0),
+            "direct_labor": float(ws_pl.cell(pl_row_map.get("total direct labor", 22), 12).value or 0),
             "direct_labor_base": float(ws_pl.cell(21, 12).value or 0),
             "direct_labor_taxes": float(ws_pl.cell(19, 12).value or 0),
             "production_payroll": float(ws_pl.cell(35, 12).value or 0),
@@ -573,16 +816,16 @@ def extract_all():
             "total_labor_oct": float(ws_pl.cell(22, 12).value or 0) + float(ws_pl.cell(35, 12).value or 0) + float(ws_pl.cell(72, 12).value or 0)
         },
         "ytd": {
-            "direct_labor": float(ws_ytd.cell(23, 2).value or 0),
-            "direct_labor_prior": float(ws_ytd.cell(23, 3).value or 0),
+            "direct_labor": float(ws_ytd.cell(ytd_row_map.get("total direct labor", 23), 2).value or 0),
+            "direct_labor_prior": float(ws_ytd.cell(ytd_row_map.get("total direct labor", 23), 3).value or 0),
             "production_payroll": float(ws_ytd.cell(41, 2).value or 0),
             "production_payroll_prior": float(ws_ytd.cell(41, 3).value or 0),
             "admin_payroll": float(ws_ytd.cell(87, 2).value or 0),
             "admin_payroll_prior": float(ws_ytd.cell(87, 3).value or 0),
             "payroll_processing_fees": float(ws_ytd.cell(83, 2).value or 0),
             "payroll_processing_fees_prior": float(ws_ytd.cell(83, 3).value or 0),
-            "total_labor_ytd26": float(ws_ytd.cell(23, 2).value or 0) + float(ws_ytd.cell(41, 2).value or 0) + float(ws_ytd.cell(87, 2).value or 0),
-            "total_labor_ytd25": float(ws_ytd.cell(23, 3).value or 0) + float(ws_ytd.cell(41, 3).value or 0) + float(ws_ytd.cell(87, 3).value or 0),
+            "total_labor_ytd26": float(ws_ytd.cell(ytd_row_map.get("total direct labor", 23), 2).value or 0) + float(ws_ytd.cell(41, 2).value or 0) + float(ws_ytd.cell(87, 2).value or 0),
+            "total_labor_ytd25": float(ws_ytd.cell(ytd_row_map.get("total direct labor", 23), 3).value or 0) + float(ws_ytd.cell(41, 3).value or 0) + float(ws_ytd.cell(87, 3).value or 0),
         }
     }
 
@@ -616,19 +859,19 @@ def extract_all():
     data["report_metadata"] = {
         "reporting_period": months[-1],
         "monthly_source": {
-            "workbook": os.path.basename(EXCEL_PATH),
+            "workbook": os.path.basename(excel_path),
             "sheet": "007-DOAU data",
         },
         "ytd_source": {
-            "workbook": os.path.basename(EXCEL_PATH),
-            "sheet": "PL YTD Aug 26",
+            "workbook": os.path.basename(excel_path),
+            "sheet": ytd_sheet_name[0] if ytd_sheet_name else "PL YTD Aug 26",
         },
         "balance_sheet_source": {
-            "workbook": os.path.basename(EXCEL_PATH),
+            "workbook": os.path.basename(excel_path),
             "sheet": "BS",
         },
         "cash_flow_source": {
-            "workbook": os.path.basename(CF_EXCEL_PATH),
+            "workbook": os.path.basename(cf_excel_path),
             "sheet": "CF",
         },
     }
@@ -665,13 +908,145 @@ def extract_all():
         "headcount_data_available": False,
     }
 
+    def extract_opex_deep_dive(ws_data, data_row_map, ws_ytd, ytd_row_map, cf_excel_path, monthly_trend, c_latest):
+        """Extract 12-month 2025 vs 2026 Admin & Sales Expense series, Oct YoY, and top cost drivers."""
+        series_2026 = [
+            {
+                "month": item["month"],
+                "admin_exp": item["admin_exp"],
+                "sales_exp": item["sales_exp"],
+                "total_opex": item["total_opex"],
+            }
+            for item in monthly_trend
+        ]
+
+        series_2025 = []
+        wb_25 = openpyxl.load_workbook(cf_excel_path, data_only=True, read_only=True)
+        ws_25 = wb_25["DOAU 2025"] if "DOAU 2025" in wb_25.sheetnames else None
+        row_map_25 = {}
+        col_oct25 = None
+        if ws_25 is not None:
+            row_map_25 = build_sheet_row_map(ws_25)
+            r25_admin = row_map_25.get("total administration expenses", 204)
+            r25_sales = row_map_25.get("total sales expenses", 216)
+            r25_opex = row_map_25.get("total expense", 218)
+            for c in range(1, ws_25.max_column + 1):
+                val = ws_25.cell(3, c).value
+                if isinstance(val, datetime) and val.year == 2025:
+                    adm = float(ws_25.cell(r25_admin, c).value or 0)
+                    sal = float(ws_25.cell(r25_sales, c).value or 0)
+                    opx = float(ws_25.cell(r25_opex, c).value or 0)
+                    series_2025.append({
+                        "month": val.strftime("%b %Y"),
+                        "admin_exp": adm,
+                        "sales_exp": sal,
+                        "total_opex": opx,
+                    })
+                    if val.month == 10:
+                        col_oct25 = c
+
+        oct_25_admin = series_2025[9]["admin_exp"] if len(series_2025) >= 10 else 0.0
+        oct_25_sales = series_2025[9]["sales_exp"] if len(series_2025) >= 10 else 0.0
+        oct_26_admin = series_2026[-1]["admin_exp"] if series_2026 else 0.0
+        oct_26_sales = series_2026[-1]["sales_exp"] if series_2026 else 0.0
+
+        def _item_row(category, label, fallback_26, fallback_25, fallback_ytd):
+            key = normalize_label(label)
+            r26 = data_row_map.get(key, fallback_26)
+            v26 = float(ws_data.cell(r26, c_latest).value or 0)
+            v25 = 0.0
+            if ws_25 is not None and col_oct25 is not None:
+                r25 = row_map_25.get(key, fallback_25)
+                v25 = float(ws_25.cell(r25, col_oct25).value or 0)
+            ry = ytd_row_map.get(key, fallback_ytd)
+            ytd26 = float(ws_ytd.cell(ry, 2).value or 0)
+            ytd25 = float(ws_ytd.cell(ry, 3).value or 0)
+            return {
+                "category": category,
+                "label": label,
+                "oct25": v25,
+                "oct26": v26,
+                "yoy_pct": ((v26 - v25) / v25) if v25 else 0.0,
+                "ytd25": ytd25,
+                "ytd26": ytd26,
+            }
+
+        line_items = [
+            _item_row("Admin", "Total Payroll Expenses", 197, 194, 89),
+            _item_row("Admin", "Storage Expense", 203, 200, 94),
+            _item_row("Admin", "Bad Debts Expense", 170, 167, 63),
+            _item_row("Admin", "Computer and Internet Expenses", 174, 171, 67),
+            _item_row("Admin", "Total Insurance Expense", 183, 180, 76),
+            _item_row("Admin", "Business Tax", 173, 170, 66),
+            _item_row("Admin", "Office Expenses", 188, 185, 81),
+            _item_row("Sales", "Domestic Shipping & Handling", 210, 207, 99),
+            _item_row("Sales", "Export Shipping & Handling", 212, 209, 101),
+            _item_row("Sales", "Postage and Delivery Expense", 213, 210, 102),
+            _item_row("Sales", "Commissions", 209, 206, 98),
+            _item_row("Sales", "EDI Fees", 211, 208, 100),
+        ]
+        wb_25.close()
+
+        return {
+            "series_2025": series_2025,
+            "series_2026": series_2026,
+            "oct_yoy": {
+                "admin_oct25": oct_25_admin,
+                "admin_oct26": oct_26_admin,
+                "admin_yoy_pct": ((oct_26_admin - oct_25_admin) / oct_25_admin) if oct_25_admin else 0.0,
+                "sales_oct25": oct_25_sales,
+                "sales_oct26": oct_26_sales,
+                "sales_yoy_pct": ((oct_26_sales - oct_25_sales) / oct_25_sales) if oct_25_sales else 0.0,
+                "total_oct25": oct_25_admin + oct_25_sales,
+                "total_oct26": oct_26_admin + oct_26_sales,
+                "total_yoy_pct": (((oct_26_admin + oct_26_sales) - (oct_25_admin + oct_25_sales)) / (oct_25_admin + oct_25_sales)) if (oct_25_admin + oct_25_sales) else 0.0,
+            },
+            "line_items": line_items,
+        }
+
+
+    data["opex_deep_dive"] = extract_opex_deep_dive(
+        ws_data, data_row_map, ws_ytd, ytd_row_map, cf_excel_path, monthly_trend, c_latest
+    )
+
+    # Quarterly Summary (Q1, Q2, Q3, Oct 2026)
+    def _agg_quarter(label, items):
+        rev = sum(x["revenue"] for x in items)
+        cogs = sum(x["cogs"] for x in items)
+        gp = sum(x["gross_profit"] for x in items)
+        opex = sum(x["total_opex"] for x in items)
+        ebitda = sum(x["ebitda"] for x in items)
+        return {
+            "period": label,
+            "revenue": rev,
+            "cogs": cogs,
+            "gross_profit": gp,
+            "gm_pct": (gp / rev) if rev else 0.0,
+            "total_opex": opex,
+            "ebitda": ebitda,
+        }
+
+    q_list = []
+    if len(monthly_trend) >= 3:
+        q_list.append(_agg_quarter("Q1 2026 (Jan–Mar)", monthly_trend[0:3]))
+    if len(monthly_trend) >= 6:
+        q_list.append(_agg_quarter("Q2 2026 (Apr–Jun)", monthly_trend[3:6]))
+    if len(monthly_trend) >= 9:
+        q_list.append(_agg_quarter("Q3 2026 (Jul–Sep)", monthly_trend[6:9]))
+    if len(monthly_trend) >= 10:
+        q_list.append(_agg_quarter(f"{months[-1]} (Month)", [monthly_trend[-1]]))
+    q_list.append(_agg_quarter(f"YTD {len(monthly_trend)}M 2026", monthly_trend))
+    data["quarterly_summary"] = q_list
+
     wb.close()
     os.makedirs(DATA_OUTPUT_DIR, exist_ok=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
     
     print(f"Successfully extracted all data to: {OUTPUT_FILE}")
-    print(f"Extracted keys: {list(data.keys())}")
+    print(f"Reporting Period: {months[-1]}")
+    print(f"Months extracted: {months}")
+    return data
 
 if __name__ == "__main__":
     extract_all()

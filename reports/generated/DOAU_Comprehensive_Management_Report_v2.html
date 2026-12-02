@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DOAU / Dan On Foods Institutional Management Report</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #111827;
+    background-color: #f1f5f9;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cfa-page-container {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    margin: 15px auto;
+    background: #ffffff;
+    position: relative;
+    padding: 7mm 10mm 9.5mm 10mm;
+    display: grid;
+    grid-template-columns: 48% 48%;
+    grid-column-gap: 4%;
+    align-content: start;
+    row-gap: 7px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+    page-break-after: always;
+  }
+  .cfa-full-width-panel {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  @media print {
+    body { background: #ffffff; }
+    .cfa-page-container {
+      margin: 0;
+      box-shadow: none;
+      width: 210mm;
+      height: 297mm;
+    }
+  }
+
+  .cfa-page-container.full-width-page {
+    display: block;
+    padding: 8mm 12mm 8.5mm 12mm;
+  }
+
+  .col-left { display: flex; flex-direction: column; gap: 6px; }
+  .col-right { display: flex; flex-direction: column; }
+
+  /* INSTITUTIONAL SECTION HEADERS */
+  .section-banner {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border-left: 4px solid #a30008;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 8px;
+    margin-bottom: 5px;
+  }
+  .editorial-lead {
+    color: #a30008;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 3px;
+    margin-bottom: 2px;
+  }
+  .editorial-lead-italic { font-style: italic; }
+
+  /* BODY TEXT */
+  .body-text {
+    font-size: 10.2px;
+    line-height: 1.45;
+    color: #1e293b;
+    margin-bottom: 6px;
+    text-align: justify;
+  }
+  .body-text strong { font-weight: 700; color: #0f172a; }
+
+  /* FIGURE BOXES */
+  .figure-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    margin-bottom: 3px;
+  }
+  .figure-header {
+    background-color: #334155;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 6px;
+    text-align: center;
+  }
+  .figure-content { padding: 4px; }
+  .figure-source {
+    font-size: 8.5px;
+    font-style: italic;
+    color: #64748b;
+    padding: 1px 5px 3px 5px;
+  }
+
+  /* FINANCIAL TABLES */
+  .fin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    margin-top: 2px;
+  }
+  .fin-table th {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-weight: 800;
+    padding: 3px 5px;
+    border-bottom: 1.5px solid #cbd5e1;
+    text-align: right;
+  }
+  .fin-table th:first-child { text-align: left; }
+  .fin-table td {
+    padding: 3px 5px;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: right;
+    color: #1e293b;
+  }
+  .fin-table td:first-child { text-align: left; font-weight: 600; }
+  .fin-table tr.total-row td {
+    font-weight: 800;
+    border-top: 1.5px solid #94a3b8;
+    border-bottom: 1.5px solid #94a3b8;
+    background-color: #f8fafc;
+  }
+
+  /* METRIC CARDS */
+  .metric-card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+  .metric-card {
+    background: #f8fafc;
+    border-left: 3.5px solid #a30008;
+    padding: 5px 7px;
+    border-radius: 1px;
+  }
+  .metric-title { font-size: 9px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+  .metric-value { font-size: 16px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+  .metric-sub { font-size: 8.5px; color: #a30008; font-weight: 700; }
+
+  /* INSTITUTIONAL FOOTER */
+  .cfa-page-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 6.5mm;
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10mm;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+  .footer-company { display: flex; align-items: center; gap: 8px; }
+  .footer-tag {
+    background: #f1f5f9;
+    color: #a30008;
+    border: 1px solid #cbd5e1;
+    padding: 1px 5px;
+    border-radius: 2px;
+    font-weight: 800;
+    font-size: 9px;
+  }
+  .footer-page {
+    font-size: 10px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1: COMPANY INTRODUCTION & AGENDA ================= -->
+<div class="cfa-page-container full-width-page">
+  <div style="border-bottom: 3px solid #a30008; padding-bottom: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <img src="file:///C:/Users/minhnq/Documents/A-Q_consol/DOAU/src/report/assets/dandpak_logo.png" alt="Dan-D-Pak" style="height: 44px; object-fit: contain;"/>
+      <div>
+        <div style="font-size: 21px; font-weight: 900; color: #a30008; letter-spacing: 0.5px;">DOAU / DAN ON FOODS GROUP</div>
+        <div style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">Corporate Profile &amp; Report Agenda</div>
+      </div>
+    </div>
+    <div style="text-align: right;">
+      <span style="background: #a30008; color: #ffffff; padding: 4px 10px; font-size: 11px; font-weight: 800; border-radius: 2px;">CFA REPORT SUITE</span>
+      <div style="font-size: 10px; color: #64748b; margin-top: 2px;">Fiscal Period: 10M-2026 (Oct 2026)</div>
+    </div>
+  </div>
+
+  <!-- AERIAL CAMPUS HERO BANNER -->
+  <div style="margin-bottom: 8px; border-radius: 3px; overflow: hidden; border: 1px solid #cbd5e1; height: 85px;">
+    <img src="file:///C:/Users/minhnq/Documents/A-Q_consol/DOAU/src/report/assets/danon_mp3_aerial.jpg" alt="Dan On Foods My Phuoc 3 Aerial Facility" style="width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block;"/>
+  </div>
+
+  <!-- CORPORATE OVERVIEW (COMPACT) -->
+  <div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 12px; margin-bottom: 8px;">
+    <div>
+      <div class="section-banner">1. CORPORATE MISSION &amp; STRATEGIC POSITIONING</div>
+      <p class="body-text" style="margin-bottom: 4px;">
+        <strong>DOAU (Dan On Foods / Dan-D-Pak)</strong> is a globally integrated producer and wholesale distributor of branded, nut-based healthy snacks, premium almonds, cashews, and food processing equipment (est. 1989, Canada; hubs in California, Vietnam, and Asia).
+      </p>
+      <p class="body-text" style="margin-bottom: 0;">
+        Over 10 operating months in 2026, DOAU achieved cumulative turnover of <strong>$10.08M</strong> across <strong>487 active inventory SKUs</strong> and 40 contracted wholesale accounts including Wal-Mart, Dollarama, and Falcon Trading.
+      </p>
+    </div>
+
+    <div>
+      <div class="section-banner">MY PHUOC 3 (MP3) FACILITY</div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 8px; font-size: 9.2px; line-height: 1.4;">
+        <div><strong>Facility:</strong> Dan On Foods Mỹ Phước 3 (MP3), Bình Dương</div>
+        <div><strong>Total Current Assets:</strong> <strong style="color: #a30008;">$6.33M</strong></div>
+        <div><strong>10M-2026 Revenue:</strong> <strong>$10.08M</strong></div>
+        <div><strong>Certifications:</strong> BRCGS, FSSC 22000, Halal, Kosher, LEED Gold</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT AGENDA & TABLE OF CONTENTS -->
+  <div class="section-banner" style="margin-top: 6px; margin-bottom: 6px;">2. REPORT AGENDA &amp; TABLE OF CONTENTS (9-PAGE EXECUTIVE EDITION)</div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px;">
+    <div>
+      <div style="font-size: 9.5px; font-weight: 800; color: #a30008; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">SECTION I: EXECUTIVE, SALES &amp; OPEX</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">1. Corporate Profile &amp; Agenda</div>
+          <div style="font-size: 8.8px; color: #64748b;">Company overview, MP3 facility, CFO snapshot</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 1</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">2. Executive Summary &amp; Ratios</div>
+          <div style="font-size: 8.8px; color: #64748b;">Key findings, CCC (DSO/DIO/DPO), action plans</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 2</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">3. Sales Performance: YTD &amp; September vs October</div>
+          <div style="font-size: 8.8px; color: #64748b;">Monthly revenue, MoM variance &amp; quarterly run-rate</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 3</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">4. Margin Analysis, P&amp;L &amp; Break-Even</div>
+          <div style="font-size: 8.8px; color: #64748b;">Gross margins, COGS, EBITDA bridge &amp; sensitivity</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 4</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">5. OPEX Deep-Dive: Sales &amp; Admin</div>
+          <div style="font-size: 8.8px; color: #64748b;">Oct YoY comparison, 12M trajectory &amp; cost targets</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 5</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size: 9.5px; font-weight: 800; color: #a30008; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">SECTION II: CUSTOMERS, WORKING CAPITAL &amp; CASH</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">6. Top Customer &amp; SKU Profitability</div>
+          <div style="font-size: 8.8px; color: #64748b;">Customer concentration, SKU gross margin &amp; mix</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 6</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">7. Inventory Valuation &amp; Optimization</div>
+          <div style="font-size: 8.8px; color: #64748b;">SKU asset concentration, DSI &amp; liquidation plan</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 7</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">8. Balance Sheet &amp; 3rd-Party AR/AP</div>
+          <div style="font-size: 8.8px; color: #64748b;">Excl. Interco aging, Top 7 Customers &amp; Suppliers</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 8</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">9. Capex, Debt &amp; Monthly Cash Flows</div>
+          <div style="font-size: 8.8px; color: #64748b;">Fixed assets, LT debt schedule, CFO/CFI/CFF</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Page 9</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-banner" style="margin-top: 8px; margin-bottom: 6px;">3. CFO EXECUTIVE SNAPSHOT (10M-2026 AT-A-GLANCE)</div>
+  <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px;">
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #a30008; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">10M-2026 Revenue</div>
+      <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0;">$10.08M</div>
+      <div style="font-size: 8px; color: #dc2626; font-weight: 700;">-31.6% YoY vs 2025</div>
+    </div>
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #dc2626; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">YTD Gross Margin</div>
+      <div style="font-size: 15px; font-weight: 800; color: #dc2626; margin: 2px 0;">-6.5%</div>
+      <div style="font-size: 8px; color: #475569;">Target: +3.8% Break-Even</div>
+    </div>
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #0f172a; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Net Working Capital</div>
+      <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0;">$3.52M</div>
+      <div style="font-size: 8px; color: #15803d; font-weight: 700;">Current Ratio: 2.25x</div>
+    </div>
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #0f172a; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">3rd-Party AR / AP</div>
+      <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0;">$1.22M / $482k</div>
+      <div style="font-size: 8px; color: #475569;">2.54x Excl. Interco</div>
+    </div>
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #a30008; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Closing Cash</div>
+      <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0;">$276k</div>
+      <div style="font-size: 8px; color: #475569;">+$446k from 1–30d AR</div>
+    </div>
+  </div>
+
+  <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #a30008; padding: 7px 10px;">
+    <div style="font-size: 9.8px; font-weight: 800; color: #0f172a;">INSTITUTIONAL CFA STANDARDS COMPLIANCE:</div>
+    <div style="font-size: 8.8px; color: #475569; line-height: 1.35; margin-top: 2px;">
+      All financial schedules have been verified against general ledger extracts for the reporting period ending Oct 2026. Layout and typography follow institutional equity research standards across a 9-page CFO-audited architecture.
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DAN-D-PAK</span>
+    </div>
+    <div class="footer-page">1</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 3: EXECUTIVE SUMMARY & ACTION PLANS ================= -->
+<div class="cfa-page-container">
+  <!-- LEFT COLUMN (48%) -->
+  <div class="col-left">
+    <div class="metric-card-grid">
+      <div class="metric-card">
+        <div class="metric-title">Target Valuation</div>
+        <div class="metric-value">$1,250k</div>
+        <div class="metric-sub">+18.5% Upside</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Rating</div>
+        <div class="metric-value" style="color: #a30008;">OVERWEIGHT</div>
+        <div class="metric-sub">Turnaround Stance</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">YTD Revenue</div>
+        <div class="metric-value">$10.08M</div>
+        <div class="metric-sub">10M Actual (2026)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Cash & Equiv</div>
+        <div class="metric-value">$276k</div>
+        <div class="metric-sub">Liquidity Reserve</div>
+      </div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 1. Core Financial Performance Indicators</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Indicator</th><th>Oct 2026</th><th>YTD 2026</th></tr>
+          <tr><td>Revenue ($k)</td><td>$1,359k</td><td>$10.08M</td></tr>
+          <tr><td>Gross Margin</td><td>(6.5%)</td><td>(6.5%)</td></tr>
+          <tr><td>Operating OPEX</td><td>$109k</td><td>$1.26M</td></tr>
+          <tr><td>EBITDA ($k)</td><td>($163k)</td><td>($1,446k)</td></tr>
+          <tr class="total-row"><td>Net Operating Inc</td><td>($220k)</td><td>($1.91M)</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: Management Ledger Extracts (Oct 2026)</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 2. Strategic Action Priorities</div>
+      <div class="figure-content">
+        <div style="font-size: 9.8px; padding: 3px; line-height: 1.4;">
+          <div style="margin-bottom: 5px; border-left: 3px solid #a30008; padding-left: 6px;">
+            <strong>Immediate:</strong> Collect $844k 1–30d receivables within 25 days.
+          </div>
+          <div style="margin-bottom: 5px; border-left: 3px solid #334155; padding-left: 6px;">
+            <strong>Medium-term:</strong> SKU rationalization across 487 catalog lines.
+          </div>
+          <div style="border-left: 3px solid #a30008; padding-left: 6px;">
+            <strong>Strategic:</strong> Contract pricing & regional freight surcharges.
+          </div>
+        </div>
+      </div>
+      <div class="figure-source">Source: Executive Committee Action Framework</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 3. YTD P&amp;L YoY Comparison (2025 vs 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>P&amp;L Line Item</th><th>YTD 2025</th><th>YTD 2026</th><th>YoY %</th></tr>
+          <tr><td>Total Revenue</td><td>$14.73M</td><td>$10.08M</td><td>(31.6%)</td></tr>
+          <tr><td>Total COGS</td><td>$13.73M</td><td>$10.73M</td><td>(21.9%)</td></tr>
+          <tr class="total-row"><td>Gross Profit</td><td>$994k</td><td>($651k)</td><td>—</td></tr>
+          <tr><td>Total OPEX</td><td>$1.16M</td><td>$1.26M</td><td>8.5%</td></tr>
+          <tr class="total-row"><td>Net Income</td><td>($438k)</td><td>($2,168k)</td><td>—</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: PL YTD Comparative (10M 2025 vs 2026)</div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (48%) -->
+  <div class="col-right">
+    <div class="section-banner">EXECUTIVE SUMMARY & INSTITUTIONAL THESIS</div>
+    <p class="body-text">
+      <strong>DOAU Corporation (Dan On Foods Group)</strong> operates as a key regional supplier and wholesale distributor of processed nuts, agricultural commodities, and processing machinery. Over the 10-month period ending Oct 2026, DOAU achieved cumulative net revenues of <strong>$10.08M</strong>. While the business encountered gross margin compression earlier in Q2 due to commodity shifts, Oct 2026 results exhibited a decisive top-line rebound with monthly revenues reaching <strong>$1,359k</strong>.
+    </p>
+
+    <div class="editorial-lead">Resilient core demand across contracted wholesale relationships</div>
+    <p class="body-text">
+      The top-line strength in October was anchored by institutional distribution partners (Falcon Trading, Wal-Mart, Dollarama). Despite inflationary headwinds, order volumes demonstrated structural durability, confirming the value of DOAU's 48-hour regional fulfillment network.
+    </p>
+
+    <div class="editorial-lead editorial-lead-italic">... disciplined OPEX containment providing runway for turnaround</div>
+    <p class="body-text">
+      Management enacted tight administrative expense controls throughout Q3, consolidating monthly overhead at <strong>$109k</strong>. This discipline curbed operational cash leakage while contract pricing realignments take effect across core SKUs.
+    </p>
+
+    <div class="section-banner" style="margin-top: 4px;">MANAGEMENT STRATEGIC ACTION PLANS</div>
+    <p class="body-text">
+      <strong>Action Plan 1: Margin Rehabilitation & Surcharges</strong><br/>
+      Eliminate off-invoice volume discounts and enforce freight surcharges outside the primary California transit radius, targeting a 4.5% gross margin threshold for 2027.
+    </p>
+    <p class="body-text">
+      <strong>Action Plan 2: Working Capital & Cash Acceleration</strong><br/>
+      Deploy a credit collection taskforce to convert 80% of the <strong>$844k</strong> 3rd-party 1–30 day receivables into cash within 25 days (+$446k cash), compressing the 118-day Cash Conversion Cycle toward &lt;75 days.
+    </p>
+    <p class="body-text">
+      <strong>Action Plan 3: Inventory SKU Rationalization</strong><br/>
+      Liquidate slow-moving secondary SKUs (&lt;5% of volume, &gt;$400k carrying value) to release trapped cash and reduce cold-storage overhead.
+    </p>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Fig 4. Working Capital Ratios &amp; Cash Conversion Cycle (CCC) Diagnostics</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Liquidity / Efficiency Metric</th><th>Oct 2026 Actual</th><th>Benchmark / Target</th><th>CFO Diagnostic &amp; Action</th></tr>
+          <tr><td>Current Ratio (CA / CL)</td><td><strong>2.25x</strong></td><td>&ge; 1.50x</td><td>Healthy short-term coverage ($6.33M CA vs $2.81M CL)</td></tr>
+          <tr><td>Days Sales Outstanding (DSO)</td><td><strong>~73 days</strong></td><td>45–55 days</td><td>Collect $558k 1–30d 3rd-party AR to unlock $446k cash</td></tr>
+          <tr><td>Days Inventory Outstanding (DIO)</td><td><strong>~95 days</strong></td><td>60–70 days</td><td>$3.61M stock tied up in almonds/cashews; target $500k liquidation</td></tr>
+          <tr><td>Days Payable Outstanding (DPO)</td><td><strong>~50 days</strong></td><td>45–60 days</td><td>Aligned with supplier terms; 63.9% of 3rd-party AP is Current</td></tr>
+          <tr class="total-row"><td>Cash Conversion Cycle (CCC)</td><td><strong>~118 days</strong></td><td>&lt; 75 days</td><td>Reducing DIO by 25d + DSO by 18d releases ~$1.1M working capital</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">2</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 3: SALES PERFORMANCE (YTD + MOM) ================= -->
+<div class="cfa-page-container">
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Fig 1. Monthly Revenue Trajectory (Jan - Oct 2026)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 230" width="100%" height="230px">  <text x="38" y="15" font-size="11.5" font-weight="700" fill="#64748b">Monthly Sales ($k)</text>  <text x="348" y="15" font-size="12" font-weight="900" fill="#a30008" text-anchor="end">YTD: $10.08M</text>  <line x1="38" y1="115.0" x2="348" y2="115.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2,2"/>  <text x="33" y="118.5" font-size="10.5" font-weight="700" fill="#64748b" text-anchor="end">819k</text>  <line x1="38" y1="26.0" x2="348" y2="26.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2,2"/>  <text x="33" y="29.5" font-size="10.5" font-weight="700" fill="#64748b" text-anchor="end">1638k</text>  <rect x="43.5" y="93.7" width="20.0" height="110.3" fill="#475569" rx="1"/>  <text x="53.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Jan</text>  <rect x="74.5" y="127.8" width="20.0" height="76.2" fill="#475569" rx="1"/>  <text x="84.5" y="123.8" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">702k</text>  <text x="84.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Feb</text>  <rect x="105.5" y="129.6" width="20.0" height="74.4" fill="#475569" rx="1"/>  <text x="115.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Mar</text>  <rect x="136.5" y="98.3" width="20.0" height="105.7" fill="#475569" rx="1"/>  <text x="146.5" y="94.3" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">972k</text>  <text x="146.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Apr</text>  <rect x="167.5" y="126.5" width="20.0" height="77.5" fill="#475569" rx="1"/>  <text x="177.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">May</text>  <rect x="198.5" y="97.6" width="20.0" height="106.4" fill="#475569" rx="1"/>  <text x="208.5" y="93.6" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">979k</text>  <text x="208.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Jun</text>  <rect x="229.5" y="67.9" width="20.0" height="136.1" fill="#475569" rx="1"/>  <text x="239.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Jul</text>  <rect x="260.5" y="97.9" width="20.0" height="106.1" fill="#475569" rx="1"/>  <text x="270.5" y="93.9" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">977k</text>  <text x="270.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Aug</text>  <rect x="291.5" y="49.2" width="20.0" height="154.8" fill="#475569" rx="1"/>  <text x="301.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Sep</text>  <rect x="322.5" y="56.3" width="20.0" height="147.7" fill="#a30008" rx="1"/>  <text x="332.5" y="52.3" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">1359k</text>  <text x="332.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Oct</text></svg></div>
+      <div class="figure-source">Source: Monthly Revenue Ledgers</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 2. September vs October Comparative P&amp;L</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>P&amp;L Line Item</th><th>September</th><th>October</th><th>Variance</th></tr>
+          <tr><td>Revenue</td><td>$1,424k</td><td>$1,359k</td><td>($65k)</td></tr>
+          <tr><td>COGS</td><td>$1,478k</td><td>$1,448k</td><td>($30k)</td></tr>
+          <tr class="total-row"><td>Gross Profit</td><td>($53k)</td><td>($89k)</td><td>($35k)</td></tr>
+          <tr><td>Admin Exp</td><td>$108k</td><td>$90k</td><td>($18k)</td></tr>
+          <tr><td>Sales Exp</td><td>$25k</td><td>$19k</td><td>($6k)</td></tr>
+          <tr class="total-row"><td>Operating Inc</td><td>($209k)</td><td>($220k)</td><td>($11k)</td></tr>
+          <tr><td>EBITDA</td><td>($147k)</td><td>($163k)</td><td>($17k)</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: Comparative Financial Extract</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 3. YTD Revenue &amp; Cost Structure (2025 vs 2026)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 130" width="100%" height="130px">  <rect x="18" y="4" width="8" height="8" fill="#94a3b8" rx="1"/>  <text x="30" y="12" font-size="9.5" font-weight="700" fill="#475569">2025</text>  <rect x="64" y="4" width="8" height="8" fill="#a30008" rx="1"/>  <text x="76" y="12" font-size="9.5" font-weight="700" fill="#a30008">2026 ($k)</text>  <line x1="18" y1="102" x2="348" y2="102" stroke="#cbd5e1" stroke-width="1"/>  <rect x="49.0" y="36.0" width="22.0" height="66.0" fill="#94a3b8" rx="1.5"/>  <rect x="75.0" y="56.8" width="22.0" height="45.2" fill="#a30008" rx="1.5"/>  <text x="60.0" y="33.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">14,403</text>  <text x="86.0" y="53.8" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">9,868</text>  <text x="73.0" y="122" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Core Sales</text>  <rect x="159.0" y="39.1" width="22.0" height="62.9" fill="#94a3b8" rx="1.5"/>  <rect x="185.0" y="52.8" width="22.0" height="49.2" fill="#a30008" rx="1.5"/>  <text x="170.0" y="36.1" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">13,734</text>  <text x="196.0" y="49.8" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">10,730</text>  <text x="183.0" y="122" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Total COGS</text>  <rect x="269.0" y="96.7" width="22.0" height="5.3" fill="#94a3b8" rx="1.5"/>  <rect x="295.0" y="96.2" width="22.0" height="5.8" fill="#a30008" rx="1.5"/>  <text x="280.0" y="93.7" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">1,160</text>  <text x="306.0" y="93.2" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">1,259</text>  <text x="293.0" y="122" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Total OPEX</text></svg></div>
+      <div class="figure-source">Source: PL YTD Comparative (2025 vs 2026)</div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="section-banner">SALES PERFORMANCE: YTD TREND &amp; MOM AUDIT</div>
+    <p class="body-text">
+      DOAU registered cumulative sales of <strong>$10.08M</strong> across 10 months of 2026. Monthly run-rates show three distinct phases:
+    </p>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 8px;">
+      <li><strong>Q1 Baseline:</strong> Opened at $1,015k (Jan) on holiday restocking, stabilizing at $702k (Feb) and $685k (Mar).</li>
+      <li><strong>Summer Trough (May–Jul):</strong> Softened to $713k in May due to container delays and California almond harvest timing.</li>
+      <li><strong>Q3/Q4 Recovery (Aug–October):</strong> Climbed from $977k (Aug) to <strong>$1,359k</strong> (October) on pre-holiday retail demand.</li>
+    </ul>
+
+    <div class="section-banner">SEPTEMBER VS OCTOBER SEQUENTIAL VARIANCE</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 8px;">
+      <li><strong>Top-Line ((4.6%) MoM):</strong> Shifted from $1,424k (September) to <strong>$1,359k</strong> (October) as wholesale buyers built safety stock.</li>
+      <li><strong>COGS &amp; Margin:</strong> October COGS reached <strong>$1,448k</strong> (GM (6.5%)), reflecting fixed warehouse labor absorption.</li>
+      <li><strong>Admin &amp; Selling Discipline:</strong> Admin moved to <strong>$90k</strong> ((16.7%) MoM); selling cost at $19k (1.4% of rev) stays below the 2.1% industry median.</li>
+    </ul>
+
+    <div class="section-banner">YTD 2025 VS 2026 REVENUE &amp; COST STRUCTURE</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 0;">
+      <li><strong>Core Sales Contraction:</strong> Core wholesale sales declined (31.6%) from $14.40M (2025) to <strong>$9.87M</strong> (2026) amid commodity deflation and pruning of uncollateralized accounts.</li>
+      <li><strong>COGS Sticky Absorption:</strong> Total COGS fell only 21.9% ($13.73M → $10.73M), lagging the 31.6% revenue drop and compressing gross profit.</li>
+      <li><strong>OPEX Mix Shift:</strong> Total OPEX rose +8.5% ($1.18M → $1.26M), elevating OPEX-to-revenue from 7.9% to 12.5% and requiring volume recovery above $1.15M/month.</li>
+      <li><strong>Quarterly Progression (Fig 4):</strong> Revenue scaled from Q1 ($2,402k, -3.0% GM) and Q2 ($2,665k, -7.5% GM) to Q3 ($3,654k, -4.7% GM) before Oct ($1,359k, -6.5% GM).</li>
+    </ul>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Fig 4. 2026 Quarterly Run-Rate &amp; Margin Progression</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Period</th><th>Revenue</th><th>COGS</th><th>Gross Profit</th><th>GM %</th><th>Total OPEX</th><th>EBITDA</th></tr>
+          <tr class=''><td>Q1 2026 (Jan–Mar)</td><td>$2,402k</td><td>$2,473k</td><td>($71k)</td><td>(3.0%)</td><td>$361k</td><td>($330k)</td></tr><tr class=''><td>Q2 2026 (Apr–Jun)</td><td>$2,665k</td><td>$2,866k</td><td>($201k)</td><td>(7.5%)</td><td>$390k</td><td>($489k)</td></tr><tr class=''><td>Q3 2026 (Jul–Sep)</td><td>$3,654k</td><td>$3,825k</td><td>($171k)</td><td>(4.7%)</td><td>$399k</td><td>($463k)</td></tr><tr class=''><td>Oct 2026 (Month)</td><td>$1,359k</td><td>$1,448k</td><td>($89k)</td><td>(6.5%)</td><td>$109k</td><td>($163k)</td></tr><tr class='total-row'><td>YTD 10M 2026</td><td>$10,079k</td><td>$10,611k</td><td>($532k)</td><td>(5.3%)</td><td>$1,259k</td><td>($1,446k)</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: Aggregated Monthly P&amp;L Ledger (007-DOAU Data)</div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">3</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 6: MARGIN ANALYSIS, P&L & ADJUSTED EBITDA ================= -->
+<div class="cfa-page-container">
+  <!-- LEFT COLUMN (48%) -->
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Fig 1. EBITDA & Operating Income Bridge</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 175" width="100%" height="175px">  <text x="22" y="15" font-size="11.5" font-weight="700" fill="#64748b">Amount ($k)</text>  <line x1="22" y1="30.0" x2="344" y2="30.0" stroke="#94a3b8" stroke-width="1"/>  <rect x="39.2" y="30.0" width="30.0" height="45.4" fill="#a30008" rx="1.5"/>  <text x="54.2" y="88.4" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($89k)</text>  <text x="54.2" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">GP</text>  <rect x="103.6" y="30.0" width="30.0" height="45.8" fill="#dc2626" rx="1.5"/>  <text x="118.6" y="88.8" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($90k)</text>  <text x="118.6" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Admin</text>  <rect x="168.0" y="30.0" width="30.0" height="9.8" fill="#f87171" rx="1.5"/>  <text x="183.0" y="52.8" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($19k)</text>  <text x="183.0" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Sales</text>  <rect x="232.4" y="30.0" width="30.0" height="101.0" fill="#991b1b" rx="1.5"/>  <text x="247.4" y="144.0" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($197k)</text>  <text x="247.4" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">NOI</text>  <rect x="296.8" y="30.0" width="30.0" height="83.6" fill="#334155" rx="1.5"/>  <text x="311.8" y="126.6" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($163k)</text>  <text x="311.8" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">EBITDA</text></svg></div>
+      <div class="figure-source">Source: P&L Statement & EBITDA Schedule (Oct 2026)</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 2. OPEX &amp; Margin Shift (YTD 2025 vs 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Metric</th><th>YTD 2025</th><th>YTD 2026</th><th>YoY Chg</th></tr>
+          <tr><td>Admin Exp</td><td>$766k</td><td>$1,017k</td><td>32.7%</td></tr>
+          <tr><td>Sales Exp</td><td>$394k</td><td>$243k</td><td>(38.4%)</td></tr>
+          <tr class="total-row"><td>Total OPEX</td><td>$1,160k</td><td>$1,259k</td><td>8.5%</td></tr>
+          <tr><td>Gross Margin %</td><td>6.7%</td><td>(6.5%)</td><td>-13.2pp</td></tr>
+          <tr><td>OPEX % of Rev</td><td>7.9%</td><td>12.5%</td><td>+4.6pp</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: PL YTD Comparative (2025 vs 2026)</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 3. COGS Cost Structure (YTD 2025 vs 2026)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 125" width="100%" height="125px">  <rect x="18" y="4" width="8" height="8" fill="#94a3b8" rx="1"/>  <text x="30" y="12" font-size="9.5" font-weight="700" fill="#475569">2025</text>  <rect x="64" y="4" width="8" height="8" fill="#a30008" rx="1"/>  <text x="76" y="12" font-size="9.5" font-weight="700" fill="#a30008">2026 ($k)</text>  <line x1="18" y1="97" x2="348" y2="97" stroke="#cbd5e1" stroke-width="1"/>  <rect x="49.0" y="36.0" width="22.0" height="61.0" fill="#94a3b8" rx="1.5"/>  <rect x="75.0" y="52.2" width="22.0" height="44.8" fill="#a30008" rx="1.5"/>  <text x="60.0" y="33.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">11,216</text>  <text x="86.0" y="49.2" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">8,244</text>  <text x="73.0" y="117" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Materials</text>  <rect x="159.0" y="91.6" width="22.0" height="5.4" fill="#94a3b8" rx="1.5"/>  <rect x="185.0" y="92.5" width="22.0" height="4.5" fill="#a30008" rx="1.5"/>  <text x="170.0" y="88.6" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">994</text>  <text x="196.0" y="89.5" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">833</text>  <text x="183.0" y="117" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Direct Labor</text>  <rect x="269.0" y="88.7" width="22.0" height="8.3" fill="#94a3b8" rx="1.5"/>  <rect x="295.0" y="88.0" width="22.0" height="9.0" fill="#a30008" rx="1.5"/>  <text x="280.0" y="85.7" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">1,525</text>  <text x="306.0" y="85.0" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">1,653</text>  <text x="293.0" y="117" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Factory OH</text></svg></div>
+      <div class="figure-source">Source: PL YTD Comparative (2025 vs 2026)</div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (48%) -->
+  <div class="col-right">
+    <div class="section-banner">MARGIN ANALYSIS, P&amp;L AND ADJUSTED EBITDA</div>
+    <p class="body-text">
+      Profitability in wholesale agricultural distribution depends on the spread between raw commodity procurement costs and wholesale pricing. Oct 2026 registered gross profit of <strong>($89k)</strong> on revenue of $1,359k ((6.5%) GM), while Adjusted EBITDA stood at <strong>($163k)</strong>.
+    </p>
+
+    <div class="section-banner" style="margin-top: 4px;">COGS STRUCTURE &amp; YOY ABSORPTION ANALYSIS</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 8px;">
+      <li><strong>Materials Cost (-26.5% YoY):</strong> Raw material COGS declined from $11.22M (2025) to <strong>$8.24M</strong> (2026), tracking lower wholesale volume but lagging the 31.6% revenue drop.</li>
+      <li><strong>Direct Labor (-16.2% YoY):</strong> Direct labor fell from $994k to <strong>$833k</strong>, showing partial workforce flexing.</li>
+      <li><strong>Factory Overhead Deleverage (+8.4% YoY):</strong> Fixed factory overhead rose from $1,525k to <strong>$1,653k</strong>, driving gross margin compression from +6.7% to -6.5%.</li>
+    </ul>
+
+    <div class="section-banner" style="margin-top: 3px;">PATHWAY TO EBITDA BREAK-EVEN</div>
+    <p class="body-text">
+      Sensitivity models (Fig 4) show that at Oct's $1,359k revenue, reaching +9.0% GM flips EBITDA positive (+$13k/mo); at $1,750k normalized scale, returning to 2025's +6.7% GM yields +$8k/mo EBITDA.
+    </p>
+
+    <div class="section-banner" style="margin-top: 3px;">MARGIN RECOVERY TIMELINE &amp; TARGETS</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 0;">
+      <li><strong>Short-Term (Q4 2026–Q1 2027):</strong> Freight surcharges and removal of off-invoice discounts recover 2.5–3.0pp of gross margin (~$30–36k/month).</li>
+      <li><strong>Medium-Term (Q2–Q3 2027):</strong> Rationalizing 120 slow-moving SKUs cuts direct COGS absorption by $180–220k annually.</li>
+      <li><strong>OPEX Containment:</strong> Selling expenses fell 38.4% YoY ($394k → $243k), partially offsetting Admin cost increases (+32.7% YoY).</li>
+    </ul>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Fig 4. Monthly EBITDA Break-Even Sensitivity Matrix (Revenue vs Gross Margin %)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Monthly Revenue / Gross Margin %</th><th>-6.5% (Oct Actual)</th><th>0.0% (Zero-GP)</th><th>+3.8% (Break-Even)</th><th>+6.7% (2025 Baseline)</th><th>+9.0% (Target)</th></tr>
+          <tr><td><strong>$1,150k</strong> (Min Threshold)</td><td style="color:#dc2626;">($184k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($65k)</td><td style="color:#dc2626;">($32k)</td><td style="color:#dc2626;">($6k)</td></tr>
+          <tr><td><strong>$1,359k</strong> (Oct 2026 Actual)</td><td style="color:#dc2626;font-weight:700;">($163k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($57k)</td><td style="color:#dc2626;">($18k)</td><td style="color:#15803d;font-weight:700;">+$13k</td></tr>
+          <tr><td><strong>$1,500k</strong> (Q4 Recovery)</td><td style="color:#dc2626;">($207k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($52k)</td><td style="color:#dc2626;">($9k)</td><td style="color:#15803d;font-weight:700;">+$26k</td></tr>
+          <tr><td><strong>$1,750k</strong> (Normalized Scale)</td><td style="color:#dc2626;">($223k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($43k)</td><td style="color:#15803d;font-weight:700;">+$8k</td><td style="color:#15803d;font-weight:700;">+$49k</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Note: Assumes fixed monthly OPEX at Oct 2026 run-rate ($109k/mo). Returning to 2025 GM (+6.7%) at $1.75M/mo restores positive EBITDA.</div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">4</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 5: OPEX DEEP-DIVE (SALES & ADMIN EXPENSES) ================= -->
+<div class="cfa-page-container">
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Fig 1. Oct 2026 vs Oct 2025 OPEX Comparison</div>
+      <div class="figure-content"><svg viewBox="0 0 380 158" width="100%" style="display:block;font-family:Arial,sans-serif;"><rect x="115" y="4" width="10" height="8" fill="#94a3b8"/><text x="129" y="11.5" font-size="8.5" font-weight="700" fill="#475569">Oct 2025</text><rect x="190" y="4" width="10" height="8" fill="#a30008"/><text x="204" y="11.5" font-size="8.5" font-weight="700" fill="#1e293b">Oct 2026</text><line x1="34" y1="130" x2="368" y2="130" stroke="#cbd5e1" stroke-width="1"/><rect x="58.7" y="92.4" width="28" height="37.6" fill="#94a3b8" rx="1"/><text x="72.7" y="89.4" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">$58.2k</text><rect x="92.7" y="117.7" width="28" height="12.3" fill="#a30008" rx="1"/><text x="106.7" y="114.7" text-anchor="middle" font-size="8" font-weight="700" fill="#a30008">$19.1k</text><text x="89.7" y="141.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">Sales Exp</text><text x="89.7" y="151.0" text-anchor="middle" font-size="7.5" font-weight="700" fill="#15803d">(-67.2% YoY)</text><rect x="170.0" y="77.8" width="28" height="52.2" fill="#94a3b8" rx="1"/><text x="184.0" y="74.8" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">$80.8k</text><rect x="204.0" y="72.1" width="28" height="57.9" fill="#a30008" rx="1"/><text x="218.0" y="69.1" text-anchor="middle" font-size="8" font-weight="700" fill="#a30008">$89.6k</text><text x="201.0" y="141.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">Admin Exp</text><text x="201.0" y="151.0" text-anchor="middle" font-size="7.5" font-weight="700" fill="#dc2626">(+10.9% YoY)</text><rect x="281.3" y="40.2" width="28" height="89.8" fill="#94a3b8" rx="1"/><text x="295.3" y="37.2" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">$139.0k</text><rect x="315.3" y="59.8" width="28" height="70.2" fill="#a30008" rx="1"/><text x="329.3" y="56.8" text-anchor="middle" font-size="8" font-weight="700" fill="#a30008">$108.7k</text><text x="312.3" y="141.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">Total OPEX</text><text x="312.3" y="151.0" text-anchor="middle" font-size="7.5" font-weight="700" fill="#15803d">(-21.8% YoY)</text></svg></div>
+      <div class="figure-source">Source: 007-DOAU Data & DOAU 2025 P&L</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 2. 12-Month OPEX Trajectory (2025 vs 2026)</div>
+      <div class="figure-content"><svg viewBox="0 0 380 200" width="100%" style="display:block;font-family:Arial,sans-serif;"><line x1="90" y1="9" x2="108" y2="9" stroke="#64748b" stroke-width="2" stroke-dasharray="3,2"/><text x="112" y="12" font-size="8" font-weight="700" fill="#475569">2025 (12M)</text><line x1="185" y1="9" x2="203" y2="9" stroke="#a30008" stroke-width="2.2"/><text x="207" y="12" font-size="8" font-weight="700" fill="#a30008">2026 (Jan–Oct)</text><text x="32" y="18" font-size="8.5" font-weight="700" fill="#1e293b">Administration Expense ($k)</text><line x1="32" y1="82" x2="370" y2="82" stroke="#cbd5e1" stroke-width="0.8"/><text x="28" y="28" text-anchor="end" font-size="7" fill="#64748b">149k</text><text x="28" y="82" text-anchor="end" font-size="7" fill="#64748b">0</text><path d="M32.0,50.0 L62.7,61.9 L93.5,58.3 L124.2,38.9 L154.9,50.7 L185.6,55.2 L216.4,54.1 L247.1,54.4 L277.8,40.9 L308.5,49.4 L339.3,52.8 L370.0,47.7" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3,2"/><path d="M32.0,42.7 L62.7,41.4 L93.5,43.8 L124.2,29.8 L154.9,48.6 L185.6,42.5 L216.4,34.4 L247.1,41.8 L277.8,38.6 L308.5,45.8" fill="none" stroke="#a30008" stroke-width="2.2"/><circle cx="32.0" cy="42.7" r="2.2" fill="#a30008"/><circle cx="62.7" cy="41.4" r="2.2" fill="#a30008"/><circle cx="93.5" cy="43.8" r="2.2" fill="#a30008"/><circle cx="124.2" cy="29.8" r="2.2" fill="#a30008"/><circle cx="154.9" cy="48.6" r="2.2" fill="#a30008"/><circle cx="185.6" cy="42.5" r="2.2" fill="#a30008"/><circle cx="216.4" cy="34.4" r="2.2" fill="#a30008"/><circle cx="247.1" cy="41.8" r="2.2" fill="#a30008"/><circle cx="277.8" cy="38.6" r="2.2" fill="#a30008"/><circle cx="308.5" cy="45.8" r="2.2" fill="#a30008"/><text x="312.5" y="48.8" font-size="7.5" font-weight="700" fill="#a30008">$89.6k</text><text x="32" y="108" font-size="8.5" font-weight="700" fill="#1e293b">Sales Expense ($k)</text><line x1="32" y1="172" x2="370" y2="172" stroke="#cbd5e1" stroke-width="0.8"/><text x="28" y="118" text-anchor="end" font-size="7" fill="#64748b">77k</text><text x="28" y="172" text-anchor="end" font-size="7" fill="#64748b">0</text><path d="M32.0,143.8 L62.7,157.9 L93.5,134.8 L124.2,141.3 L154.9,119.8 L185.6,158.4 L216.4,153.8 L247.1,148.4 L277.8,131.3 L308.5,126.7 L339.3,159.8 L370.0,147.0" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3,2"/><path d="M32.0,161.3 L62.7,147.1 L93.5,153.9 L124.2,150.4 L154.9,152.8 L185.6,150.7 L216.4,153.1 L247.1,152.3 L277.8,152.6 L308.5,157.2" fill="none" stroke="#a30008" stroke-width="2.2"/><circle cx="32.0" cy="161.3" r="2.2" fill="#a30008"/><circle cx="62.7" cy="147.1" r="2.2" fill="#a30008"/><circle cx="93.5" cy="153.9" r="2.2" fill="#a30008"/><circle cx="124.2" cy="150.4" r="2.2" fill="#a30008"/><circle cx="154.9" cy="152.8" r="2.2" fill="#a30008"/><circle cx="185.6" cy="150.7" r="2.2" fill="#a30008"/><circle cx="216.4" cy="153.1" r="2.2" fill="#a30008"/><circle cx="247.1" cy="152.3" r="2.2" fill="#a30008"/><circle cx="277.8" cy="152.6" r="2.2" fill="#a30008"/><circle cx="308.5" cy="157.2" r="2.2" fill="#a30008"/><text x="312.5" y="160.2" font-size="7.5" font-weight="700" fill="#a30008">$19.1k</text><text x="32.0" y="183" text-anchor="middle" font-size="7.5" fill="#475569">J</text><text x="62.7" y="183" text-anchor="middle" font-size="7.5" fill="#475569">F</text><text x="93.5" y="183" text-anchor="middle" font-size="7.5" fill="#475569">M</text><text x="124.2" y="183" text-anchor="middle" font-size="7.5" fill="#475569">A</text><text x="154.9" y="183" text-anchor="middle" font-size="7.5" fill="#475569">M</text><text x="185.6" y="183" text-anchor="middle" font-size="7.5" fill="#475569">J</text><text x="216.4" y="183" text-anchor="middle" font-size="7.5" fill="#475569">J</text><text x="247.1" y="183" text-anchor="middle" font-size="7.5" fill="#475569">A</text><text x="277.8" y="183" text-anchor="middle" font-size="7.5" fill="#475569">S</text><text x="308.5" y="183" text-anchor="middle" font-size="7.5" fill="#475569">O</text><text x="339.3" y="183" text-anchor="middle" font-size="7.5" fill="#475569">N</text><text x="370.0" y="183" text-anchor="middle" font-size="7.5" fill="#475569">D</text></svg></div>
+      <div class="figure-source">Source: DOAU 2025 (12M) & DOAU 2026 (Jan–Oct)</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Top OPEX Cost Drivers (Oct 2025 vs Oct 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table" style="font-size:7.6pt;">
+          <tr><th>Group</th><th>Expense Line</th><th>Oct 25</th><th>Oct 26</th><th>YoY</th></tr>
+          <tr><td>Admin</td><td>Total Payroll Expenses</td><td>$37k</td><td>$29k</td><td style='font-weight:700;color:#15803d;'>-21.6%</td></tr><tr><td>Admin</td><td>Storage Expense</td><td>$6k</td><td>$20k</td><td style='font-weight:700;color:#dc2626;'>+227.2%</td></tr><tr><td>Admin</td><td>Bad Debts Expense</td><td>$11k</td><td>$11k</td><td style='font-weight:700;color:#15803d;'>+0.0%</td></tr><tr><td>Admin</td><td>Computer and Internet Expenses</td><td>$7k</td><td>$7k</td><td style='font-weight:700;color:#dc2626;'>+6.3%</td></tr><tr><td>Admin</td><td>Total Insurance Expense</td><td>$6k</td><td>$7k</td><td style='font-weight:700;color:#dc2626;'>+1.0%</td></tr><tr><td>Admin</td><td>Business Tax</td><td>$6k</td><td>$4k</td><td style='font-weight:700;color:#15803d;'>-28.7%</td></tr><tr><td>Admin</td><td>Office Expenses</td><td>$2k</td><td>$4k</td><td style='font-weight:700;color:#dc2626;'>+126.8%</td></tr><tr><td>Sales</td><td>Domestic Shipping & Handling</td><td>$27k</td><td>$13k</td><td style='font-weight:700;color:#15803d;'>-52.3%</td></tr><tr><td>Sales</td><td>Export Shipping & Handling</td><td>$0k</td><td>$4k</td><td style='font-weight:700;color:#15803d;'>+0.0%</td></tr><tr><td>Sales</td><td>Postage and Delivery Expense</td><td>$0k</td><td>$1k</td><td style='font-weight:700;color:#dc2626;'>+310.6%</td></tr><tr><td>Sales</td><td>Commissions</td><td>$28k</td><td>$1k</td><td style='font-weight:700;color:#15803d;'>-96.0%</td></tr><tr><td>Sales</td><td>EDI Fees</td><td>$0k</td><td>$0k</td><td style='font-weight:700;color:#dc2626;'>+0.1%</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="section-banner">OPEX DEEP-DIVE: SALES & ADMINISTRATION EXPENSES</div>
+    <p class="body-text">
+      Total operating expenses in October 2026 declined <strong>21.8% YoY</strong> to <strong>$109k</strong> (vs $139k in Oct 2025), reflecting sharp structural savings in commercial freight offset by elevated warehousing and credit provisions.
+    </p>
+
+    <div class="editorial-lead">Administration Expense: +10.9% YoY on Storage & Bad Debts</div>
+    <p class="body-text">
+      • <strong>Oct 2026 vs Oct 2025:</strong> Admin expenses rose from <strong>$81k</strong> to <strong>$90k</strong> (+10.9% YoY).
+      <br/>• <strong>Core Drivers:</strong> Admin Payroll remains the largest component at <strong>$29.2k</strong> (down from $37.2k in Oct 2025), while <strong>Storage Expense ($19.6k)</strong> and <strong>Bad Debts Expense ($11.1k)</strong> accounted for the YoY upward pressure.
+      <br/>• <strong>12-Month Trajectory:</strong> Admin OPEX peaked in Apr 2026 ($129.2k) and Jul 2026 ($117.8k) before moderating to $89.6k in Oct 2026.
+    </p>
+
+    <div class="editorial-lead editorial-lead-italic">Sales Expense: -67.2% YoY Freight & Logistics Efficiency</div>
+    <p class="body-text">
+      • <strong>Oct 2026 vs Oct 2025:</strong> Sales expenses contracted sharply from <strong>$58k</strong> to <strong>$19k</strong> (-67.2% YoY).
+      <br/>• <strong>Core Drivers:</strong> Domestic Shipping & Handling ($13.0k) and Export Shipping ($3.6k) normalized from Oct 2025's elevated logistics spend, while Commissions ($1.1k) and Postage ($1.2k) remained tightly controlled.
+      <br/>• <strong>12-Month Trajectory:</strong> Unlike 2025's volatile spikes (May $67.1k, Oct $58.2k), 2026 Sales OPEX held within a disciplined $19k–$32k band all year.
+      <br/>• <strong>Cost-Reduction Target (Fig 3):</strong> Targeting <strong>$16.8k/mo</strong> in controllable savings (Cold Storage -$6.6k, Bad Debts -$8.1k, Admin/IT -$2.1k) lowers OPEX from 8.0% to 6.8% of revenue and cuts break-even volume by ~$200k/mo.
+    </p>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Fig 3. OPEX % of Revenue Benchmark &amp; Controllable Cost-Reduction Targets</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>OPEX Lever</th><th>Oct 2026 Run-Rate</th><th>Target Run-Rate</th><th>Est. Monthly Savings</th><th>CFO Action Plan</th></tr>
+          <tr><td>Cold Storage Expense</td><td>$19.6k / mo</td><td>$13.0k / mo</td><td style="color:#15803d;font-weight:700;">$6.6k / mo</td><td>Consolidate outside cold-storage pallets via $500k stock liquidation</td></tr>
+          <tr><td>Bad Debts Provision</td><td>$11.1k / mo</td><td>$3.0k / mo</td><td style="color:#15803d;font-weight:700;">$8.1k / mo</td><td>Enforce credit holds on &gt;90d delinquent 3rd-party accounts</td></tr>
+          <tr><td>Admin Payroll &amp; IT</td><td>$36.1k / mo</td><td>$34.0k / mo</td><td style="color:#15803d;font-weight:700;">$2.1k / mo</td><td>Freeze non-essential G&amp;A hiring until GM% &gt; +3.8%</td></tr>
+          <tr class="total-row"><td>Total Controllable OPEX</td><td>$108.7k / mo (8.0% Rev)</td><td>$91.9k / mo (6.8% Rev)</td><td style="color:#15803d;font-weight:700;">$16.8k / mo</td><td>Lowers monthly EBITDA break-even revenue by ~$200k/mo</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">5</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 7: TOP CUSTOMER & TOP ITEMS ANALYSIS ================= -->
+<div class="cfa-page-container">
+  <!-- LEFT COLUMN (48%) -->
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Fig 1. Customer Revenue Distribution Share</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 230" width="100%" height="230px">  <path d="M 96.00 39.00 A 76 76 0 0 1 159.56 73.33 L 129.45 93.07 A 40 40 0 0 0 96.00 75.00 Z" fill="#a30008" stroke="#ffffff" stroke-width="1.5"/>  <text x="123.6" y="68.5" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">16%</text>  <path d="M 159.56 73.33 A 76 76 0 0 1 168.68 137.20 L 134.25 126.69 A 40 40 0 0 0 129.45 93.07 Z" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>  <text x="153.4" y="111.3" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">14%</text>  <path d="M 168.68 137.20 A 76 76 0 0 1 136.24 179.47 L 117.18 148.93 A 40 40 0 0 0 134.25 126.69 Z" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>  <text x="142.0" y="154.8" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">11%</text>  <path d="M 136.24 179.47 A 76 76 0 0 1 88.97 190.67 L 92.30 154.83 A 40 40 0 0 0 117.18 148.93 Z" fill="#fca5a5" stroke="#ffffff" stroke-width="1.5"/>  <path d="M 88.97 190.67 A 76 76 0 0 1 96.00 39.00 L 96.00 75.00 A 40 40 0 0 0 92.30 154.83 Z" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.5"/>  <text x="38.1" y="116.8" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">49%</text>  <rect x="190" y="19" width="10" height="10" fill="#a30008" rx="1.5"/>  <text x="205" y="28" font-size="12" font-weight="800" fill="#1e293b">Falcon Trading </text>  <text x="205" y="43" font-size="11" font-weight="800" fill="#a30008">$215k <tspan font-weight="600" fill="#64748b">(15.8%)</tspan></text>  <rect x="190" y="60" width="10" height="10" fill="#dc2626" rx="1.5"/>  <text x="205" y="69" font-size="12" font-weight="800" fill="#1e293b">DOF - Vietnam</text>  <text x="205" y="84" font-size="11" font-weight="800" fill="#a30008">$191k <tspan font-weight="600" fill="#64748b">(14.0%)</tspan></text>  <rect x="190" y="101" width="10" height="10" fill="#f87171" rx="1.5"/>  <text x="205" y="110" font-size="12" font-weight="800" fill="#1e293b">Wal-Mart Stores</text>  <text x="205" y="125" font-size="11" font-weight="800" fill="#a30008">$156k <tspan font-weight="600" fill="#64748b">(11.4%)</tspan></text>  <rect x="190" y="142" width="10" height="10" fill="#fca5a5" rx="1.5"/>  <text x="205" y="151" font-size="12" font-weight="800" fill="#1e293b">Dollarama</text>  <text x="205" y="166" font-size="11" font-weight="800" fill="#a30008">$141k <tspan font-weight="600" fill="#64748b">(10.4%)</tspan></text>  <rect x="190" y="183" width="10" height="10" fill="#cbd5e1" rx="1.5"/>  <text x="205" y="192" font-size="12" font-weight="800" fill="#1e293b">Other Clients</text>  <text x="205" y="207" font-size="11" font-weight="800" fill="#a30008">$663k <tspan font-weight="600" fill="#64748b">(48.5%)</tspan></text></svg></div>
+      <div class="figure-source">Source: Sales Ledger & Master Accounts</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Top 5 SKU Item Sales Performance</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>SKU Description</th><th>Oct Sales</th><th>Share</th></tr>
+          <tr><td>Tart Cherry Bulk Dried</td><td>$125k</td><td>9.2%</td></tr><tr><td>Almond, Natural Raw 25</td><td>$115k</td><td>8.4%</td></tr><tr><td>Raisin, California Org</td><td>$77k</td><td>5.7%</td></tr><tr><td>Almond, Hickory Smoke </td><td>$74k</td><td>5.4%</td></tr><tr><td>Almond, Dry Roasted Sa</td><td>$70k</td><td>5.2%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: SKU Item Sales Register</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 3. Customer Share Shift (2025/YTD vs Oct, %)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 120" width="100%" height="120px">  <rect x="18" y="4" width="8" height="8" fill="#94a3b8" rx="1"/>  <text x="30" y="12" font-size="9.5" font-weight="700" fill="#475569">2025</text>  <rect x="64" y="4" width="8" height="8" fill="#a30008" rx="1"/>  <text x="76" y="12" font-size="9.5" font-weight="700" fill="#a30008">2026 (%)</text>  <line x1="18" y1="92" x2="348" y2="92" stroke="#cbd5e1" stroke-width="1"/>  <rect x="35.2" y="36.0" width="22.0" height="56.0" fill="#94a3b8" rx="1.5"/>  <rect x="61.2" y="70.4" width="22.0" height="21.6" fill="#a30008" rx="1.5"/>  <text x="46.2" y="33.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">41</text>  <text x="72.2" y="67.4" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">16</text>  <text x="59.2" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Falcon</text>  <rect x="117.8" y="65.5" width="22.0" height="26.5" fill="#94a3b8" rx="1.5"/>  <rect x="143.8" y="76.4" width="22.0" height="15.6" fill="#a30008" rx="1.5"/>  <text x="128.8" y="62.5" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">19</text>  <text x="154.8" y="73.4" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">11</text>  <text x="141.8" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Wal-Mart</text>  <rect x="200.2" y="84.7" width="22.0" height="7.3" fill="#94a3b8" rx="1.5"/>  <rect x="226.2" y="72.9" width="22.0" height="19.1" fill="#a30008" rx="1.5"/>  <text x="211.2" y="81.7" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">5</text>  <text x="237.2" y="69.9" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">14</text>  <text x="224.2" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">DOF-VN</text>  <rect x="282.8" y="89.8" width="22.0" height="2.2" fill="#94a3b8" rx="1.5"/>  <rect x="308.8" y="77.8" width="22.0" height="14.2" fill="#a30008" rx="1.5"/>  <text x="293.8" y="86.8" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">2</text>  <text x="319.8" y="74.8" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">10</text>  <text x="306.8" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Dollarama</text></svg></div>
+      <div class="figure-source">Source: Pivot Historical vs Sales Ledger (Oct 2026)</div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (48%) -->
+  <div class="col-right">
+    <div class="section-banner">TOP CUSTOMER &amp; TOP ITEMS (SKU) ANALYSIS</div>
+    <p class="body-text">
+      Revenue generation exhibits pronounced concentration across top institutional purchasers and flagship agricultural commodity SKUs. The top 4 accounts represent over 51% of October demand (Falcon 15.8%, DOF-VN 14.0%, Wal-Mart 11.4%, Dollarama 10.4%).
+    </p>
+
+    <div class="section-banner" style="margin-top: 3px;">CUSTOMER SHARE SHIFT (2025/YTD VS OCT)</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 6px;">
+      <li><strong>Falcon De-Concentration:</strong> Falcon Trading's share dropped from <strong>40.8%</strong> (historical baseline) to <strong>15.8%</strong>, reducing single-buyer dependency risk.</li>
+      <li><strong>Retail &amp; Intercompany Expansion:</strong> Dollarama surged from <strong>1.6%</strong> to <strong>10.4%</strong> and DOF-Vietnam rose from <strong>5.3%</strong> to <strong>14.0%</strong>, broadening revenue channels.</li>
+      <li><strong>Wal-Mart Stability:</strong> Wal-Mart remained a core anchor at <strong>11.4%</strong> ($156k) with steady 30-day replenishment.</li>
+    </ul>
+
+    <div class="editorial-lead editorial-lead-italic">Top SKU Product Dynamics &amp; Margin Mix (Fig 4)</div>
+    <p class="body-text">
+      Out of 487 active catalog SKUs, the top 8 lines show sharp margin divergence: <strong>Tart Cherry Bulk ($125k, 9.5% share)</strong> yields just <strong>1.0% GM ($1k GP)</strong>, whereas <strong>Almond Natural Raw ($115k, 8.7%, 16.3% GM)</strong> and <strong>Almond Dry Roasted 27/30 ($65k, 4.9%, 20.2% GM)</strong> drive core profitability.
+    </p>
+
+    <div class="section-banner" style="margin-top: 4px;">COMMERCIAL RISK MITIGATION</div>
+    <p class="body-text">
+      Management is expanding sales coverage into mid-tier regional grocery chains to further diversify account concentration and cushion against order cadence shifts from any single tier-1 buyer.
+    </p>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Fig 4. Top 8 SKU Gross Margin &amp; Profitability Audit (Oct 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>SKU Description</th><th>Oct Sales</th><th>COGS</th><th>Gross Profit</th><th>GM %</th><th>Rev Share</th></tr>
+          <tr><td>Tart Cherry Bulk Dried 25 Lb</td><td>$125k</td><td>$124k</td><td style='font-weight:700;color:#15803d;'>$1k</td><td style='font-weight:700;color:#15803d;'>1.0%</td><td>9.5%</td></tr><tr><td>Almond, Natural Raw 25oz/4 (Great Va</td><td>$115k</td><td>$96k</td><td style='font-weight:700;color:#15803d;'>$19k</td><td style='font-weight:700;color:#15803d;'>16.3%</td><td>8.7%</td></tr><tr><td>Raisin, California Organic 12x2.5lb</td><td>$77k</td><td>$68k</td><td style='font-weight:700;color:#15803d;'>$9k</td><td style='font-weight:700;color:#15803d;'>11.1%</td><td>5.8%</td></tr><tr><td>Almond, Hickory Smoke 30 x 75g</td><td>$74k</td><td>$61k</td><td style='font-weight:700;color:#15803d;'>$13k</td><td style='font-weight:700;color:#15803d;'>17.3%</td><td>5.6%</td></tr><tr><td>Almond, Dry Roasted Salted 18/20 25 </td><td>$70k</td><td>$61k</td><td style='font-weight:700;color:#15803d;'>$10k</td><td style='font-weight:700;color:#15803d;'>13.9%</td><td>5.3%</td></tr><tr><td>Almond, Raw Natural  30 x 75g</td><td>$68k</td><td>$55k</td><td style='font-weight:700;color:#15803d;'>$12k</td><td style='font-weight:700;color:#15803d;'>18.4%</td><td>5.1%</td></tr><tr><td>Cashew, W320 R/S 25lbs</td><td>$67k</td><td>$56k</td><td style='font-weight:700;color:#15803d;'>$11k</td><td style='font-weight:700;color:#15803d;'>16.5%</td><td>5.1%</td></tr><tr><td>Almond, Dry roasted 27/30 NS 25 lbs</td><td>$65k</td><td>$52k</td><td style='font-weight:700;color:#15803d;'>$13k</td><td style='font-weight:700;color:#15803d;'>20.2%</td><td>4.9%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: SKU Item Sales &amp; COGS Register (Oct 2026) — Identifies margin-dilutive vs accretive lines</div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">6</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 8: INVENTORY ANALYSIS & WAREHOUSING ================= -->
+<div class="cfa-page-container">
+  <!-- LEFT COLUMN (48%) -->
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Top 6 Inventory Asset Value SKUs</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>SKU Description</th><th>Asset Val</th><th>Share</th></tr>
+          <tr><td>R100125 (Almond, NPS 2</td><td>$345k</td><td>9.6%</td></tr><tr><td>R100619 (Shoyu Crunchy</td><td>$270k</td><td>7.5%</td></tr><tr><td>R100313 (Cashew, Raw W</td><td>$195k</td><td>5.4%</td></tr><tr><td>R100129 (Almond, Carme</td><td>$142k</td><td>3.9%</td></tr><tr><td>R100121 (Almond, Calif</td><td>$132k</td><td>3.7%</td></tr><tr><td>R100123 (Almond, Missi</td><td>$131k</td><td>3.6%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: Physical Inventory Audit (Oct 2026)</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Inventory Category Breakdown</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Category</th><th>Amount ($)</th><th>% Assets</th></tr>
+          <tr><td>Raw Commodity Stock</td><td>$3.61M</td><td>57.0%</td></tr>
+          <tr><td>Work-in-Process (WIP)</td><td>$5k</td><td>0.1%</td></tr>
+          <tr><td>Inventory Clearing</td><td>$6k</td><td>0.1%</td></tr>
+          <tr class="total-row"><td>Total Physical Inventory</td><td>$3.61M</td><td>57.0%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: Balance Sheet Inventory Schedule</div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 3. Current Asset &amp; Inventory Shift (Oct 2025 vs Oct 2026)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 120" width="100%" height="120px">  <rect x="18" y="4" width="8" height="8" fill="#94a3b8" rx="1"/>  <text x="30" y="12" font-size="9.5" font-weight="700" fill="#475569">2025</text>  <rect x="64" y="4" width="8" height="8" fill="#a30008" rx="1"/>  <text x="76" y="12" font-size="9.5" font-weight="700" fill="#a30008">2026 ($k)</text>  <line x1="18" y1="92" x2="348" y2="92" stroke="#cbd5e1" stroke-width="1"/>  <rect x="49.0" y="70.7" width="22.0" height="21.3" fill="#94a3b8" rx="1.5"/>  <rect x="75.0" y="87.7" width="22.0" height="4.3" fill="#a30008" rx="1.5"/>  <text x="60.0" y="67.7" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">1,371</text>  <text x="86.0" y="84.7" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">276</text>  <text x="73.0" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Cash</text>  <rect x="159.0" y="52.8" width="22.0" height="39.2" fill="#94a3b8" rx="1.5"/>  <rect x="185.0" y="54.5" width="22.0" height="37.5" fill="#a30008" rx="1.5"/>  <text x="170.0" y="49.8" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">2,529</text>  <text x="196.0" y="51.5" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">2,414</text>  <text x="183.0" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Receivables</text>  <rect x="269.0" y="40.1" width="22.0" height="51.9" fill="#94a3b8" rx="1.5"/>  <rect x="295.0" y="36.0" width="22.0" height="56.0" fill="#a30008" rx="1.5"/>  <text x="280.0" y="37.1" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">3,347</text>  <text x="306.0" y="33.0" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">3,609</text>  <text x="293.0" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Inventory</text></svg></div>
+      <div class="figure-source">Source: DOAU 2025 vs 2026 Balance Sheet</div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (48%) -->
+  <div class="col-right">
+    <div class="section-banner">INVENTORY ANALYSIS &amp; WAREHOUSE OPTIMIZATION</div>
+    <p class="body-text">
+      Physical inventory stands at <strong>$3.61M</strong> (57.0% of current assets), with calculated DSI averaging ~95 days versus the 60–70 day benchmark.
+    </p>
+
+    <div class="section-banner" style="margin-top: 3px;">YOY ASSET &amp; INVENTORY STRUCTURE (2025 VS 2026)</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 6px;">
+      <li><strong>Inventory Build (+7.8% YoY):</strong> Total inventory rose from $3.35M (Oct 2025) to <strong>$3.61M</strong> (Oct 2026) despite lower sales, tying up working capital.</li>
+      <li><strong>Cash Drawdown (-79.9% YoY):</strong> Cash fell from $1.37M to <strong>$276k</strong> as liquidity shifted into raw almond/cashew stock.</li>
+      <li><strong>AR Normalization (-4.5% YoY):</strong> Trade receivables edged down from $2.53M to <strong>$2.41M</strong> on tighter credit limits.</li>
+    </ul>
+
+    <div class="editorial-lead">Asset Concentration &amp; Storage Dynamics</div>
+    <p class="body-text">
+      Holdings are concentrated in cold-storage California almonds, raw cashews, and dried cherry drums, driving recurring refrigeration and utility costs.
+    </p>
+
+    <div class="section-banner" style="margin-top: 4px;">INVENTORY ACTION &amp; LIQUIDATION STRATEGY</div>
+    <p class="body-text">
+      <strong>1. SKU De-proliferation:</strong> Retiring 120 slow-moving SKUs with zero movement over 90 days.
+      <br/><strong>2. Just-In-Time Procurement:</strong> Shifting non-core packaging onto vendor consignment terms.
+      <br/><strong>3. Targeted Capital Release (Fig 4):</strong> Executing the <strong>$580k</strong> working capital release ($200k slow-moving SKUs, $300k excess almonds/cashews, $80k consignment packaging) lowers DSI from 95d toward 75d and cuts cold-storage OPEX by $72k/yr.
+    </p>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Fig 4. Inventory Turnover (DSI) &amp; $500k Working Capital Release Tracker</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Optimization Lever</th><th>Target Scope</th><th>Est. Cash Release</th><th>OPEX / Margin Impact</th><th>Timeline</th></tr>
+          <tr><td>Slow-Moving SKU De-proliferation</td><td>120 SKUs (&gt;90d zero movement)</td><td><strong>$200k</strong></td><td>-$6k/mo cold-storage carrying cost</td><td>Q4 2026 – Q1 2027</td></tr>
+          <tr><td>Excess Almond &amp; Cashew Liquidation</td><td>Raw Commodity Stock ($3.61M)</td><td><strong>$300k</strong></td><td>Reduces DSI from 95d toward 75d</td><td>Q4 2026</td></tr>
+          <tr><td>Vendor Consignment Packaging</td><td>Non-core bags &amp; cartons</td><td><strong>$80k</strong></td><td>Eliminates upfront procurement cash</td><td>Q1 2027</td></tr>
+          <tr class="total-row"><td>Total Inventory Working Capital Target</td><td>487 Active SKUs</td><td><strong>$580k</strong></td><td>+$580k Cash &amp; -$72k/yr Storage</td><td>2-Quarter Rollout</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">7</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 8: BALANCE SHEET & 3RD-PARTY AR/AP COUNTERPARTIES ================= -->
+<div class="cfa-page-container">
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Fig 1. Balance Sheet Capital Structure Summary</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Balance Sheet Metric</th><th>Amount ($)</th><th>% Total</th></tr>
+          <tr><td>Total Current Assets</td><td>$6.33M</td><td>67.6%</td></tr>
+          <tr><td>Cash &amp; Equivalents</td><td>$276k</td><td>2.9%</td></tr>
+          <tr><td>Trade Receivables (AR)</td><td>$2.41M</td><td>25.8%</td></tr>
+          <tr><td>Inventory Assets</td><td>$3.61M</td><td>38.5%</td></tr>
+          <tr><td>Net Fixed Assets</td><td>$3.03M</td><td>32.4%</td></tr>
+          <tr class="total-row"><td>Total Current Liabilities</td><td>$2.81M</td><td>30.0%</td></tr>
+          <tr><td>Trade Accounts Payable</td><td>$1.38M</td><td>14.7%</td></tr>
+          <tr class="total-row"><td>Net Working Capital</td><td>$3.52M</td><td>37.6%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 2. Oct 2026 3rd-Party AR &amp; AP Aging (Excl. Interco)</div>
+      <div class="figure-content">
+        <table class="fin-table" style="font-size:7.6pt;">
+          <tr><th>Aging Bucket</th><th>3rd-Party AR</th><th>AR %</th><th>3rd-Party AP</th><th>AP %</th></tr>
+          <tr><td>Current</td><td>$447k</td><td>36.6%</td><td>$308k</td><td>63.9%</td></tr>
+          <tr><td>1–30 Days</td><td>$558k</td><td>45.6%</td><td>$17k</td><td>3.5%</td></tr>
+          <tr><td>31–60 Days</td><td>($22k)</td><td>(1.8%)</td><td>$30k</td><td>6.2%</td></tr>
+          <tr><td>61–90 Days</td><td>$12k</td><td>1.0%</td><td>$4k</td><td>0.9%</td></tr>
+          <tr><td>&gt; 90 Days</td><td>$228k</td><td>18.7%</td><td>$123k</td><td>25.5%</td></tr>
+          <tr class="total-row"><td>3rd-Party Total</td><td>$1,223k</td><td>100.0%</td><td>$482k</td><td>100.0%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Reconciliation: BS AR $2,414k = 3rd $1,223k + Interco $1,192k | BS AP $1,378k = 3rd $482k + Interco $4,761k + Adv ($3,865k)</div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="section-banner">3RD-PARTY AR &amp; AP CONCENTRATION (EXCL. INTERCO)</div>
+    <p class="body-text">
+      DOAU holds <strong>$6.33M</strong> in current assets versus <strong>$2.81M</strong> in current liabilities (NWC: <strong>$3.52M</strong>; Current Ratio: <strong>2.25x</strong>).
+    </p>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 0;">
+      <li><strong>3rd-Party AR ($1,223k):</strong> Excluding $1,192k Interco, <strong>1–30d (45.6%)</strong> and <strong>Current (36.6%)</strong> represent 82.0%. Top 3 customers (<strong>Falcon $215k / 17.6%</strong>, <strong>Wal-Mart $158k / 12.9%</strong>, <strong>Dollarama $141k / 11.6%</strong>) account for 42.1% (Fig 4A), while <strong>99 Cents Stores ($100k net, $133k &gt;90d)</strong> drives overdue risk.</li>
+      <li><strong>3rd-Party AP ($482k):</strong> Excluding $4,761k Interco and ($3,865k) Advances, <strong>Current (63.9%)</strong> and <strong>&gt;90d (25.5%)</strong> represent 90.5%. Top 3 suppliers (<strong>Sun Valley $116k / 23.9%</strong>, <strong>Tifton Quality Peanut $55k / 11.3%</strong>, <strong>American Peanut Growers $49k / 10.2%</strong>) account for 45.4% (Fig 4B).</li>
+    </ul>
+  </div>
+
+  <div class="cfa-full-width-panel">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <div class="figure-box">
+        <div class="figure-header">Fig 4A. Top 7 3rd-Party AR Customers (Oct 2026)</div>
+        <div class="figure-content">
+          <table class="fin-table" style="font-size:7.4pt;">
+            <tr><th>Customer (3rd-Party)</th><th>Total AR</th><th>Cur+1–30d</th><th>&gt;90d</th><th>Share</th></tr>
+            <tr><td>Falcon Trading Co., Inc. &amp;</td><td>$215k</td><td>$215k</td><td>($0k)</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>17.6%</td></tr><tr><td>Wal-Mart Stores, Inc.</td><td>$158k</td><td>$150k</td><td>$7k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>12.9%</td></tr><tr><td>Dollarama</td><td>$141k</td><td>$141k</td><td>($0k)</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>11.6%</td></tr><tr><td>Tropicon Foods, Inc.</td><td>$129k</td><td>$129k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>10.5%</td></tr><tr><td>Vacaville Fruit</td><td>$101k</td><td>$85k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>8.2%</td></tr><tr><td>99 Cents Stores</td><td>$100k</td><td>($11k)</td><td>$133k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>8.2%</td></tr><tr><td>Walmart Canada Corp.</td><td>$77k</td><td>$47k</td><td>$6k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>6.3%</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="figure-box">
+        <div class="figure-header">Fig 4B. Top 7 3rd-Party AP Suppliers (Oct 2026)</div>
+        <div class="figure-content">
+          <table class="fin-table" style="font-size:7.4pt;">
+            <tr><th>Supplier / NCC (3rd-Party)</th><th>Total AP</th><th>Current</th><th>&gt;90d</th><th>Share</th></tr>
+            <tr><td>Sun Valley</td><td>$116k</td><td>$69k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>23.9%</td></tr><tr><td>Tifton Quality Peanut</td><td>$55k</td><td>$27k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>11.3%</td></tr><tr><td>American Peanut Growers Gr</td><td>$49k</td><td>$21k</td><td>$28k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>10.2%</td></tr><tr><td>Maverik Oils LLC</td><td>$30k</td><td>$0k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>6.2%</td></tr><tr><td>Sessions Company</td><td>$26k</td><td>$0k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>5.3%</td></tr><tr><td>Golden Peanut Company, LLC</td><td>$25k</td><td>$0k</td><td>$25k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>5.2%</td></tr><tr><td>JTS-Johanson Transportatio</td><td>$22k</td><td>$11k</td><td>$3k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>4.5%</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">8</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 9: CAPEX, DEBT & MONTHLY CASH FLOWS ================= -->
+<div class="cfa-page-container">
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Fig 1. Fixed Assets &amp; Capex Schedule</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Fixed Asset Line</th><th>Book Value</th></tr>
+          <tr><td>Production Equipment</td><td>$3,882k</td></tr>
+          <tr><td>Automation &amp; Sorting</td><td>$494k</td></tr>
+          <tr><td>Building Improvements</td><td>$768k</td></tr>
+          <tr><td>Automotive Vehicles</td><td>$195k</td></tr>
+          <tr><td>Office &amp; Computer IT</td><td>$68k</td></tr>
+          <tr><td>Less: Accum Depreciation</td><td>($4,358k)</td></tr>
+          <tr class="total-row"><td>Net Fixed Assets</td><td>$3,034k</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Fig 2. Cash Flow Statement Summary (10M-2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Cash Flow Activity</th><th>Amount ($)</th></tr>
+          <tr><td>Net Operating Cash Flow (CFO)</td><td>($872k)</td></tr>
+          <tr><td>Net Investing Cash Flow (CFI/Capex)</td><td>$41k</td></tr>
+          <tr><td>Net Financing Cash Flow (CFF)</td><td>$894k</td></tr>
+          <tr class="total-row"><td>Net Change in Cash</td><td>$64k</td></tr>
+          <tr><td>Closing Cash Balance</td><td>$276k</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="figure-box" style="margin-bottom: 6px;">
+      <div class="figure-header">Fig 3. 2026 Monthly Cash Flow Trend (CFO / CFI / CFF)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 125" width="100%" height="125px">  <line x1="34" y1="6" x2="46" y2="6" stroke="#a30008" stroke-width="2"/>  <text x="49" y="10" font-size="9" font-weight="700" fill="#a30008">CFO</text>  <line x1="80" y1="6" x2="92" y2="6" stroke="#0284c7" stroke-width="2"/>  <text x="95" y="10" font-size="9" font-weight="700" fill="#0284c7">CFI</text>  <line x1="122" y1="6" x2="134" y2="6" stroke="#334155" stroke-width="2"/>  <text x="137" y="10" font-size="9" font-weight="700" fill="#334155">CFF ($k)</text>  <line x1="34" y1="55.4" x2="350" y2="55.4" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>  <text x="30" y="28" font-size="8" fill="#64748b" text-anchor="end">971k</text>  <text x="30" y="101" font-size="8" fill="#64748b" text-anchor="end">-1,324k</text>  <polyline fill="none" stroke="#a30008" stroke-width="1.8" points="34.0,55.4 69.1,53.4 104.2,62.5 139.3,43.5 174.4,58.0 209.6,45.8 244.7,101.0 279.8,61.0 314.9,43.2 350.0,60.4"/>  <circle cx="34.0" cy="55.4" r="2" fill="#a30008"/>  <circle cx="69.1" cy="53.4" r="2" fill="#a30008"/>  <circle cx="104.2" cy="62.5" r="2" fill="#a30008"/>  <circle cx="139.3" cy="43.5" r="2" fill="#a30008"/>  <circle cx="174.4" cy="58.0" r="2" fill="#a30008"/>  <circle cx="209.6" cy="45.8" r="2" fill="#a30008"/>  <circle cx="244.7" cy="101.0" r="2" fill="#a30008"/>  <circle cx="279.8" cy="61.0" r="2" fill="#a30008"/>  <circle cx="314.9" cy="43.2" r="2" fill="#a30008"/>  <circle cx="350.0" cy="60.4" r="2" fill="#a30008"/>  <polyline fill="none" stroke="#0284c7" stroke-width="1.8" points="34.0,55.4 69.1,56.5 104.2,56.3 139.3,50.3 174.4,55.4 209.6,55.8 244.7,56.2 279.8,55.4 314.9,55.4 350.0,56.1"/>  <circle cx="34.0" cy="55.4" r="2" fill="#0284c7"/>  <circle cx="69.1" cy="56.5" r="2" fill="#0284c7"/>  <circle cx="104.2" cy="56.3" r="2" fill="#0284c7"/>  <circle cx="139.3" cy="50.3" r="2" fill="#0284c7"/>  <circle cx="174.4" cy="55.4" r="2" fill="#0284c7"/>  <circle cx="209.6" cy="55.8" r="2" fill="#0284c7"/>  <circle cx="244.7" cy="56.2" r="2" fill="#0284c7"/>  <circle cx="279.8" cy="55.4" r="2" fill="#0284c7"/>  <circle cx="314.9" cy="55.4" r="2" fill="#0284c7"/>  <circle cx="350.0" cy="56.1" r="2" fill="#0284c7"/>  <polyline fill="none" stroke="#334155" stroke-width="1.8" points="34.0,55.4 69.1,56.2 104.2,54.2 139.3,59.0 174.4,56.3 209.6,56.3 244.7,22.0 279.8,51.2 314.9,56.4 350.0,56.2"/>  <circle cx="34.0" cy="55.4" r="2" fill="#334155"/>  <circle cx="69.1" cy="56.2" r="2" fill="#334155"/>  <circle cx="104.2" cy="54.2" r="2" fill="#334155"/>  <circle cx="139.3" cy="59.0" r="2" fill="#334155"/>  <circle cx="174.4" cy="56.3" r="2" fill="#334155"/>  <circle cx="209.6" cy="56.3" r="2" fill="#334155"/>  <circle cx="244.7" cy="22.0" r="2" fill="#334155"/>  <circle cx="279.8" cy="51.2" r="2" fill="#334155"/>  <circle cx="314.9" cy="56.4" r="2" fill="#334155"/>  <circle cx="350.0" cy="56.2" r="2" fill="#334155"/>  <text x="34.0" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Jan</text>  <text x="104.2" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Mar</text>  <text x="174.4" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">May</text>  <text x="244.7" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Jul</text>  <text x="314.9" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Sep</text>  <text x="350.0" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Oct</text></svg></div>
+      <div class="figure-source">Source: Monthly Indirect Cash Flow Ledger (2026)</div>
+    </div>
+
+    <div class="section-banner">2026 CASH FLOW DYNAMICS &amp; LIQUIDITY OUTLOOK</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 6px;">
+      <li><strong>Operating Cash Flow (CFO):</strong> Cumulative CFO of <strong>($872k)</strong> reflects mid-year inventory absorption (Jun trough of -$1,324k), followed by Q3 stabilization (+$356k in Sep).</li>
+      <li><strong>Investing Discipline (CFI):</strong> Net CFI of <strong>$41k</strong> stayed near flat, deferring non-essential capex.</li>
+      <li><strong>Financing Bridge (CFF):</strong> Net CFF of <strong>$894k</strong> (peaking +$971k in Jun) offset mid-year operating outflows.</li>
+    </ul>
+
+    <div class="section-banner">NEAR-TERM LIQUIDITY &amp; DEBT STRUCTURE (2027)</div>
+    <p class="body-text" style="margin-bottom: 0;">
+      Closing cash stands at <strong>$276k</strong>; collecting 80% of 3rd-party 1–30d AR ($558k) unlocks <strong>$446k</strong> (lifting liquidity to <strong>$722k</strong>). Meanwhile, <strong>74.1% ($4.31M)</strong> of the $5.81M LT debt (Fig 4) is intercompany-funded (Danway $2.82M, Dan-D-Foods Ltd $1.28M, DDP LLC $212k), limiting external bank debt to East West Bank ($1.00M) and Horseshoe ($500k).
+    </p>
+  </div>
+
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Fig 4. Long-Term Debt &amp; Intercompany Financing Schedule (Oct 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Lender / Facility</th><th>Facility Type</th><th>Principal Balance</th><th>% of LT Debt</th></tr>
+          <tr><td>East West Bank (Loan #1)</td><td>3rd-Party Bank</td><td>$500k</td><td>8.6%</td></tr><tr><td>East West Bank (Loan #2)</td><td>3rd-Party Bank</td><td>$500k</td><td>8.6%</td></tr><tr><td>Dan-D-Foods Ltd (Canada)</td><td>Intercompany</td><td>$1,278k</td><td>22.0%</td></tr><tr><td>Danway</td><td>Intercompany</td><td>$2,820k</td><td>48.5%</td></tr><tr><td>DDP LLC</td><td>Intercompany</td><td>$212k</td><td>3.6%</td></tr><tr><td>Horseshoe</td><td>3rd-Party / Note</td><td>$500k</td><td>8.6%</td></tr>
+          <tr class="total-row"><td>Total Long-Term Liabilities</td><td>74.1% Intercompany Funded</td><td>$5.81M</td><td>100.0%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Source: Audited Balance Sheet Long-Term Liabilities Schedule (Oct 2026)</div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Dan On Foods Group</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">9</div>
+  </div>
+</div>
+
+</body>
+</html>

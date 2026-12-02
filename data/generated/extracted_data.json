@@ -11,6 +11,8 @@
     "Sep 2026",
     "Oct 2026"
   ],
+  "latest_month": "Oct 2026",
+  "prior_month": "Sep 2026",
   "monthly_trend": [
     {
       "month": "Jan 2026",
@@ -154,6 +156,8 @@
     }
   ],
   "sep_vs_oct": {
+    "prior_month": "Sep 2026",
+    "latest_month": "Oct 2026",
     "revenue": {
       "sep": 1424357.67,
       "oct": 1358930.08
@@ -183,12 +187,12 @@
       "oct": -219973.14
     },
     "other_income": {
-      "sep": 5375.3,
-      "oct": 34.97
+      "sep": 0.0,
+      "oct": 0.0
     },
     "other_expense": {
-      "sep": 28473.61,
-      "oct": 22550.0
+      "sep": 0.0,
+      "oct": 0.0
     },
     "ebitda": {
       "sep": -146661.50999999998,
@@ -206,6 +210,10 @@
     "custom_proc_ytd25": 144049.23,
     "discounts_ytd26": -27010.57,
     "discounts_ytd25": -33800.65,
+    "other_rev_ytd26": 145773.0,
+    "other_rev_ytd25": 206910.24,
+    "materials_cogs_ytd26": 8243989.19,
+    "materials_cogs_ytd25": 11215960.98,
     "cogs_ytd26": 10729973.5,
     "cogs_ytd25": 13734470.06,
     "gross_profit_ytd26": -650742.26,
@@ -235,7 +243,7 @@
     "direct_labor_oct": 92254.58,
     "factory_oh_oct": 179144.07,
     "gross_profit_oct": -88784.9,
-    "admin_exp_oct": 3042.02,
+    "admin_exp_oct": 89573.66,
     "sales_exp_oct": 19099.55,
     "total_opex_oct": 108673.21,
     "net_ordinary_income_oct": -197458.11,
@@ -273,7 +281,7 @@
     }
   },
   "balance_sheet": {
-    "as_of": "October 31, 2026",
+    "as_of": "Oct 2026",
     "cash_and_equiv": 275741.28,
     "ar_gross": 2580975.87,
     "ar_allowance": -166596.0,
@@ -282,7 +290,7 @@
     "inventory_clearing": 5976.56,
     "inventory_wip": 4650.0,
     "inventory_other": 3598494.9772716705,
-    "prepaid": 3638428.13727,
+    "prepaid": 23664.95,
     "undeposited_funds": 5641.65,
     "total_current_assets": 6328549.28727,
     "fixed_assets_cip": 1920888.35,
@@ -861,6 +869,83 @@
         "nature": "3rd Party"
       }
     ],
+    "third_party_buckets": {
+      "current": 447141.64999999997,
+      "d1_30": 558043.5100000001,
+      "d31_60": -22484.35,
+      "d61_90": 11884.000000000002,
+      "over90": 228103.72,
+      "total": 1222688.5300000005,
+      "current_pct": 0.36570364326555005,
+      "d1_30_pct": 0.45640692319245024,
+      "d31_60_pct": -0.018389270405603616,
+      "d61_90_pct": 0.00971956447485444,
+      "over90_pct": 0.18655913947274855
+    },
+    "interco_buckets": {
+      "current": 447339.31,
+      "d1_30": 285786.42,
+      "d31_60": 138272.73,
+      "d61_90": 87175.78,
+      "over90": 233117.1,
+      "total": 1191691.34,
+      "current_pct": 0.37538185852722566,
+      "d1_30_pct": 0.23981580666685046,
+      "d31_60_pct": 0.11603065773726273,
+      "d61_90_pct": 0.07315298607439741,
+      "over90_pct": 0.19561869099426366
+    },
+    "top_third_party": [
+      {
+        "name": "Falcon Trading Co., Inc. & SunRidge Farms",
+        "total": 215245.3,
+        "prime": 215310.7,
+        "over90": -65.4,
+        "share_pct": 0.17604262632610113
+      },
+      {
+        "name": "Wal-Mart Stores, Inc.",
+        "total": 157633.23,
+        "prime": 150174.36,
+        "over90": 7458.87,
+        "share_pct": 0.12892345526460441
+      },
+      {
+        "name": "Dollarama",
+        "total": 141351.5,
+        "prime": 141421.5,
+        "over90": -70.0,
+        "share_pct": 0.11560712031869633
+      },
+      {
+        "name": "Tropicon Foods, Inc.",
+        "total": 128805.75,
+        "prime": 128805.75,
+        "over90": 0.0,
+        "share_pct": 0.10534633051640711
+      },
+      {
+        "name": "Vacaville Fruit",
+        "total": 100520.3,
+        "prime": 85347.05,
+        "over90": 0.0,
+        "share_pct": 0.08221251572548895
+      },
+      {
+        "name": "99 Cents Stores",
+        "total": 99957.6,
+        "prime": -11106.4,
+        "over90": 133276.8,
+        "share_pct": 0.08175230039984097
+      },
+      {
+        "name": "Walmart Canada Corp.",
+        "total": 76848.04,
+        "prime": 47168.0,
+        "over90": 6089.64,
+        "share_pct": 0.06285168962859246
+      }
+    ],
     "totals": {
       "current": 894480.96,
       "d1_30": 843829.93,
@@ -882,7 +967,7 @@
         "d61_90": 428938.2,
         "over90": 1981511.68,
         "total": 2410449.88,
-        "kind": "3rd Party"
+        "kind": "Interco"
       },
       {
         "name": "DOF Vietnam",
@@ -892,7 +977,7 @@
         "d61_90": 140784.73,
         "over90": 1222413.25,
         "total": 2272258.52,
-        "kind": "3rd Party"
+        "kind": "Interco"
       },
       {
         "name": "Sun Valley",
@@ -912,7 +997,7 @@
         "d61_90": 4000.0,
         "over90": 61000.0,
         "total": 73000.0,
-        "kind": "3rd Party"
+        "kind": "Interco"
       },
       {
         "name": "Tifton Quality Peanut",
@@ -1062,7 +1147,7 @@
         "d61_90": 1069.22,
         "over90": 3274.36,
         "total": 6489.05,
-        "kind": "3rd Party"
+        "kind": "Interco"
       },
       {
         "name": "Nationwide",
@@ -1573,6 +1658,91 @@
         "over90": -2000340.14,
         "total": -2000340.14,
         "kind": "Advance to supplier"
+      }
+    ],
+    "third_party_buckets": {
+      "current": 308154.86,
+      "d1_30": 16908.059999999998,
+      "d31_60": 30072.5,
+      "d61_90": 4222.07,
+      "over90": 123135.51000000004,
+      "total": 482492.9999999998,
+      "current_pct": 0.6386721879902922,
+      "d1_30_pct": 0.035043119796556645,
+      "d31_60_pct": 0.062327329101147605,
+      "d61_90_pct": 0.00875053109578792,
+      "over90_pct": 0.25520683201621597
+    },
+    "interco_buckets": {
+      "current": 780661.37,
+      "d1_30": 5079.14,
+      "d31_60": 133465.5,
+      "d61_90": 574792.15,
+      "over90": 3266628.8899999997,
+      "total": 4760627.05,
+      "current_pct": 0.16398288750638426,
+      "d1_30_pct": 0.00106690567159635,
+      "d31_60_pct": 0.02803527741161745,
+      "d61_90_pct": 0.12073874806051023,
+      "over90_pct": 0.6861761813498917
+    },
+    "advances_buckets": {
+      "current": 326600.0,
+      "d1_30": 491782.1,
+      "d31_60": 20111.900000000023,
+      "d61_90": 0.0,
+      "over90": -4703455.72,
+      "total": -3864961.7199999997
+    },
+    "top_third_party": [
+      {
+        "name": "Sun Valley",
+        "total": 115500.0,
+        "current": 69300.0,
+        "over90": 0.0,
+        "share_pct": 0.23938171123726157
+      },
+      {
+        "name": "Tifton Quality Peanut",
+        "total": 54560.0,
+        "current": 27280.0,
+        "over90": 0.0,
+        "share_pct": 0.11307936073683975
+      },
+      {
+        "name": "American Peanut Growers Group",
+        "total": 49038.0,
+        "current": 21318.0,
+        "over90": 27720.0,
+        "share_pct": 0.10163463511387734
+      },
+      {
+        "name": "Maverik Oils LLC",
+        "total": 30050.0,
+        "current": 0.0,
+        "over90": 0.0,
+        "share_pct": 0.062280696300257225
+      },
+      {
+        "name": "Sessions Company",
+        "total": 25609.02,
+        "current": 0.0,
+        "over90": 0.0,
+        "share_pct": 0.05307645914033988
+      },
+      {
+        "name": "Golden Peanut Company, LLC",
+        "total": 25080.0,
+        "current": 0.0,
+        "over90": 25080.0,
+        "share_pct": 0.051980028725805365
+      },
+      {
+        "name": "JTS-Johanson Transportation Service",
+        "total": 21711.61,
+        "current": 11005.0,
+        "over90": 3000.0,
+        "share_pct": 0.044998808272866155
       }
     ],
     "totals": {
@@ -4631,6 +4801,168 @@
     },
     "wc_delta_other": 173071.11000000004
   },
+  "cf_monthly_2026": [
+    {
+      "month": "Jan 2026",
+      "cfo": 0.0,
+      "cfi": 0.0,
+      "cff": 0.0
+    },
+    {
+      "month": "Feb 2026",
+      "cfo": 60040.63999531364,
+      "cfi": -30303.230000000018,
+      "cff": -23866.670000000027
+    },
+    {
+      "month": "Mar 2026",
+      "cfo": -207051.34999526222,
+      "cfi": -24741.99000000026,
+      "cff": 36229.44999999985
+    },
+    {
+      "month": "Apr 2026",
+      "cfo": 345659.0599999995,
+      "cfi": 150112.1699999999,
+      "cff": -104881.65999999967
+    },
+    {
+      "month": "May 2026",
+      "cfo": -76032.4300022021,
+      "cfi": 4.2928149923682213e-10,
+      "cff": -26271.56
+    },
+    {
+      "month": "Jun 2026",
+      "cfo": 278351.4700021512,
+      "cfi": -9697.790000000074,
+      "cff": -25882.66
+    },
+    {
+      "month": "Jul 2026",
+      "cfo": -1324258.3400000003,
+      "cfi": -24093.99000000026,
+      "cff": 970892.71
+    },
+    {
+      "month": "Aug 2026",
+      "cfo": -160747.30999832874,
+      "cfi": -41.39999999994325,
+      "cff": 121622.72999999998
+    },
+    {
+      "month": "Sep 2026",
+      "cfo": 356415.0799999997,
+      "cfi": -795.0000000000364,
+      "cff": -29858.150000000038
+    },
+    {
+      "month": "Oct 2026",
+      "cfo": -144616.26000000013,
+      "cfi": -19143.000000000036,
+      "cff": -23517.360000000335
+    }
+  ],
+  "bs_2025_oct": {
+    "cash": 1370871.73,
+    "ar": 2528614.47,
+    "inventory": 3346793.49986,
+    "total_current_assets": 7287418.38986
+  },
+  "inv_trend_2025": [
+    {
+      "month": "Jan 2025",
+      "inventory": 3894629.24
+    },
+    {
+      "month": "Feb 2025",
+      "inventory": 4138422.65
+    },
+    {
+      "month": "Mar 2025",
+      "inventory": 3970640.5
+    },
+    {
+      "month": "Apr 2025",
+      "inventory": 3679808.31
+    },
+    {
+      "month": "May 2025",
+      "inventory": 3478263.7
+    },
+    {
+      "month": "Jun 2025",
+      "inventory": 3841419.26
+    },
+    {
+      "month": "Jul 2025",
+      "inventory": 3330701.52195
+    },
+    {
+      "month": "Aug 2025",
+      "inventory": 3433846.57502
+    },
+    {
+      "month": "Sep 2025",
+      "inventory": 3125136.79475
+    },
+    {
+      "month": "Oct 2025",
+      "inventory": 3346793.49986
+    }
+  ],
+  "customers_2025_pivot": [
+    {
+      "name": "Burke's Naturals",
+      "revenue": 246995.0,
+      "share": 0.0193356789291393
+    },
+    {
+      "name": "DOF - Vietnam",
+      "revenue": 680218.25,
+      "share": 0.05324999163440964
+    },
+    {
+      "name": "Dollarama",
+      "revenue": 209335.5,
+      "share": 0.016387554470620215
+    },
+    {
+      "name": "Falcon Trading Co., Inc. & SunRidge Farms",
+      "revenue": 5215081.150000001,
+      "share": 0.4082557732172982
+    },
+    {
+      "name": "Moonlight Mixes",
+      "revenue": 255383.25,
+      "share": 0.019992342055021817
+    },
+    {
+      "name": "Newport Ingredients",
+      "revenue": 702301.75,
+      "share": 0.05497876940574771
+    },
+    {
+      "name": "Pockets Chocolates",
+      "revenue": 653494.0,
+      "share": 0.051157918849041306
+    },
+    {
+      "name": "Tropicon Foods, Inc.",
+      "revenue": 1353872.75,
+      "share": 0.10598614872734621
+    },
+    {
+      "name": "Vacaville Fruit",
+      "revenue": 990458.3000000003,
+      "share": 0.07753672617462352
+    },
+    {
+      "name": "Wal-Mart Stores, Inc.",
+      "revenue": 2466913.7,
+      "share": 0.19311909653675205
+    }
+  ],
   "hr_payroll": {
     "monthly_oct": {
       "direct_labor": 92254.58,
@@ -4669,7 +5001,7 @@
       "sheet": "BS"
     },
     "cash_flow_source": {
-      "workbook": "FS_DOAU_Oct_26_CF_Indirect_Fixed_v2.xlsm",
+      "workbook": "FS_DOAU_Oct_26_CF_Indirect_Fixed_v2 (Autosaved).xlsm",
       "sheet": "CF"
     }
   },
@@ -4685,5 +5017,311 @@
     "inventory_bs_difference": 159633.70727000013,
     "prior_year_monthly_comparison_available": false,
     "headcount_data_available": false
-  }
+  },
+  "opex_deep_dive": {
+    "series_2025": [
+      {
+        "month": "Jan 2025",
+        "admin_exp": 79317.62,
+        "sales_exp": 36239.82,
+        "total_opex": 115557.44
+      },
+      {
+        "month": "Feb 2025",
+        "admin_exp": 49700.05,
+        "sales_exp": 18142.19,
+        "total_opex": 67842.24
+      },
+      {
+        "month": "Mar 2025",
+        "admin_exp": 58684.03,
+        "sales_exp": 47928.24,
+        "total_opex": 106612.27
+      },
+      {
+        "month": "Apr 2025",
+        "admin_exp": 106638.56,
+        "sales_exp": 39461.84,
+        "total_opex": 146100.4
+      },
+      {
+        "month": "May 2025",
+        "admin_exp": 77473.89,
+        "sales_exp": 67131.33,
+        "total_opex": 144605.22
+      },
+      {
+        "month": "Jun 2025",
+        "admin_exp": 66385.64,
+        "sales_exp": 17484.94,
+        "total_opex": 83870.58
+      },
+      {
+        "month": "Jul 2025",
+        "admin_exp": 69020.45,
+        "sales_exp": 23354.77,
+        "total_opex": 92375.22
+      },
+      {
+        "month": "Aug 2025",
+        "admin_exp": 68262.47,
+        "sales_exp": 30398.15,
+        "total_opex": 98660.62
+      },
+      {
+        "month": "Sep 2025",
+        "admin_exp": 101645.53,
+        "sales_exp": 52392.99,
+        "total_opex": 154038.52
+      },
+      {
+        "month": "Oct 2025",
+        "admin_exp": 80766.42,
+        "sales_exp": 58232.84,
+        "total_opex": 138999.26
+      },
+      {
+        "month": "Nov 2025",
+        "admin_exp": 72328.71,
+        "sales_exp": 15650.04,
+        "total_opex": 87978.75
+      },
+      {
+        "month": "Dec 2025",
+        "admin_exp": 84900.47,
+        "sales_exp": 32225.0,
+        "total_opex": 117125.47
+      }
+    ],
+    "series_2026": [
+      {
+        "month": "Jan 2026",
+        "admin_exp": 97335.57,
+        "sales_exp": 13772.99,
+        "total_opex": 111108.56
+      },
+      {
+        "month": "Feb 2026",
+        "admin_exp": 100387.72,
+        "sales_exp": 32030.72,
+        "total_opex": 132418.44
+      },
+      {
+        "month": "Mar 2026",
+        "admin_exp": 94656.27,
+        "sales_exp": 23229.75,
+        "total_opex": 117886.02
+      },
+      {
+        "month": "Apr 2026",
+        "admin_exp": 129155.55,
+        "sales_exp": 27856.62,
+        "total_opex": 157012.17
+      },
+      {
+        "month": "May 2026",
+        "admin_exp": 82799.26,
+        "sales_exp": 24763.27,
+        "total_opex": 107562.53
+      },
+      {
+        "month": "Jun 2026",
+        "admin_exp": 97807.0,
+        "sales_exp": 27401.3,
+        "total_opex": 125208.3
+      },
+      {
+        "month": "Jul 2026",
+        "admin_exp": 117770.75,
+        "sales_exp": 24369.2,
+        "total_opex": 142139.95
+      },
+      {
+        "month": "Aug 2026",
+        "admin_exp": 99494.42,
+        "sales_exp": 25293.03,
+        "total_opex": 124787.45
+      },
+      {
+        "month": "Sep 2026",
+        "admin_exp": 107537.72,
+        "sales_exp": 24964.02,
+        "total_opex": 132501.74
+      },
+      {
+        "month": "Oct 2026",
+        "admin_exp": 89573.66,
+        "sales_exp": 19099.55,
+        "total_opex": 108673.21
+      }
+    ],
+    "oct_yoy": {
+      "admin_oct25": 80766.42,
+      "admin_oct26": 89573.66,
+      "admin_yoy_pct": 0.10904581384194081,
+      "sales_oct25": 58232.84,
+      "sales_oct26": 19099.55,
+      "sales_yoy_pct": -0.672014107503601,
+      "total_oct25": 138999.26,
+      "total_oct26": 108673.21,
+      "total_yoy_pct": -0.218174183085579
+    },
+    "line_items": [
+      {
+        "category": "Admin",
+        "label": "Total Payroll Expenses",
+        "oct25": 37234.74,
+        "oct26": 29190.42,
+        "yoy_pct": -0.21604340462696933,
+        "ytd25": 416708.38,
+        "ytd26": 405112.18
+      },
+      {
+        "category": "Admin",
+        "label": "Storage Expense",
+        "oct25": 5993.6,
+        "oct26": 19610.82,
+        "yoy_pct": 2.2719600907634807,
+        "ytd25": 64424.06,
+        "ytd26": 115969.12
+      },
+      {
+        "category": "Admin",
+        "label": "Bad Debts Expense",
+        "oct25": 11106.4,
+        "oct26": 11106.4,
+        "yoy_pct": 0.0,
+        "ytd25": 33319.2,
+        "ytd26": 111064.0
+      },
+      {
+        "category": "Admin",
+        "label": "Computer and Internet Expenses",
+        "oct25": 6541.32,
+        "oct26": 6952.74,
+        "yoy_pct": 0.06289556236355966,
+        "ytd25": 29955.29,
+        "ytd26": 37708.83
+      },
+      {
+        "category": "Admin",
+        "label": "Total Insurance Expense",
+        "oct25": 6441.48,
+        "oct26": 6504.18,
+        "yoy_pct": 0.009733787887255837,
+        "ytd25": 59220.07,
+        "ytd26": 58832.42
+      },
+      {
+        "category": "Admin",
+        "label": "Business Tax",
+        "oct25": 6214.65,
+        "oct26": 4428.29,
+        "yoy_pct": -0.28744337975589934,
+        "ytd25": 13457.38,
+        "ytd26": 8073.45
+      },
+      {
+        "category": "Admin",
+        "label": "Office Expenses",
+        "oct25": 1851.97,
+        "oct26": 4199.91,
+        "yoy_pct": 1.267806713931651,
+        "ytd25": 51289.65,
+        "ytd26": 73966.03
+      },
+      {
+        "category": "Sales",
+        "label": "Domestic Shipping & Handling",
+        "oct25": 27172.75000000004,
+        "oct26": 12970.330000000016,
+        "yoy_pct": -0.5226714263370473,
+        "ytd25": 233543.8,
+        "ytd26": 113427.49
+      },
+      {
+        "category": "Sales",
+        "label": "Export Shipping & Handling",
+        "oct25": 0.0,
+        "oct26": 3558.7,
+        "yoy_pct": 0.0,
+        "ytd25": 20379.85,
+        "ytd26": 37518.31
+      },
+      {
+        "category": "Sales",
+        "label": "Postage and Delivery Expense",
+        "oct25": 304.01,
+        "oct26": 1248.13,
+        "yoy_pct": 3.105555738298083,
+        "ytd25": 3217.76,
+        "ytd26": 6398.4
+      },
+      {
+        "category": "Sales",
+        "label": "Commissions",
+        "oct25": 28402.54,
+        "oct26": 1128.0,
+        "yoy_pct": -0.960285242094545,
+        "ytd25": 89582.34,
+        "ytd26": 44437.32
+      },
+      {
+        "category": "Sales",
+        "label": "EDI Fees",
+        "oct25": 194.26,
+        "oct26": 194.39,
+        "yoy_pct": 0.0006692062184700683,
+        "ytd25": 2838.73,
+        "ytd26": 1888.4
+      }
+    ]
+  },
+  "quarterly_summary": [
+    {
+      "period": "Q1 2026 (Jan–Mar)",
+      "revenue": 2401749.04,
+      "cogs": 2472938.16211,
+      "gross_profit": -71189.12211,
+      "gm_pct": -0.029640533179936233,
+      "total_opex": 361413.02,
+      "ebitda": -330464.61211
+    },
+    {
+      "period": "Q2 2026 (Apr–Jun)",
+      "revenue": 2664818.64,
+      "cogs": 2865711.00722,
+      "gross_profit": -200892.36722000001,
+      "gm_pct": -0.07538688157029703,
+      "total_opex": 389783.0,
+      "ebitda": -488819.48722
+    },
+    {
+      "period": "Q3 2026 (Jul–Sep)",
+      "revenue": 3653733.48,
+      "cogs": 3824609.3534,
+      "gross_profit": -170875.8734,
+      "gm_pct": -0.046767470680428504,
+      "total_opex": 399429.14,
+      "ebitda": -463073.8334
+    },
+    {
+      "period": "Oct 2026 (Month)",
+      "revenue": 1358930.08,
+      "cogs": 1447714.98,
+      "gross_profit": -88784.9,
+      "gm_pct": -0.06533441367343933,
+      "total_opex": 108673.21,
+      "ebitda": -163471.18000000002
+    },
+    {
+      "period": "YTD 10M 2026",
+      "revenue": 10079231.24,
+      "cogs": 10610973.50273,
+      "gross_profit": -531742.26273,
+      "gm_pct": -0.052756232104265124,
+      "total_opex": 1259298.37,
+      "ebitda": -1445829.1127300002
+    }
+  ]
 }
