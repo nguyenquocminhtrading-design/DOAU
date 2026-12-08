@@ -82,3 +82,9 @@ Outputs will be saved in:
 - `data/generated/extracted_data.json`
 - `reports/generated/DOAU_Comprehensive_Management_Report_v2.pdf`
 - `reports/generated/rendered_pages/page_01.png` ... `page_10.png`
+
+---
+
+## 5. Input Data Standards
+
+Trước khi đưa số liệu mới vào thư mục `inputs/`, vui lòng tuân thủ đầy đủ các quy tắc về đặt tên file, cấu trúc sheet và kiểm tra lỗi công thức tại [INPUT_STANDARDS.md](INPUT_STANDARDS.md).

@@ -61,7 +61,7 @@ def _read_kv_block(ws, start_row: int, val_col: int = 3) -> dict[str, float]:
         if k is None or str(k).strip() == "":
             break
         key = str(k).strip()
-        out[key] = _num(ws.cell(r, val_col).value, f"{ws.title}!R{r}C{val_col} ({key})")
+        out[key] = _num(ws.cell(r, val_col).value, f"{ws.title}!R{r}C{val_col} ({key})", allow_none=True)
         r += 1
     return out
 

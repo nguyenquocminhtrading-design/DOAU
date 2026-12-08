@@ -796,8 +796,11 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         r += 1
     hr_end = r - 1
 
-    # 6c. Top Customers (aggregated with =SUMIFS or grouped table + Audit provenance)
+    # 6c. Top Customers (from 'Sales by cust' via live Raw_Sales_Cust sheet + SUMIFS)
     ws_cust = wb_fs["Sales by cust"]
+    ws_raw_cust = viz.create_sheet("Raw_Sales_Cust")
+    _write_table_header(ws_raw_cust, 1, ["Customer Name", "Sales", "Cost"])
+    raw_cust_r = 2
     cust_dict: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cost": 0.0, "gp": 0.0})
     for sr in range(2, ws_cust.max_row + 1):
         c_name = ws_cust.cell(sr, 1).value
@@ -807,6 +810,12 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         cust_dict[cname]["sales"] += float(ws_cust.cell(sr, 11).value or 0)
         cust_dict[cname]["cost"] += float(ws_cust.cell(sr, 13).value or 0)
         cust_dict[cname]["gp"] += float(ws_cust.cell(sr, 14).value or 0)
+
+        ws_raw_cust.cell(raw_cust_r, 1, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 1))
+        ws_raw_cust.cell(raw_cust_r, 2, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 11)).number_format = CURRENCY_FMT
+        ws_raw_cust.cell(raw_cust_r, 3, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 13)).number_format = CURRENCY_FMT
+        raw_cust_r += 1
+    raw_cust_end = max(2, raw_cust_r - 1)
     sorted_custs = sorted(cust_dict.items(), key=lambda kv: kv[1]["sales"], reverse=True)
 
     r += 2
@@ -815,10 +824,10 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     r = _write_table_header(ws_top, r, ["Customer Name", "Sales", "Cost", "Gross Profit", "GM %", "Share %"])
     cust_start = r
     cust_end = cust_start + len(sorted_custs) - 1
-    for cname, vals in sorted_custs:
+    for cname, _vals in sorted_custs:
         ws_top.cell(r, 1, cname)
-        ws_top.cell(r, 2, vals["sales"]).number_format = CURRENCY_FMT
-        ws_top.cell(r, 3, vals["cost"]).number_format = CURRENCY_FMT
+        ws_top.cell(r, 2, f"=SUMIFS(Raw_Sales_Cust!$B$2:$B${raw_cust_end}, Raw_Sales_Cust!$A$2:$A${raw_cust_end}, A{r})").number_format = CURRENCY_FMT
+        ws_top.cell(r, 3, f"=SUMIFS(Raw_Sales_Cust!$C$2:$C${raw_cust_end}, Raw_Sales_Cust!$A$2:$A${raw_cust_end}, A{r})").number_format = CURRENCY_FMT
         ws_top.cell(r, 4, f"=B{r}-C{r}").number_format = CURRENCY_FMT
         ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r}, 0)").number_format = PCT_FMT
         ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${cust_end + 1}, 0)").number_format = PCT_FMT
@@ -827,11 +836,18 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_top.cell(r, 2, f"=SUM(B{cust_start}:B{cust_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 3, f"=SUM(C{cust_start}:C{cust_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 4, f"=SUM(D{cust_start}:D{cust_end})").number_format = CURRENCY_FMT
-    record_audit("top_customers_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", "K2:K_end (Grouped)", f"=SUM(B{cust_start}:B{cust_end})", "AGGREGATED")
+    record_audit("top_customers_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"Raw_Sales_Cust!B2:B{raw_cust_end} (SUMIFS)", f"=SUM(B{cust_start}:B{cust_end})", "LIVE_SUMIFS")
     r += 1
 
-    # 6d. Top Items (from 'GP' sheet)
+    # 6d. Top Items (from 'GP' sheet via live Raw_GP sheet + SUMIFS)
     ws_gp = wb_fs["GP"]
+    ws_raw_gp = viz.create_sheet("Raw_GP")
+    _write_table_header(
+        ws_raw_gp,
+        1,
+        ["Item Name", "Account", "Debit", "Credit", "Net Sales", "Net COGS"],
+    )
+    raw_gp_r = 2
     item_sales: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cogs": 0.0})
     for sr in range(2, ws_gp.max_row + 1):
         item = ws_gp.cell(sr, 5).value
@@ -845,6 +861,16 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
             item_sales[istr]["sales"] += (credit - debit)
         elif acct == "Cost of Goods Sold":
             item_sales[istr]["cogs"] += (debit - credit)
+
+        ws_raw_gp.cell(raw_gp_r, 1, ext_formula(period_inputs.fs_path, "GP", sr, 5))
+        ws_raw_gp.cell(raw_gp_r, 2, ext_formula(period_inputs.fs_path, "GP", sr, 6))
+        ws_raw_gp.cell(raw_gp_r, 3, ext_formula(period_inputs.fs_path, "GP", sr, 8)).number_format = CURRENCY_FMT
+        ws_raw_gp.cell(raw_gp_r, 4, ext_formula(period_inputs.fs_path, "GP", sr, 9)).number_format = CURRENCY_FMT
+        ws_raw_gp.cell(raw_gp_r, 5, f'=IF(B{raw_gp_r}="Sales", D{raw_gp_r}-C{raw_gp_r}, 0)').number_format = CURRENCY_FMT
+        ws_raw_gp.cell(raw_gp_r, 6, f'=IF(B{raw_gp_r}="Cost of Goods Sold", C{raw_gp_r}-D{raw_gp_r}, 0)').number_format = CURRENCY_FMT
+        raw_gp_r += 1
+    raw_gp_end = max(2, raw_gp_r - 1)
+
     sorted_items = sorted(item_sales.items(), key=lambda kv: kv[1]["sales"], reverse=True)
 
     r += 1
@@ -853,10 +879,10 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     r = _write_table_header(ws_top, r, ["Item Name", "Sales", "COGS", "Gross Profit", "GM %", "Share %"])
     item_start = r
     item_end = item_start + len(sorted_items) - 1
-    for iname, vals in sorted_items:
+    for iname, _vals in sorted_items:
         ws_top.cell(r, 1, iname)
-        ws_top.cell(r, 2, vals["sales"]).number_format = CURRENCY_FMT
-        ws_top.cell(r, 3, vals["cogs"]).number_format = CURRENCY_FMT
+        ws_top.cell(r, 2, f"=SUMIFS(Raw_GP!$E$2:$E${raw_gp_end}, Raw_GP!$A$2:$A${raw_gp_end}, A{r})").number_format = CURRENCY_FMT
+        ws_top.cell(r, 3, f"=SUMIFS(Raw_GP!$F$2:$F${raw_gp_end}, Raw_GP!$A$2:$A${raw_gp_end}, A{r})").number_format = CURRENCY_FMT
         ws_top.cell(r, 4, f"=B{r}-C{r}").number_format = CURRENCY_FMT
         ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r}, 0)").number_format = PCT_FMT
         ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${item_end + 1}, 0)").number_format = PCT_FMT
@@ -865,7 +891,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_top.cell(r, 2, f"=SUM(B{item_start}:B{item_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 3, f"=SUM(C{item_start}:C{item_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 4, f"=SUM(D{item_start}:D{item_end})").number_format = CURRENCY_FMT
-    record_audit("top_items_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "GP", "E2:I_end (Grouped)", f"=SUM(B{item_start}:B{item_end})", "AGGREGATED")
+    record_audit("top_items_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "GP", f"Raw_GP!E2:E{raw_gp_end} (SUMIFS)", f"=SUM(B{item_start}:B{item_end})", "LIVE_SUMIFS")
     r += 1
 
     # 6e. Inventory SKUs (1-to-1 live external links to INV!)
