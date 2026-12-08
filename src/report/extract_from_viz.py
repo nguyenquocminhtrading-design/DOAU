@@ -1,0 +1,660 @@
+"""Extract report JSON strictly from DOAU_Viz_YYYY-MM.xlsx (data_only=True).
+
+This ensures 100% single-source-of-truth parity between the traceable Excel
+audit workbook and the 10-page CFA HTML/PDF report.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from typing import Any
+
+import openpyxl
+
+from src.report.input_resolver import REPO_ROOT
+
+DATA_OUTPUT_DIR = os.path.join(REPO_ROOT, "data", "generated")
+OUTPUT_FILE = os.path.join(DATA_OUTPUT_DIR, "extracted_data.json")
+EXCEL_ERRORS = {"#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!"}
+
+
+def _num(val: Any, context: str, allow_none: bool = False) -> float:
+    if isinstance(val, str) and val.strip() in EXCEL_ERRORS:
+        raise ValueError(f"Excel formula error {val!r} at {context}. Check external links in Viz workbook.")
+    if val is None:
+        if allow_none:
+            return 0.0
+        raise ValueError(
+            f"Missing cached value (None) at {context}. "
+            "Ensure Excel COM recalculation completed without --skip-recalc."
+        )
+    if not isinstance(val, (int, float)):
+        raise ValueError(f"Expected numeric value at {context}, got {val!r}")
+    return float(val)
+
+
+def _require_reconciles(label: str, calculated: float, reported: float, tolerance: float = 0.05) -> float:
+    diff = calculated - reported
+    if abs(diff) > tolerance:
+        raise ValueError(
+            f"{label} does not reconcile: calculated {calculated:.2f}, "
+            f"reported {reported:.2f}, difference {diff:.2f}"
+        )
+    return diff
+
+
+def _find_section_row(ws, title_prefix: str, col: int = 1) -> int:
+    target = title_prefix.casefold()
+    for r in range(1, ws.max_row + 1):
+        v = ws.cell(r, col).value
+        if v and str(v).strip().casefold().startswith(target):
+            return r
+    raise ValueError(f"Section '{title_prefix}' not found in sheet '{ws.title}'")
+
+
+def _read_kv_block(ws, start_row: int, val_col: int = 3) -> dict[str, float]:
+    out: dict[str, float] = {}
+    r = start_row
+    while r <= ws.max_row:
+        k = ws.cell(r, 1).value
+        if k is None or str(k).strip() == "":
+            break
+        key = str(k).strip()
+        out[key] = _num(ws.cell(r, val_col).value, f"{ws.title}!R{r}C{val_col} ({key})")
+        r += 1
+    return out
+
+
+def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict[str, Any]:
+    """Read DOAU_Viz_<YYYY-MM>.xlsx (data_only=True) and emit extracted_data.json."""
+    if not os.path.isfile(viz_path):
+        raise FileNotFoundError(f"Viz workbook not found: {viz_path}")
+
+    wb = openpyxl.load_workbook(viz_path, data_only=True)
+    data: dict[str, Any] = {}
+
+    # ------------------------------------------------------------------
+    # 1. Monthly_PnL -> months, monthly_trend, sep_vs_oct, quarterly_summary
+    # ------------------------------------------------------------------
+    ws_pnl = wb["Monthly_PnL"]
+    months: list[str] = []
+    c = 3
+    while c <= ws_pnl.max_column:
+        hdr = ws_pnl.cell(3, c).value
+        if hdr is None or str(hdr).strip() == "":
+            break
+        months.append(str(hdr).strip())
+        c += 1
+
+    latest_month = months[-1]
+    prior_month = months[-2] if len(months) >= 2 else latest_month
+    data["months"] = months
+    data["latest_month"] = latest_month
+    data["prior_month"] = prior_month
+
+    pnl_rows: dict[str, int] = {}
+    r = 4
+    while r <= ws_pnl.max_row:
+        k = ws_pnl.cell(r, 1).value
+        if k is None or str(k).strip() == "":
+            break
+        pnl_rows[str(k).strip()] = r
+        r += 1
+
+    def _pnl_val(key: str, m_idx: int) -> float:
+        row_i = pnl_rows[key]
+        col_i = 3 + m_idx
+        return _num(ws_pnl.cell(row_i, col_i).value, f"Monthly_PnL!R{row_i}C{col_i} ({key})")
+
+    monthly_trend = []
+    for idx_m, m_lbl in enumerate(months):
+        rev = _pnl_val("revenue", idx_m)
+        gp = _pnl_val("gross_profit", idx_m)
+        monthly_trend.append({
+            "month": m_lbl,
+            "revenue": rev,
+            "cogs": _pnl_val("cogs", idx_m),
+            "gross_profit": gp,
+            "gm_pct": _pnl_val("gm_pct", idx_m),
+            "admin_exp": _pnl_val("admin_exp", idx_m),
+            "sales_exp": _pnl_val("sales_exp", idx_m),
+            "total_opex": _pnl_val("total_opex", idx_m),
+            "net_operating_income": _pnl_val("net_operating_income", idx_m),
+            "interest": _pnl_val("interest", idx_m),
+            "depreciation": _pnl_val("depreciation", idx_m),
+            "ebitda": _pnl_val("ebitda", idx_m),
+        })
+    data["monthly_trend"] = monthly_trend
+
+    idx_prior = max(0, len(months) - 2)
+    idx_latest = len(months) - 1
+    data["sep_vs_oct"] = {
+        "prior_month": prior_month,
+        "latest_month": latest_month,
+        **{
+            k: {"sep": _pnl_val(k, idx_prior), "oct": _pnl_val(k, idx_latest)}
+            for k in (
+                "revenue", "cogs", "gross_profit", "admin_exp", "sales_exp",
+                "total_opex", "net_operating_income", "other_income", "other_expense", "ebitda",
+            )
+        },
+    }
+
+    q_sec = _find_section_row(ws_pnl, "Quarterly Summary")
+    q_r = q_sec + 2  # skip section title + header
+    quarterly_summary = []
+    while q_r <= ws_pnl.max_row:
+        p_lbl = ws_pnl.cell(q_r, 1).value
+        if not p_lbl:
+            break
+        quarterly_summary.append({
+            "period": str(p_lbl).strip(),
+            "revenue": _num(ws_pnl.cell(q_r, 2).value, f"Monthly_PnL!B{q_r}"),
+            "cogs": _num(ws_pnl.cell(q_r, 3).value, f"Monthly_PnL!C{q_r}"),
+            "gross_profit": _num(ws_pnl.cell(q_r, 4).value, f"Monthly_PnL!D{q_r}"),
+            "gm_pct": _num(ws_pnl.cell(q_r, 5).value, f"Monthly_PnL!E{q_r}"),
+            "total_opex": _num(ws_pnl.cell(q_r, 6).value, f"Monthly_PnL!F{q_r}"),
+            "ebitda": _num(ws_pnl.cell(q_r, 7).value, f"Monthly_PnL!G{q_r}"),
+        })
+        q_r += 1
+    data["quarterly_summary"] = quarterly_summary
+
+    # ------------------------------------------------------------------
+    # 2. KPI_Summary -> ytd_summary, pl_oct, ebitda_schedule
+    # ------------------------------------------------------------------
+    ws_kpi = wb["KPI_Summary"]
+    ytd_26 = _read_kv_block(ws_kpi, 5, val_col=3)
+    ytd_25 = _read_kv_block(ws_kpi, 5, val_col=4)
+    ytd_chg = _read_kv_block(ws_kpi, 5, val_col=5)
+    ytd_pct = _read_kv_block(ws_kpi, 5, val_col=6)
+
+    data["ytd_summary"] = {
+        "revenue_ytd26": ytd_26["revenue_ytd"],
+        "revenue_ytd25": ytd_25["revenue_ytd"],
+        "revenue_chg": ytd_chg["revenue_ytd"],
+        "revenue_chg_pct": ytd_pct["revenue_ytd"],
+        "sales_ytd26": ytd_26["sales_ytd"],
+        "sales_ytd25": ytd_25["sales_ytd"],
+        "custom_proc_ytd26": ytd_26["custom_proc_ytd"],
+        "custom_proc_ytd25": ytd_25["custom_proc_ytd"],
+        "discounts_ytd26": ytd_26["discounts_ytd"],
+        "discounts_ytd25": ytd_25["discounts_ytd"],
+        "other_rev_ytd26": ytd_26["other_rev_ytd"],
+        "other_rev_ytd25": ytd_25["other_rev_ytd"],
+        "materials_cogs_ytd26": ytd_26["materials_cogs_ytd"],
+        "materials_cogs_ytd25": ytd_25["materials_cogs_ytd"],
+        "cogs_ytd26": ytd_26["cogs_ytd"],
+        "cogs_ytd25": ytd_25["cogs_ytd"],
+        "gross_profit_ytd26": ytd_26["gross_profit_ytd"],
+        "gross_profit_ytd25": ytd_25["gross_profit_ytd"],
+        "direct_labor_ytd26": ytd_26["direct_labor_ytd"],
+        "direct_labor_ytd25": ytd_25["direct_labor_ytd"],
+        "factory_oh_ytd26": ytd_26["factory_oh_ytd"],
+        "factory_oh_ytd25": ytd_25["factory_oh_ytd"],
+        "admin_exp_ytd26": ytd_26["admin_exp_ytd"],
+        "admin_exp_ytd25": ytd_25["admin_exp_ytd"],
+        "sales_exp_ytd26": ytd_26["sales_exp_ytd"],
+        "sales_exp_ytd25": ytd_25["sales_exp_ytd"],
+        "total_opex_ytd26": ytd_26["total_opex_ytd"],
+        "total_opex_ytd25": ytd_25["total_opex_ytd"],
+        "net_ordinary_income_ytd26": ytd_26["net_ordinary_income_ytd"],
+        "net_ordinary_income_ytd25": ytd_25["net_ordinary_income_ytd"],
+        "interest_exp_ytd26": ytd_26["interest_exp_ytd"],
+        "interest_exp_ytd25": ytd_25["interest_exp_ytd"],
+        "net_income_ytd26": ytd_26["net_income_ytd"],
+        "net_income_ytd25": ytd_25["net_income_ytd"],
+    }
+
+    pl_sec = _find_section_row(ws_kpi, "Periodic P&L")
+    data["pl_oct"] = _read_kv_block(ws_kpi, pl_sec + 2, val_col=3)
+
+    eb_sec = _find_section_row(ws_kpi, "Adjusted EBITDA")
+    eb_ytd = _read_kv_block(ws_kpi, eb_sec + 2, val_col=3)
+    eb_oct = _read_kv_block(ws_kpi, eb_sec + 2, val_col=4)
+    data["ebitda_schedule"] = {
+        "title": "Adjusted EBITDA Management Schedule",
+        "ytd": eb_ytd,
+        "oct": eb_oct,
+        "operational_ebitda": {
+            "oct": monthly_trend[-1]["ebitda"],
+            "ytd": sum(m["ebitda"] for m in monthly_trend),
+        },
+    }
+
+    # ------------------------------------------------------------------
+    # 3. OPEX_YoY -> opex_deep_dive
+    # ------------------------------------------------------------------
+    ws_opx = wb["OPEX_YoY"]
+    series_2025 = []
+    series_2026 = []
+    r = 4
+    while r <= ws_opx.max_row:
+        yr = ws_opx.cell(r, 1).value
+        if yr is None or str(yr).strip() == "":
+            break
+        entry = {
+            "month": str(ws_opx.cell(r, 2).value).strip(),
+            "admin_exp": _num(ws_opx.cell(r, 3).value, f"OPEX_YoY!C{r}"),
+            "sales_exp": _num(ws_opx.cell(r, 4).value, f"OPEX_YoY!D{r}"),
+            "total_opex": _num(ws_opx.cell(r, 5).value, f"OPEX_YoY!E{r}"),
+        }
+        if int(yr) == 2025:
+            series_2025.append(entry)
+        else:
+            series_2026.append(entry)
+        r += 1
+
+    li_sec = _find_section_row(ws_opx, "Key OPEX Drivers")
+    lr = li_sec + 2
+    line_items = []
+    while lr <= ws_opx.max_row:
+        cat = ws_opx.cell(lr, 1).value
+        if not cat:
+            break
+        line_items.append({
+            "category": str(cat).strip(),
+            "label": str(ws_opx.cell(lr, 2).value).strip(),
+            "oct25": _num(ws_opx.cell(lr, 3).value, f"OPEX_YoY!C{lr}"),
+            "oct26": _num(ws_opx.cell(lr, 4).value, f"OPEX_YoY!D{lr}"),
+            "yoy_pct": _num(ws_opx.cell(lr, 5).value, f"OPEX_YoY!E{lr}"),
+            "ytd25": _num(ws_opx.cell(lr, 6).value, f"OPEX_YoY!F{lr}"),
+            "ytd26": _num(ws_opx.cell(lr, 7).value, f"OPEX_YoY!G{lr}"),
+        })
+        lr += 1
+
+    m_idx_latest = len(months) - 1
+    oct_25_admin = series_2025[m_idx_latest]["admin_exp"] if len(series_2025) > m_idx_latest else 0.0
+    oct_25_sales = series_2025[m_idx_latest]["sales_exp"] if len(series_2025) > m_idx_latest else 0.0
+    oct_26_admin = series_2026[-1]["admin_exp"] if series_2026 else 0.0
+    oct_26_sales = series_2026[-1]["sales_exp"] if series_2026 else 0.0
+    tot_25 = oct_25_admin + oct_25_sales
+    tot_26 = oct_26_admin + oct_26_sales
+    data["opex_deep_dive"] = {
+        "series_2025": series_2025,
+        "series_2026": series_2026,
+        "oct_yoy": {
+            "admin_oct25": oct_25_admin,
+            "admin_oct26": oct_26_admin,
+            "admin_yoy_pct": ((oct_26_admin - oct_25_admin) / oct_25_admin) if oct_25_admin else 0.0,
+            "sales_oct25": oct_25_sales,
+            "sales_oct26": oct_26_sales,
+            "sales_yoy_pct": ((oct_26_sales - oct_25_sales) / oct_25_sales) if oct_25_sales else 0.0,
+            "total_oct25": tot_25,
+            "total_oct26": tot_26,
+            "total_yoy_pct": ((tot_26 - tot_25) / tot_25) if tot_25 else 0.0,
+        },
+        "line_items": line_items,
+    }
+
+    # ------------------------------------------------------------------
+    # 4. Cash_Flow -> cash_flow, cf_monthly_2026
+    # ------------------------------------------------------------------
+    ws_cf = wb["Cash_Flow"]
+    cf_ytd: dict[str, float] = {}
+    cf_monthly: dict[str, list[float]] = {}
+    r = 4
+    while r <= ws_cf.max_row:
+        k = ws_cf.cell(r, 1).value
+        if not k:
+            break
+        key = str(k).strip()
+        cf_ytd[key] = _num(ws_cf.cell(r, 3).value, f"Cash_Flow!C{r}")
+        cf_monthly[key] = [
+            _num(ws_cf.cell(r, 4 + i).value, f"Cash_Flow!R{r}C{4 + i}")
+            for i in range(len(months))
+        ]
+        r += 1
+
+    other_wc_fields = [
+        "wc_delta_undeposited", "wc_delta_employee_advances",
+        "wc_delta_credit_cards", "wc_delta_accrued_expenses",
+        "wc_delta_payroll_liabilities",
+    ]
+    cf_ytd["wc_delta_other"] = sum(cf_ytd[f] for f in other_wc_fields)
+    cf_monthly["wc_delta_other"] = [
+        sum(cf_monthly[f][i] for f in other_wc_fields) for i in range(len(months))
+    ]
+    data["cash_flow"] = {
+        "title": str(ws_cf.cell(1, 1).value or "Statement of Cash Flows (Indirect Method)"),
+        **cf_ytd,
+        "months": months,
+        "monthly": cf_monthly,
+    }
+    data["cf_monthly_2026"] = [
+        {
+            "month": m_lbl,
+            "cfo": cf_monthly["net_cfo"][i],
+            "cfi": cf_monthly["net_cfi"][i],
+            "cff": cf_monthly["net_cff"][i],
+        }
+        for i, m_lbl in enumerate(months)
+    ]
+
+    # ------------------------------------------------------------------
+    # 5. AR_AP_BS -> balance_sheet, bs_2025_oct, inv_trend_2025, ar_aging, ap_aging
+    # ------------------------------------------------------------------
+    ws_bs = wb["AR_AP_BS"]
+    bs_raw = _read_kv_block(ws_bs, 4, val_col=3)
+    data["balance_sheet"] = {
+        "as_of": latest_month,
+        **{k: v for k, v in bs_raw.items() if not k.startswith("lt_")},
+        "lt_loans": {
+            "east_west_1": bs_raw["lt_east_west_1"],
+            "east_west_2": bs_raw["lt_east_west_2"],
+            "dan_d_foods_ltd": bs_raw["lt_dan_d_foods_ltd"],
+            "danway": bs_raw["lt_danway"],
+            "ddp_llc": bs_raw["lt_ddp_llc"],
+            "horseshoe": bs_raw["lt_horseshoe"],
+        },
+    }
+
+    bs25_sec = _find_section_row(ws_bs, "2025 Baseline")
+    bs25_kv = _read_kv_block(ws_bs, bs25_sec + 2, val_col=3)
+    data["bs_2025_oct"] = {
+        "cash": bs25_kv.get("bs25_cash", 0.0),
+        "ar": bs25_kv.get("bs25_ar", 0.0),
+        "inventory": bs25_kv.get("bs25_inventory", 0.0),
+        "total_current_assets": bs25_kv.get("bs25_total_ca", 0.0),
+    }
+    data["inv_trend_2025"] = [
+        {"month": f"{mn} 2025", "inventory": bs25_kv.get(f"inv25_{mn}", 0.0)}
+        for mn in ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]
+    ]
+
+    # AR Aging
+    ar_sec = _find_section_row(ws_bs, "AR Aging Detail")
+    ar_r = ar_sec + 2
+    ar_rows = []
+    ar_totals = {}
+    while ar_r <= ws_bs.max_row:
+        name = ws_bs.cell(ar_r, 1).value
+        if not name:
+            break
+        n_str = str(name).strip()
+        if n_str == "AR_REPORTED_TOTAL":
+            ar_totals.update({
+                "current": _num(ws_bs.cell(ar_r, 2).value, f"AR_AP_BS!B{ar_r}"),
+                "d1_30": _num(ws_bs.cell(ar_r, 3).value, f"AR_AP_BS!C{ar_r}"),
+                "d31_60": _num(ws_bs.cell(ar_r, 4).value, f"AR_AP_BS!D{ar_r}"),
+                "d61_90": _num(ws_bs.cell(ar_r, 5).value, f"AR_AP_BS!E{ar_r}"),
+                "over90": _num(ws_bs.cell(ar_r, 6).value, f"AR_AP_BS!F{ar_r}"),
+                "total": _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}"),
+            })
+        elif n_str == "AR_INTERCOMPANY":
+            ar_totals["intercompany"] = _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}")
+        elif n_str == "AR_THIRD_PARTY":
+            ar_totals["third_party"] = _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}")
+        else:
+            ar_rows.append({
+                "name": n_str,
+                "current": _num(ws_bs.cell(ar_r, 2).value, f"AR_AP_BS!B{ar_r}"),
+                "d1_30": _num(ws_bs.cell(ar_r, 3).value, f"AR_AP_BS!C{ar_r}"),
+                "d31_60": _num(ws_bs.cell(ar_r, 4).value, f"AR_AP_BS!D{ar_r}"),
+                "d61_90": _num(ws_bs.cell(ar_r, 5).value, f"AR_AP_BS!E{ar_r}"),
+                "over90": _num(ws_bs.cell(ar_r, 6).value, f"AR_AP_BS!F{ar_r}"),
+                "total": _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}"),
+                "nature": str(ws_bs.cell(ar_r, 8).value or "3rd Party"),
+            })
+        ar_r += 1
+
+    ar_rows.sort(key=lambda x: x["total"], reverse=True)
+    ar_3rd = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
+    ar_ico = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
+    for row in ar_rows:
+        tgt = ar_ico if "interco" in row["nature"].lower() else ar_3rd
+        for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total"):
+            tgt[k] += row[k]
+    for bd in (ar_3rd, ar_ico):
+        tb = bd["total"] or 1.0
+        for k in ("current", "d1_30", "d31_60", "d61_90", "over90"):
+            bd[f"{k}_pct"] = bd[k] / tb
+    ar_3rd_rows = [row for row in ar_rows if "interco" not in row["nature"].lower()]
+    ar_3rd_tot = ar_3rd["total"] or 1.0
+    data["ar_aging"] = {
+        "rows": ar_rows,
+        "third_party_buckets": ar_3rd,
+        "interco_buckets": ar_ico,
+        "top_third_party": [
+            {
+                "name": row["name"],
+                "total": row["total"],
+                "prime": row["current"] + row["d1_30"],
+                "over90": row["over90"],
+                "share_pct": row["total"] / ar_3rd_tot,
+            }
+            for row in ar_3rd_rows[:7]
+        ],
+        "totals": ar_totals,
+    }
+
+    # AP Aging
+    ap_sec = _find_section_row(ws_bs, "AP Aging Detail")
+    ap_r = ap_sec + 2
+    ap_rows = []
+    ap_totals = {}
+    while ap_r <= ws_bs.max_row:
+        name = ws_bs.cell(ap_r, 1).value
+        if not name:
+            break
+        n_str = str(name).strip()
+        if n_str == "AP_REPORTED_TOTAL":
+            ap_totals.update({
+                "current": _num(ws_bs.cell(ap_r, 2).value, f"AR_AP_BS!B{ap_r}"),
+                "d1_30": _num(ws_bs.cell(ap_r, 3).value, f"AR_AP_BS!C{ap_r}"),
+                "d31_60": _num(ws_bs.cell(ap_r, 4).value, f"AR_AP_BS!D{ap_r}"),
+                "d61_90": _num(ws_bs.cell(ap_r, 5).value, f"AR_AP_BS!E{ap_r}"),
+                "over90": _num(ws_bs.cell(ap_r, 6).value, f"AR_AP_BS!F{ap_r}"),
+                "total": _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"),
+            })
+        elif n_str == "AP_ADVANCE_SUPPLIER":
+            ap_totals["advance_to_supplier"] = _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}")
+        elif n_str == "AP_INTERCOMPANY":
+            ap_totals["intercompany"] = _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}")
+        elif n_str == "AP_PAYABLE_3RD":
+            ap_totals["payable_to_3rd"] = _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}")
+        else:
+            ap_rows.append({
+                "name": n_str,
+                "current": _num(ws_bs.cell(ap_r, 2).value, f"AR_AP_BS!B{ap_r}"),
+                "d1_30": _num(ws_bs.cell(ap_r, 3).value, f"AR_AP_BS!C{ap_r}"),
+                "d31_60": _num(ws_bs.cell(ap_r, 4).value, f"AR_AP_BS!D{ap_r}"),
+                "d61_90": _num(ws_bs.cell(ap_r, 5).value, f"AR_AP_BS!E{ap_r}"),
+                "over90": _num(ws_bs.cell(ap_r, 6).value, f"AR_AP_BS!F{ap_r}"),
+                "total": _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"),
+                "kind": str(ws_bs.cell(ap_r, 8).value or "3rd Party"),
+            })
+        ap_r += 1
+
+    ap_rows.sort(key=lambda x: x["total"], reverse=True)
+    ap_3rd = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
+    ap_ico = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
+    ap_adv = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
+    for row in ap_rows:
+        kl = row["kind"].lower()
+        tgt = ap_ico if "interco" in kl else (ap_adv if "advance" in kl else ap_3rd)
+        for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total"):
+            tgt[k] += row[k]
+    for bd in (ap_3rd, ap_ico):
+        tb = bd["total"] or 1.0
+        for k in ("current", "d1_30", "d31_60", "d61_90", "over90"):
+            bd[f"{k}_pct"] = bd[k] / tb
+    ap_3rd_rows = [
+        row for row in ap_rows
+        if "interco" not in row["kind"].lower() and "advance" not in row["kind"].lower() and row["total"] > 0
+    ]
+    ap_3rd_tot = ap_3rd["total"] or 1.0
+    data["ap_aging"] = {
+        "rows": ap_rows,
+        "third_party_buckets": ap_3rd,
+        "interco_buckets": ap_ico,
+        "advances_buckets": ap_adv,
+        "top_third_party": [
+            {
+                "name": row["name"],
+                "total": row["total"],
+                "current": row["current"],
+                "over90": row["over90"],
+                "share_pct": row["total"] / ap_3rd_tot,
+            }
+            for row in ap_3rd_rows[:7]
+        ],
+        "totals": ap_totals,
+    }
+
+    # ------------------------------------------------------------------
+    # 6. Top_Customer_SKU -> inventory_breakdown, hr_payroll, top_customers, top_items, inventory_skus, customers_2025_pivot
+    # ------------------------------------------------------------------
+    ws_top = wb["Top_Customer_SKU"]
+    data["inventory_breakdown"] = _read_kv_block(ws_top, 4, val_col=3)
+
+    hr_sec = _find_section_row(ws_top, "HR & Payroll")
+    hr_m = _read_kv_block(ws_top, hr_sec + 2, val_col=3)
+    hr_y26 = _read_kv_block(ws_top, hr_sec + 2, val_col=4)
+    hr_y25 = _read_kv_block(ws_top, hr_sec + 2, val_col=5)
+    data["hr_payroll"] = {
+        "monthly_oct": {
+            "direct_labor": hr_m["direct_labor"],
+            "direct_labor_base": hr_m["direct_labor_base"],
+            "direct_labor_taxes": hr_m["direct_labor_taxes"],
+            "production_payroll": hr_m["production_payroll"],
+            "admin_payroll": hr_m["admin_payroll"],
+            "payroll_processing_fees": hr_m["payroll_processing_fees"],
+            "total_labor_oct": hr_m["direct_labor"] + hr_m["production_payroll"] + hr_m["admin_payroll"],
+        },
+        "ytd": {
+            "direct_labor": hr_y26["direct_labor"],
+            "direct_labor_prior": hr_y25["direct_labor"],
+            "production_payroll": hr_y26["production_payroll"],
+            "production_payroll_prior": hr_y25["production_payroll"],
+            "admin_payroll": hr_y26["admin_payroll"],
+            "admin_payroll_prior": hr_y25["admin_payroll"],
+            "payroll_processing_fees": hr_y26["payroll_processing_fees"],
+            "payroll_processing_fees_prior": hr_y25["payroll_processing_fees"],
+            "total_labor_ytd26": hr_y26["direct_labor"] + hr_y26["production_payroll"] + hr_y26["admin_payroll"],
+            "total_labor_ytd25": hr_y25["direct_labor"] + hr_y25["production_payroll"] + hr_y25["admin_payroll"],
+        },
+    }
+
+    cust_sec = _find_section_row(ws_top, "Top Customers")
+    cr = cust_sec + 2
+    top_customers = []
+    total_sales_cust = 0.0
+    while cr <= ws_top.max_row:
+        cname = ws_top.cell(cr, 1).value
+        if not cname:
+            break
+        if str(cname).strip() == "TOTAL_CUSTOMERS":
+            total_sales_cust = _num(ws_top.cell(cr, 2).value, f"Top_Customer_SKU!B{cr}")
+            break
+        top_customers.append({
+            "name": str(cname).strip(),
+            "sales": _num(ws_top.cell(cr, 2).value, f"Top_Customer_SKU!B{cr}"),
+            "cost": _num(ws_top.cell(cr, 3).value, f"Top_Customer_SKU!C{cr}"),
+            "gp": _num(ws_top.cell(cr, 4).value, f"Top_Customer_SKU!D{cr}"),
+            "gm_pct": _num(ws_top.cell(cr, 5).value, f"Top_Customer_SKU!E{cr}"),
+            "share_pct": _num(ws_top.cell(cr, 6).value, f"Top_Customer_SKU!F{cr}"),
+        })
+        cr += 1
+    data["top_customers"] = top_customers
+    data["total_sales_cust"] = total_sales_cust
+
+    item_sec = _find_section_row(ws_top, "Top Items")
+    ir = item_sec + 2
+    top_items = []
+    total_item_sales = 0.0
+    while ir <= ws_top.max_row:
+        iname = ws_top.cell(ir, 1).value
+        if not iname:
+            break
+        if str(iname).strip() == "TOTAL_ITEMS":
+            total_item_sales = _num(ws_top.cell(ir, 2).value, f"Top_Customer_SKU!B{ir}")
+            break
+        top_items.append({
+            "name": str(iname).strip(),
+            "sales": _num(ws_top.cell(ir, 2).value, f"Top_Customer_SKU!B{ir}"),
+            "cogs": _num(ws_top.cell(ir, 3).value, f"Top_Customer_SKU!C{ir}"),
+            "gp": _num(ws_top.cell(ir, 4).value, f"Top_Customer_SKU!D{ir}"),
+            "gm_pct": _num(ws_top.cell(ir, 5).value, f"Top_Customer_SKU!E{ir}"),
+            "share_pct": _num(ws_top.cell(ir, 6).value, f"Top_Customer_SKU!F{ir}"),
+        })
+        ir += 1
+    data["top_items"] = top_items
+    data["total_item_sales"] = total_item_sales
+
+    sku_sec = _find_section_row(ws_top, "Inventory SKUs")
+    sr = sku_sec + 2
+    inventory_skus = []
+    inventory_sku_total = 0.0
+    while sr <= ws_top.max_row:
+        sname = ws_top.cell(sr, 1).value
+        if not sname:
+            break
+        if str(sname).strip() == "TOTAL_INVENTORY_SKUS":
+            inventory_sku_total = _num(ws_top.cell(sr, 2).value, f"Top_Customer_SKU!B{sr}")
+            break
+        inventory_skus.append({
+            "name": str(sname).strip(),
+            "asset_value": _num(ws_top.cell(sr, 2).value, f"Top_Customer_SKU!B{sr}"),
+        })
+        sr += 1
+    data["inventory_skus"] = inventory_skus
+    data["inventory_sku_total"] = inventory_sku_total
+
+    customers_2025_pivot = []
+    try:
+        piv_sec = _find_section_row(ws_top, "2025 Top Customers")
+        pr = piv_sec + 2
+        while pr <= ws_top.max_row:
+            pname = ws_top.cell(pr, 1).value
+            if not pname:
+                break
+            customers_2025_pivot.append({
+                "name": str(pname).strip(),
+                "revenue": _num(ws_top.cell(pr, 2).value, f"Top_Customer_SKU!B{pr}"),
+                "share": _num(ws_top.cell(pr, 3).value, f"Top_Customer_SKU!C{pr}"),
+            })
+            pr += 1
+    except ValueError:
+        pass
+    data["customers_2025_pivot"] = customers_2025_pivot
+
+    # ------------------------------------------------------------------
+    # 7. Accounting Reconciliation Checks & Metadata
+    # ------------------------------------------------------------------
+    monthly_revenue_total = sum(m["revenue"] for m in monthly_trend)
+    _require_reconciles("Monthly revenue total vs YTD P&L revenue", monthly_revenue_total, data["ytd_summary"]["revenue_ytd26"])
+    _require_reconciles("YTD gross profit vs revenue less COGS", data["ytd_summary"]["revenue_ytd26"] - data["ytd_summary"]["cogs_ytd26"], data["ytd_summary"]["gross_profit_ytd26"])
+    _require_reconciles("Balance Sheet assets vs liabilities and equity", data["balance_sheet"]["total_assets"], data["balance_sheet"]["total_liabilities_and_equity"])
+    _require_reconciles("AR aging total vs Balance Sheet net AR", data["ar_aging"]["totals"]["total"], data["balance_sheet"]["ar_net"])
+    _require_reconciles("AP aging total vs Balance Sheet accounts payable", data["ap_aging"]["totals"]["total"], data["balance_sheet"]["accounts_payable"])
+    _require_reconciles("Inventory SKU total vs INV sheet total", inventory_sku_total, data["inventory_breakdown"]["total_inventory_asset_value"])
+
+    viz_name = os.path.basename(viz_path)
+    data["report_metadata"] = {
+        "reporting_period": latest_month,
+        "viz_workbook": viz_name,
+        "monthly_source": {"workbook": viz_name, "sheet": "Monthly_PnL"},
+        "ytd_source": {"workbook": viz_name, "sheet": "KPI_Summary"},
+        "balance_sheet_source": {"workbook": viz_name, "sheet": "AR_AP_BS"},
+        "cash_flow_source": {"workbook": viz_name, "sheet": "Cash_Flow"},
+    }
+    data["data_quality"] = {
+        "monthly_revenue_total": monthly_revenue_total,
+        "monthly_revenue_ytd_difference": monthly_revenue_total - data["ytd_summary"]["revenue_ytd26"],
+        "monthly_gross_profit_total": sum(m["gross_profit"] for m in monthly_trend),
+        "ytd_gross_profit": data["ytd_summary"]["gross_profit_ytd26"],
+        "monthly_ytd_gross_profit_difference": sum(m["gross_profit"] for m in monthly_trend) - data["ytd_summary"]["gross_profit_ytd26"],
+        "balance_sheet_difference": data["balance_sheet"]["total_assets"] - data["balance_sheet"]["total_liabilities_and_equity"],
+        "ar_aging_bs_net_difference": data["ar_aging"]["totals"]["total"] - data["balance_sheet"]["ar_net"],
+        "ap_aging_bs_difference": data["ap_aging"]["totals"]["total"] - data["balance_sheet"]["accounts_payable"],
+        "inventory_bs_difference": data["inventory_breakdown"]["bs_total_inventory"] - inventory_sku_total,
+        "prior_year_monthly_comparison_available": len(series_2025) > 0,
+        "headcount_data_available": False,
+    }
+
+    wb.close()
+    os.makedirs(os.path.dirname(output_json_path), exist_ok=True)
+    with open(output_json_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    return data

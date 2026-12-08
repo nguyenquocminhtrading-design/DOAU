@@ -1,0 +1,971 @@
+"""Build the traceable Excel Visualization & Audit Workbook (DOAU_Viz_YYYY-MM.xlsx).
+
+Every raw financial figure in DOAU_Viz_YYYY-MM.xlsx is written as a live Excel
+external-link formula pointing to the exact source workbook, sheet, and cell
+(from inputs/<YYYY>/ and inputs/2025/). Derived metrics (margins, YoY %,
+quarterly sums, subtotals) use internal Excel formulas, and every link is
+recorded in the Audit_Log sheet.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from collections import defaultdict
+from datetime import datetime
+from typing import Any
+
+import openpyxl
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
+from src.report.input_resolver import PeriodInputs, REPO_ROOT
+
+OUTPUT_DIR = os.path.join(REPO_ROOT, "outputs")
+
+HEADER_FILL = PatternFill(start_color="A30008", end_color="A30008", fill_type="solid")
+SUBHEADER_FILL = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
+HEADER_FONT = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+SECTION_FONT = Font(name="Calibri", size=11, bold=True, color="1E293B")
+BOLD_FONT = Font(name="Calibri", size=10, bold=True, color="0F172A")
+REGULAR_FONT = Font(name="Calibri", size=10, color="0F172A")
+THIN_BORDER = Border(
+    bottom=Side(style="thin", color="CBD5E1"),
+)
+
+CURRENCY_FMT = "#,##0.00;(#,##0.00);\"-\""
+PCT_FMT = "0.0%"
+
+
+def normalize_label(value: Any) -> str:
+    if value is None:
+        return ""
+    return re.sub(r"\s+", " ", str(value).replace("\u2013", "-").replace("\u2014", "-")).strip().casefold()
+
+
+def build_sheet_row_map(ws, max_cols: int = 6) -> dict[str, int]:
+    row_map: dict[str, int] = {}
+    for r in range(1, ws.max_row + 1):
+        for c in range(1, min(ws.max_column + 1, max_cols + 1)):
+            v = ws.cell(r, c).value
+            if v:
+                norm = normalize_label(v)
+                if norm and norm not in row_map:
+                    row_map[norm] = r
+    return row_map
+
+
+def ext_ref(file_path: str, sheet_name: str, row: int, col: int) -> str:
+    """Return an Excel external-link reference like ='C:\\dir\\[file.xlsm]Sheet'!$C$10."""
+    abs_path = os.path.abspath(file_path)
+    folder = os.path.dirname(abs_path)
+    fname = os.path.basename(abs_path)
+    col_letter = get_column_letter(col)
+    return f"'{folder}\\[{fname}]{sheet_name}'!${col_letter}${row}"
+
+
+def ext_formula(file_path: str, sheet_name: str, row: int, col: int) -> str:
+    return "=" + ext_ref(file_path, sheet_name, row, col)
+
+
+def ext_sum_formula(refs: list[tuple[str, str, int, int]]) -> str:
+    return "=" + "+".join(ext_ref(fp, sh, r, c) for fp, sh, r, c in refs)
+
+
+def _style_header_row(ws, row_idx: int, max_col: int) -> None:
+    for c in range(1, max_col + 1):
+        cell = ws.cell(row_idx, c)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.alignment = Alignment(horizontal="center" if c > 1 else "left", vertical="center")
+
+
+def _auto_fit(ws, min_width: int = 12, max_width: int = 48) -> None:
+    for col in ws.columns:
+        col_letter = get_column_letter(col[0].column)
+        best = min_width
+        for cell in col:
+            val = cell.value
+            if val is None:
+                continue
+            s = str(val)
+            if s.startswith("="):
+                best = max(best, 15)
+            else:
+                best = max(best, min(len(s) + 3, max_width))
+        ws.column_dimensions[col_letter].width = best
+
+
+def _write_table_header(ws, row_idx: int, headers: list[str]) -> int:
+    for c_idx, h in enumerate(headers, start=1):
+        ws.cell(row_idx, c_idx, h)
+    _style_header_row(ws, row_idx, len(headers))
+    return row_idx + 1
+
+
+def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = None) -> str:
+    """Create DOAU_Viz_<YYYY-MM>.xlsx with live external formulas and Audit_Log."""
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    if output_path is None:
+        output_path = os.path.join(OUTPUT_DIR, f"DOAU_Viz_{period_inputs.period}.xlsx")
+
+    wb_fs = openpyxl.load_workbook(period_inputs.fs_path, data_only=True)
+    wb_cf = openpyxl.load_workbook(period_inputs.cf_path, data_only=True, read_only=True)
+    wb_25 = openpyxl.load_workbook(period_inputs.y2025_path, data_only=True, read_only=True)
+
+    viz = openpyxl.Workbook()
+    # Remove default sheet later after creating named sheets
+    default_ws = viz.active
+
+    audit_rows: list[list[Any]] = []
+
+    def record_audit(
+        metric_id: str,
+        viz_sheet: str,
+        viz_row: int,
+        viz_col: int,
+        source_year: str,
+        source_file: str,
+        source_sheet: str,
+        source_cell: str,
+        formula_text: str,
+        status: str = "LINKED",
+    ) -> None:
+        audit_rows.append([
+            metric_id,
+            viz_sheet,
+            f"{get_column_letter(viz_col)}{viz_row}",
+            source_year,
+            os.path.basename(source_file),
+            source_sheet,
+            source_cell,
+            formula_text,
+            status,
+        ])
+
+    # ------------------------------------------------------------------
+    # Locate month columns in FS '007-DOAU data'
+    # ------------------------------------------------------------------
+    ws_data = wb_fs["007-DOAU data"]
+    data_row_map = build_sheet_row_map(ws_data)
+    r_rev = data_row_map.get("total revenue", 106)
+
+    months: list[str] = []
+    month_cols: dict[str, int] = {}
+    for col in range(1, ws_data.max_column + 1):
+        val = ws_data.cell(3, col).value
+        if isinstance(val, datetime):
+            if val.year == period_inputs.year and val.month <= period_inputs.month:
+                rev_val = float(ws_data.cell(r_rev, col).value or 0)
+                if rev_val > 0:
+                    m_str = val.strftime("%b %Y")
+                    months.append(m_str)
+                    month_cols[m_str] = col
+
+    if not months:
+        raise ValueError(f"No closed months found in '007-DOAU data' for {period_inputs.period}")
+
+    latest_month = months[-1]
+    prior_month = months[-2] if len(months) >= 2 else latest_month
+    c_latest = month_cols[latest_month]
+    c_prior = month_cols[prior_month]
+
+    # ==================================================================
+    # SHEET 1: Monthly_PnL (Monthly Trend + Quarterly Summary + Sep vs Oct)
+    # ==================================================================
+    ws_pnl = viz.create_sheet("Monthly_PnL")
+    ws_pnl.cell(1, 1, f"DOAU Monthly P&L & Quarterly Summary ({period_inputs.period})").font = SECTION_FONT
+
+    pnl_metrics = [
+        ("revenue", "Total Revenue", data_row_map.get("total revenue", 106)),
+        ("cogs", "Total COGS", data_row_map.get("total cogs", 159)),
+        ("gross_profit", "Gross Profit", data_row_map.get("gross profit", 160)),
+        ("gm_pct", "Gross Margin %", None),
+        ("admin_exp", "Total Administration Expenses", data_row_map.get("total administration expenses", 207)),
+        ("sales_exp", "Total Sales Expenses", data_row_map.get("total sales expenses", 219)),
+        ("total_opex", "Total OPEX", data_row_map.get("total expense", 221)),
+        ("net_operating_income", "Net Operating Income", data_row_map.get("net operating income", 234)),
+        ("interest", "Interest Expense", data_row_map.get("interest expense", 229)),
+        ("depreciation", "Depreciation Expense", data_row_map.get("depreciation expense", 129)),
+        ("ebitda", "EBITDA", data_row_map.get("ebitda", 246)),
+        ("other_income", "Other Income", data_row_map.get("other income", 227)),
+        ("other_expense", "Other Expense", data_row_map.get("other expense", 232)),
+    ]
+
+    r = _write_table_header(ws_pnl, 3, ["Metric_Key", "Line Item", *months])
+    pnl_row_by_key: dict[str, int] = {}
+    for key, label, src_row in pnl_metrics:
+        ws_pnl.cell(r, 1, key).font = REGULAR_FONT
+        ws_pnl.cell(r, 2, label).font = BOLD_FONT if key in ("revenue", "gross_profit", "total_opex", "ebitda") else REGULAR_FONT
+        pnl_row_by_key[key] = r
+        for idx, m in enumerate(months):
+            col_out = 3 + idx
+            if key == "gm_pct":
+                col_l = get_column_letter(col_out)
+                rev_r = pnl_row_by_key["revenue"]
+                gp_r = pnl_row_by_key["gross_profit"]
+                formula = f"=IFERROR({col_l}{gp_r}/{col_l}{rev_r}, 0)"
+                cell = ws_pnl.cell(r, col_out, formula)
+                cell.number_format = PCT_FMT
+            else:
+                src_col = month_cols[m]
+                formula = ext_formula(period_inputs.fs_path, "007-DOAU data", src_row, src_col)
+                cell = ws_pnl.cell(r, col_out, formula)
+                cell.number_format = CURRENCY_FMT
+                record_audit(
+                    f"monthly_{key}_{m}",
+                    "Monthly_PnL",
+                    r,
+                    col_out,
+                    str(period_inputs.year),
+                    period_inputs.fs_path,
+                    "007-DOAU data",
+                    f"{get_column_letter(src_col)}{src_row}",
+                    formula,
+                )
+        r += 1
+
+    # Quarterly Summary block on Monthly_PnL (internal =SUM formulas referencing monthly columns above)
+    r += 1
+    ws_pnl.cell(r, 1, "Quarterly Summary").font = SECTION_FONT
+    r += 1
+    q_headers = ["Period", "Revenue", "COGS", "Gross Profit", "GM %", "Total OPEX", "EBITDA"]
+    r = _write_table_header(ws_pnl, r, q_headers)
+    q_defs: list[tuple[str, int, int]] = []
+    if len(months) >= 3:
+        q_defs.append((f"Q1 {period_inputs.year} (Jan–Mar)", 3, 5))
+    if len(months) >= 6:
+        q_defs.append((f"Q2 {period_inputs.year} (Apr–Jun)", 6, 8))
+    if len(months) >= 9:
+        q_defs.append((f"Q3 {period_inputs.year} (Jul–Sep)", 9, 11))
+    if len(months) >= 10:
+        last_col = 2 + len(months)
+        q_defs.append((f"{latest_month} (Month)", last_col, last_col))
+    q_defs.append((f"YTD {len(months)}M {period_inputs.year}", 3, 2 + len(months)))
+
+    q_start_row = r
+    for q_label, c_start, c_end in q_defs:
+        cs = get_column_letter(c_start)
+        ce = get_column_letter(c_end)
+        ws_pnl.cell(r, 1, q_label).font = BOLD_FONT
+        for idx_col, metric_key in enumerate(["revenue", "cogs", "gross_profit"], start=2):
+            mr = pnl_row_by_key[metric_key]
+            c_cell = ws_pnl.cell(r, idx_col, f"=SUM({cs}{mr}:{ce}{mr})")
+            c_cell.number_format = CURRENCY_FMT
+        gm_cell = ws_pnl.cell(r, 5, f"=IFERROR(D{r}/B{r}, 0)")
+        gm_cell.number_format = PCT_FMT
+        opx_r = pnl_row_by_key["total_opex"]
+        eb_r = pnl_row_by_key["ebitda"]
+        ws_pnl.cell(r, 6, f"=SUM({cs}{opx_r}:{ce}{opx_r})").number_format = CURRENCY_FMT
+        ws_pnl.cell(r, 7, f"=SUM({cs}{eb_r}:{ce}{eb_r})").number_format = CURRENCY_FMT
+        r += 1
+    q_end_row = r - 1
+
+    # ==================================================================
+    # SHEET 2: KPI_Summary (YTD Summary + Latest Month P&L + Adjusted EBITDA + Metadata)
+    # ==================================================================
+    ws_kpi = viz.create_sheet("KPI_Summary")
+    ws_kpi.cell(1, 1, f"DOAU KPI, YTD & Periodic P&L Summary ({period_inputs.period})").font = SECTION_FONT
+
+    # Metadata block
+    ws_kpi.cell(2, 1, "Reporting Period").font = BOLD_FONT
+    ws_kpi.cell(2, 2, latest_month)
+    ws_kpi.cell(2, 3, "Prior Month").font = BOLD_FONT
+    ws_kpi.cell(2, 4, prior_month)
+    ws_kpi.cell(2, 5, "Period Code").font = BOLD_FONT
+    ws_kpi.cell(2, 6, period_inputs.period)
+
+    # YTD Summary linked to PL YTD sheet
+    ytd_sheet_candidates = [s for s in wb_fs.sheetnames if "PL YTD" in s]
+    ytd_sheet_name = ytd_sheet_candidates[0] if ytd_sheet_candidates else "PL YTD Aug 26"
+    ws_ytd = wb_fs[ytd_sheet_name]
+    ytd_row_map = build_sheet_row_map(ws_ytd)
+
+    ytd_items = [
+        ("revenue_ytd", "Total Revenue", ytd_row_map.get("total revenue", 14)),
+        ("sales_ytd", "Sales", ytd_row_map.get("sales", 12)),
+        ("custom_proc_ytd", "Total Custom Processing", ytd_row_map.get("total custom processing", 9)),
+        ("discounts_ytd", "Discounts Allowed", ytd_row_map.get("discounts allowed", 10)),
+        ("other_rev_ytd", "Other Revenue", ytd_row_map.get("other revenue", 11)),
+        ("materials_cogs_ytd", "Materials COGS", 17),
+        ("cogs_ytd", "Total COGS", ytd_row_map.get("total cogs", 52)),
+        ("gross_profit_ytd", "Gross Profit", ytd_row_map.get("gross profit", 53)),
+        ("direct_labor_ytd", "Total Direct Labor", ytd_row_map.get("total direct labor", 23)),
+        ("factory_oh_ytd", "Total Factory Overhead", ytd_row_map.get("total factory overhead", 51)),
+        ("admin_exp_ytd", "Total Administration Expenses", ytd_row_map.get("total administration expenses", 96)),
+        ("sales_exp_ytd", "Total Sales Expenses", ytd_row_map.get("total sales expenses", 106)),
+        ("total_opex_ytd", "Total OPEX", ytd_row_map.get("total expense", 107)),
+        ("net_ordinary_income_ytd", "Net Ordinary Income", ytd_row_map.get("net ordinary income", 108)),
+        ("interest_exp_ytd", "Interest Expense", 115),
+        ("net_income_ytd", "Net Income", ytd_row_map.get("net income", 118)),
+    ]
+
+    r = _write_table_header(ws_kpi, 4, ["Key", "YTD Line Item", f"YTD {period_inputs.year}", f"YTD {period_inputs.year - 1}", "YoY Change ($)", "YoY Change (%)"])
+    ytd_start_row = r
+    for key, label, src_r in ytd_items:
+        ws_kpi.cell(r, 1, key)
+        ws_kpi.cell(r, 2, label)
+        f_26 = ext_formula(period_inputs.fs_path, ytd_sheet_name, src_r, 2)
+        f_25 = ext_formula(period_inputs.fs_path, ytd_sheet_name, src_r, 3)
+        ws_kpi.cell(r, 3, f_26).number_format = CURRENCY_FMT
+        ws_kpi.cell(r, 4, f_25).number_format = CURRENCY_FMT
+        ws_kpi.cell(r, 5, f"=C{r}-D{r}").number_format = CURRENCY_FMT
+        ws_kpi.cell(r, 6, f"=IFERROR(E{r}/D{r}, 0)").number_format = PCT_FMT
+        record_audit(f"{key}_26", "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, ytd_sheet_name, f"B{src_r}", f_26)
+        record_audit(f"{key}_25", "KPI_Summary", r, 4, str(period_inputs.year - 1), period_inputs.fs_path, ytd_sheet_name, f"C{src_r}", f_25)
+        r += 1
+    ytd_end_row = r - 1
+
+    # Latest Month Periodic P&L (sheet 'PL', col 12)
+    ws_pl = wb_fs["PL"]
+    pl_row_map = build_sheet_row_map(ws_pl)
+    r += 1
+    ws_kpi.cell(r, 1, f"Periodic P&L ({latest_month} - Adjusted)").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_kpi, r, ["Key", "Line Item", f"{latest_month} (After)"])
+    pl_items = [
+        ("revenue_oct", "Total Revenue", pl_row_map.get("total revenue", 14)),
+        ("sales_oct", "Sales", pl_row_map.get("sales", 12)),
+        ("custom_proc_oct", "Total Custom Processing", pl_row_map.get("total custom processing", 9)),
+        ("cogs_oct", "Total COGS", pl_row_map.get("total cogs", 44)),
+        ("direct_labor_oct", "Total Direct Labor", pl_row_map.get("total direct labor", 22)),
+        ("factory_oh_oct", "Total Factory Overhead", pl_row_map.get("total factory overhead", 43)),
+        ("gross_profit_oct", "Gross Profit", pl_row_map.get("gross profit", 45)),
+        ("admin_exp_oct", "Total Administration Expenses", pl_row_map.get("total administration expenses", 78)),
+        ("sales_exp_oct", "Total Sales Expenses", pl_row_map.get("total sales expenses", 87)),
+        ("total_opex_oct", "Total OPEX", pl_row_map.get("total expense", 88)),
+        ("net_ordinary_income_oct", "Net Ordinary Income", pl_row_map.get("net ordinary income", 89)),
+        ("interest_oct", "Interest Expense", pl_row_map.get("interest expense", 95)),
+        ("net_other_income_oct", "Net Other Income", pl_row_map.get("net other income", 97)),
+        ("net_income_oct", "Net Income", pl_row_map.get("net income", 98)),
+    ]
+    pl_start_row = r
+    for key, label, src_r in pl_items:
+        ws_kpi.cell(r, 1, key)
+        ws_kpi.cell(r, 2, label)
+        f_pl = ext_formula(period_inputs.fs_path, "PL", src_r, 12)
+        ws_kpi.cell(r, 3, f_pl).number_format = CURRENCY_FMT
+        record_audit(key, "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, "PL", f"L{src_r}", f_pl)
+        r += 1
+    pl_end_row = r - 1
+
+    # Adjusted EBITDA Schedule (from FS sheet 'CF')
+    r += 1
+    ws_kpi.cell(r, 1, "Adjusted EBITDA Management Schedule").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_kpi, r, ["Key", "EBITDA Component", "YTD", latest_month])
+    ebitda_rows = [
+        ("depreciation", "Depreciation", 10, True),
+        ("interest", "Interest", 12, True),
+        ("ebitda", "EBITDA", 14, True),
+        ("consulting_fee", "Consulting Fee", 17, False),
+        ("bonus_vinh", "Bonus (Vinh)", 18, False),
+        ("loyalty_victor", "Loyalty (Victor)", 19, True),
+        ("rent_cliveden", "Rent (Cliveden)", 20, True),
+        ("total_addbacks", "Total Add-backs", 21, True),
+        ("adjusted_ebitda", "Adjusted EBITDA", 23, True),
+    ]
+    eb_start_row = r
+    for key, label, src_r, has_monthly in ebitda_rows:
+        ws_kpi.cell(r, 1, key)
+        ws_kpi.cell(r, 2, label)
+        f_ytd = ext_formula(period_inputs.fs_path, "CF", src_r, 3)
+        ws_kpi.cell(r, 3, f_ytd).number_format = CURRENCY_FMT
+        record_audit(f"ebitda_ytd_{key}", "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, "CF", f"C{src_r}", f_ytd)
+        if has_monthly:
+            f_m = ext_formula(period_inputs.fs_path, "CF", src_r, 13)
+            ws_kpi.cell(r, 4, f_m).number_format = CURRENCY_FMT
+            record_audit(f"ebitda_m_{key}", "KPI_Summary", r, 4, str(period_inputs.year), period_inputs.fs_path, "CF", f"M{src_r}", f_m)
+        else:
+            ws_kpi.cell(r, 4, 0).number_format = CURRENCY_FMT
+        r += 1
+    eb_end_row = r - 1
+
+    # ==================================================================
+    # SHEET 3: OPEX_YoY (2025 vs 2026 Monthly Series + Line Items)
+    # ==================================================================
+    ws_opx = viz.create_sheet("OPEX_YoY")
+    ws_opx.cell(1, 1, f"OPEX YoY Comparison ({period_inputs.year - 1} vs {period_inputs.year})").font = SECTION_FONT
+
+    ws_25 = wb_25["DOAU 2025"] if "DOAU 2025" in wb_25.sheetnames else None
+    row_map_25 = build_sheet_row_map(ws_25) if ws_25 is not None else {}
+    cols_25: list[tuple[str, int]] = []
+    col_oct25: int | None = None
+    if ws_25 is not None:
+        for c in range(1, ws_25.max_column + 1):
+            val = ws_25.cell(3, c).value
+            if isinstance(val, datetime) and val.year == 2025:
+                cols_25.append((val.strftime("%b %Y"), c))
+                if val.month == period_inputs.month:
+                    col_oct25 = c
+
+    r = _write_table_header(ws_opx, 3, ["Year", "Month", "Admin Exp", "Sales Exp", "Total OPEX"])
+    opx25_start = r
+    if ws_25 is not None:
+        r25_adm = row_map_25.get("total administration expenses", 204)
+        r25_sal = row_map_25.get("total sales expenses", 216)
+        r25_tot = row_map_25.get("total expense", 218)
+        for m_lbl, c25 in cols_25:
+            ws_opx.cell(r, 1, 2025)
+            ws_opx.cell(r, 2, m_lbl)
+            f1 = ext_formula(period_inputs.y2025_path, "DOAU 2025", r25_adm, c25)
+            f2 = ext_formula(period_inputs.y2025_path, "DOAU 2025", r25_sal, c25)
+            f3 = ext_formula(period_inputs.y2025_path, "DOAU 2025", r25_tot, c25)
+            ws_opx.cell(r, 3, f1).number_format = CURRENCY_FMT
+            ws_opx.cell(r, 4, f2).number_format = CURRENCY_FMT
+            ws_opx.cell(r, 5, f3).number_format = CURRENCY_FMT
+            record_audit(f"opex_2025_{m_lbl}", "OPEX_YoY", r, 5, "2025", period_inputs.y2025_path, "DOAU 2025", f"{get_column_letter(c25)}{r25_tot}", f3)
+            r += 1
+    opx25_end = r - 1
+
+    # 2026 series referencing Monthly_PnL!
+    opx26_start = r
+    for idx_m, m_lbl in enumerate(months):
+        m_col_l = get_column_letter(3 + idx_m)
+        ws_opx.cell(r, 1, period_inputs.year)
+        ws_opx.cell(r, 2, m_lbl)
+        ws_opx.cell(r, 3, f"=Monthly_PnL!{m_col_l}{pnl_row_by_key['admin_exp']}").number_format = CURRENCY_FMT
+        ws_opx.cell(r, 4, f"=Monthly_PnL!{m_col_l}{pnl_row_by_key['sales_exp']}").number_format = CURRENCY_FMT
+        ws_opx.cell(r, 5, f"=Monthly_PnL!{m_col_l}{pnl_row_by_key['total_opex']}").number_format = CURRENCY_FMT
+        r += 1
+    opx26_end = r - 1
+
+    # OPEX Line Items YoY
+    r += 1
+    ws_opx.cell(r, 1, "Key OPEX Drivers (Month & YTD YoY)").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_opx, r, ["Category", "Line Item", f"Month {period_inputs.year - 1}", f"Month {period_inputs.year}", "YoY %", f"YTD {period_inputs.year - 1}", f"YTD {period_inputs.year}"])
+    opex_line_defs = [
+        ("Admin", "Total Payroll Expenses", 197, 194, 89),
+        ("Admin", "Storage Expense", 203, 200, 94),
+        ("Admin", "Bad Debts Expense", 170, 167, 63),
+        ("Admin", "Computer and Internet Expenses", 174, 171, 67),
+        ("Admin", "Total Insurance Expense", 183, 180, 76),
+        ("Admin", "Business Tax", 173, 170, 66),
+        ("Admin", "Office Expenses", 188, 185, 81),
+        ("Sales", "Domestic Shipping & Handling", 210, 207, 99),
+        ("Sales", "Export Shipping & Handling", 212, 209, 101),
+        ("Sales", "Postage and Delivery Expense", 213, 210, 102),
+        ("Sales", "Commissions", 209, 206, 98),
+        ("Sales", "EDI Fees", 211, 208, 100),
+    ]
+    li_start = r
+    for cat, lbl, fb26, fb25, fb_ytd in opex_line_defs:
+        key = normalize_label(lbl)
+        r26 = data_row_map.get(key, fb26)
+        ry = ytd_row_map.get(key, fb_ytd)
+        ws_opx.cell(r, 1, cat)
+        ws_opx.cell(r, 2, lbl)
+        if ws_25 is not None and col_oct25 is not None:
+            r25 = row_map_25.get(key, fb25)
+            f_m25 = ext_formula(period_inputs.y2025_path, "DOAU 2025", r25, col_oct25)
+            ws_opx.cell(r, 3, f_m25).number_format = CURRENCY_FMT
+            record_audit(f"opex_li_m25_{lbl}", "OPEX_YoY", r, 3, "2025", period_inputs.y2025_path, "DOAU 2025", f"{get_column_letter(col_oct25)}{r25}", f_m25)
+        else:
+            ws_opx.cell(r, 3, 0).number_format = CURRENCY_FMT
+        f_m26 = ext_formula(period_inputs.fs_path, "007-DOAU data", r26, c_latest)
+        ws_opx.cell(r, 4, f_m26).number_format = CURRENCY_FMT
+        ws_opx.cell(r, 5, f"=IFERROR((D{r}-C{r})/C{r}, 0)").number_format = PCT_FMT
+        f_y25 = ext_formula(period_inputs.fs_path, ytd_sheet_name, ry, 3)
+        f_y26 = ext_formula(period_inputs.fs_path, ytd_sheet_name, ry, 2)
+        ws_opx.cell(r, 6, f_y25).number_format = CURRENCY_FMT
+        ws_opx.cell(r, 7, f_y26).number_format = CURRENCY_FMT
+        record_audit(f"opex_li_m26_{lbl}", "OPEX_YoY", r, 4, str(period_inputs.year), period_inputs.fs_path, "007-DOAU data", f"{get_column_letter(c_latest)}{r26}", f_m26)
+        r += 1
+    li_end = r - 1
+
+    # ==================================================================
+    # SHEET 4: Cash_Flow (Indirect Cash Flow Statement YTD & Monthly)
+    # ==================================================================
+    ws_cf_viz = viz.create_sheet("Cash_Flow")
+    ws_cf_viz.cell(1, 1, f"Statement of Cash Flows - Indirect Method ({period_inputs.period})").font = SECTION_FONT
+
+    ws_cf_src = wb_cf["CF"]
+    cf_row_by_label: dict[str, int] = {}
+    cf_month_cols: dict[str, int] = {}
+    for rr in range(1, ws_cf_src.max_row + 1):
+        lbl = ws_cf_src.cell(rr, 1).value
+        if lbl:
+            cf_row_by_label[normalize_label(lbl)] = rr
+    for cc in range(4, ws_cf_src.max_column + 1):
+        hdr = ws_cf_src.cell(4, cc).value
+        if isinstance(hdr, datetime):
+            cf_month_cols[hdr.strftime("%b %Y")] = cc
+
+    cf_fields = {
+        "net_operating_loss": "Net Operating Income (Loss)",
+        "depreciation_addback": "Add: Depreciation & Amortisation",
+        "provision_doubtful_debts": "Add: Provision for Doubtful Debts",
+        "interest_reclassified": "Add: Interest Expense (reclassified to CFF)",
+        "wc_delta_ar": "(Increase)/Decrease in Accounts Receivable",
+        "wc_delta_inventory": "(Increase)/Decrease in Inventory",
+        "wc_delta_prepaid": "(Increase)/Decrease in Prepaid Expenses",
+        "wc_delta_undeposited": "(Increase)/Decrease in Undeposited Funds",
+        "wc_delta_employee_advances": "(Increase)/Decrease in Employee Advances",
+        "wc_delta_ap": "Increase/(Decrease) in Accounts Payable",
+        "wc_delta_credit_cards": "Increase/(Decrease) in Credit Cards Payable",
+        "wc_delta_accrued_expenses": "Increase/(Decrease) in Accrued Expenses",
+        "wc_delta_payroll_liabilities": "Increase/(Decrease) in Payroll Liabilities",
+        "net_cfo": "Net Cash from Operating Activities (CFO)",
+        "net_cfi_capex": "Purchase of Property, Plant & Equipment (CAPEX)",
+        "wc_delta_security_deposits": "(Increase)/Decrease in Security Deposits",
+        "net_cfi": "Net Cash from Investing Activities (CFI)",
+        "interest_paid": "Interest Paid",
+        "borrowings_net": "Net Proceeds / (Repayment) of Borrowings",
+        "equity_proceeds": "Proceeds from Capital / Equity Contributions",
+        "net_cff": "Net Cash from Financing Activities (CFF)",
+        "net_change_cash": "NET INCREASE / (DECREASE) IN CASH & CASH EQUIVALENTS",
+        "opening_cash": "Cash & Cash Equivalents – Opening Balance",
+        "closing_cash": "Cash & Cash Equivalents – Closing Balance",
+        "reconciliation_check": "Reconciliation Check (Closing – Opening – Net Change)",
+    }
+
+    r = _write_table_header(ws_cf_viz, 3, ["Field_Key", "Cash Flow Line Item", "YTD", *months])
+    cf_start_row = r
+    for field, lbl in cf_fields.items():
+        src_r = cf_row_by_label.get(normalize_label(lbl))
+        if src_r is None:
+            raise ValueError(f"Cash flow row not found: {lbl}")
+        ws_cf_viz.cell(r, 1, field)
+        ws_cf_viz.cell(r, 2, lbl)
+        f_ytd = ext_formula(period_inputs.cf_path, "CF", src_r, 3)
+        ws_cf_viz.cell(r, 3, f_ytd).number_format = CURRENCY_FMT
+        record_audit(f"cf_ytd_{field}", "Cash_Flow", r, 3, str(period_inputs.year), period_inputs.cf_path, "CF", f"C{src_r}", f_ytd)
+        for idx_m, m_lbl in enumerate(months):
+            col_out = 4 + idx_m
+            src_c = cf_month_cols[m_lbl]
+            f_m = ext_formula(period_inputs.cf_path, "CF", src_r, src_c)
+            ws_cf_viz.cell(r, col_out, f_m).number_format = CURRENCY_FMT
+            if field in ("net_cfo", "net_cfi", "net_cff", "closing_cash"):
+                record_audit(f"cf_{m_lbl}_{field}", "Cash_Flow", r, col_out, str(period_inputs.year), period_inputs.cf_path, "CF", f"{get_column_letter(src_c)}{src_r}", f_m)
+        r += 1
+    cf_end_row = r - 1
+
+    # ==================================================================
+    # SHEET 5: AR_AP_BS (Balance Sheet + 2025 Comparison + AR & AP Agings)
+    # ==================================================================
+    ws_bs_viz = viz.create_sheet("AR_AP_BS")
+    ws_bs_viz.cell(1, 1, f"Balance Sheet & AR/AP Aging Summary ({period_inputs.period})").font = SECTION_FONT
+
+    ws_bs = wb_fs["BS"]
+    bs_row_map = build_sheet_row_map(ws_bs)
+
+    bs_defs: list[tuple[str, str, list[int]]] = [
+        ("cash_and_equiv", "Cash & Equivalents", [bs_row_map.get("total checking/savings", 10)]),
+        ("ar_gross", "Accounts Receivable (Gross)", [14]),
+        ("ar_allowance", "Allowance for Doubtful Debts", [bs_row_map.get("allowance for doubtful debts", 13)]),
+        ("ar_net", "Accounts Receivable (Net)", [bs_row_map.get("total accounts receivable", 15)]),
+        ("inventory", "Total Inventory Asset", [bs_row_map.get("total inventory asset", 22)]),
+        ("inventory_clearing", "Inventory Clearing", [bs_row_map.get("inventory clearing", 19)]),
+        ("inventory_wip", "Work-in-Process", [bs_row_map.get("work-in-process", 20)]),
+        ("inventory_other", "Inventory Asset - Other", [bs_row_map.get("inventory asset - other", 21)]),
+        ("prepaid", "Pre-Paid Expenses", [bs_row_map.get("pre-paid", 23)]),
+        ("undeposited_funds", "Undeposited Funds", [bs_row_map.get("undeposited funds", 24)]),
+        ("total_current_assets", "Total Current Assets", [bs_row_map.get("total current assets", 26)]),
+        ("fixed_assets_cip", "Construction in Progress", [bs_row_map.get("construction in progress", 36)]),
+        ("fixed_assets_prod_equip", "Production Equipment", [bs_row_map.get("production equipment", 39)]),
+        ("fixed_assets_automation", "Automation", [bs_row_map.get("automation", 32)]),
+        ("fixed_assets_building_imp", "Building Improvements", [34, 33]),
+        ("fixed_assets_auto", "Auto", [bs_row_map.get("auto", 31)]),
+        ("fixed_assets_furniture_equipment", "Furniture & Equipment", [bs_row_map.get("furniture and equipment", 37)]),
+        ("fixed_assets_office_computer", "Office & Computer Equipment", [35, 38]),
+        ("accum_depreciation", "Accumulated Depreciation", [30, 28, 29]),
+        ("total_fixed_assets", "Total Fixed Assets", [bs_row_map.get("total fixed assets", 40)]),
+        ("total_assets", "Total Assets", [bs_row_map.get("total assets", 45)]),
+        ("accounts_payable", "Accounts Payable", [bs_row_map.get("total accounts payable", 51)]),
+        ("credit_cards", "Credit Cards", [bs_row_map.get("total credit cards", 57)]),
+        ("accrued_expenses", "Accrued Expenses", [bs_row_map.get("accrued expenses", 59)]),
+        ("loan_dan_d_pistachio", "Loan - Dan D Pistachio", [64]),
+        ("payroll_liabilities", "Payroll Liabilities", [bs_row_map.get("total payroll liabilities", 67)]),
+        ("total_current_liabilities", "Total Current Liabilities", [bs_row_map.get("total current liabilities", 69)]),
+        ("lt_east_west_1", "LT Loan: East West 1", [71]),
+        ("lt_east_west_2", "LT Loan: East West 2", [72]),
+        ("lt_dan_d_foods_ltd", "LT Loan: Dan D Foods Ltd", [73]),
+        ("lt_danway", "LT Loan: Danway", [74]),
+        ("lt_ddp_llc", "LT Loan: DDP LLC", [75]),
+        ("lt_horseshoe", "LT Loan: Horseshoe", [76]),
+        ("total_lt_liabilities", "Total Long Term Liabilities", [bs_row_map.get("total long term liabilities", 77)]),
+        ("total_liabilities", "Total Liabilities", [bs_row_map.get("total liabilities", 78)]),
+        ("capital_stock", "Capital Stock", [bs_row_map.get("capital stock", 80)]),
+        ("members_equity", "Members Equity", [bs_row_map.get("members equity", 81)]),
+        ("retained_earnings", "Retained Earnings", [bs_row_map.get("retained earnings", 82)]),
+        ("net_income_bs", "Net Income", [bs_row_map.get("net income", 83)]),
+        ("total_equity", "Total Equity", [bs_row_map.get("total equity", 84)]),
+        ("total_liabilities_and_equity", "Total Liabilities & Equity", [bs_row_map.get("total liabilities & equity", 85)]),
+    ]
+
+    r = _write_table_header(ws_bs_viz, 3, ["Key", "Balance Sheet Line Item", f"As of {latest_month}"])
+    bs_start_row = r
+    for key, lbl, src_rows in bs_defs:
+        ws_bs_viz.cell(r, 1, key)
+        ws_bs_viz.cell(r, 2, lbl)
+        f_bs = ext_sum_formula([(period_inputs.fs_path, "BS", sr, 11) for sr in src_rows])
+        ws_bs_viz.cell(r, 3, f_bs).number_format = CURRENCY_FMT
+        record_audit(f"bs_{key}", "AR_AP_BS", r, 3, str(period_inputs.year), period_inputs.fs_path, "BS", "+".join(f"K{sr}" for sr in src_rows), f_bs)
+        r += 1
+    bs_end_row = r - 1
+
+    # 2025 Oct BS & Inventory Trend (from inputs/2025/ 'DOAU 2025')
+    r += 1
+    ws_bs_viz.cell(r, 1, "2025 Baseline (Oct BS & Monthly Inventory)").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_bs_viz, r, ["Key", "2025 Item", "Value"])
+    bs25_start_row = r
+    bs25_defs = [
+        ("bs25_cash", "Cash (Oct 2025)", 11, 16),
+        ("bs25_ar", "AR (Oct 2025)", 15, 16),
+        ("bs25_inventory", "Inventory (Oct 2025)", 20, 16),
+        ("bs25_total_ca", "Total Current Assets (Oct 2025)", 24, 16),
+    ]
+    for key, lbl, sr, sc in bs25_defs:
+        ws_bs_viz.cell(r, 1, key)
+        ws_bs_viz.cell(r, 2, lbl)
+        if ws_25 is not None:
+            f_25 = ext_formula(period_inputs.y2025_path, "DOAU 2025", sr, sc)
+            ws_bs_viz.cell(r, 3, f_25).number_format = CURRENCY_FMT
+            record_audit(key, "AR_AP_BS", r, 3, "2025", period_inputs.y2025_path, "DOAU 2025", f"{get_column_letter(sc)}{sr}", f_25)
+        else:
+            ws_bs_viz.cell(r, 3, 0).number_format = CURRENCY_FMT
+        r += 1
+    for i_m, mn in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]):
+        ws_bs_viz.cell(r, 1, f"inv25_{mn}")
+        ws_bs_viz.cell(r, 2, f"{mn} 2025")
+        if ws_25 is not None:
+            sc = 7 + i_m
+            f_inv = ext_formula(period_inputs.y2025_path, "DOAU 2025", 20, sc)
+            ws_bs_viz.cell(r, 3, f_inv).number_format = CURRENCY_FMT
+            record_audit(f"inv25_{mn}", "AR_AP_BS", r, 3, "2025", period_inputs.y2025_path, "DOAU 2025", f"{get_column_letter(sc)}20", f_inv)
+        else:
+            ws_bs_viz.cell(r, 3, 0).number_format = CURRENCY_FMT
+        r += 1
+    bs25_end_row = r - 1
+
+    # AR Aging Detail (each customer row linked to FS 'AR' sheet!)
+    ws_ar = wb_fs["AR"]
+    r += 1
+    ws_bs_viz.cell(r, 1, "AR Aging Detail (Linked to FS 'AR')").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_bs_viz, r, ["Customer", "Current", "1-30d", "31-60d", "61-90d", ">90d", "Total", "Nature"])
+    ar_detail_start = r
+    tot_row_ar = 60
+    for sr in range(2, ws_ar.max_row + 1):
+        name = ws_ar.cell(sr, 1).value
+        if not name:
+            continue
+        name_str = str(name).strip()
+        if name_str.upper() == "TOTAL":
+            tot_row_ar = sr
+            break
+        if "total" in name_str.lower():
+            continue
+        curr_v = float(ws_ar.cell(sr, 2).value or 0)
+        over90_v = float(ws_ar.cell(sr, 7).value or 0)
+        tot_v = float(ws_ar.cell(sr, 8).value or 0)
+        if tot_v == 0 and curr_v == 0 and over90_v == 0:
+            continue
+        nature = ws_ar.cell(sr, 14).value or ("Interco" if "DOF" in name_str or "Dan" in name_str else "3rd Party")
+        ws_bs_viz.cell(r, 1, name_str)
+        for idx_c, src_c in enumerate([2, 3, 4, 5, 7, 8], start=2):
+            f_ar = ext_formula(period_inputs.fs_path, "AR", sr, src_c)
+            ws_bs_viz.cell(r, idx_c, f_ar).number_format = CURRENCY_FMT
+        ws_bs_viz.cell(r, 8, str(nature))
+        r += 1
+    ar_detail_end = r - 1
+
+    # AR Reported Totals row
+    ws_bs_viz.cell(r, 1, "AR_REPORTED_TOTAL").font = BOLD_FONT
+    for idx_c, src_c in enumerate([2, 3, 4, 5, 7, 8], start=2):
+        f_art = ext_formula(period_inputs.fs_path, "AR", tot_row_ar, src_c)
+        ws_bs_viz.cell(r, idx_c, f_art).number_format = CURRENCY_FMT
+    ar_tot_row_viz = r
+    r += 1
+    ws_bs_viz.cell(r, 1, "AR_INTERCOMPANY").font = REGULAR_FONT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AR", tot_row_ar + 2, 8)).number_format = CURRENCY_FMT
+    r += 1
+    ws_bs_viz.cell(r, 1, "AR_THIRD_PARTY").font = REGULAR_FONT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AR", tot_row_ar + 3, 8)).number_format = CURRENCY_FMT
+    r += 1
+
+    # AP Aging Detail (each vendor row linked to FS 'AP' sheet!)
+    ws_ap = wb_fs["AP"]
+    r += 1
+    ws_bs_viz.cell(r, 1, "AP Aging Detail (Linked to FS 'AP')").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_bs_viz, r, ["Vendor", "Current", "1-30d", "31-60d", "61-90d", ">90d", "Total", "Kind"])
+    ap_detail_start = r
+    tot_row_ap = 89
+    for sr in range(2, ws_ap.max_row + 1):
+        name = ws_ap.cell(sr, 1).value
+        if not name:
+            continue
+        name_str = str(name).strip()
+        if name_str.upper() == "TOTAL":
+            tot_row_ap = sr
+            break
+        if "total" in name_str.lower():
+            continue
+        curr_v = float(ws_ap.cell(sr, 2).value or 0)
+        tot_v = float(ws_ap.cell(sr, 12).value or 0)
+        if tot_v == 0 and curr_v == 0:
+            continue
+        kind = ws_ap.cell(sr, 13).value or ("Advance to supplier" if tot_v < 0 else "3rd Party")
+        ws_bs_viz.cell(r, 1, name_str)
+        for idx_c, src_c in enumerate([2, 4, 6, 8, 10, 12], start=2):
+            f_ap = ext_formula(period_inputs.fs_path, "AP", sr, src_c)
+            ws_bs_viz.cell(r, idx_c, f_ap).number_format = CURRENCY_FMT
+        ws_bs_viz.cell(r, 8, str(kind))
+        r += 1
+    ap_detail_end = r - 1
+
+    ws_bs_viz.cell(r, 1, "AP_REPORTED_TOTAL").font = BOLD_FONT
+    for idx_c, src_c in enumerate([2, 4, 6, 8, 10, 12], start=2):
+        f_apt = ext_formula(period_inputs.fs_path, "AP", tot_row_ap, src_c)
+        ws_bs_viz.cell(r, idx_c, f_apt).number_format = CURRENCY_FMT
+    ap_tot_row_viz = r
+    r += 1
+    ws_bs_viz.cell(r, 1, "AP_ADVANCE_SUPPLIER").font = REGULAR_FONT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 4, 12)).number_format = CURRENCY_FMT
+    r += 1
+    ws_bs_viz.cell(r, 1, "AP_INTERCOMPANY").font = REGULAR_FONT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 5, 12)).number_format = CURRENCY_FMT
+    r += 1
+    ws_bs_viz.cell(r, 1, "AP_PAYABLE_3RD").font = REGULAR_FONT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 6, 12)).number_format = CURRENCY_FMT
+
+    # ==================================================================
+    # SHEET 6: Top_Customer_SKU (Customers, Items, Inventory, HR Payroll)
+    # ==================================================================
+    ws_top = viz.create_sheet("Top_Customer_SKU")
+    ws_top.cell(1, 1, f"Customers, SKUs, Inventory & HR Payroll ({period_inputs.period})").font = SECTION_FONT
+
+    # 6a. Inventory Breakdown (live external formulas to INV & BS)
+    inv_defs = [
+        ("raw_nuts", "Raw Nuts", [462]),
+        ("raw_ingredients", "Raw Ingredients", [425]),
+        ("raw_fruits", "Raw Fruits", [378]),
+        ("packaging", "Packaging", [64, 99, 210, 217, 274, 303, 339, 353, 362]),
+        ("total_inventory_raw", "Total Inventory Raw", [473]),
+        ("finished_goods_bulk", "Finished Goods - Bulk", [506]),
+        ("finished_goods_pack", "Finished Goods - Pack", [535]),
+        ("total_assembly", "Total Assembly", [536]),
+        ("total_inventory_asset_value", "Total Inventory Asset Value (INV)", [538]),
+    ]
+    r = _write_table_header(ws_top, 3, ["Key", "Inventory Category", "Asset Value"])
+    inv_bk_start = r
+    for key, lbl, src_rows in inv_defs:
+        ws_top.cell(r, 1, key)
+        ws_top.cell(r, 2, lbl)
+        f_inv = ext_sum_formula([(period_inputs.fs_path, "INV", sr, 9) for sr in src_rows])
+        ws_top.cell(r, 3, f_inv).number_format = CURRENCY_FMT
+        record_audit(f"inv_{key}", "Top_Customer_SKU", r, 3, str(period_inputs.year), period_inputs.fs_path, "INV", "+".join(f"I{sr}" for sr in src_rows), f_inv)
+        r += 1
+    # BS Total Inventory link
+    ws_top.cell(r, 1, "bs_total_inventory")
+    ws_top.cell(r, 2, "Total Inventory (Balance Sheet)")
+    bs_inv_r = bs_row_map.get("total inventory asset", 22)
+    f_bs_inv = ext_formula(period_inputs.fs_path, "BS", bs_inv_r, 11)
+    ws_top.cell(r, 3, f_bs_inv).number_format = CURRENCY_FMT
+    inv_bk_end = r
+
+    # 6b. HR Payroll (live external formulas to PL & PL YTD)
+    r += 2
+    ws_top.cell(r, 1, "HR & Payroll Summary").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_top, r, ["Key", "Payroll Component", f"{latest_month}", f"YTD {period_inputs.year}", f"YTD {period_inputs.year - 1}"])
+    hr_start = r
+    hr_defs = [
+        ("direct_labor", "Total Direct Labor", pl_row_map.get("total direct labor", 22), ytd_row_map.get("total direct labor", 23)),
+        ("direct_labor_base", "Direct Labor - Base", 21, None),
+        ("direct_labor_taxes", "Direct Labor - Taxes", 19, None),
+        ("production_payroll", "Production Payroll", 35, 41),
+        ("admin_payroll", "Admin Payroll", 72, 87),
+        ("payroll_processing_fees", "Payroll Processing Fees", 69, 83),
+    ]
+    for key, lbl, pl_r, ytd_r in hr_defs:
+        ws_top.cell(r, 1, key)
+        ws_top.cell(r, 2, lbl)
+        if pl_r is not None:
+            f_pl_hr = ext_formula(period_inputs.fs_path, "PL", pl_r, 12)
+            ws_top.cell(r, 3, f_pl_hr).number_format = CURRENCY_FMT
+            record_audit(f"hr_m_{key}", "Top_Customer_SKU", r, 3, str(period_inputs.year), period_inputs.fs_path, "PL", f"L{pl_r}", f_pl_hr)
+        if ytd_r is not None:
+            f_y26_hr = ext_formula(period_inputs.fs_path, ytd_sheet_name, ytd_r, 2)
+            f_y25_hr = ext_formula(period_inputs.fs_path, ytd_sheet_name, ytd_r, 3)
+            ws_top.cell(r, 4, f_y26_hr).number_format = CURRENCY_FMT
+            ws_top.cell(r, 5, f_y25_hr).number_format = CURRENCY_FMT
+        r += 1
+    hr_end = r - 1
+
+    # 6c. Top Customers (aggregated with =SUMIFS or grouped table + Audit provenance)
+    ws_cust = wb_fs["Sales by cust"]
+    cust_dict: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cost": 0.0, "gp": 0.0})
+    for sr in range(2, ws_cust.max_row + 1):
+        c_name = ws_cust.cell(sr, 1).value
+        if not c_name:
+            continue
+        cname = str(c_name).strip()
+        cust_dict[cname]["sales"] += float(ws_cust.cell(sr, 11).value or 0)
+        cust_dict[cname]["cost"] += float(ws_cust.cell(sr, 13).value or 0)
+        cust_dict[cname]["gp"] += float(ws_cust.cell(sr, 14).value or 0)
+    sorted_custs = sorted(cust_dict.items(), key=lambda kv: kv[1]["sales"], reverse=True)
+
+    r += 2
+    ws_top.cell(r, 1, "Top Customers (Aggregated from 'Sales by cust')").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_top, r, ["Customer Name", "Sales", "Cost", "Gross Profit", "GM %", "Share %"])
+    cust_start = r
+    cust_end = cust_start + len(sorted_custs) - 1
+    for cname, vals in sorted_custs:
+        ws_top.cell(r, 1, cname)
+        ws_top.cell(r, 2, vals["sales"]).number_format = CURRENCY_FMT
+        ws_top.cell(r, 3, vals["cost"]).number_format = CURRENCY_FMT
+        ws_top.cell(r, 4, f"=B{r}-C{r}").number_format = CURRENCY_FMT
+        ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r}, 0)").number_format = PCT_FMT
+        ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${cust_end + 1}, 0)").number_format = PCT_FMT
+        r += 1
+    ws_top.cell(r, 1, "TOTAL_CUSTOMERS").font = BOLD_FONT
+    ws_top.cell(r, 2, f"=SUM(B{cust_start}:B{cust_end})").number_format = CURRENCY_FMT
+    ws_top.cell(r, 3, f"=SUM(C{cust_start}:C{cust_end})").number_format = CURRENCY_FMT
+    ws_top.cell(r, 4, f"=SUM(D{cust_start}:D{cust_end})").number_format = CURRENCY_FMT
+    record_audit("top_customers_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", "K2:K_end (Grouped)", f"=SUM(B{cust_start}:B{cust_end})", "AGGREGATED")
+    r += 1
+
+    # 6d. Top Items (from 'GP' sheet)
+    ws_gp = wb_fs["GP"]
+    item_sales: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cogs": 0.0})
+    for sr in range(2, ws_gp.max_row + 1):
+        item = ws_gp.cell(sr, 5).value
+        if not item:
+            continue
+        acct = ws_gp.cell(sr, 6).value
+        debit = float(ws_gp.cell(sr, 8).value or 0)
+        credit = float(ws_gp.cell(sr, 9).value or 0)
+        istr = str(item).strip()
+        if acct == "Sales":
+            item_sales[istr]["sales"] += (credit - debit)
+        elif acct == "Cost of Goods Sold":
+            item_sales[istr]["cogs"] += (debit - credit)
+    sorted_items = sorted(item_sales.items(), key=lambda kv: kv[1]["sales"], reverse=True)
+
+    r += 1
+    ws_top.cell(r, 1, "Top Items / SKUs (Aggregated from 'GP')").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_top, r, ["Item Name", "Sales", "COGS", "Gross Profit", "GM %", "Share %"])
+    item_start = r
+    item_end = item_start + len(sorted_items) - 1
+    for iname, vals in sorted_items:
+        ws_top.cell(r, 1, iname)
+        ws_top.cell(r, 2, vals["sales"]).number_format = CURRENCY_FMT
+        ws_top.cell(r, 3, vals["cogs"]).number_format = CURRENCY_FMT
+        ws_top.cell(r, 4, f"=B{r}-C{r}").number_format = CURRENCY_FMT
+        ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r}, 0)").number_format = PCT_FMT
+        ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${item_end + 1}, 0)").number_format = PCT_FMT
+        r += 1
+    ws_top.cell(r, 1, "TOTAL_ITEMS").font = BOLD_FONT
+    ws_top.cell(r, 2, f"=SUM(B{item_start}:B{item_end})").number_format = CURRENCY_FMT
+    ws_top.cell(r, 3, f"=SUM(C{item_start}:C{item_end})").number_format = CURRENCY_FMT
+    ws_top.cell(r, 4, f"=SUM(D{item_start}:D{item_end})").number_format = CURRENCY_FMT
+    record_audit("top_items_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "GP", "E2:I_end (Grouped)", f"=SUM(B{item_start}:B{item_end})", "AGGREGATED")
+    r += 1
+
+    # 6e. Inventory SKUs (1-to-1 live external links to INV!)
+    ws_inv = wb_fs["INV"]
+    sku_pattern = re.compile(r"^[A-Za-z0-9_-]+\s*\(")
+    r += 1
+    ws_top.cell(r, 1, "Inventory SKUs (Linked to FS 'INV')").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_top, r, ["SKU Name", "Asset Value"])
+    sku_start = r
+    for sr in range(2, ws_inv.max_row + 1):
+        item = ws_inv.cell(sr, 5).value
+        if not item or not sku_pattern.match(str(item).strip()):
+            continue
+        ws_top.cell(r, 1, str(item).strip())
+        f_sku = ext_formula(period_inputs.fs_path, "INV", sr, 9)
+        ws_top.cell(r, 2, f_sku).number_format = CURRENCY_FMT
+        r += 1
+    sku_end = r - 1
+    ws_top.cell(r, 1, "TOTAL_INVENTORY_SKUS").font = BOLD_FONT
+    ws_top.cell(r, 2, f"=SUM(B{sku_start}:B{sku_end})").number_format = CURRENCY_FMT
+    r += 1
+
+    # 6f. 2025 Pivot Customers (linked to inputs/2025/ 'Pivot ')
+    if "Pivot " in wb_25.sheetnames:
+        ws_piv = wb_25["Pivot "]
+        r += 1
+        ws_top.cell(r, 1, "2025 Top Customers (Linked to 2025 'Pivot ')").font = SECTION_FONT
+        r += 1
+        r = _write_table_header(ws_top, r, ["Customer Name (2025)", "Revenue", "Share %"])
+        for sr in range(4, 26):
+            val_name = ws_piv.cell(sr, 1).value
+            name_str = str(val_name or "").strip()
+            if not name_str or name_str.lower() == "grand total":
+                continue
+            ws_top.cell(r, 1, name_str)
+            ws_top.cell(r, 2, ext_formula(period_inputs.y2025_path, "Pivot ", sr, 2)).number_format = CURRENCY_FMT
+            ws_top.cell(r, 3, ext_formula(period_inputs.y2025_path, "Pivot ", sr, 3)).number_format = PCT_FMT
+            r += 1
+
+    # ==================================================================
+    # SHEET 7: Audit_Log
+    # ==================================================================
+    ws_audit = viz.create_sheet("Audit_Log")
+    ws_audit.cell(1, 1, f"DOAU Visualization Audit Trail ({period_inputs.period})").font = SECTION_FONT
+    ar = _write_table_header(
+        ws_audit,
+        3,
+        ["Metric_ID", "Viz_Sheet", "Viz_Cell", "Source_Year", "Source_File", "Source_Sheet", "Source_Cell", "Formula", "Status"],
+    )
+    for row_vals in audit_rows:
+        for c_i, val in enumerate(row_vals, start=1):
+            ws_audit.cell(ar, c_i, val).font = REGULAR_FONT
+        ar += 1
+
+    # Remove initial empty sheet and auto-fit all sheets
+    viz.remove(default_ws)
+    for sheet in viz.worksheets:
+        sheet.views.sheetView[0].showGridLines = True
+        _auto_fit(sheet)
+
+    viz.save(output_path)
+    wb_fs.close()
+    wb_cf.close()
+    wb_25.close()
+    return output_path
+
+
+def recalculate_workbook_via_excel(viz_path: str) -> None:
+    """Open viz_path in Excel via COM, recalculate all external links, save and close."""
+    import gc
+    import time
+    import win32com.client
+
+    abs_path = os.path.abspath(viz_path)
+    excel = win32com.client.DispatchEx("Excel.Application")
+    excel.Visible = False
+    excel.DisplayAlerts = False
+    excel.AskToUpdateLinks = False
+    wb = None
+    try:
+        # UpdateLinks=3 forces updating all external references
+        wb = excel.Workbooks.Open(abs_path, UpdateLinks=3, ReadOnly=False)
+        excel.CalculateFullRebuild()
+        # Wait briefly if Excel is still calculating async external links (0 = xlDone)
+        for _ in range(30):
+            if getattr(excel, "CalculationState", 0) == 0:
+                break
+            time.sleep(0.2)
+        wb.Save()
+    finally:
+        if wb is not None:
+            try:
+                wb.Close(SaveChanges=False)
+            except Exception:
+                pass
+        try:
+            excel.Quit()
+        except Exception:
+            pass
+        del wb
+        del excel
+        gc.collect()

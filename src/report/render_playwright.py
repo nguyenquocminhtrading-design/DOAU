@@ -36,6 +36,14 @@ def render_multi_page_report(html_path, output_dir, pdf_name="DOAU_Comprehensive
 
         for i in range(count):
             container = page_containers.nth(i)
+            overflow = container.evaluate(
+                "el => ({ scrollH: el.scrollHeight, clientH: el.clientHeight })"
+            )
+            if overflow["clientH"] > 0 and overflow["scrollH"] > overflow["clientH"] + 2:
+                print(
+                    f"⚠ WARNING: Page {i + 1} content overflow detected "
+                    f"(scrollHeight={overflow['scrollH']}px > clientHeight={overflow['clientH']}px)"
+                )
             page_num_str = f"{i + 1:02d}"
             png_name = f"page_{page_num_str}.png"
             png_path = os.path.join(pages_dir, png_name)

@@ -32,45 +32,53 @@ The design strictly follows institutional CFA Institute visual standards:
 
 ```
 DOAU/
+├── run.py                                  # Master end-to-end pipeline orchestration
 ├── data/
 │   └── generated/
-│       └── extracted_data.json            # Master extracted JSON from financial workbooks
+│       └── extracted_data.json             # Master extracted & reconciled JSON from Viz workbook
 ├── inputs/
-│   └── workbooks/
-│       └── FS DOAU Oct 26.xlsx            # Primary source Excel financial statements
+│   ├── 2025/
+│   │   └── 2025_FS.xlsm                    # 2025 historical baseline workbook
+│   ├── <YYYY>/
+│   │   ├── YYYY-MM_FS.xlsm                 # Monthly Financial Statements input
+│   │   └── YYYY-MM_CF.xlsm                 # Monthly Cash Flow input
+│   └── workbooks/                          # Reference / raw source workbooks
+├── outputs/
+│   └── DOAU_Viz_YYYY-MM.xlsx               # Traceable Excel Viz & Audit workbook
 ├── reports/
-│   └── generated/
-│       ├── DOAU_Comprehensive_Management_Report.pdf  # Final 10-page vector PDF
-│       ├── DOAU_Comprehensive_Management_Report.html # Final master HTML
-│       └── rendered_pages/                           # Per-page high-resolution PNGs (page_01 to page_10)
-├── src/
-│   └── report/
-│       ├── assets/                        # Official brand logos, MP3 factory photos, banners
-│       ├── archive/                       # Archived legacy & interim generator scripts
-│       ├── extract_data.py                # Extracts data from Excel workbooks to JSON
-│       ├── generate_cfa_agenda_report.py  # Production generator for the 10-page HTML report
-│       ├── render_playwright.py           # Production Chromium runner (PNG screenshots & vector PDF)
-│       └── cfa_chart_components.py        # Reusable SVG chart components with large typography
-└── README.md
+│   ├── generated/
+│   │   ├── DOAU_Comprehensive_Management_Report_v2.pdf   # Final 10-page vector PDF
+│   │   ├── DOAU_Comprehensive_Management_Report_v2.html  # Final master HTML
+│   │   └── rendered_pages/                               # Per-page PNGs (page_01 to page_10)
+│   └── archive/                            # Archived interim & legacy report outputs
+└── src/
+    ├── excel-vba/                          # Legacy / helper VBA macros
+    └── report/
+        ├── assets/                         # Official brand logos, factory photos, banners
+        ├── archive/                        # Archived legacy scripts (.bak, extract_data.py)
+        ├── input_resolver.py               # Deterministic period & input file resolver
+        ├── build_viz_workbook.py           # Builds traceable Viz workbook & Excel COM recalc
+        ├── extract_from_viz.py             # Extracts & reconciles JSON strictly from Viz workbook
+        ├── generate_cfa_agenda_report.py   # Production generator for the 10-page HTML report
+        └── render_playwright.py            # Playwright Chromium runner (PNGs, overflow check, PDF)
 ```
 
 ---
 
 ## 4. Execution Workflow
 
-To regenerate the entire 10-page report and verify page-by-page outputs:
+To run the full end-to-end traceable pipeline (Resolve Inputs → Build & Recalc Viz Workbook → Extract & Reconcile → Render HTML/PDF/PNGs):
 
 ```powershell
-# 1. (Optional) Re-extract data from Excel workbooks if updated
-.venv\Scripts\python.exe src/report/extract_data.py
+# Run full pipeline for a specific period (e.g. 2026-10)
+.venv\Scripts\python.exe run.py --period 2026-10
 
-# 2. Generate the full 10-page HTML report
-.venv\Scripts\python.exe src/report/generate_cfa_agenda_report.py
-
-# 3. Render pixel-perfect PNGs and vector PDF via Playwright Chromium
-.venv\Scripts\python.exe src/report/render_playwright.py
+# Or run interactively (prompts for period)
+.venv\Scripts\python.exe run.py
 ```
 
 Outputs will be saved in:
-- `reports/generated/DOAU_Comprehensive_Management_Report.pdf`
+- `outputs/DOAU_Viz_<YYYY-MM>.xlsx`
+- `data/generated/extracted_data.json`
+- `reports/generated/DOAU_Comprehensive_Management_Report_v2.pdf`
 - `reports/generated/rendered_pages/page_01.png` ... `page_10.png`
