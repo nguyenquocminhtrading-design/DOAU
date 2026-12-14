@@ -12,10 +12,12 @@ import math
 import os
 from html import escape as escape_html
 
+from src.report.paths import AUDIT_CHECK_DIR, REPORTS_DIR
+
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
-DATA_FILE = os.path.join(REPO_ROOT, "data", "generated", "extracted_data.json")
-OUTPUT_DIR = os.path.join(REPO_ROOT, "reports", "generated")
+DATA_FILE = os.path.join(str(AUDIT_CHECK_DIR), "extracted_data.json")
+OUTPUT_DIR = str(REPORTS_DIR)
 OUTPUT_HTML = os.path.join(OUTPUT_DIR, "DOAU_Comprehensive_Management_Report_v2.html")
 
 ASSETS_DIR = os.path.join(CURRENT_DIR, "assets")

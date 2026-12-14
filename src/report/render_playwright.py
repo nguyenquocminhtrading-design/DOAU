@@ -64,7 +64,7 @@ def render_multi_page_report(html_path, output_dir, pdf_name="DOAU_Comprehensive
 if __name__ == "__main__":
     current_dir = os.path.dirname(os.path.abspath(__file__))
     repo_root = os.path.abspath(os.path.join(current_dir, "..", ".."))
-    gen_dir = os.path.join(repo_root, "reports", "generated")
+    gen_dir = os.path.join(repo_root, "04_reports")
     html_target = os.path.join(gen_dir, "DOAU_Comprehensive_Management_Report.html")
 
     render_multi_page_report(html_target, gen_dir)

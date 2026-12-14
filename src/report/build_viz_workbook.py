@@ -19,9 +19,11 @@ import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
+from src.report.diagnostics import MissingDataError
 from src.report.input_resolver import PeriodInputs, REPO_ROOT
+from src.report.paths import AUDIT_CHECK_DIR, get_period_dirs
 
-OUTPUT_DIR = os.path.join(REPO_ROOT, "outputs")
+OUTPUT_DIR = str(AUDIT_CHECK_DIR)
 
 HEADER_FILL = PatternFill(start_color="A30008", end_color="A30008", fill_type="solid")
 SUBHEADER_FILL = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
@@ -105,12 +107,17 @@ def _write_table_header(ws, row_idx: int, headers: list[str]) -> int:
 
 def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = None) -> str:
     """Create DOAU_Viz_<YYYY-MM>.xlsx with live external formulas and Audit_Log."""
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    pdirs = get_period_dirs(period_inputs.period, create=True)
     if output_path is None:
-        output_path = os.path.join(OUTPUT_DIR, f"DOAU_Viz_{period_inputs.period}.xlsx")
+        output_path = str(pdirs.viz_xlsx)
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
     wb_fs = openpyxl.load_workbook(period_inputs.fs_path, data_only=True)
-    wb_cf = openpyxl.load_workbook(period_inputs.cf_path, data_only=True, read_only=True)
+    wb_cf = (
+        openpyxl.load_workbook(period_inputs.cf_path, data_only=True, read_only=True)
+        if period_inputs.cf_path
+        else None
+    )
     wb_25 = openpyxl.load_workbook(period_inputs.y2025_path, data_only=True, read_only=True)
 
     viz = openpyxl.Workbook()
@@ -146,6 +153,16 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     # ------------------------------------------------------------------
     # Locate month columns in FS '007-DOAU data'
     # ------------------------------------------------------------------
+    if "007-DOAU data" not in wb_fs.sheetnames:
+        raise MissingDataError(
+            what="Missing required sheet '007-DOAU data' in FS workbook",
+            where=f"{period_inputs.fs_path}",
+            why="Monthly P&L trend and OPEX drivers require '007-DOAU data'.",
+            fix_hint=(
+                f"Run: python -m src.report.prepare_monthly_input --period {period_inputs.period} "
+                "--merge-from <prev_period> to inherit '007-DOAU data' from the previous month."
+            ),
+        )
     ws_data = wb_fs["007-DOAU data"]
     data_row_map = build_sheet_row_map(ws_data)
     r_rev = data_row_map.get("total revenue", 106)
@@ -163,7 +180,12 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
                     month_cols[m_str] = col
 
     if not months:
-        raise ValueError(f"No closed months found in '007-DOAU data' for {period_inputs.period}")
+        raise MissingDataError(
+            what=f"No closed months with revenue > 0 found in '007-DOAU data' for {period_inputs.period}",
+            where=f"{period_inputs.fs_path} -> sheet '007-DOAU data' (row {r_rev})",
+            why="At least one closed month in the target year is required to build Monthly_PnL.",
+            fix_hint="Verify row 3 date headers and row 106 Total Revenue values in '007-DOAU data'.",
+        )
 
     latest_month = months[-1]
     prior_month = months[-2] if len(months) >= 2 else latest_month
@@ -366,18 +388,24 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ("adjusted_ebitda", "Adjusted EBITDA", 23, True),
     ]
     eb_start_row = r
+    has_fs_cf_sheet = "CF" in wb_fs.sheetnames
     for key, label, src_r, has_monthly in ebitda_rows:
         ws_kpi.cell(r, 1, key)
         ws_kpi.cell(r, 2, label)
-        f_ytd = ext_formula(period_inputs.fs_path, "CF", src_r, 3)
-        ws_kpi.cell(r, 3, f_ytd).number_format = CURRENCY_FMT
-        record_audit(f"ebitda_ytd_{key}", "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, "CF", f"C{src_r}", f_ytd)
-        if has_monthly:
-            f_m = ext_formula(period_inputs.fs_path, "CF", src_r, 13)
-            ws_kpi.cell(r, 4, f_m).number_format = CURRENCY_FMT
-            record_audit(f"ebitda_m_{key}", "KPI_Summary", r, 4, str(period_inputs.year), period_inputs.fs_path, "CF", f"M{src_r}", f_m)
+        if has_fs_cf_sheet:
+            f_ytd = ext_formula(period_inputs.fs_path, "CF", src_r, 3)
+            ws_kpi.cell(r, 3, f_ytd).number_format = CURRENCY_FMT
+            record_audit(f"ebitda_ytd_{key}", "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, "CF", f"C{src_r}", f_ytd)
+            if has_monthly:
+                f_m = ext_formula(period_inputs.fs_path, "CF", src_r, 13)
+                ws_kpi.cell(r, 4, f_m).number_format = CURRENCY_FMT
+                record_audit(f"ebitda_m_{key}", "KPI_Summary", r, 4, str(period_inputs.year), period_inputs.fs_path, "CF", f"M{src_r}", f_m)
+            else:
+                ws_kpi.cell(r, 4, 0).number_format = CURRENCY_FMT
         else:
+            ws_kpi.cell(r, 3, 0).number_format = CURRENCY_FMT
             ws_kpi.cell(r, 4, 0).number_format = CURRENCY_FMT
+            record_audit(f"ebitda_ytd_{key}", "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, "CF", f"C{src_r}", "0", "MISSING_CF_SHEET")
         r += 1
     eb_end_row = r - 1
 
@@ -480,18 +508,6 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_cf_viz = viz.create_sheet("Cash_Flow")
     ws_cf_viz.cell(1, 1, f"Statement of Cash Flows - Indirect Method ({period_inputs.period})").font = SECTION_FONT
 
-    ws_cf_src = wb_cf["CF"]
-    cf_row_by_label: dict[str, int] = {}
-    cf_month_cols: dict[str, int] = {}
-    for rr in range(1, ws_cf_src.max_row + 1):
-        lbl = ws_cf_src.cell(rr, 1).value
-        if lbl:
-            cf_row_by_label[normalize_label(lbl)] = rr
-    for cc in range(4, ws_cf_src.max_column + 1):
-        hdr = ws_cf_src.cell(4, cc).value
-        if isinstance(hdr, datetime):
-            cf_month_cols[hdr.strftime("%b %Y")] = cc
-
     cf_fields = {
         "net_operating_loss": "Net Operating Income (Loss)",
         "depreciation_addback": "Add: Depreciation & Amortisation",
@@ -522,23 +538,54 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
 
     r = _write_table_header(ws_cf_viz, 3, ["Field_Key", "Cash Flow Line Item", "YTD", *months])
     cf_start_row = r
-    for field, lbl in cf_fields.items():
-        src_r = cf_row_by_label.get(normalize_label(lbl))
-        if src_r is None:
-            raise ValueError(f"Cash flow row not found: {lbl}")
-        ws_cf_viz.cell(r, 1, field)
-        ws_cf_viz.cell(r, 2, lbl)
-        f_ytd = ext_formula(period_inputs.cf_path, "CF", src_r, 3)
-        ws_cf_viz.cell(r, 3, f_ytd).number_format = CURRENCY_FMT
-        record_audit(f"cf_ytd_{field}", "Cash_Flow", r, 3, str(period_inputs.year), period_inputs.cf_path, "CF", f"C{src_r}", f_ytd)
-        for idx_m, m_lbl in enumerate(months):
-            col_out = 4 + idx_m
-            src_c = cf_month_cols[m_lbl]
-            f_m = ext_formula(period_inputs.cf_path, "CF", src_r, src_c)
-            ws_cf_viz.cell(r, col_out, f_m).number_format = CURRENCY_FMT
-            if field in ("net_cfo", "net_cfi", "net_cff", "closing_cash"):
-                record_audit(f"cf_{m_lbl}_{field}", "Cash_Flow", r, col_out, str(period_inputs.year), period_inputs.cf_path, "CF", f"{get_column_letter(src_c)}{src_r}", f_m)
-        r += 1
+    if wb_cf is not None and "CF" in wb_cf.sheetnames and period_inputs.cf_path:
+        ws_cf_src = wb_cf["CF"]
+        cf_row_by_label: dict[str, int] = {}
+        cf_month_cols: dict[str, int] = {}
+        for rr in range(1, ws_cf_src.max_row + 1):
+            lbl = ws_cf_src.cell(rr, 1).value
+            if lbl:
+                cf_row_by_label[normalize_label(lbl)] = rr
+        for cc in range(4, ws_cf_src.max_column + 1):
+            hdr = ws_cf_src.cell(4, cc).value
+            if isinstance(hdr, datetime):
+                cf_month_cols[hdr.strftime("%b %Y")] = cc
+
+        for field, lbl in cf_fields.items():
+            src_r = cf_row_by_label.get(normalize_label(lbl))
+            if src_r is None:
+                raise MissingDataError(
+                    what=f"Cash Flow row not found: '{lbl}'",
+                    where=f"{period_inputs.cf_path} -> sheet 'CF'",
+                    why="Required to link indirect cash flow statement in DOAU_Viz.",
+                    fix_hint=f"Check row label '{lbl}' in column A of sheet 'CF'.",
+                )
+            ws_cf_viz.cell(r, 1, field)
+            ws_cf_viz.cell(r, 2, lbl)
+            f_ytd = ext_formula(period_inputs.cf_path, "CF", src_r, 3)
+            ws_cf_viz.cell(r, 3, f_ytd).number_format = CURRENCY_FMT
+            record_audit(f"cf_ytd_{field}", "Cash_Flow", r, 3, str(period_inputs.year), period_inputs.cf_path, "CF", f"C{src_r}", f_ytd)
+            for idx_m, m_lbl in enumerate(months):
+                col_out = 4 + idx_m
+                if m_lbl in cf_month_cols:
+                    src_c = cf_month_cols[m_lbl]
+                    f_m = ext_formula(period_inputs.cf_path, "CF", src_r, src_c)
+                    ws_cf_viz.cell(r, col_out, f_m).number_format = CURRENCY_FMT
+                    if field in ("net_cfo", "net_cfi", "net_cff", "closing_cash"):
+                        record_audit(f"cf_{m_lbl}_{field}", "Cash_Flow", r, col_out, str(period_inputs.year), period_inputs.cf_path, "CF", f"{get_column_letter(src_c)}{src_r}", f_m)
+                else:
+                    ws_cf_viz.cell(r, col_out, 0).number_format = CURRENCY_FMT
+            r += 1
+    else:
+        ws_cf_viz.cell(2, 1, f"PENDING: Missing {period_inputs.period}_CF.xlsm — Cash Flow values defaulted to 0").font = BOLD_FONT
+        for field, lbl in cf_fields.items():
+            ws_cf_viz.cell(r, 1, field)
+            ws_cf_viz.cell(r, 2, lbl)
+            ws_cf_viz.cell(r, 3, 0).number_format = CURRENCY_FMT
+            for idx_m, _m_lbl in enumerate(months):
+                ws_cf_viz.cell(r, 4 + idx_m, 0).number_format = CURRENCY_FMT
+            record_audit(f"cf_ytd_{field}", "Cash_Flow", r, 3, str(period_inputs.year), "PENDING_CF", "CF", "N/A", "0", "MISSING_CF")
+            r += 1
     cf_end_row = r - 1
 
     # ==================================================================

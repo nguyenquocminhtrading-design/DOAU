@@ -12,34 +12,50 @@ from typing import Any
 
 import openpyxl
 
+from src.report.diagnostics import MissingDataError
 from src.report.input_resolver import REPO_ROOT
+from src.report.paths import AUDIT_CHECK_DIR
 
-DATA_OUTPUT_DIR = os.path.join(REPO_ROOT, "data", "generated")
+DATA_OUTPUT_DIR = str(AUDIT_CHECK_DIR)
 OUTPUT_FILE = os.path.join(DATA_OUTPUT_DIR, "extracted_data.json")
 EXCEL_ERRORS = {"#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!"}
 
 
 def _num(val: Any, context: str, allow_none: bool = False) -> float:
     if isinstance(val, str) and val.strip() in EXCEL_ERRORS:
-        raise ValueError(f"Excel formula error {val!r} at {context}. Check external links in Viz workbook.")
+        raise MissingDataError(
+            what=f"Excel formula error {val!r} in Viz workbook",
+            where=context,
+            why="External link or formula in DOAU_Viz could not evaluate cleanly.",
+            fix_hint="Open DOAU_Viz_YYYY-MM.xlsx in Excel, check the referenced source cell, and fix the formula.",
+        )
     if val is None:
         if allow_none:
             return 0.0
-        raise ValueError(
-            f"Missing cached value (None) at {context}. "
-            "Ensure Excel COM recalculation completed without --skip-recalc."
+        raise MissingDataError(
+            what=f"Missing cached formula value (None) at {context}",
+            where=context,
+            why="Excel COM recalculation has not populated cached values in DOAU_Viz.",
+            fix_hint="Run `python run.py --period YYYY-MM` WITHOUT `--skip-recalc` (or open and save DOAU_Viz in Excel).",
         )
     if not isinstance(val, (int, float)):
-        raise ValueError(f"Expected numeric value at {context}, got {val!r}")
+        raise MissingDataError(
+            what=f"Expected numeric value, got {val!r}",
+            where=context,
+            why="Text or unexpected data type found in a numeric financial cell.",
+            fix_hint=f"Inspect {context} in DOAU_Viz and its source sheet; remove text like 'N/A' or '-'.",
+        )
     return float(val)
 
 
 def _require_reconciles(label: str, calculated: float, reported: float, tolerance: float = 0.05) -> float:
     diff = calculated - reported
     if abs(diff) > tolerance:
-        raise ValueError(
-            f"{label} does not reconcile: calculated {calculated:.2f}, "
-            f"reported {reported:.2f}, difference {diff:.2f}"
+        raise MissingDataError(
+            what=f"Reconciliation mismatch: {label}",
+            where="DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)",
+            why=f"Calculated={calculated:,.2f} vs Reported={reported:,.2f} (diff={diff:,.2f} > tolerance {tolerance}).",
+            fix_hint="Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.",
         )
     return diff
 
@@ -291,6 +307,8 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
     # 4. Cash_Flow -> cash_flow, cf_monthly_2026
     # ------------------------------------------------------------------
     ws_cf = wb["Cash_Flow"]
+    cf_pending_note = str(ws_cf.cell(2, 1).value or "")
+    cf_available = not cf_pending_note.startswith("PENDING:")
     cf_ytd: dict[str, float] = {}
     cf_monthly: dict[str, list[float]] = {}
     r = 4
@@ -317,6 +335,7 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
     ]
     data["cash_flow"] = {
         "title": str(ws_cf.cell(1, 1).value or "Statement of Cash Flows (Indirect Method)"),
+        "cf_available": cf_available,
         **cf_ytd,
         "months": months,
         "monthly": cf_monthly,
@@ -650,9 +669,12 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         "ap_aging_bs_difference": data["ap_aging"]["totals"]["total"] - data["balance_sheet"]["accounts_payable"],
         "inventory_bs_difference": data["inventory_breakdown"]["bs_total_inventory"] - inventory_sku_total,
         "prior_year_monthly_comparison_available": len(series_2025) > 0,
+        "cf_available": cf_available,
         "headcount_data_available": False,
     }
 
+    if output_json_path == OUTPUT_FILE:
+        output_json_path = os.path.join(os.path.dirname(viz_path), "extracted_data.json")
     wb.close()
     os.makedirs(os.path.dirname(output_json_path), exist_ok=True)
     with open(output_json_path, "w", encoding="utf-8") as f:

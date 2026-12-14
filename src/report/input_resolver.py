@@ -1,8 +1,8 @@
 """Deterministic period-based input file resolver for DOAU financial workbooks.
 
-Expected directory layout under ``inputs/``:
-- ``inputs/2025/``: 2025 historical baseline workbook (e.g. ``2025_FS.xlsm``).
-- ``inputs/<YYYY>/``: Monthly 2026+ workbooks named ``YYYY-MM_FS.xlsm`` (or ``.xlsx``)
+Expected directory layout under ``02_inputs/``:
+- ``02_inputs/2025/``: 2025 historical baseline workbook (e.g. ``2025_FS.xlsm``).
+- ``02_inputs/<YYYY>/``: Monthly 2026+ workbooks named ``YYYY-MM_FS.xlsm`` (or ``.xlsx``)
   and ``YYYY-MM_CF.xlsm`` (or ``.xlsx``).
 """
 
@@ -13,8 +13,11 @@ import os
 import re
 from dataclasses import dataclass
 
+from src.report.diagnostics import DiagnosticReport, MissingDataError
+from src.report.paths import INPUTS_DIR
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-DEFAULT_INPUTS_ROOT = os.path.join(REPO_ROOT, "inputs")
+DEFAULT_INPUTS_ROOT = str(INPUTS_DIR)
 PERIOD_PATTERN = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 
 
@@ -26,7 +29,7 @@ class PeriodInputs:
     year: int
     month: int
     fs_path: str
-    cf_path: str
+    cf_path: str | None
     y2025_path: str
 
 
@@ -89,12 +92,14 @@ def _find_workbook_by_stem(directory: str, stem: str) -> str | None:
 
 
 def _find_2025_workbook(inputs_root: str) -> str:
-    """Locate the 2025 baseline workbook inside inputs/2025/."""
+    """Locate the 2025 baseline workbook inside 02_inputs/2025/."""
     dir_2025 = os.path.join(inputs_root, "2025")
     if not os.path.isdir(dir_2025):
-        raise FileNotFoundError(
-            f"2025 comparison folder not found: {dir_2025}. "
-            "Create inputs/2025/ and place the 2025 baseline workbook there."
+        raise MissingDataError(
+            what="Missing 2025 baseline folder",
+            where=dir_2025,
+            why="Required to compare YoY OPEX and 2025 Pivot customer data.",
+            fix_hint=f"Create {dir_2025} and place 2025_FS.xlsm inside it.",
         )
     for preferred in ("2025_FS", "2025_DOAU_Master"):
         found = _find_workbook_by_stem(dir_2025, preferred)
@@ -108,7 +113,12 @@ def _find_2025_workbook(inputs_root: str) -> str:
         if not os.path.basename(f).startswith("~$")
     ]
     if not candidates:
-        raise FileNotFoundError(f"No Excel workbook (.xlsm/.xlsx) found in {dir_2025}")
+        raise MissingDataError(
+            what="No 2025 baseline Excel workbook found",
+            where=dir_2025,
+            why="Pipeline needs 2025_FS.xlsm for YoY comparison.",
+            fix_hint=f"Place 2025_FS.xlsm in {dir_2025}.",
+        )
     candidates.sort()
     return os.path.abspath(candidates[0])
 
@@ -116,30 +126,63 @@ def _find_2025_workbook(inputs_root: str) -> str:
 def resolve_period_files(
     period: str,
     inputs_root: str = DEFAULT_INPUTS_ROOT,
+    allow_missing_cf: bool = False,
+    diag: DiagnosticReport | None = None,
 ) -> PeriodInputs:
-    """Resolve FS, CF, and 2025 baseline workbooks for a given YYYY-MM period."""
+    """Resolve FS, CF (optional if allow_missing_cf), and 2025 baseline workbooks for YYYY-MM."""
     year, month = validate_period(period)
     year_dir = os.path.join(inputs_root, str(year))
     if not os.path.isdir(year_dir):
-        raise FileNotFoundError(
-            f"Year folder not found: {year_dir}. Expected inputs/{year}/{period}_FS.xlsm"
+        raise MissingDataError(
+            what=f"Year folder for {period} not found",
+            where=year_dir,
+            why="Normalized monthly FS and CF workbooks must live under 02_inputs/<YYYY>/.",
+            fix_hint=(
+                f"Drop raw file into 01_raw_drop/{period}/ and run: "
+                f"python -m src.report.prepare_monthly_input --period {period}"
+            ),
         )
 
     fs_path = _find_workbook_by_stem(year_dir, f"{period}_FS")
     if not fs_path:
-        raise FileNotFoundError(
-            f"Missing FS workbook for {period} in {year_dir}. "
-            f"Expected {period}_FS.xlsm or {period}_FS.xlsx."
+        raise MissingDataError(
+            what=f"Missing normalized FS workbook: {period}_FS.xlsm",
+            where=year_dir,
+            why="Main Financial Statement workbook is required for P&L, BS, AR/AP, INV, GP, and Sales.",
+            fix_hint=(
+                f"Drop raw FS file into 01_raw_drop/{period}/ and run: "
+                f"python -m src.report.prepare_monthly_input --period {period}"
+            ),
         )
+    if diag:
+        diag.ok("File", fs_path, f"Found normalized FS workbook for {period}")
 
     cf_path = _find_workbook_by_stem(year_dir, f"{period}_CF")
     if not cf_path:
-        raise FileNotFoundError(
-            f"Missing CF workbook for {period} in {year_dir}. "
-            f"Expected {period}_CF.xlsm or {period}_CF.xlsx."
-        )
+        if not allow_missing_cf:
+            raise MissingDataError(
+                what=f"Missing Cash Flow workbook: {period}_CF.xlsm",
+                where=year_dir,
+                why="Cash Flow Statement & EBITDA schedule require YYYY-MM_CF.xlsm.",
+                fix_hint=(
+                    f"Place {period}_CF.xlsm in {year_dir}, OR re-run with --allow-missing-cf "
+                    "to generate the report with Cash Flow marked as Pending."
+                ),
+            )
+        if diag:
+            diag.warn(
+                "File",
+                os.path.join(year_dir, f"{period}_CF.xlsm"),
+                f"Cash Flow workbook for {period} is missing; continuing with --allow-missing-cf (Cash Flow will show Pending).",
+                fix_hint=f"When ready, place {period}_CF.xlsm in {year_dir} and re-run without --allow-missing-cf.",
+            )
+    elif diag:
+        diag.ok("File", cf_path, f"Found normalized CF workbook for {period}")
 
     y2025_path = _find_2025_workbook(inputs_root)
+    if diag:
+        diag.ok("File", y2025_path, "Found 2025 baseline workbook")
+
     return PeriodInputs(
         period=period,
         year=year,

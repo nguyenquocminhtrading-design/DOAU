@@ -6,8 +6,8 @@ Tài liệu này quy định chi tiết **từng file, từng sheet** mà pipeli
 
 ## 1. Quy Tắc Thư Mục & Đặt Tên File
 
-- **Baseline năm trước**: `inputs/2025/2025_FS.xlsm` (hoặc `.xlsx`).
-- **Dữ liệu hàng tháng**: Đặt trong `inputs/<YYYY>/` với đúng định dạng:
+- **Baseline năm trước**: `02_inputs/2025/2025_FS.xlsm` (hoặc `.xlsx`).
+- **Dữ liệu hàng tháng**: Đặt trong `02_inputs/<YYYY>/` với đúng định dạng:
   - Financial Statements: `YYYY-MM_FS.xlsm` (ví dụ: `2026-10_FS.xlsm`)
   - Cash Flow: `YYYY-MM_CF.xlsm` (ví dụ: `2026-10_CF.xlsm`)
 - **Không** để file tạm (`~$...`) đang mở trong thư mục khi chạy pipeline.
