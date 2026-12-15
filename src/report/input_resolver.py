@@ -83,24 +83,19 @@ def prompt_or_resolve_period(
 
 
 def _find_workbook_by_stem(directory: str, stem: str) -> str | None:
-    """Find <stem>.xlsm or <stem>.xlsx in directory (preferring .xlsm)."""
-    for ext in (".xlsm", ".xlsx"):
+    """Find <stem>.xlsx or <stem>.xlsm in directory (preferring .xlsx)."""
+    for ext in (".xlsx", ".xlsm"):
         candidate = os.path.join(directory, f"{stem}{ext}")
         if os.path.isfile(candidate):
             return os.path.abspath(candidate)
     return None
 
 
-def _find_2025_workbook(inputs_root: str) -> str:
-    """Locate the 2025 baseline workbook inside 02_inputs/2025/."""
+def _find_2025_workbook(inputs_root: str) -> str | None:
+    """Locate the optional 2025 baseline workbook inside 02_inputs/2025/."""
     dir_2025 = os.path.join(inputs_root, "2025")
     if not os.path.isdir(dir_2025):
-        raise MissingDataError(
-            what="Missing 2025 baseline folder",
-            where=dir_2025,
-            why="Required to compare YoY OPEX and 2025 Pivot customer data.",
-            fix_hint=f"Create {dir_2025} and place 2025_FS.xlsm inside it.",
-        )
+        return None
     for preferred in ("2025_FS", "2025_DOAU_Master"):
         found = _find_workbook_by_stem(dir_2025, preferred)
         if found:
@@ -108,17 +103,12 @@ def _find_2025_workbook(inputs_root: str) -> str:
 
     candidates = [
         f
-        for ext in ("*.xlsm", "*.xlsx")
+        for ext in ("*.xlsx", "*.xlsm")
         for f in glob.glob(os.path.join(dir_2025, ext))
         if not os.path.basename(f).startswith("~$")
     ]
     if not candidates:
-        raise MissingDataError(
-            what="No 2025 baseline Excel workbook found",
-            where=dir_2025,
-            why="Pipeline needs 2025_FS.xlsm for YoY comparison.",
-            fix_hint=f"Place 2025_FS.xlsm in {dir_2025}.",
-        )
+        return None
     candidates.sort()
     return os.path.abspath(candidates[0])
 
@@ -159,17 +149,26 @@ def resolve_period_files(
 
     cf_path = _find_workbook_by_stem(year_dir, f"{period}_CF")
     if not cf_path:
-        if not allow_missing_cf:
+        # Fallback: check if 'CF' sheet is embedded inside fs_path
+        import openpyxl
+        wb_fs_check = openpyxl.load_workbook(fs_path, read_only=True)
+        has_embedded_cf = "CF" in wb_fs_check.sheetnames
+        wb_fs_check.close()
+        if has_embedded_cf:
+            cf_path = fs_path
+            if diag:
+                diag.ok("Sheet", f"{os.path.basename(fs_path)} -> CF", "Using embedded 'CF' sheet from FS workbook")
+        elif not allow_missing_cf:
             raise MissingDataError(
                 what=f"Missing Cash Flow workbook: {period}_CF.xlsm",
                 where=year_dir,
-                why="Cash Flow Statement & EBITDA schedule require YYYY-MM_CF.xlsm.",
+                why="Cash Flow Statement & EBITDA schedule require YYYY-MM_CF.xlsm (or an embedded 'CF' sheet in FS).",
                 fix_hint=(
                     f"Place {period}_CF.xlsm in {year_dir}, OR re-run with --allow-missing-cf "
                     "to generate the report with Cash Flow marked as Pending."
                 ),
             )
-        if diag:
+        elif diag:
             diag.warn(
                 "File",
                 os.path.join(year_dir, f"{period}_CF.xlsm"),
@@ -181,7 +180,10 @@ def resolve_period_files(
 
     y2025_path = _find_2025_workbook(inputs_root)
     if diag:
-        diag.ok("File", y2025_path, "Found 2025 baseline workbook")
+        if y2025_path:
+            diag.ok("File", y2025_path, "Found 2025 baseline workbook")
+        else:
+            diag.ok("Sheet", f"{os.path.basename(fs_path)} -> 004-DOAU-2025", "Using embedded 2025 baseline from FS workbook")
 
     return PeriodInputs(
         period=period,

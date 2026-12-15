@@ -118,7 +118,12 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         if period_inputs.cf_path
         else None
     )
-    wb_25 = openpyxl.load_workbook(period_inputs.y2025_path, data_only=True, read_only=True)
+    y2025_src_path = period_inputs.y2025_path or period_inputs.fs_path
+    wb_25 = (
+        openpyxl.load_workbook(period_inputs.y2025_path, data_only=True, read_only=True)
+        if period_inputs.y2025_path
+        else wb_fs
+    )
 
     viz = openpyxl.Workbook()
     # Remove default sheet later after creating named sheets
@@ -153,17 +158,19 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     # ------------------------------------------------------------------
     # Locate month columns in FS '007-DOAU data'
     # ------------------------------------------------------------------
-    if "007-DOAU data" not in wb_fs.sheetnames:
+    data_sheet_name = (
+        "007-DOAU data"
+        if "007-DOAU data" in wb_fs.sheetnames
+        else f"DOAU {period_inputs.year}"
+    )
+    if data_sheet_name not in wb_fs.sheetnames:
         raise MissingDataError(
-            what="Missing required sheet '007-DOAU data' in FS workbook",
+            what=f"Missing required sheet '{data_sheet_name}' in FS workbook",
             where=f"{period_inputs.fs_path}",
-            why="Monthly P&L trend and OPEX drivers require '007-DOAU data'.",
-            fix_hint=(
-                f"Run: python -m src.report.prepare_monthly_input --period {period_inputs.period} "
-                "--merge-from <prev_period> to inherit '007-DOAU data' from the previous month."
-            ),
+            why=f"Monthly P&L trend and OPEX drivers require '{data_sheet_name}'.",
+            fix_hint=f"Ensure '{data_sheet_name}' is present in {period_inputs.fs_path}.",
         )
-    ws_data = wb_fs["007-DOAU data"]
+    ws_data = wb_fs[data_sheet_name]
     data_row_map = build_sheet_row_map(ws_data)
     r_rev = data_row_map.get("total revenue", 106)
 
@@ -173,8 +180,13 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         val = ws_data.cell(3, col).value
         if isinstance(val, datetime):
             if val.year == period_inputs.year and val.month <= period_inputs.month:
-                rev_val = float(ws_data.cell(r_rev, col).value or 0)
-                if rev_val > 0:
+                raw_rev = ws_data.cell(r_rev, col).value
+                rev_val = float(raw_rev or 0)
+                has_sales_input = raw_rev is None and any(
+                    isinstance(ws_data.cell(rr, col).value, (int, float)) and ws_data.cell(rr, col).value != 0
+                    for rr in range(96, 106)
+                )
+                if rev_val > 0 or has_sales_input:
                     m_str = val.strftime("%b %Y")
                     months.append(m_str)
                     month_cols[m_str] = col
@@ -231,7 +243,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
                 cell.number_format = PCT_FMT
             else:
                 src_col = month_cols[m]
-                formula = ext_formula(period_inputs.fs_path, "007-DOAU data", src_row, src_col)
+                formula = ext_formula(period_inputs.fs_path, data_sheet_name, src_row, src_col)
                 cell = ws_pnl.cell(r, col_out, formula)
                 cell.number_format = CURRENCY_FMT
                 record_audit(
@@ -241,7 +253,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
                     col_out,
                     str(period_inputs.year),
                     period_inputs.fs_path,
-                    "007-DOAU data",
+                    data_sheet_name,
                     f"{get_column_letter(src_col)}{src_row}",
                     formula,
                 )
@@ -436,13 +448,13 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         for m_lbl, c25 in cols_25:
             ws_opx.cell(r, 1, 2025)
             ws_opx.cell(r, 2, m_lbl)
-            f1 = ext_formula(period_inputs.y2025_path, "DOAU 2025", r25_adm, c25)
-            f2 = ext_formula(period_inputs.y2025_path, "DOAU 2025", r25_sal, c25)
-            f3 = ext_formula(period_inputs.y2025_path, "DOAU 2025", r25_tot, c25)
+            f1 = ext_formula(y2025_src_path, "DOAU 2025", r25_adm, c25)
+            f2 = ext_formula(y2025_src_path, "DOAU 2025", r25_sal, c25)
+            f3 = ext_formula(y2025_src_path, "DOAU 2025", r25_tot, c25)
             ws_opx.cell(r, 3, f1).number_format = CURRENCY_FMT
             ws_opx.cell(r, 4, f2).number_format = CURRENCY_FMT
             ws_opx.cell(r, 5, f3).number_format = CURRENCY_FMT
-            record_audit(f"opex_2025_{m_lbl}", "OPEX_YoY", r, 5, "2025", period_inputs.y2025_path, "DOAU 2025", f"{get_column_letter(c25)}{r25_tot}", f3)
+            record_audit(f"opex_2025_{m_lbl}", "OPEX_YoY", r, 5, "2025", y2025_src_path, "DOAU 2025", f"{get_column_letter(c25)}{r25_tot}", f3)
             r += 1
     opx25_end = r - 1
 
@@ -486,19 +498,19 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ws_opx.cell(r, 2, lbl)
         if ws_25 is not None and col_oct25 is not None:
             r25 = row_map_25.get(key, fb25)
-            f_m25 = ext_formula(period_inputs.y2025_path, "DOAU 2025", r25, col_oct25)
+            f_m25 = ext_formula(y2025_src_path, "DOAU 2025", r25, col_oct25)
             ws_opx.cell(r, 3, f_m25).number_format = CURRENCY_FMT
-            record_audit(f"opex_li_m25_{lbl}", "OPEX_YoY", r, 3, "2025", period_inputs.y2025_path, "DOAU 2025", f"{get_column_letter(col_oct25)}{r25}", f_m25)
+            record_audit(f"opex_li_m25_{lbl}", "OPEX_YoY", r, 3, "2025", y2025_src_path, "DOAU 2025", f"{get_column_letter(col_oct25)}{r25}", f_m25)
         else:
             ws_opx.cell(r, 3, 0).number_format = CURRENCY_FMT
-        f_m26 = ext_formula(period_inputs.fs_path, "007-DOAU data", r26, c_latest)
+        f_m26 = ext_formula(period_inputs.fs_path, data_sheet_name, r26, c_latest)
         ws_opx.cell(r, 4, f_m26).number_format = CURRENCY_FMT
         ws_opx.cell(r, 5, f"=IFERROR((D{r}-C{r})/C{r}, 0)").number_format = PCT_FMT
         f_y25 = ext_formula(period_inputs.fs_path, ytd_sheet_name, ry, 3)
         f_y26 = ext_formula(period_inputs.fs_path, ytd_sheet_name, ry, 2)
         ws_opx.cell(r, 6, f_y25).number_format = CURRENCY_FMT
         ws_opx.cell(r, 7, f_y26).number_format = CURRENCY_FMT
-        record_audit(f"opex_li_m26_{lbl}", "OPEX_YoY", r, 4, str(period_inputs.year), period_inputs.fs_path, "007-DOAU data", f"{get_column_letter(c_latest)}{r26}", f_m26)
+        record_audit(f"opex_li_m26_{lbl}", "OPEX_YoY", r, 4, str(period_inputs.year), period_inputs.fs_path, data_sheet_name, f"{get_column_letter(c_latest)}{r26}", f_m26)
         r += 1
     li_end = r - 1
 
@@ -641,47 +653,103 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ("total_liabilities_and_equity", "Total Liabilities & Equity", [bs_row_map.get("total liabilities & equity", 85)]),
     ]
 
-    r = _write_table_header(ws_bs_viz, 3, ["Key", "Balance Sheet Line Item", f"As of {latest_month}"])
+    r = _write_table_header(ws_bs_viz, 3, ["Key", "Balance Sheet Line Item", f"As of {latest_month}", "Link_Check"])
     bs_start_row = r
+    has_vn_bs_26 = f"004-DOAU-{period_inputs.year}" in wb_fs.sheetnames
+    vn_bs_26_sheet = f"004-DOAU-{period_inputs.year}"
+    vn_bs_26_col = 4 + period_inputs.month
+    vn_code_map_26: dict[str, int] = {}
+    if has_vn_bs_26:
+        ws_vn26 = wb_fs[vn_bs_26_sheet]
+        for rr in range(1, ws_vn26.max_row + 1):
+            code_val = ws_vn26.cell(rr, 3).value
+            if code_val is not None:
+                vn_code_map_26[str(code_val).strip()] = rr
+    vn_code_by_key = {
+        "cash_and_equiv": "110",
+        "ar_gross": "131",
+        "ar_allowance": "136",
+        "ar_net": "130",
+        "inventory": "140",
+        "prepaid": "161",
+        "total_current_assets": "100",
+        "fixed_assets_prod_equip": "221",
+        "accum_depreciation": "223",
+        "total_fixed_assets": "220",
+        "total_assets": "270",
+        "accounts_payable": "311",
+        "total_current_liabilities": "310",
+        "total_lt_liabilities": "330",
+        "total_liabilities": "300",
+        "total_equity": "400",
+        "total_liabilities_and_equity": "440",
+    }
     for key, lbl, src_rows in bs_defs:
         ws_bs_viz.cell(r, 1, key)
         ws_bs_viz.cell(r, 2, lbl)
-        f_bs = ext_sum_formula([(period_inputs.fs_path, "BS", sr, 11) for sr in src_rows])
-        ws_bs_viz.cell(r, 3, f_bs).number_format = CURRENCY_FMT
-        record_audit(f"bs_{key}", "AR_AP_BS", r, 3, str(period_inputs.year), period_inputs.fs_path, "BS", "+".join(f"K{sr}" for sr in src_rows), f_bs)
+        vn_code = vn_code_by_key.get(key)
+        if has_vn_bs_26 and vn_code and vn_code in vn_code_map_26:
+            vn_r = vn_code_map_26[vn_code]
+            f_bs = ext_formula(period_inputs.fs_path, vn_bs_26_sheet, vn_r, vn_bs_26_col)
+            ws_bs_viz.cell(r, 3, f_bs).number_format = CURRENCY_FMT
+            ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
+            record_audit(f"bs_{key}", "AR_AP_BS", r, 3, str(period_inputs.year), period_inputs.fs_path, vn_bs_26_sheet, f"{get_column_letter(vn_bs_26_col)}{vn_r}", f_bs)
+        else:
+            f_bs = ext_sum_formula([(period_inputs.fs_path, "BS", sr, 11) for sr in src_rows])
+            ws_bs_viz.cell(r, 3, f_bs).number_format = CURRENCY_FMT
+            ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
+            record_audit(f"bs_{key}", "AR_AP_BS", r, 3, str(period_inputs.year), period_inputs.fs_path, "BS", "+".join(f"K{sr}" for sr in src_rows), f_bs)
         r += 1
     bs_end_row = r - 1
 
-    # 2025 Oct BS & Inventory Trend (from inputs/2025/ 'DOAU 2025')
+    # 2025 Comparative BS & Inventory Trend (from '004-DOAU-2025' / 'DOAU 2025')
     r += 1
-    ws_bs_viz.cell(r, 1, "2025 Baseline (Oct BS & Monthly Inventory)").font = SECTION_FONT
+    ws_bs_viz.cell(r, 1, "2025 Baseline (Comparative BS & Monthly Inventory)").font = SECTION_FONT
     r += 1
-    r = _write_table_header(ws_bs_viz, r, ["Key", "2025 Item", "Value"])
+    r = _write_table_header(ws_bs_viz, r, ["Key", "2025 Item", "Value", "Link_Check"])
     bs25_start_row = r
+    has_vn_bs_25 = "004-DOAU-2025" in wb_fs.sheetnames
+    vn_code_map_25: dict[str, int] = {}
+    if has_vn_bs_25:
+        ws_vn25 = wb_fs["004-DOAU-2025"]
+        for rr in range(1, ws_vn25.max_row + 1):
+            code_val = ws_vn25.cell(rr, 3).value
+            if code_val is not None:
+                vn_code_map_25[str(code_val).strip()] = rr
     bs25_defs = [
-        ("bs25_cash", "Cash (Oct 2025)", 11, 16),
-        ("bs25_ar", "AR (Oct 2025)", 15, 16),
-        ("bs25_inventory", "Inventory (Oct 2025)", 20, 16),
-        ("bs25_total_ca", "Total Current Assets (Oct 2025)", 24, 16),
+        ("bs25_cash", "Cash (2025)", "110", 11, 16),
+        ("bs25_ar", "AR (2025)", "130", 15, 16),
+        ("bs25_inventory", "Inventory (2025)", "140", 20, 16),
+        ("bs25_total_ca", "Total Current Assets (2025)", "100", 24, 16),
     ]
-    for key, lbl, sr, sc in bs25_defs:
+    for key, lbl, vn_code, sr, sc in bs25_defs:
         ws_bs_viz.cell(r, 1, key)
         ws_bs_viz.cell(r, 2, lbl)
-        if ws_25 is not None:
-            f_25 = ext_formula(period_inputs.y2025_path, "DOAU 2025", sr, sc)
+        if has_vn_bs_25 and vn_code in vn_code_map_25:
+            vn_r = vn_code_map_25[vn_code]
+            vn_c = 4 + period_inputs.month
+            f_25 = ext_formula(period_inputs.fs_path, "004-DOAU-2025", vn_r, vn_c)
             ws_bs_viz.cell(r, 3, f_25).number_format = CURRENCY_FMT
-            record_audit(key, "AR_AP_BS", r, 3, "2025", period_inputs.y2025_path, "DOAU 2025", f"{get_column_letter(sc)}{sr}", f_25)
+            ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
+            record_audit(key, "AR_AP_BS", r, 3, "2025", period_inputs.fs_path, "004-DOAU-2025", f"{get_column_letter(vn_c)}{vn_r}", f_25)
+        elif ws_25 is not None:
+            f_25 = ext_formula(y2025_src_path, "DOAU 2025", sr, sc)
+            ws_bs_viz.cell(r, 3, f_25).number_format = CURRENCY_FMT
+            ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
+            record_audit(key, "AR_AP_BS", r, 3, "2025", y2025_src_path, "DOAU 2025", f"{get_column_letter(sc)}{sr}", f_25)
         else:
             ws_bs_viz.cell(r, 3, 0).number_format = CURRENCY_FMT
+            ws_bs_viz.cell(r, 4, "SKIP")
         r += 1
     for i_m, mn in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]):
         ws_bs_viz.cell(r, 1, f"inv25_{mn}")
         ws_bs_viz.cell(r, 2, f"{mn} 2025")
         if ws_25 is not None:
             sc = 7 + i_m
-            f_inv = ext_formula(period_inputs.y2025_path, "DOAU 2025", 20, sc)
+            f_inv = ext_formula(y2025_src_path, "DOAU 2025", 20, sc)
             ws_bs_viz.cell(r, 3, f_inv).number_format = CURRENCY_FMT
-            record_audit(f"inv25_{mn}", "AR_AP_BS", r, 3, "2025", period_inputs.y2025_path, "DOAU 2025", f"{get_column_letter(sc)}20", f_inv)
+            ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
+            record_audit(f"inv25_{mn}", "AR_AP_BS", r, 3, "2025", y2025_src_path, "DOAU 2025", f"{get_column_letter(sc)}20", f_inv)
         else:
             ws_bs_viz.cell(r, 3, 0).number_format = CURRENCY_FMT
         r += 1
@@ -693,10 +761,13 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_bs_viz.cell(r, 1, "AR Aging Detail (Linked to FS 'AR')").font = SECTION_FONT
     r += 1
     r = _write_table_header(ws_bs_viz, r, ["Customer", "Current", "1-30d", "31-60d", "61-90d", ">90d", "Total", "Nature"])
+    ar_offset = 1 if str(ws_ar.cell(1, 3).value or "").strip().lower() == "current" else 0
+    ar_name_col = 1 + ar_offset
+    ar_src_cols = [c + ar_offset for c in (2, 3, 4, 5, 7, 8)]
     ar_detail_start = r
     tot_row_ar = 60
     for sr in range(2, ws_ar.max_row + 1):
-        name = ws_ar.cell(sr, 1).value
+        name = ws_ar.cell(sr, ar_name_col).value
         if not name:
             continue
         name_str = str(name).strip()
@@ -705,14 +776,14 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
             break
         if "total" in name_str.lower():
             continue
-        curr_v = float(ws_ar.cell(sr, 2).value or 0)
-        over90_v = float(ws_ar.cell(sr, 7).value or 0)
-        tot_v = float(ws_ar.cell(sr, 8).value or 0)
+        curr_v = float(ws_ar.cell(sr, 2 + ar_offset).value or 0)
+        over90_v = float(ws_ar.cell(sr, 7 + ar_offset).value or 0)
+        tot_v = float(ws_ar.cell(sr, 8 + ar_offset).value or 0)
         if tot_v == 0 and curr_v == 0 and over90_v == 0:
             continue
-        nature = ws_ar.cell(sr, 14).value or ("Interco" if "DOF" in name_str or "Dan" in name_str else "3rd Party")
+        nature = ws_ar.cell(sr, 14 + ar_offset).value or ws_ar.cell(sr, 1).value or ("Interco" if "DOF" in name_str or "Dan" in name_str else "3rd Party")
         ws_bs_viz.cell(r, 1, name_str)
-        for idx_c, src_c in enumerate([2, 3, 4, 5, 7, 8], start=2):
+        for idx_c, src_c in enumerate(ar_src_cols, start=2):
             f_ar = ext_formula(period_inputs.fs_path, "AR", sr, src_c)
             ws_bs_viz.cell(r, idx_c, f_ar).number_format = CURRENCY_FMT
         ws_bs_viz.cell(r, 8, str(nature))
@@ -721,13 +792,13 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
 
     # AR Reported Totals row
     ws_bs_viz.cell(r, 1, "AR_REPORTED_TOTAL").font = BOLD_FONT
-    for idx_c, src_c in enumerate([2, 3, 4, 5, 7, 8], start=2):
+    for idx_c, src_c in enumerate(ar_src_cols, start=2):
         f_art = ext_formula(period_inputs.fs_path, "AR", tot_row_ar, src_c)
         ws_bs_viz.cell(r, idx_c, f_art).number_format = CURRENCY_FMT
     ar_tot_row_viz = r
     r += 1
     ws_bs_viz.cell(r, 1, "AR_INTERCOMPANY").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AR", tot_row_ar + 2, 8)).number_format = CURRENCY_FMT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AR", tot_row_ar + 2, 8 + ar_offset)).number_format = CURRENCY_FMT
     r += 1
     ws_bs_viz.cell(r, 1, "AR_THIRD_PARTY").font = REGULAR_FONT
     ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AR", tot_row_ar + 3, 8)).number_format = CURRENCY_FMT
@@ -739,10 +810,14 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_bs_viz.cell(r, 1, "AP Aging Detail (Linked to FS 'AP')").font = SECTION_FONT
     r += 1
     r = _write_table_header(ws_bs_viz, r, ["Vendor", "Current", "1-30d", "31-60d", "61-90d", ">90d", "Total", "Kind"])
+    ap_offset = 1 if str(ws_ap.cell(1, 3).value or "").strip().lower() == "current" else 0
+    ap_name_col = 1 + ap_offset
+    ap_src_cols = [3, 4, 5, 6, 7, 8] if ap_offset == 1 else [2, 4, 6, 8, 10, 12]
+    ap_tot_col = ap_src_cols[-1]
     ap_detail_start = r
     tot_row_ap = 89
     for sr in range(2, ws_ap.max_row + 1):
-        name = ws_ap.cell(sr, 1).value
+        name = ws_ap.cell(sr, ap_name_col).value
         if not name:
             continue
         name_str = str(name).strip()
@@ -751,13 +826,13 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
             break
         if "total" in name_str.lower():
             continue
-        curr_v = float(ws_ap.cell(sr, 2).value or 0)
-        tot_v = float(ws_ap.cell(sr, 12).value or 0)
+        curr_v = float(ws_ap.cell(sr, ap_src_cols[0]).value or 0)
+        tot_v = float(ws_ap.cell(sr, ap_tot_col).value or 0)
         if tot_v == 0 and curr_v == 0:
             continue
-        kind = ws_ap.cell(sr, 13).value or ("Advance to supplier" if tot_v < 0 else "3rd Party")
+        kind = ws_ap.cell(sr, 13 + ap_offset).value or ws_ap.cell(sr, 1).value or ("Advance to supplier" if tot_v < 0 else "3rd Party")
         ws_bs_viz.cell(r, 1, name_str)
-        for idx_c, src_c in enumerate([2, 4, 6, 8, 10, 12], start=2):
+        for idx_c, src_c in enumerate(ap_src_cols, start=2):
             f_ap = ext_formula(period_inputs.fs_path, "AP", sr, src_c)
             ws_bs_viz.cell(r, idx_c, f_ap).number_format = CURRENCY_FMT
         ws_bs_viz.cell(r, 8, str(kind))
@@ -765,19 +840,19 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ap_detail_end = r - 1
 
     ws_bs_viz.cell(r, 1, "AP_REPORTED_TOTAL").font = BOLD_FONT
-    for idx_c, src_c in enumerate([2, 4, 6, 8, 10, 12], start=2):
+    for idx_c, src_c in enumerate(ap_src_cols, start=2):
         f_apt = ext_formula(period_inputs.fs_path, "AP", tot_row_ap, src_c)
         ws_bs_viz.cell(r, idx_c, f_apt).number_format = CURRENCY_FMT
     ap_tot_row_viz = r
     r += 1
     ws_bs_viz.cell(r, 1, "AP_ADVANCE_SUPPLIER").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 4, 12)).number_format = CURRENCY_FMT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 4, ap_tot_col)).number_format = CURRENCY_FMT
     r += 1
     ws_bs_viz.cell(r, 1, "AP_INTERCOMPANY").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 5, 12)).number_format = CURRENCY_FMT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 5, ap_tot_col)).number_format = CURRENCY_FMT
     r += 1
     ws_bs_viz.cell(r, 1, "AP_PAYABLE_3RD").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 6, 12)).number_format = CURRENCY_FMT
+    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 6, ap_tot_col)).number_format = CURRENCY_FMT
 
     # ==================================================================
     # SHEET 6: Top_Customer_SKU (Customers, Items, Inventory, HR Payroll)
@@ -895,14 +970,16 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ["Item Name", "Account", "Debit", "Credit", "Net Sales", "Net COGS"],
     )
     raw_gp_r = 2
+    gp_debit_col = 9 if "debit" in str(ws_gp.cell(1, 9).value or "").strip().lower() else 8
+    gp_credit_col = gp_debit_col + 1
     item_sales: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cogs": 0.0})
     for sr in range(2, ws_gp.max_row + 1):
         item = ws_gp.cell(sr, 5).value
         if not item:
             continue
         acct = ws_gp.cell(sr, 6).value
-        debit = float(ws_gp.cell(sr, 8).value or 0)
-        credit = float(ws_gp.cell(sr, 9).value or 0)
+        debit = float(ws_gp.cell(sr, gp_debit_col).value or 0)
+        credit = float(ws_gp.cell(sr, gp_credit_col).value or 0)
         istr = str(item).strip()
         if acct == "Sales":
             item_sales[istr]["sales"] += (credit - debit)
@@ -911,8 +988,8 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
 
         ws_raw_gp.cell(raw_gp_r, 1, ext_formula(period_inputs.fs_path, "GP", sr, 5))
         ws_raw_gp.cell(raw_gp_r, 2, ext_formula(period_inputs.fs_path, "GP", sr, 6))
-        ws_raw_gp.cell(raw_gp_r, 3, ext_formula(period_inputs.fs_path, "GP", sr, 8)).number_format = CURRENCY_FMT
-        ws_raw_gp.cell(raw_gp_r, 4, ext_formula(period_inputs.fs_path, "GP", sr, 9)).number_format = CURRENCY_FMT
+        ws_raw_gp.cell(raw_gp_r, 3, ext_formula(period_inputs.fs_path, "GP", sr, gp_debit_col)).number_format = CURRENCY_FMT
+        ws_raw_gp.cell(raw_gp_r, 4, ext_formula(period_inputs.fs_path, "GP", sr, gp_credit_col)).number_format = CURRENCY_FMT
         ws_raw_gp.cell(raw_gp_r, 5, f'=IF(B{raw_gp_r}="Sales", D{raw_gp_r}-C{raw_gp_r}, 0)').number_format = CURRENCY_FMT
         ws_raw_gp.cell(raw_gp_r, 6, f'=IF(B{raw_gp_r}="Cost of Goods Sold", C{raw_gp_r}-D{raw_gp_r}, 0)').number_format = CURRENCY_FMT
         raw_gp_r += 1
@@ -975,8 +1052,12 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
             if not name_str or name_str.lower() == "grand total":
                 continue
             ws_top.cell(r, 1, name_str)
+        if period_inputs.y2025_path:
             ws_top.cell(r, 2, ext_formula(period_inputs.y2025_path, "Pivot ", sr, 2)).number_format = CURRENCY_FMT
             ws_top.cell(r, 3, ext_formula(period_inputs.y2025_path, "Pivot ", sr, 3)).number_format = PCT_FMT
+        else:
+            ws_top.cell(r, 2, 0).number_format = CURRENCY_FMT
+            ws_top.cell(r, 3, 0).number_format = PCT_FMT
             r += 1
 
     # ==================================================================

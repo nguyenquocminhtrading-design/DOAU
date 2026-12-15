@@ -1,0 +1,448 @@
+2026-12-15 18:14:56 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:14:56 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 18:14:56 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:14:59 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 18:14:59 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:14:59 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:14:59 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 18:14:59 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 18:15:05 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] No closed months with revenue > 0 found in '007-DOAU data' for 2026-11
+  * Where    : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm -> sheet '007-DOAU data' (row 106)
+  * Why      : At least one closed month in the target year is required to build Monthly_PnL.
+  * Fix Hint : Verify row 3 date headers and row 106 Total Revenue values in '007-DOAU data'.
+========================================================================
+2026-12-15 18:15:05 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 63, in run_pipeline
+    viz_path = build_viz_workbook(period_inputs, output_path=str(pdirs.viz_xlsx))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\build_viz_workbook.py", line 183, in build_viz_workbook
+    raise MissingDataError(
+    ...<4 lines>...
+    )
+src.report.diagnostics.MissingDataError: 
+========================================================================
+[MISSING / ERROR] No closed months with revenue > 0 found in '007-DOAU data' for 2026-11
+  * Where    : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm -> sheet '007-DOAU data' (row 106)
+  * Why      : At least one closed month in the target year is required to build Monthly_PnL.
+  * Fix Hint : Verify row 3 date headers and row 106 Total Revenue values in '007-DOAU data'.
+========================================================================
+
+2026-12-15 18:15:05 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 18:15:05 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=3 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 18:15:05 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 18:15:05 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 18:15:05 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 18:15:05 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm -> sheet '007-DOAU data' (row 106) -> No closed months with revenue > 0 found in '007-DOAU data' for 2026-11
+2026-12-15 18:15:05 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Verify row 3 date headers and row 106 Total Revenue values in '007-DOAU data'.
+2026-12-15 18:15:05 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 18:15:17 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:15:17 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 18:15:17 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:15:18 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 18:15:18 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:15:18 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:15:18 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 18:15:18 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 18:16:13 | ERROR   | doau.pipeline.2026-11 | Pipeline failed with error: could not convert string to float: '99 Cents Stores'
+2026-12-15 18:16:13 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 63, in run_pipeline
+    viz_path = build_viz_workbook(period_inputs, output_path=str(pdirs.viz_xlsx))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\build_viz_workbook.py", line 713, in build_viz_workbook
+    curr_v = float(ws_ar.cell(sr, 2).value or 0)
+ValueError: could not convert string to float: '99 Cents Stores'
+
+2026-12-15 18:16:13 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 18:16:13 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=3 | WARN=0 | MISSING=0 | ERROR=1
+2026-12-15 18:16:13 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 18:16:13 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 18:16:13 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 18:16:13 | ERROR   | doau.pipeline.2026-11 | [ERROR] [Pipeline] 2026-11 -> could not convert string to float: '99 Cents Stores'
+2026-12-15 18:16:13 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Inspect C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log or re-run with --debug.
+2026-12-15 18:16:13 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 18:34:31 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:34:31 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 18:34:31 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:34:32 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 18:34:32 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:34:32 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:34:32 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 18:34:32 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 18:35:18 | ERROR   | doau.pipeline.2026-11 | Pipeline failed with error: could not convert string to float: 'AC Horn'
+2026-12-15 18:35:18 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 63, in run_pipeline
+    viz_path = build_viz_workbook(period_inputs, output_path=str(pdirs.viz_xlsx))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\build_viz_workbook.py", line 762, in build_viz_workbook
+    curr_v = float(ws_ap.cell(sr, 2).value or 0)
+ValueError: could not convert string to float: 'AC Horn'
+
+2026-12-15 18:35:18 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 18:35:18 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=3 | WARN=0 | MISSING=0 | ERROR=1
+2026-12-15 18:35:18 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 18:35:18 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 18:35:18 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 18:35:18 | ERROR   | doau.pipeline.2026-11 | [ERROR] [Pipeline] 2026-11 -> could not convert string to float: 'AC Horn'
+2026-12-15 18:35:18 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Inspect C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log or re-run with --debug.
+2026-12-15 18:35:18 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 18:35:40 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:35:40 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 18:35:40 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:35:40 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 18:35:40 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:35:40 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:35:40 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 18:35:40 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 18:36:41 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:36:41 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 18:36:41 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 18:36:42 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 18:36:42 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:36:42 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 18:36:42 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 18:36:42 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 18:40:29 | ERROR   | doau.pipeline.2026-11 | Pipeline failed with error: could not convert string to float: 'Allowance for doubtful debts'
+2026-12-15 18:40:29 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 63, in run_pipeline
+    viz_path = build_viz_workbook(period_inputs, output_path=str(pdirs.viz_xlsx))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\build_viz_workbook.py", line 915, in build_viz_workbook
+    debit = float(ws_gp.cell(sr, 8).value or 0)
+ValueError: could not convert string to float: 'Allowance for doubtful debts'
+
+2026-12-15 18:40:29 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 18:40:29 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=3 | WARN=0 | MISSING=0 | ERROR=1
+2026-12-15 18:40:29 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 18:40:29 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 18:40:29 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 18:40:29 | ERROR   | doau.pipeline.2026-11 | [ERROR] [Pipeline] 2026-11 -> could not convert string to float: 'Allowance for doubtful debts'
+2026-12-15 18:40:29 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Inspect C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log or re-run with --debug.
+2026-12-15 18:40:29 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:03:26 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:03:26 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 21:03:26 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:03:27 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 21:03:27 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:03:27 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:03:27 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 21:03:27 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 21:03:50 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-15 21:03:50 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-15 21:03:54 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-15 21:03:54 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-15 21:03:55 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Expected numeric value, got 'Interco'
+  * Where    : AR_AP_BS!E91
+  * Why      : Text or unexpected data type found in a numeric financial cell.
+  * Fix Hint : Inspect AR_AP_BS!E91 in DOAU_Viz and its source sheet; remove text like 'N/A' or '-'.
+========================================================================
+2026-12-15 21:03:55 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 82, in run_pipeline
+    data = extract_from_viz(viz_path, output_json_path=str(pdirs.extracted_json))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 481, in extract_from_viz
+    "d61_90": _num(ws_bs.cell(ap_r, 5).value, f"AR_AP_BS!E{ap_r}"),
+              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 42, in _num
+    raise MissingDataError(
+    ...<4 lines>...
+    )
+src.report.diagnostics.MissingDataError: 
+========================================================================
+[MISSING / ERROR] Expected numeric value, got 'Interco'
+  * Where    : AR_AP_BS!E91
+  * Why      : Text or unexpected data type found in a numeric financial cell.
+  * Fix Hint : Inspect AR_AP_BS!E91 in DOAU_Viz and its source sheet; remove text like 'N/A' or '-'.
+========================================================================
+
+2026-12-15 21:03:55 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:03:55 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=5 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 21:03:55 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 21:03:55 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 21:03:55 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 21:03:55 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Built DOAU_Viz audit workbook
+2026-12-15 21:03:55 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Excel COM recalculation & cache save complete
+2026-12-15 21:03:55 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] AR_AP_BS!E91 -> Expected numeric value, got 'Interco'
+2026-12-15 21:03:55 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Inspect AR_AP_BS!E91 in DOAU_Viz and its source sheet; remove text like 'N/A' or '-'.
+2026-12-15 21:03:55 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:04:13 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:04:13 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 21:04:13 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:04:13 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 21:04:13 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:04:13 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:04:13 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 21:04:13 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 21:04:35 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-15 21:04:35 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-15 21:04:39 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-15 21:04:39 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-15 21:04:39 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+2026-12-15 21:04:39 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 82, in run_pipeline
+    data = extract_from_viz(viz_path, output_json_path=str(pdirs.extracted_json))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 645, in extract_from_viz
+    _require_reconciles("Monthly revenue total vs YTD P&L revenue", monthly_revenue_total, data["ytd_summary"]["revenue_ytd26"])
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 54, in _require_reconciles
+    raise MissingDataError(
+    ...<4 lines>...
+    )
+src.report.diagnostics.MissingDataError: 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+
+2026-12-15 21:04:39 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:04:39 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=5 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 21:04:39 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 21:04:39 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 21:04:39 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 21:04:39 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Built DOAU_Viz audit workbook
+2026-12-15 21:04:39 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Excel COM recalculation & cache save complete
+2026-12-15 21:04:39 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] DOAU_Viz_YYYY-MM.xlsx (cross-sheet check) -> Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+2026-12-15 21:04:39 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+2026-12-15 21:04:39 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:12:36 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:12:36 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 21:12:36 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:12:36 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 21:12:36 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:12:36 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:12:36 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 21:12:36 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 21:13:01 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-15 21:13:01 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-15 21:13:06 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-15 21:13:06 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-15 21:13:06 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+2026-12-15 21:13:06 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 82, in run_pipeline
+    data = extract_from_viz(viz_path, output_json_path=str(pdirs.extracted_json))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 645, in extract_from_viz
+    _require_reconciles("Monthly revenue total vs YTD P&L revenue", monthly_revenue_total, data["ytd_summary"]["revenue_ytd26"])
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 54, in _require_reconciles
+    raise MissingDataError(
+    ...<4 lines>...
+    )
+src.report.diagnostics.MissingDataError: 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+
+2026-12-15 21:13:06 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:13:06 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=5 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 21:13:06 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 21:13:06 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 21:13:06 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 21:13:06 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Built DOAU_Viz audit workbook
+2026-12-15 21:13:06 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Excel COM recalculation & cache save complete
+2026-12-15 21:13:06 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] DOAU_Viz_YYYY-MM.xlsx (cross-sheet check) -> Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+2026-12-15 21:13:06 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+2026-12-15 21:13:06 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:13:39 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:13:39 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 21:13:39 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:13:39 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 21:13:39 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:13:39 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:13:39 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 21:13:39 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 21:13:59 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-15 21:13:59 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-15 21:14:03 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-15 21:14:03 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-15 21:14:03 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+2026-12-15 21:14:03 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 82, in run_pipeline
+    data = extract_from_viz(viz_path, output_json_path=str(pdirs.extracted_json))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 645, in extract_from_viz
+    _require_reconciles("Monthly revenue total vs YTD P&L revenue", monthly_revenue_total, data["ytd_summary"]["revenue_ytd26"])
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 54, in _require_reconciles
+    raise MissingDataError(
+    ...<4 lines>...
+    )
+src.report.diagnostics.MissingDataError: 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+
+2026-12-15 21:14:04 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:14:04 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=5 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 21:14:04 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 21:14:04 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 21:14:04 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 21:14:04 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Built DOAU_Viz audit workbook
+2026-12-15 21:14:04 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Excel COM recalculation & cache save complete
+2026-12-15 21:14:04 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] DOAU_Viz_YYYY-MM.xlsx (cross-sheet check) -> Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+2026-12-15 21:14:04 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+2026-12-15 21:14:04 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:27:17 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:27:17 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 21:27:17 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:27:17 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 21:27:17 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:27:17 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:27:17 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 21:27:17 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 21:27:39 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-15 21:27:39 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-15 21:27:44 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-15 21:27:44 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-15 21:27:44 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+2026-12-15 21:27:44 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 82, in run_pipeline
+    data = extract_from_viz(viz_path, output_json_path=str(pdirs.extracted_json))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 645, in extract_from_viz
+    _require_reconciles("Monthly revenue total vs YTD P&L revenue", monthly_revenue_total, data["ytd_summary"]["revenue_ytd26"])
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 54, in _require_reconciles
+    raise MissingDataError(
+    ...<4 lines>...
+    )
+src.report.diagnostics.MissingDataError: 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+
+2026-12-15 21:27:44 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:27:44 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=5 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 21:27:44 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 21:27:44 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 21:27:44 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 21:27:44 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Built DOAU_Viz audit workbook
+2026-12-15 21:27:44 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Excel COM recalculation & cache save complete
+2026-12-15 21:27:44 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] DOAU_Viz_YYYY-MM.xlsx (cross-sheet check) -> Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+2026-12-15 21:27:44 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+2026-12-15 21:27:44 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:32:24 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:32:24 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 21:32:24 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:32:24 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 21:32:24 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:32:24 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm
+2026-12-15 21:32:24 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm
+2026-12-15 21:32:24 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 21:32:44 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-15 21:32:44 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-15 21:32:48 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-15 21:32:48 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-15 21:32:48 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+2026-12-15 21:32:48 | DEBUG   | doau.pipeline.2026-11 | Traceback (most recent call last):
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\run.py", line 82, in run_pipeline
+    data = extract_from_viz(viz_path, output_json_path=str(pdirs.extracted_json))
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 645, in extract_from_viz
+    _require_reconciles("Monthly revenue total vs YTD P&L revenue", monthly_revenue_total, data["ytd_summary"]["revenue_ytd26"])
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Acer\Desktop\Dan on food\DOAU\src\report\extract_from_viz.py", line 54, in _require_reconciles
+    raise MissingDataError(
+    ...<4 lines>...
+    )
+src.report.diagnostics.MissingDataError: 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=0.00 vs Reported=12,680,036.95 (diff=-12,680,036.95 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+
+2026-12-15 21:32:48 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:32:48 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=5 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 21:32:48 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsm: Found normalized FS workbook for 2026-11
+2026-12-15 21:32:48 | DEBUG   | doau.pipeline.2026-11 | [OK] [Sheet] 2026-11_FS.xlsm -> CF: Using embedded 'CF' sheet from FS workbook
+2026-12-15 21:32:48 | DEBUG   | doau.pipeline.2026-11 | [OK] [File] C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsm: Found 2025 baseline workbook
+2026-12-15 21:32:48 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Built DOAU_Viz audit workbook
+2026-12-15 21:32:48 | DEBUG   | doau.pipeline.2026-11 | [OK] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx: Excel COM recalculation & cache save complete
+2026-12-15 21:32:48 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] DOAU_Viz_YYYY-MM.xlsx (cross-sheet check) -> Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+2026-12-15 21:32:48 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+2026-12-15 21:32:48 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:51:28 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:51:28 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 21:51:28 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 21:51:28 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 21:51:28 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-15 21:51:28 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-15 21:51:28 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsx
+2026-12-15 21:51:28 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 21:51:52 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-15 21:51:52 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-15 21:51:56 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-15 21:51:56 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-15 21:51:56 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=12,680,037.35 vs Reported=12,680,036.95 (diff=0.40 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+2026-12-15 21:51:56 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 21:51:56 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=5 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 21:51:56 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] DOAU_Viz_YYYY-MM.xlsx (cross-sheet check) -> Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+2026-12-15 21:51:56 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+2026-12-15 21:51:56 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 22:01:23 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 22:01:23 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-15 22:01:23 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-15 22:01:24 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-15 22:01:24 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-15 22:01:24 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-15 22:01:24 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2025\2025_FS.xlsx
+2026-12-15 22:01:24 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-15 22:01:43 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-15 22:01:43 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-15 22:01:48 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-15 22:01:48 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-15 22:01:48 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+  * Where    : DOAU_Viz_YYYY-MM.xlsx (cross-sheet check)
+  * Why      : Calculated=12,680,037.35 vs Reported=12,680,036.95 (diff=0.40 > tolerance 0.05).
+  * Fix Hint : Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+========================================================================
+2026-12-15 22:01:48 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-15 22:01:48 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=5 | WARN=0 | MISSING=1 | ERROR=0
+2026-12-15 22:01:48 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] DOAU_Viz_YYYY-MM.xlsx (cross-sheet check) -> Reconciliation mismatch: Monthly revenue total vs YTD P&L revenue
+2026-12-15 22:01:48 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Compare the two source sheets in DOAU_Viz_YYYY-MM.xlsx and verify monthly vs YTD / BS totals.
+2026-12-15 22:01:48 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------

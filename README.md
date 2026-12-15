@@ -40,8 +40,7 @@ DOAU/
 │   ├── 2025/
 │   │   └── 2025_FS.xlsm                    # 2025 historical baseline workbook
 │   ├── <YYYY>/
-│   │   ├── YYYY-MM_FS.xlsm                 # Monthly Financial Statements input
-│   │   └── YYYY-MM_CF.xlsm                 # Monthly Cash Flow input
+│   │   └── YYYY-MM_FS.xlsx                 # Single Monthly Financial Statements input (includes 004-DOAU-2026, 004-DOAU-2025, CF, PL, BS, INV, AR, AP, GP, Sales)
 │   └── workbooks/                          # Reference / raw source workbooks
 ├── outputs/
 │   └── DOAU_Viz_YYYY-MM.xlsx               # Traceable Excel Viz & Audit workbook

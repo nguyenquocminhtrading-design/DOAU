@@ -148,7 +148,7 @@ def normalize_and_validate(
     logger.info("=" * 70)
     logger.info("Source FS : %s", raw_path)
 
-    keep_vba = raw_path.suffix.lower() == ".xlsm"
+    keep_vba = False
     wb = openpyxl.load_workbook(raw_path, keep_vba=keep_vba, data_only=False)
     diag.ok("File", str(raw_path), f"Loaded raw FS workbook ({len(wb.sheetnames)} sheets)")
 
@@ -271,9 +271,9 @@ def normalize_and_validate(
     else:
         diag.ok("Formula", "REQUIRED_FS_SHEETS", "Zero Excel formula errors detected")
 
-    # 5. Check CF status
+    # 5. Check CF status (save as .xlsx to avoid Excel externalLinks/VBA repair warnings)
     out_dir = pdirs.inputs_year
-    out_fs = out_dir / f"{period}_FS{raw_path.suffix.lower()}"
+    out_fs = out_dir / f"{period}_FS.xlsx"
     expected_cf = out_dir / f"{period}_CF.xlsm"
 
     if cf_path:
@@ -287,15 +287,18 @@ def normalize_and_validate(
         else:
             diag.ok("File", str(cf_path), "CF workbook provided")
     elif not expected_cf.exists():
-        diag.warn(
-            "File",
-            str(expected_cf),
-            f"Cash Flow workbook ({period}_CF.xlsm) is not present yet.",
-            fix_hint=(
-                f"Place {period}_CF.xlsm in {out_dir}, OR run `python run.py --period {period} --allow-missing-cf` "
-                "to generate the report with Cash Flow marked as Pending."
-            ),
-        )
+        if "CF" in wb.sheetnames:
+            diag.ok("Sheet", "CF", "Embedded 'CF' sheet detected inside FS workbook (no separate _CF.xlsm needed)")
+        else:
+            diag.warn(
+                "File",
+                str(expected_cf),
+                f"Cash Flow workbook ({period}_CF.xlsm) is not present yet.",
+                fix_hint=(
+                    f"Place {period}_CF.xlsm in {out_dir}, OR run `python run.py --period {period} --allow-missing-cf` "
+                    "to generate the report with Cash Flow marked as Pending."
+                ),
+            )
     else:
         diag.ok("File", str(expected_cf), "CF workbook already present in 02_inputs")
 
