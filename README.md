@@ -32,58 +32,58 @@ The design strictly follows institutional CFA Institute visual standards:
 
 ```
 DOAU/
-├── run.py                                  # Master end-to-end pipeline orchestration
-├── data/
-│   └── generated/
-│       └── extracted_data.json             # Master extracted & reconciled JSON from Viz workbook
-├── inputs/
-│   ├── 2025/
-│   │   └── 2025_FS.xlsm                    # 2025 historical baseline workbook
-│   ├── <YYYY>/
-│   │   └── YYYY-MM_FS.xlsx                 # Single Monthly Financial Statements input (includes 004-DOAU-2026, 004-DOAU-2025, CF, PL, BS, INV, AR, AP, GP, Sales)
-│   └── workbooks/                          # Reference / raw source workbooks
-├── outputs/
-│   └── DOAU_Viz_YYYY-MM.xlsx               # Traceable Excel Viz & Audit workbook
-├── reports/
-│   ├── generated/
-│   │   ├── DOAU_Comprehensive_Management_Report_v2.pdf   # Final 10-page vector PDF
-│   │   ├── DOAU_Comprehensive_Management_Report_v2.html  # Final master HTML
-│   │   └── rendered_pages/                               # Per-page PNGs (page_01 to page_10)
-│   └── archive/                            # Archived interim & legacy report outputs
+├── README.md                                  # Trang chủ & bảng điều hướng chính
+├── run.py                                     # Master end-to-end pipeline orchestration
+├── docs/                                      # Tài liệu kỹ thuật & quy trình chuẩn (01 -> 04)
+│   ├── 01_INPUT_STANDARDS.md                  # Chuẩn đặt tên & cấu trúc 8 sheet đầu vào
+│   ├── 02_DATA_DETECTION_AND_SHEET_GUIDE.md   # Cơ chế detect số liệu & mapping từng sheet
+│   ├── 03_CHART_DATA_SOURCES.md               # Master mapping 3 tầng cho toàn bộ biểu đồ 9 trang
+│   └── 04_RISK_ASSESSMENT_AND_OPTIMIZATION.md # Ma trận rủi ro & đề xuất tối ưu đầu vào
+├── 01_raw_drop/                               # Thả file Excel thô hàng tháng (YYYY-MM/)
+├── 02_inputs/                                 # Input chuẩn hóa (YYYY/YYYY-MM_FS.xlsx)
+├── 03_audit_check/                            # DOAU_Viz_YYYY-MM.xlsx & extracted_data.json
+├── 04_reports/                                # Báo cáo HTML, Vector PDF & rendered_pages/*.png
+├── logs/                                      # Nhật ký chạy pipeline (<YYYY-MM>_pipeline.log)
+├── templates/                                 # Template chuẩn (.xlsx) & tài nguyên thiết kế
+├── 99_archive/                                # Lưu trữ file cũ & template .xlsm lỗi thời
 └── src/
-    ├── excel-vba/                          # Legacy / helper VBA macros
+    ├── excel-vba/                             # Legacy / helper VBA macros
     └── report/
-        ├── assets/                         # Official brand logos, factory photos, banners
-        ├── archive/                        # Archived legacy scripts (.bak, extract_data.py)
-        ├── input_resolver.py               # Deterministic period & input file resolver
-        ├── build_viz_workbook.py           # Builds traceable Viz workbook & Excel COM recalc
-        ├── extract_from_viz.py             # Extracts & reconciles JSON strictly from Viz workbook
-        ├── generate_cfa_agenda_report.py   # Production generator for the 10-page HTML report
-        └── render_playwright.py            # Playwright Chromium runner (PNGs, overflow check, PDF)
+        ├── assets/                            # Official brand logos, factory photos, banners
+        ├── paths.py                           # Quản lý đường dẫn chuẩn theo kỳ báo cáo
+        ├── prepare_monthly_input.py           # Chuẩn hóa & quét lỗi đầu vào
+        ├── input_resolver.py                  # Deterministic period & input file resolver
+        ├── build_viz_workbook.py              # Builds traceable Viz workbook & Excel COM recalc
+        ├── extract_from_viz.py                # Extracts & reconciles JSON strictly from Viz workbook
+        ├── generate_cfa_agenda_report.py      # Production generator for the 9-page HTML report
+        └── render_playwright.py               # Playwright Chromium runner (PNGs, overflow check, PDF)
 ```
 
 ---
 
 ## 4. Execution Workflow
 
-To run the full end-to-end traceable pipeline (Resolve Inputs → Build & Recalc Viz Workbook → Extract & Reconcile → Render HTML/PDF/PNGs):
-
 ```powershell
-# Run full pipeline for a specific period (e.g. 2026-10)
-.venv\Scripts\python.exe run.py --period 2026-10
+# 1. Kiểm tra trước file đầu vào (tùy chọn)
+python -m src.report.prepare_monthly_input --period 2026-11 --dry-run
 
-# Or run interactively (prompts for period)
-.venv\Scripts\python.exe run.py
+# 2. Chạy toàn bộ pipeline (Resolve Inputs → Build & Recalc DOAU_Viz → Extract & Reconcile → Render HTML/PDF/PNGs)
+python run.py --period 2026-11
 ```
 
-Outputs will be saved in:
-- `outputs/DOAU_Viz_<YYYY-MM>.xlsx`
-- `data/generated/extracted_data.json`
-- `reports/generated/DOAU_Comprehensive_Management_Report_v2.pdf`
-- `reports/generated/rendered_pages/page_01.png` ... `page_10.png`
+Outputs:
+- `03_audit_check/<YYYY-MM>/DOAU_Viz_<YYYY-MM>.xlsx`
+- `03_audit_check/<YYYY-MM>/extracted_data.json`
+- `04_reports/<YYYY-MM>/DOAU_Management_Report_<YYYY-MM>.pdf`
+- `04_reports/<YYYY-MM>/rendered_pages/page_01.png` ... `page_09.png`
 
 ---
 
-## 5. Input Data Standards
+## 5. Documentation Hub (`docs/`)
 
-Trước khi đưa số liệu mới vào thư mục `inputs/`, vui lòng tuân thủ đầy đủ các quy tắc về đặt tên file, cấu trúc sheet và kiểm tra lỗi công thức tại [INPUT_STANDARDS.md](INPUT_STANDARDS.md).
+| Thứ tự | Tài liệu | Nội dung chính |
+| :---: | :--- | :--- |
+| **01** | [01_INPUT_STANDARDS.md](docs/01_INPUT_STANDARDS.md) | Quy tắc đặt tên file, cấu trúc 8 sheet cốt lõi và kiểm tra lỗi trước khi chạy. |
+| **02** | [02_DATA_DETECTION_AND_SHEET_GUIDE.md](docs/02_DATA_DETECTION_AND_SHEET_GUIDE.md) | Giải thích chi tiết cơ chế detect số liệu và mapping của từng sheet trong `*_FS.xlsx`. |
+| **03** | [03_CHART_DATA_SOURCES.md](docs/03_CHART_DATA_SOURCES.md) | Truy vết 3 tầng (`PDF Chart → JSON Key → DOAU_Viz → Source Sheet`) cho cả 9 trang báo cáo. |
+| **04** | [04_RISK_ASSESSMENT_AND_OPTIMIZATION.md](docs/04_RISK_ASSESSMENT_AND_OPTIMIZATION.md) | Đánh giá rủi ro toàn dây chuyền (4 tầng) và đề xuất tối ưu quy trình đầu vào. |

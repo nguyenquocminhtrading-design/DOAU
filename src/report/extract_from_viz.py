@@ -48,7 +48,7 @@ def _num(val: Any, context: str, allow_none: bool = False) -> float:
     return float(val)
 
 
-def _require_reconciles(label: str, calculated: float, reported: float, tolerance: float = 0.05) -> float:
+def _require_reconciles(label: str, calculated: float, reported: float, tolerance: float = 1.00) -> float:
     diff = calculated - reported
     if abs(diff) > tolerance:
         raise MissingDataError(

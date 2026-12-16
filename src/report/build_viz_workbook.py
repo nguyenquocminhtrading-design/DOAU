@@ -74,6 +74,13 @@ def ext_sum_formula(refs: list[tuple[str, str, int, int]]) -> str:
     return "=" + "+".join(ext_ref(fp, sh, r, c) for fp, sh, r, c in refs)
 
 
+def ext_range_sum_formula(file_path: str, sheet_name: str, row: int, col_start: int, col_end: int) -> str:
+    abs_path = os.path.abspath(file_path)
+    folder = os.path.dirname(abs_path)
+    fname = os.path.basename(abs_path)
+    return f"=SUM('{folder}\\[{fname}]{sheet_name}'!${get_column_letter(col_start)}${row}:${get_column_letter(col_end)}${row})"
+
+
 def _style_header_row(ws, row_idx: int, max_col: int) -> None:
     for c in range(1, max_col + 1):
         cell = ws.cell(row_idx, c)
@@ -309,77 +316,88 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_kpi.cell(2, 5, "Period Code").font = BOLD_FONT
     ws_kpi.cell(2, 6, period_inputs.period)
 
-    # YTD Summary linked to PL YTD sheet
-    ytd_sheet_candidates = [s for s in wb_fs.sheetnames if "PL YTD" in s]
-    ytd_sheet_name = ytd_sheet_candidates[0] if ytd_sheet_candidates else "PL YTD Aug 26"
-    ws_ytd = wb_fs[ytd_sheet_name]
-    ytd_row_map = build_sheet_row_map(ws_ytd)
+    # YTD Summary computed directly from 'DOAU 2026' & 'DOAU 2025' (Jan..period_month)
+    ws_25 = wb_25["DOAU 2025"] if "DOAU 2025" in wb_25.sheetnames else None
+    row_map_25 = build_sheet_row_map(ws_25) if ws_25 is not None else {}
+    cols_25: list[tuple[str, int]] = []
+    col_oct25: int | None = None
+    if ws_25 is not None:
+        for c in range(1, ws_25.max_column + 1):
+            val = ws_25.cell(3, c).value
+            if isinstance(val, datetime) and val.year == 2025:
+                cols_25.append((val.strftime("%b %Y"), c))
+                if val.month == period_inputs.month:
+                    col_oct25 = c
+    c26_start = month_cols[months[0]]
+    c25_start = cols_25[0][1] if cols_25 else 7
+    c25_ytd_end = col_oct25 if col_oct25 is not None else (cols_25[-1][1] if cols_25 else 17)
 
     ytd_items = [
-        ("revenue_ytd", "Total Revenue", ytd_row_map.get("total revenue", 14)),
-        ("sales_ytd", "Sales", ytd_row_map.get("sales", 12)),
-        ("custom_proc_ytd", "Total Custom Processing", ytd_row_map.get("total custom processing", 9)),
-        ("discounts_ytd", "Discounts Allowed", ytd_row_map.get("discounts allowed", 10)),
-        ("other_rev_ytd", "Other Revenue", ytd_row_map.get("other revenue", 11)),
-        ("materials_cogs_ytd", "Materials COGS", 17),
-        ("cogs_ytd", "Total COGS", ytd_row_map.get("total cogs", 52)),
-        ("gross_profit_ytd", "Gross Profit", ytd_row_map.get("gross profit", 53)),
-        ("direct_labor_ytd", "Total Direct Labor", ytd_row_map.get("total direct labor", 23)),
-        ("factory_oh_ytd", "Total Factory Overhead", ytd_row_map.get("total factory overhead", 51)),
-        ("admin_exp_ytd", "Total Administration Expenses", ytd_row_map.get("total administration expenses", 96)),
-        ("sales_exp_ytd", "Total Sales Expenses", ytd_row_map.get("total sales expenses", 106)),
-        ("total_opex_ytd", "Total OPEX", ytd_row_map.get("total expense", 107)),
-        ("net_ordinary_income_ytd", "Net Ordinary Income", ytd_row_map.get("net ordinary income", 108)),
-        ("interest_exp_ytd", "Interest Expense", 115),
-        ("net_income_ytd", "Net Income", ytd_row_map.get("net income", 118)),
+        ("revenue_ytd", "Total Revenue", data_row_map.get("total revenue", 106), row_map_25.get("total revenue", 103)),
+        ("sales_ytd", "Sales", data_row_map.get("sales", 104), row_map_25.get("sales", 101)),
+        ("custom_proc_ytd", "Total Custom Processing", data_row_map.get("total custom processing", 100), row_map_25.get("total custom processing", 97)),
+        ("discounts_ytd", "Discounts Allowed", data_row_map.get("discounts allowed", 101), row_map_25.get("discounts allowed", 98)),
+        ("other_rev_ytd", "Other Revenue", data_row_map.get("other revenue", 102), row_map_25.get("other revenue", 99)),
+        ("materials_cogs_ytd", "Materials COGS", data_row_map.get("materials cogs", 111), row_map_25.get("materials cogs", 108)),
+        ("cogs_ytd", "Total COGS", data_row_map.get("total cogs", 159), row_map_25.get("total cogs", 156)),
+        ("gross_profit_ytd", "Gross Profit", data_row_map.get("gross profit", 160), row_map_25.get("gross profit", 157)),
+        ("direct_labor_ytd", "Total Direct Labor", data_row_map.get("total direct labor", 121), row_map_25.get("total direct labor", 118)),
+        ("factory_oh_ytd", "Total Factory Overhead", data_row_map.get("total factory overhead", 158), row_map_25.get("total factory overhead", 155)),
+        ("admin_exp_ytd", "Total Administration Expenses", data_row_map.get("total administration expenses", 207), row_map_25.get("total administration expenses", 204)),
+        ("sales_exp_ytd", "Total Sales Expenses", data_row_map.get("total sales expenses", 219), row_map_25.get("total sales expenses", 216)),
+        ("total_opex_ytd", "Total OPEX", data_row_map.get("total expense", 221), row_map_25.get("total expense", 218)),
+        ("net_ordinary_income_ytd", "Net Ordinary Income", data_row_map.get("net ordinary income", 222), row_map_25.get("net ordinary income", 219)),
+        ("interest_exp_ytd", "Interest Expense", data_row_map.get("interest expense", 229), row_map_25.get("interest expense", 226)),
+        ("net_income_ytd", "Net Income", data_row_map.get("net income", 234), row_map_25.get("net income", 231)),
     ]
 
     r = _write_table_header(ws_kpi, 4, ["Key", "YTD Line Item", f"YTD {period_inputs.year}", f"YTD {period_inputs.year - 1}", "YoY Change ($)", "YoY Change (%)"])
     ytd_start_row = r
-    for key, label, src_r in ytd_items:
+    for key, label, r26_src, r25_src in ytd_items:
         ws_kpi.cell(r, 1, key)
         ws_kpi.cell(r, 2, label)
-        f_26 = ext_formula(period_inputs.fs_path, ytd_sheet_name, src_r, 2)
-        f_25 = ext_formula(period_inputs.fs_path, ytd_sheet_name, src_r, 3)
+        f_26 = ext_range_sum_formula(period_inputs.fs_path, data_sheet_name, r26_src, c26_start, c_latest)
         ws_kpi.cell(r, 3, f_26).number_format = CURRENCY_FMT
-        ws_kpi.cell(r, 4, f_25).number_format = CURRENCY_FMT
+        if ws_25 is not None:
+            f_25 = ext_range_sum_formula(y2025_src_path, "DOAU 2025", r25_src, c25_start, c25_ytd_end)
+            ws_kpi.cell(r, 4, f_25).number_format = CURRENCY_FMT
+            record_audit(f"{key}_25", "KPI_Summary", r, 4, str(period_inputs.year - 1), y2025_src_path, "DOAU 2025", f"{get_column_letter(c25_start)}{r25_src}:{get_column_letter(c25_ytd_end)}{r25_src}", f_25)
+        else:
+            ws_kpi.cell(r, 4, 0).number_format = CURRENCY_FMT
         ws_kpi.cell(r, 5, f"=C{r}-D{r}").number_format = CURRENCY_FMT
         ws_kpi.cell(r, 6, f"=IFERROR(E{r}/D{r}, 0)").number_format = PCT_FMT
-        record_audit(f"{key}_26", "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, ytd_sheet_name, f"B{src_r}", f_26)
-        record_audit(f"{key}_25", "KPI_Summary", r, 4, str(period_inputs.year - 1), period_inputs.fs_path, ytd_sheet_name, f"C{src_r}", f_25)
+        record_audit(f"{key}_26", "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, data_sheet_name, f"{get_column_letter(c26_start)}{r26_src}:{get_column_letter(c_latest)}{r26_src}", f_26)
         r += 1
     ytd_end_row = r - 1
 
-    # Latest Month Periodic P&L (sheet 'PL', col 12)
-    ws_pl = wb_fs["PL"]
-    pl_row_map = build_sheet_row_map(ws_pl)
+    # Latest Month Periodic P&L (directly from 'DOAU 2026' at c_latest)
     r += 1
     ws_kpi.cell(r, 1, f"Periodic P&L ({latest_month} - Adjusted)").font = SECTION_FONT
     r += 1
     r = _write_table_header(ws_kpi, r, ["Key", "Line Item", f"{latest_month} (After)"])
     pl_items = [
-        ("revenue_oct", "Total Revenue", pl_row_map.get("total revenue", 14)),
-        ("sales_oct", "Sales", pl_row_map.get("sales", 12)),
-        ("custom_proc_oct", "Total Custom Processing", pl_row_map.get("total custom processing", 9)),
-        ("cogs_oct", "Total COGS", pl_row_map.get("total cogs", 44)),
-        ("direct_labor_oct", "Total Direct Labor", pl_row_map.get("total direct labor", 22)),
-        ("factory_oh_oct", "Total Factory Overhead", pl_row_map.get("total factory overhead", 43)),
-        ("gross_profit_oct", "Gross Profit", pl_row_map.get("gross profit", 45)),
-        ("admin_exp_oct", "Total Administration Expenses", pl_row_map.get("total administration expenses", 78)),
-        ("sales_exp_oct", "Total Sales Expenses", pl_row_map.get("total sales expenses", 87)),
-        ("total_opex_oct", "Total OPEX", pl_row_map.get("total expense", 88)),
-        ("net_ordinary_income_oct", "Net Ordinary Income", pl_row_map.get("net ordinary income", 89)),
-        ("interest_oct", "Interest Expense", pl_row_map.get("interest expense", 95)),
-        ("net_other_income_oct", "Net Other Income", pl_row_map.get("net other income", 97)),
-        ("net_income_oct", "Net Income", pl_row_map.get("net income", 98)),
+        ("revenue_oct", "Total Revenue", data_row_map.get("total revenue", 106)),
+        ("sales_oct", "Sales", data_row_map.get("sales", 104)),
+        ("custom_proc_oct", "Total Custom Processing", data_row_map.get("total custom processing", 100)),
+        ("cogs_oct", "Total COGS", data_row_map.get("total cogs", 159)),
+        ("direct_labor_oct", "Total Direct Labor", data_row_map.get("total direct labor", 121)),
+        ("factory_oh_oct", "Total Factory Overhead", data_row_map.get("total factory overhead", 158)),
+        ("gross_profit_oct", "Gross Profit", data_row_map.get("gross profit", 160)),
+        ("admin_exp_oct", "Total Administration Expenses", data_row_map.get("total administration expenses", 207)),
+        ("sales_exp_oct", "Total Sales Expenses", data_row_map.get("total sales expenses", 219)),
+        ("total_opex_oct", "Total OPEX", data_row_map.get("total expense", 221)),
+        ("net_ordinary_income_oct", "Net Ordinary Income", data_row_map.get("net ordinary income", 222)),
+        ("interest_oct", "Interest Expense", data_row_map.get("interest expense", 229)),
+        ("net_other_income_oct", "Net Other Income", data_row_map.get("net other income", 233)),
+        ("net_income_oct", "Net Income", data_row_map.get("net income", 234)),
     ]
     pl_start_row = r
     for key, label, src_r in pl_items:
         ws_kpi.cell(r, 1, key)
         ws_kpi.cell(r, 2, label)
-        f_pl = ext_formula(period_inputs.fs_path, "PL", src_r, 12)
+        f_pl = ext_formula(period_inputs.fs_path, data_sheet_name, src_r, c_latest)
         ws_kpi.cell(r, 3, f_pl).number_format = CURRENCY_FMT
-        record_audit(key, "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, "PL", f"L{src_r}", f_pl)
+        record_audit(key, "KPI_Summary", r, 3, str(period_inputs.year), period_inputs.fs_path, data_sheet_name, f"{get_column_letter(c_latest)}{src_r}", f_pl)
         r += 1
     pl_end_row = r - 1
 
@@ -426,18 +444,6 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     # ==================================================================
     ws_opx = viz.create_sheet("OPEX_YoY")
     ws_opx.cell(1, 1, f"OPEX YoY Comparison ({period_inputs.year - 1} vs {period_inputs.year})").font = SECTION_FONT
-
-    ws_25 = wb_25["DOAU 2025"] if "DOAU 2025" in wb_25.sheetnames else None
-    row_map_25 = build_sheet_row_map(ws_25) if ws_25 is not None else {}
-    cols_25: list[tuple[str, int]] = []
-    col_oct25: int | None = None
-    if ws_25 is not None:
-        for c in range(1, ws_25.max_column + 1):
-            val = ws_25.cell(3, c).value
-            if isinstance(val, datetime) and val.year == 2025:
-                cols_25.append((val.strftime("%b %Y"), c))
-                if val.month == period_inputs.month:
-                    col_oct25 = c
 
     r = _write_table_header(ws_opx, 3, ["Year", "Month", "Admin Exp", "Sales Exp", "Total OPEX"])
     opx25_start = r
@@ -490,14 +496,13 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ("Sales", "EDI Fees", 211, 208, 100),
     ]
     li_start = r
-    for cat, lbl, fb26, fb25, fb_ytd in opex_line_defs:
+    for cat, lbl, fb26, fb25, _fb_ytd in opex_line_defs:
         key = normalize_label(lbl)
         r26 = data_row_map.get(key, fb26)
-        ry = ytd_row_map.get(key, fb_ytd)
+        r25 = row_map_25.get(key, fb25)
         ws_opx.cell(r, 1, cat)
         ws_opx.cell(r, 2, lbl)
         if ws_25 is not None and col_oct25 is not None:
-            r25 = row_map_25.get(key, fb25)
             f_m25 = ext_formula(y2025_src_path, "DOAU 2025", r25, col_oct25)
             ws_opx.cell(r, 3, f_m25).number_format = CURRENCY_FMT
             record_audit(f"opex_li_m25_{lbl}", "OPEX_YoY", r, 3, "2025", y2025_src_path, "DOAU 2025", f"{get_column_letter(col_oct25)}{r25}", f_m25)
@@ -506,9 +511,12 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         f_m26 = ext_formula(period_inputs.fs_path, data_sheet_name, r26, c_latest)
         ws_opx.cell(r, 4, f_m26).number_format = CURRENCY_FMT
         ws_opx.cell(r, 5, f"=IFERROR((D{r}-C{r})/C{r}, 0)").number_format = PCT_FMT
-        f_y25 = ext_formula(period_inputs.fs_path, ytd_sheet_name, ry, 3)
-        f_y26 = ext_formula(period_inputs.fs_path, ytd_sheet_name, ry, 2)
-        ws_opx.cell(r, 6, f_y25).number_format = CURRENCY_FMT
+        if ws_25 is not None:
+            f_y25 = ext_range_sum_formula(y2025_src_path, "DOAU 2025", r25, c25_start, c25_ytd_end)
+            ws_opx.cell(r, 6, f_y25).number_format = CURRENCY_FMT
+        else:
+            ws_opx.cell(r, 6, 0).number_format = CURRENCY_FMT
+        f_y26 = ext_range_sum_formula(period_inputs.fs_path, data_sheet_name, r26, c26_start, c_latest)
         ws_opx.cell(r, 7, f_y26).number_format = CURRENCY_FMT
         record_audit(f"opex_li_m26_{lbl}", "OPEX_YoY", r, 4, str(period_inputs.year), period_inputs.fs_path, data_sheet_name, f"{get_column_letter(c_latest)}{r26}", f_m26)
         r += 1
@@ -606,137 +614,84 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_bs_viz = viz.create_sheet("AR_AP_BS")
     ws_bs_viz.cell(1, 1, f"Balance Sheet & AR/AP Aging Summary ({period_inputs.period})").font = SECTION_FONT
 
-    ws_bs = wb_fs["BS"]
-    bs_row_map = build_sheet_row_map(ws_bs)
-
+    # Balance Sheet directly from 'DOAU 2026' (at c_latest, USD)
     bs_defs: list[tuple[str, str, list[int]]] = [
-        ("cash_and_equiv", "Cash & Equivalents", [bs_row_map.get("total checking/savings", 10)]),
-        ("ar_gross", "Accounts Receivable (Gross)", [14]),
-        ("ar_allowance", "Allowance for Doubtful Debts", [bs_row_map.get("allowance for doubtful debts", 13)]),
-        ("ar_net", "Accounts Receivable (Net)", [bs_row_map.get("total accounts receivable", 15)]),
-        ("inventory", "Total Inventory Asset", [bs_row_map.get("total inventory asset", 22)]),
-        ("inventory_clearing", "Inventory Clearing", [bs_row_map.get("inventory clearing", 19)]),
-        ("inventory_wip", "Work-in-Process", [bs_row_map.get("work-in-process", 20)]),
-        ("inventory_other", "Inventory Asset - Other", [bs_row_map.get("inventory asset - other", 21)]),
-        ("prepaid", "Pre-Paid Expenses", [bs_row_map.get("pre-paid", 23)]),
-        ("undeposited_funds", "Undeposited Funds", [bs_row_map.get("undeposited funds", 24)]),
-        ("total_current_assets", "Total Current Assets", [bs_row_map.get("total current assets", 26)]),
-        ("fixed_assets_cip", "Construction in Progress", [bs_row_map.get("construction in progress", 36)]),
-        ("fixed_assets_prod_equip", "Production Equipment", [bs_row_map.get("production equipment", 39)]),
-        ("fixed_assets_automation", "Automation", [bs_row_map.get("automation", 32)]),
-        ("fixed_assets_building_imp", "Building Improvements", [34, 33]),
-        ("fixed_assets_auto", "Auto", [bs_row_map.get("auto", 31)]),
-        ("fixed_assets_furniture_equipment", "Furniture & Equipment", [bs_row_map.get("furniture and equipment", 37)]),
-        ("fixed_assets_office_computer", "Office & Computer Equipment", [35, 38]),
-        ("accum_depreciation", "Accumulated Depreciation", [30, 28, 29]),
-        ("total_fixed_assets", "Total Fixed Assets", [bs_row_map.get("total fixed assets", 40)]),
-        ("total_assets", "Total Assets", [bs_row_map.get("total assets", 45)]),
-        ("accounts_payable", "Accounts Payable", [bs_row_map.get("total accounts payable", 51)]),
-        ("credit_cards", "Credit Cards", [bs_row_map.get("total credit cards", 57)]),
-        ("accrued_expenses", "Accrued Expenses", [bs_row_map.get("accrued expenses", 59)]),
-        ("loan_dan_d_pistachio", "Loan - Dan D Pistachio", [64]),
-        ("payroll_liabilities", "Payroll Liabilities", [bs_row_map.get("total payroll liabilities", 67)]),
-        ("total_current_liabilities", "Total Current Liabilities", [bs_row_map.get("total current liabilities", 69)]),
-        ("lt_east_west_1", "LT Loan: East West 1", [71]),
-        ("lt_east_west_2", "LT Loan: East West 2", [72]),
-        ("lt_dan_d_foods_ltd", "LT Loan: Dan D Foods Ltd", [73]),
-        ("lt_danway", "LT Loan: Danway", [74]),
-        ("lt_ddp_llc", "LT Loan: DDP LLC", [75]),
-        ("lt_horseshoe", "LT Loan: Horseshoe", [76]),
-        ("total_lt_liabilities", "Total Long Term Liabilities", [bs_row_map.get("total long term liabilities", 77)]),
-        ("total_liabilities", "Total Liabilities", [bs_row_map.get("total liabilities", 78)]),
-        ("capital_stock", "Capital Stock", [bs_row_map.get("capital stock", 80)]),
-        ("members_equity", "Members Equity", [bs_row_map.get("members equity", 81)]),
-        ("retained_earnings", "Retained Earnings", [bs_row_map.get("retained earnings", 82)]),
-        ("net_income_bs", "Net Income", [bs_row_map.get("net income", 83)]),
-        ("total_equity", "Total Equity", [bs_row_map.get("total equity", 84)]),
-        ("total_liabilities_and_equity", "Total Liabilities & Equity", [bs_row_map.get("total liabilities & equity", 85)]),
+        ("cash_and_equiv", "Cash & Equivalents", [data_row_map.get("total checking/savings", 11)]),
+        ("ar_gross", "Accounts Receivable (Gross)", [13]),
+        ("ar_allowance", "Allowance for Doubtful Debts", [data_row_map.get("allowance for doubtful accounts", 14)]),
+        ("ar_net", "Accounts Receivable (Net)", [data_row_map.get("total accounts receivable", 15)]),
+        ("inventory", "Total Inventory Asset", [data_row_map.get("total inventory asset", 21)]),
+        ("inventory_clearing", "Inventory Clearing", [data_row_map.get("inventory clearing", 18)]),
+        ("inventory_wip", "Work-in-Process", [data_row_map.get("work-in-process", 19)]),
+        ("inventory_other", "Inventory Asset - Other", [20]),
+        ("prepaid", "Pre-Paid Expenses", [data_row_map.get("pre-paid", 23)]),
+        ("undeposited_funds", "Undeposited Funds", [data_row_map.get("undeposited funds", 22)]),
+        ("total_current_assets", "Total Current Assets", [data_row_map.get("total current assets", 25)]),
+        ("fixed_assets_cip", "Construction in Progress", [data_row_map.get("construction in progress", 35)]),
+        ("fixed_assets_prod_equip", "Production Equipment", [data_row_map.get("production equipment", 38)]),
+        ("fixed_assets_automation", "Automation", [data_row_map.get("automation", 31)]),
+        ("fixed_assets_building_imp", "Building Improvements", [32, 33]),
+        ("fixed_assets_auto", "Auto", [data_row_map.get("auto", 30)]),
+        ("fixed_assets_furniture_equipment", "Furniture & Equipment", [data_row_map.get("furniture and equipment", 36)]),
+        ("fixed_assets_office_computer", "Office & Computer Equipment", [34, 37]),
+        ("accum_depreciation", "Accumulated Depreciation", [27, 28, 29]),
+        ("total_fixed_assets", "Total Fixed Assets", [data_row_map.get("total fixed assets", 39)]),
+        ("total_assets", "Total Assets", [data_row_map.get("total assets", 44)]),
+        ("accounts_payable", "Accounts Payable", [data_row_map.get("accounts payable", 48)]),
+        ("credit_cards", "Credit Cards", [data_row_map.get("total credit cards", 54)]),
+        ("accrued_expenses", "Accrued Expenses", [data_row_map.get("accrued expenses", 56)]),
+        ("loan_dan_d_pistachio", "Loan - Dan D Pistachio", [data_row_map.get("loan payable- dan d pistachio", 60)]),
+        ("payroll_liabilities", "Payroll Liabilities", [data_row_map.get("total payroll liabilities", 66)]),
+        ("total_current_liabilities", "Total Current Liabilities", [data_row_map.get("total current liabilities", 68)]),
+        ("lt_east_west_1", "LT Loan: East West 1", [data_row_map.get("east west loan # 332001332", 71)]),
+        ("lt_east_west_2", "LT Loan: East West 2", [data_row_map.get("east west loan # 355001220", 72)]),
+        ("lt_dan_d_foods_ltd", "LT Loan: Dan D Foods Ltd", [data_row_map.get("loan payable - ddfh", 75)]),
+        ("lt_danway", "LT Loan: Danway", [data_row_map.get("loan payable - danways", 76)]),
+        ("lt_ddp_llc", "LT Loan: DDP LLC", [data_row_map.get("loan payable - ddp, llc", 78)]),
+        ("lt_horseshoe", "LT Loan: Horseshoe", [data_row_map.get("loan payable - horseshoe", 79)]),
+        ("total_lt_liabilities", "Total Long Term Liabilities", [data_row_map.get("total long term liabilities", 80)]),
+        ("total_liabilities", "Total Liabilities", [data_row_map.get("total liabilities", 81)]),
+        ("capital_stock", "Capital Stock", [data_row_map.get("capital stock", 83)]),
+        ("members_equity", "Members Equity", [data_row_map.get("members equity", 84)]),
+        ("retained_earnings", "Retained Earnings", [data_row_map.get("retained earnings", 85)]),
+        ("net_income_bs", "Net Income", [data_row_map.get("net income", 86)]),
+        ("total_equity", "Total Equity", [data_row_map.get("total equity", 87)]),
+        ("total_liabilities_and_equity", "Total Liabilities & Equity", [data_row_map.get("total liabilities & equity", 88)]),
     ]
 
     r = _write_table_header(ws_bs_viz, 3, ["Key", "Balance Sheet Line Item", f"As of {latest_month}", "Link_Check"])
     bs_start_row = r
-    has_vn_bs_26 = f"004-DOAU-{period_inputs.year}" in wb_fs.sheetnames
-    vn_bs_26_sheet = f"004-DOAU-{period_inputs.year}"
-    vn_bs_26_col = 4 + period_inputs.month
-    vn_code_map_26: dict[str, int] = {}
-    if has_vn_bs_26:
-        ws_vn26 = wb_fs[vn_bs_26_sheet]
-        for rr in range(1, ws_vn26.max_row + 1):
-            code_val = ws_vn26.cell(rr, 3).value
-            if code_val is not None:
-                vn_code_map_26[str(code_val).strip()] = rr
-    vn_code_by_key = {
-        "cash_and_equiv": "110",
-        "ar_gross": "131",
-        "ar_allowance": "136",
-        "ar_net": "130",
-        "inventory": "140",
-        "prepaid": "161",
-        "total_current_assets": "100",
-        "fixed_assets_prod_equip": "221",
-        "accum_depreciation": "223",
-        "total_fixed_assets": "220",
-        "total_assets": "270",
-        "accounts_payable": "311",
-        "total_current_liabilities": "310",
-        "total_lt_liabilities": "330",
-        "total_liabilities": "300",
-        "total_equity": "400",
-        "total_liabilities_and_equity": "440",
-    }
     for key, lbl, src_rows in bs_defs:
         ws_bs_viz.cell(r, 1, key)
         ws_bs_viz.cell(r, 2, lbl)
-        vn_code = vn_code_by_key.get(key)
-        if has_vn_bs_26 and vn_code and vn_code in vn_code_map_26:
-            vn_r = vn_code_map_26[vn_code]
-            f_bs = ext_formula(period_inputs.fs_path, vn_bs_26_sheet, vn_r, vn_bs_26_col)
-            ws_bs_viz.cell(r, 3, f_bs).number_format = CURRENCY_FMT
-            ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
-            record_audit(f"bs_{key}", "AR_AP_BS", r, 3, str(period_inputs.year), period_inputs.fs_path, vn_bs_26_sheet, f"{get_column_letter(vn_bs_26_col)}{vn_r}", f_bs)
-        else:
-            f_bs = ext_sum_formula([(period_inputs.fs_path, "BS", sr, 11) for sr in src_rows])
-            ws_bs_viz.cell(r, 3, f_bs).number_format = CURRENCY_FMT
-            ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
-            record_audit(f"bs_{key}", "AR_AP_BS", r, 3, str(period_inputs.year), period_inputs.fs_path, "BS", "+".join(f"K{sr}" for sr in src_rows), f_bs)
+        f_bs = ext_sum_formula([(period_inputs.fs_path, data_sheet_name, sr, c_latest) for sr in src_rows])
+        ws_bs_viz.cell(r, 3, f_bs).number_format = CURRENCY_FMT
+        ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
+        col_l = get_column_letter(c_latest)
+        record_audit(f"bs_{key}", "AR_AP_BS", r, 3, str(period_inputs.year), period_inputs.fs_path, data_sheet_name, "+".join(f"{col_l}{sr}" for sr in src_rows), f_bs)
         r += 1
     bs_end_row = r - 1
 
-    # 2025 Comparative BS & Inventory Trend (from '004-DOAU-2025' / 'DOAU 2025')
+    # 2025 Comparative BS & Inventory Trend (directly from 'DOAU 2025', USD)
     r += 1
     ws_bs_viz.cell(r, 1, "2025 Baseline (Comparative BS & Monthly Inventory)").font = SECTION_FONT
     r += 1
     r = _write_table_header(ws_bs_viz, r, ["Key", "2025 Item", "Value", "Link_Check"])
     bs25_start_row = r
-    has_vn_bs_25 = "004-DOAU-2025" in wb_fs.sheetnames
-    vn_code_map_25: dict[str, int] = {}
-    if has_vn_bs_25:
-        ws_vn25 = wb_fs["004-DOAU-2025"]
-        for rr in range(1, ws_vn25.max_row + 1):
-            code_val = ws_vn25.cell(rr, 3).value
-            if code_val is not None:
-                vn_code_map_25[str(code_val).strip()] = rr
     bs25_defs = [
-        ("bs25_cash", "Cash (2025)", "110", 11, 16),
-        ("bs25_ar", "AR (2025)", "130", 15, 16),
-        ("bs25_inventory", "Inventory (2025)", "140", 20, 16),
-        ("bs25_total_ca", "Total Current Assets (2025)", "100", 24, 16),
+        ("bs25_cash", "Cash (2025)", row_map_25.get("total checking/savings", 11)),
+        ("bs25_ar", "AR (2025)", row_map_25.get("total accounts receivable", 15)),
+        ("bs25_inventory", "Inventory (2025)", row_map_25.get("total inventory asset", 20)),
+        ("bs25_total_ca", "Total Current Assets (2025)", row_map_25.get("total current assets", 24)),
     ]
-    for key, lbl, vn_code, sr, sc in bs25_defs:
+    for key, lbl, sr in bs25_defs:
         ws_bs_viz.cell(r, 1, key)
         ws_bs_viz.cell(r, 2, lbl)
-        if has_vn_bs_25 and vn_code in vn_code_map_25:
-            vn_r = vn_code_map_25[vn_code]
-            vn_c = 4 + period_inputs.month
-            f_25 = ext_formula(period_inputs.fs_path, "004-DOAU-2025", vn_r, vn_c)
+        if ws_25 is not None and col_oct25 is not None:
+            f_25 = ext_formula(y2025_src_path, "DOAU 2025", sr, col_oct25)
             ws_bs_viz.cell(r, 3, f_25).number_format = CURRENCY_FMT
             ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
-            record_audit(key, "AR_AP_BS", r, 3, "2025", period_inputs.fs_path, "004-DOAU-2025", f"{get_column_letter(vn_c)}{vn_r}", f_25)
-        elif ws_25 is not None:
-            f_25 = ext_formula(y2025_src_path, "DOAU 2025", sr, sc)
-            ws_bs_viz.cell(r, 3, f_25).number_format = CURRENCY_FMT
-            ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
-            record_audit(key, "AR_AP_BS", r, 3, "2025", y2025_src_path, "DOAU 2025", f"{get_column_letter(sc)}{sr}", f_25)
+            record_audit(key, "AR_AP_BS", r, 3, "2025", y2025_src_path, "DOAU 2025", f"{get_column_letter(col_oct25)}{sr}", f_25)
         else:
             ws_bs_viz.cell(r, 3, 0).number_format = CURRENCY_FMT
             ws_bs_viz.cell(r, 4, "SKIP")
@@ -763,7 +718,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     r = _write_table_header(ws_bs_viz, r, ["Customer", "Current", "1-30d", "31-60d", "61-90d", ">90d", "Total", "Nature"])
     ar_offset = 1 if str(ws_ar.cell(1, 3).value or "").strip().lower() == "current" else 0
     ar_name_col = 1 + ar_offset
-    ar_src_cols = [c + ar_offset for c in (2, 3, 4, 5, 7, 8)]
+    ar_src_cols = (3, 4, 5, 6, 7, 8) if ar_offset == 1 else (2, 3, 4, 5, 7, 8)
     ar_detail_start = r
     tot_row_ar = 60
     for sr in range(2, ws_ar.max_row + 1):
@@ -776,9 +731,9 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
             break
         if "total" in name_str.lower():
             continue
-        curr_v = float(ws_ar.cell(sr, 2 + ar_offset).value or 0)
-        over90_v = float(ws_ar.cell(sr, 7 + ar_offset).value or 0)
-        tot_v = float(ws_ar.cell(sr, 8 + ar_offset).value or 0)
+        curr_v = float(ws_ar.cell(sr, ar_src_cols[0]).value or 0)
+        over90_v = float(ws_ar.cell(sr, ar_src_cols[4]).value or 0)
+        tot_v = float(ws_ar.cell(sr, ar_src_cols[5]).value or 0)
         if tot_v == 0 and curr_v == 0 and over90_v == 0:
             continue
         nature = ws_ar.cell(sr, 14 + ar_offset).value or ws_ar.cell(sr, 1).value or ("Interco" if "DOF" in name_str or "Dan" in name_str else "3rd Party")
@@ -861,16 +816,36 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_top.cell(1, 1, f"Customers, SKUs, Inventory & HR Payroll ({period_inputs.period})").font = SECTION_FONT
 
     # 6a. Inventory Breakdown (live external formulas to INV & BS)
+    ws_inv = wb_fs["INV"]
+    inv_totals: dict[str, int] = {}
+    for rr in range(1, ws_inv.max_row + 1):
+        for cc in range(1, 5):
+            v = ws_inv.cell(rr, cc).value
+            if v is not None:
+                vs = str(v).strip()
+                if vs.upper() == "TOTAL" or vs.lower().startswith("total "):
+                    inv_totals[vs.lower()] = rr
+
+    def _inv_rows(prefixes: list[str], fallback: list[int]) -> list[int]:
+        found = []
+        for p in prefixes:
+            pl = p.lower()
+            for lbl_k, r_idx in inv_totals.items():
+                if lbl_k == pl or (pl != "total" and lbl_k.startswith(pl)):
+                    found.append(r_idx)
+                    break
+        return found if found else fallback
+
     inv_defs = [
-        ("raw_nuts", "Raw Nuts", [462]),
-        ("raw_ingredients", "Raw Ingredients", [425]),
-        ("raw_fruits", "Raw Fruits", [378]),
-        ("packaging", "Packaging", [64, 99, 210, 217, 274, 303, 339, 353, 362]),
-        ("total_inventory_raw", "Total Inventory Raw", [473]),
-        ("finished_goods_bulk", "Finished Goods - Bulk", [506]),
-        ("finished_goods_pack", "Finished Goods - Pack", [535]),
-        ("total_assembly", "Total Assembly", [536]),
-        ("total_inventory_asset_value", "Total Inventory Asset Value (INV)", [538]),
+        ("raw_nuts", "Raw Nuts", _inv_rows(["total rmnut"], [462])),
+        ("raw_ingredients", "Raw Ingredients", _inv_rows(["total rmingredient"], [425])),
+        ("raw_fruits", "Raw Fruits", _inv_rows(["total rmfruit"], [378])),
+        ("packaging", "Packaging", _inv_rows(["total pkbag", "total pkbox", "total pkfilm", "total pkjar", "total pklabel", "total pklid", "total pkother", "total pktray", "total pktub"], [64, 99, 210, 217, 274, 303, 339, 353, 362])),
+        ("total_inventory_raw", "Total Inventory Raw", _inv_rows(["total inventory"], [473])),
+        ("finished_goods_bulk", "Finished Goods - Bulk", _inv_rows(["total fgbnut", "total fgbseed"], [506])),
+        ("finished_goods_pack", "Finished Goods - Pack", _inv_rows(["total fgpcereal", "total fgpfruit", "total fgpnut"], [535])),
+        ("total_assembly", "Total Assembly", _inv_rows(["total assembly"], [536])),
+        ("total_inventory_asset_value", "Total Inventory Asset Value (INV)", _inv_rows(["total"], [538])),
     ]
     r = _write_table_header(ws_top, 3, ["Key", "Inventory Category", "Asset Value"])
     inv_bk_start = r
@@ -881,40 +856,42 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ws_top.cell(r, 3, f_inv).number_format = CURRENCY_FMT
         record_audit(f"inv_{key}", "Top_Customer_SKU", r, 3, str(period_inputs.year), period_inputs.fs_path, "INV", "+".join(f"I{sr}" for sr in src_rows), f_inv)
         r += 1
-    # BS Total Inventory link
+    # BS Total Inventory link (from 'DOAU 2026' at c_latest)
     ws_top.cell(r, 1, "bs_total_inventory")
     ws_top.cell(r, 2, "Total Inventory (Balance Sheet)")
-    bs_inv_r = bs_row_map.get("total inventory asset", 22)
-    f_bs_inv = ext_formula(period_inputs.fs_path, "BS", bs_inv_r, 11)
+    bs_inv_r = data_row_map.get("total inventory asset", 21)
+    f_bs_inv = ext_formula(period_inputs.fs_path, data_sheet_name, bs_inv_r, c_latest)
     ws_top.cell(r, 3, f_bs_inv).number_format = CURRENCY_FMT
     inv_bk_end = r
 
-    # 6b. HR Payroll (live external formulas to PL & PL YTD)
+    # 6b. HR Payroll (live external formulas to 'DOAU 2026' & 'DOAU 2025')
     r += 2
     ws_top.cell(r, 1, "HR & Payroll Summary").font = SECTION_FONT
     r += 1
     r = _write_table_header(ws_top, r, ["Key", "Payroll Component", f"{latest_month}", f"YTD {period_inputs.year}", f"YTD {period_inputs.year - 1}"])
     hr_start = r
     hr_defs = [
-        ("direct_labor", "Total Direct Labor", pl_row_map.get("total direct labor", 22), ytd_row_map.get("total direct labor", 23)),
-        ("direct_labor_base", "Direct Labor - Base", 21, None),
-        ("direct_labor_taxes", "Direct Labor - Taxes", 19, None),
-        ("production_payroll", "Production Payroll", 35, 41),
-        ("admin_payroll", "Admin Payroll", 72, 87),
-        ("payroll_processing_fees", "Payroll Processing Fees", 69, 83),
+        ("direct_labor", "Total Direct Labor", data_row_map.get("total direct labor", 121), row_map_25.get("total direct labor", 118)),
+        ("direct_labor_base", "Direct Labor - Base", data_row_map.get("direct labor", 120), row_map_25.get("direct labor", 117)),
+        ("direct_labor_taxes", "Direct Labor - Taxes", data_row_map.get("payroll taxes - production", 118), row_map_25.get("payroll taxes - production", 115)),
+        ("production_payroll", "Production Payroll", data_row_map.get("total payroll expenses", 197), row_map_25.get("total payroll expenses", 194)),
+        ("admin_payroll", "Admin Payroll", data_row_map.get("salaries - admin", 193), row_map_25.get("salaries - admin", 190)),
+        ("payroll_processing_fees", "Payroll Processing Fees", data_row_map.get("payroll processing fees", 191), row_map_25.get("payroll processing fees", 188)),
     ]
-    for key, lbl, pl_r, ytd_r in hr_defs:
+    for key, lbl, r26_hr, r25_hr in hr_defs:
         ws_top.cell(r, 1, key)
         ws_top.cell(r, 2, lbl)
-        if pl_r is not None:
-            f_pl_hr = ext_formula(period_inputs.fs_path, "PL", pl_r, 12)
+        if r26_hr is not None:
+            f_pl_hr = ext_formula(period_inputs.fs_path, data_sheet_name, r26_hr, c_latest)
             ws_top.cell(r, 3, f_pl_hr).number_format = CURRENCY_FMT
-            record_audit(f"hr_m_{key}", "Top_Customer_SKU", r, 3, str(period_inputs.year), period_inputs.fs_path, "PL", f"L{pl_r}", f_pl_hr)
-        if ytd_r is not None:
-            f_y26_hr = ext_formula(period_inputs.fs_path, ytd_sheet_name, ytd_r, 2)
-            f_y25_hr = ext_formula(period_inputs.fs_path, ytd_sheet_name, ytd_r, 3)
+            record_audit(f"hr_m_{key}", "Top_Customer_SKU", r, 3, str(period_inputs.year), period_inputs.fs_path, data_sheet_name, f"{get_column_letter(c_latest)}{r26_hr}", f_pl_hr)
+            f_y26_hr = ext_range_sum_formula(period_inputs.fs_path, data_sheet_name, r26_hr, c26_start, c_latest)
             ws_top.cell(r, 4, f_y26_hr).number_format = CURRENCY_FMT
+        if ws_25 is not None and r25_hr is not None:
+            f_y25_hr = ext_range_sum_formula(y2025_src_path, "DOAU 2025", r25_hr, c25_start, c25_ytd_end)
             ws_top.cell(r, 5, f_y25_hr).number_format = CURRENCY_FMT
+        else:
+            ws_top.cell(r, 5, 0).number_format = CURRENCY_FMT
         r += 1
     hr_end = r - 1
 

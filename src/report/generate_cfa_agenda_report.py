@@ -73,6 +73,18 @@ def fmt_k(v, prefix="$", dec=0):
     return f"({res})" if neg else res
 
 
+def fmt_compact_usd(v, prefix=""):
+    """Format >= $1M as M (e.g. 2.60M) and < $1M as k (e.g. 702k)."""
+    if v is None:
+        return "N/A"
+    v = float(v)
+    neg = v < 0
+    av = abs(v)
+    s = f"{av/1_000_000:.2f}M" if av >= 1_000_000 else f"{av/1_000:,.0f}k"
+    res = f"{prefix}{s}" if prefix else s
+    return f"({res})" if neg else res
+
+
 def pct(v, dec=1):
     if v is None:
         return "N/A"
@@ -385,8 +397,10 @@ def _svg_grouped_bar_chart(items, width=360, height=145, unit_div=1000.0, unit_l
 
         svg.append(f'  <rect x="{x25:.1f}" y="{y25:.1f}" width="{bw:.1f}" height="{h25:.1f}" fill="#94a3b8" rx="1.5"/>')
         svg.append(f'  <rect x="{x26:.1f}" y="{y26:.1f}" width="{bw:.1f}" height="{h26:.1f}" fill="#a30008" rx="1.5"/>')
-        svg.append(f'  <text x="{x25 + bw/2:.1f}" y="{y25 - 3:.1f}" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">{it["v25"]/unit_div:,.0f}</text>')
-        svg.append(f'  <text x="{x26 + bw/2:.1f}" y="{y26 - 3:.1f}" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">{it["v26"]/unit_div:,.0f}</text>')
+        lbl25 = fmt_compact_usd(it["v25"]) if unit_div == 1000.0 else f'{it["v25"]/unit_div:,.0f}'
+        lbl26 = fmt_compact_usd(it["v26"]) if unit_div == 1000.0 else f'{it["v26"]/unit_div:,.0f}'
+        svg.append(f'  <text x="{x25 + bw/2:.1f}" y="{y25 - 3:.1f}" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">{lbl25}</text>')
+        svg.append(f'  <text x="{x26 + bw/2:.1f}" y="{y26 - 3:.1f}" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">{lbl26}</text>')
         svg.append(f'  <text x="{xc:.1f}" y="{height - 8}" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">{escape_html(it["lbl"])}</text>')
 
     svg.append("</svg>")
@@ -866,14 +880,14 @@ def generate_page_4_sales_report(ctx):
 
     svg = [
         f'<svg class="report-chart" viewBox="0 0 {width} {height}" width="100%" height="{height}px">',
-        f'  <text x="{pad_l}" y="15" font-size="11.5" font-weight="700" fill="#64748b">Monthly Sales ($k)</text>',
+        f'  <text x="{pad_l}" y="15" font-size="11.5" font-weight="700" fill="#64748b">Monthly Sales ($k / $M)</text>',
         f'  <text x="{width - pad_r}" y="15" font-size="12" font-weight="900" fill="#a30008" text-anchor="end">YTD: {fmt_m(ytd_rev)}</text>',
     ]
     for frac in (0.5, 1.0):
         gy = pad_t + ph - frac * ph
-        val = (max_rev * frac) / 1000
+        val_usd = max_rev * frac
         svg.append(f'  <line x1="{pad_l}" y1="{gy:.1f}" x2="{width - pad_r}" y2="{gy:.1f}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2,2"/>')
-        svg.append(f'  <text x="{pad_l - 5}" y="{gy + 3.5:.1f}" font-size="10.5" font-weight="700" fill="#64748b" text-anchor="end">{val:.0f}k</text>')
+        svg.append(f'  <text x="{pad_l - 5}" y="{gy + 3.5:.1f}" font-size="10.5" font-weight="700" fill="#64748b" text-anchor="end">{fmt_compact_usd(val_usd)}</text>')
 
     for i, m in enumerate(m_trend):
         xc = pad_l + i * col_w + col_w / 2
@@ -886,7 +900,7 @@ def generate_page_4_sales_report(ctx):
 
         svg.append(f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" fill="{color}" rx="1"/>')
         if i % 2 == 1 or is_latest:
-            svg.append(f'  <text x="{xc:.1f}" y="{by - 4:.1f}" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">{val/1000:.0f}k</text>')
+            svg.append(f'  <text x="{xc:.1f}" y="{by - 4:.1f}" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">{fmt_compact_usd(val)}</text>')
         m_name = m["month"].split()[0]
         svg.append(f'  <text x="{xc:.1f}" y="{height - pad_b + 15}" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">{m_name}</text>')
 
@@ -1158,7 +1172,7 @@ def generate_page_6_margins_ebitda(ctx):
 
         svg.append(f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{b["col"]}" rx="1.5"/>')
         val_y = by - 5 if v >= 0 else by + bh + 13
-        svg.append(f'  <text x="{xc:.1f}" y="{val_y:.1f}" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">{fmt_k(v)}</text>')
+        svg.append(f'  <text x="{xc:.1f}" y="{val_y:.1f}" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">{fmt_compact_usd(v, prefix="$")}</text>')
         svg.append(f'  <text x="{xc:.1f}" y="{height - 10}" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">{b["lbl"]}</text>')
 
     svg.append("</svg>")

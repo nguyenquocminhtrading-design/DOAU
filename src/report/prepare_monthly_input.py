@@ -34,9 +34,9 @@ SHEET_ALIASES: Dict[str, str] = {
 }
 
 REQUIRED_FS_SHEETS = [
-    "007-DOAU data",
-    "PL",
-    "BS",
+    "DOAU 2026",
+    "DOAU 2025",
+    "CF",
     "INV",
     "Sales by cust",
     "GP",
