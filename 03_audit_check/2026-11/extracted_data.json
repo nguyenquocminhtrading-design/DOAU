@@ -2740,615 +2740,127 @@
   },
   "top_customers": [
     {
-      "name": "Almond, Natural Raw 25oz/4 (Great Value)",
-      "sales": 3862.630000000005,
-      "cost": 5101881.780000001,
-      "gp": -5098019.150000001,
-      "gm_pct": -1319.831086591259,
-      "share_pct": 0.35283215345969415
-    },
-    {
-      "name": "Peanuts, Butter Stock DR NS Hunter Dark Splits 30 lbs",
-      "sales": 1021.8,
-      "cost": 123126.0,
-      "gp": -122104.2,
-      "gm_pct": -119.49911920140929,
-      "share_pct": 0.09333637816853155
-    },
-    {
-      "name": "Storage fee",
-      "sales": 840.0,
-      "cost": 840.0,
-      "gp": 0.0,
-      "gm_pct": 0.0,
-      "share_pct": 0.07672984699703123
-    },
-    {
-      "name": "Cashew, W320 R/S 25lbs",
-      "sales": 337.25,
-      "cost": 179006.85,
-      "gp": -178669.6,
-      "gm_pct": -529.7838398813936,
-      "share_pct": 0.03080612011874855
-    },
-    {
-      "name": "Cashew, Everything Bagel 12x7oz/200g GV",
-      "sales": 270.0,
-      "cost": 558235.16,
-      "gp": -557965.16,
-      "gm_pct": -2066.53762962963,
-      "share_pct": 0.024663165106188607
-    },
-    {
-      "name": "Almond, Honey Roasted 25lbs",
-      "sales": 247.0,
-      "cost": 62339.0,
-      "gp": -62092.0,
-      "gm_pct": -251.3846153846154,
-      "share_pct": 0.02256222881936513
-    },
-    {
-      "name": "Cashew, W320 RNS 25lbs",
-      "sales": 231.5,
-      "cost": 188157.35,
-      "gp": -187925.85,
-      "gm_pct": -811.7747300215983,
-      "share_pct": 0.02114638045215801
-    },
-    {
-      "name": "Cashew, W240 R/S 25 lbs",
-      "sales": 227.5,
-      "cost": 52900.0,
-      "gp": -52672.5,
-      "gm_pct": -231.52747252747253,
-      "share_pct": 0.02078100022836262
-    },
-    {
-      "name": "Cashew,  Raw W320 25 lbs",
-      "sales": 205.25,
-      "cost": 120135.5,
-      "gp": -119930.25,
-      "gm_pct": -584.3130328867235,
-      "share_pct": 0.018748572733500782
-    },
-    {
-      "name": "Cashew,  Raw W320 Past 25 lbs",
-      "sales": 198.0,
-      "cost": 112983.5,
-      "gp": -112785.5,
-      "gm_pct": -569.6237373737374,
-      "share_pct": 0.018086321077871646
-    },
-    {
-      "name": "Almond, Raw Pasteurized 25lb",
-      "sales": 197.92000000000002,
-      "cost": 43135.0,
-      "gp": -42937.08,
-      "gm_pct": -216.94159256265158,
-      "share_pct": 0.018079013473395737
-    },
-    {
-      "name": "Cashews, Raw Organic W320 Pasteurized",
-      "sales": 176.0,
-      "cost": 87568.0,
-      "gp": -87392.0,
-      "gm_pct": -496.54545454545456,
-      "share_pct": 0.01607672984699702
-    },
-    {
-      "name": "Almond, Hickory Smoked 25 lbs",
-      "sales": 166.0,
-      "cost": 136168.0,
-      "gp": -136002.0,
-      "gm_pct": -819.289156626506,
-      "share_pct": 0.015163279287508552
-    },
-    {
-      "name": "Almond, Raw Carmel Unpasteurised 25lb",
-      "sales": 154.76,
-      "cost": 381500.27,
-      "gp": -381345.51,
-      "gm_pct": -2464.1090074954773,
-      "share_pct": 0.014136560858643513
-    },
-    {
-      "name": "Walnut, Chandler Inshell J/L 25kg",
-      "sales": 138.1,
-      "cost": 9680.0,
-      "gp": -9541.9,
-      "gm_pct": -69.09413468501086,
-      "share_pct": 0.012614752226535728
-    },
-    {
-      "name": "Cashew, Dry Roasted Honey 25 lbs",
-      "sales": 136.7,
-      "cost": 90371.45,
-      "gp": -90234.75,
-      "gm_pct": -660.0932699341624,
-      "share_pct": 0.012486869148207342
-    },
-    {
-      "name": "Cashew, Garlic 25lbs",
-      "sales": 130.0,
-      "cost": 2683.0,
-      "gp": -2553.0,
-      "gm_pct": -19.638461538461538,
-      "share_pct": 0.01187485727335007
-    },
-    {
-      "name": "Cashew, Dry roasted Organic Salted W320",
-      "sales": 127.5,
-      "cost": 157972.0,
-      "gp": -157844.5,
-      "gm_pct": -1237.9960784313726,
-      "share_pct": 0.011646494633477953
-    },
-    {
-      "name": "Peanut, Chili Lime 48x7oz",
-      "sales": 120.0,
-      "cost": 15497.35,
-      "gp": -15377.35,
-      "gm_pct": -128.14458333333334,
-      "share_pct": 0.010961406713861603
-    },
-    {
-      "name": "Almond, Dry Roasted Salted 18/20 25 lbs",
-      "sales": 114.42,
-      "cost": 115427.0,
-      "gp": -115312.58,
-      "gm_pct": -1007.8009089320049,
-      "share_pct": 0.01045170130166704
-    },
-    {
-      "name": "Almond, Jalapeno Garlic 25lb",
-      "sales": 105.0,
-      "cost": 1050.0,
-      "gp": -945.0,
-      "gm_pct": -9.0,
-      "share_pct": 0.009591230874628903
-    },
-    {
-      "name": "Almond, Raw Natural  30 x 75g",
-      "sales": 92.5,
-      "cost": 14800.0,
-      "gp": -14707.5,
-      "gm_pct": -159.0,
-      "share_pct": 0.00844941767526832
-    },
-    {
-      "name": "Almond, NP EXTRA #1 27/30 Unpasteurized",
-      "sales": 92.05,
-      "cost": 539518.8999999999,
-      "gp": -539426.8499999999,
-      "gm_pct": -5860.150461705593,
-      "share_pct": 0.008408312400091338
-    },
-    {
-      "name": "Mango, Dried 48 x 3oz",
-      "sales": 88.75,
-      "cost": 7366.25,
-      "gp": -7277.5,
-      "gm_pct": -82.0,
-      "share_pct": 0.008106873715460145
-    },
-    {
-      "name": "Almond, Hickory Smoke 30 x 75g",
-      "sales": 87.5,
-      "cost": 22325.0,
-      "gp": -22237.5,
-      "gm_pct": -254.14285714285714,
-      "share_pct": 0.007992692395524085
-    },
-    {
-      "name": "Almond, BBQ 25lb",
-      "sales": 85.25,
-      "cost": 87827.4,
-      "gp": -87742.15,
-      "gm_pct": -1029.233431085044,
-      "share_pct": 0.007787166019639181
-    },
-    {
-      "name": "Almond, Honey Habanero 25lb",
-      "sales": 71.25,
-      "cost": 29801.6,
-      "gp": -29730.35,
-      "gm_pct": -417.2680701754386,
-      "share_pct": 0.0065083352363553264
-    },
-    {
-      "name": "Almond, Garlic & Onion 25lb",
-      "sales": 69.5,
-      "cost": 58203.9,
-      "gp": -58134.4,
-      "gm_pct": -836.4661870503597,
-      "share_pct": 0.006348481388444845
-    },
-    {
-      "name": "Banana chips 13lb",
-      "sales": 69.5,
-      "cost": 98136.9,
-      "gp": -98067.4,
-      "gm_pct": -1411.0417266187048,
-      "share_pct": 0.006348481388444845
-    },
-    {
-      "name": "Dry roasting - Almonds Sliced Unsalted",
-      "sales": 69.5,
-      "cost": 148018.5,
-      "gp": -147949.0,
-      "gm_pct": -2128.7625899280574,
-      "share_pct": 0.006348481388444845
-    },
-    {
-      "name": "Cashew, Jalapeno 25 lbs",
-      "sales": 60.0,
-      "cost": 7440.25,
-      "gp": -7380.25,
-      "gm_pct": -123.00416666666666,
-      "share_pct": 0.005480703356930802
-    },
-    {
-      "name": "Peanut, Oil Roasted Red Skin Unsalted for Sunridge 30 lbs",
-      "sales": 60.0,
-      "cost": 76800.0,
-      "gp": -76740.0,
-      "gm_pct": -1279.0,
-      "share_pct": 0.005480703356930802
-    },
-    {
-      "name": "Cashew, Honey Habanero 25 lbs",
-      "sales": 59.0,
-      "cost": 95536.75,
-      "gp": -95477.75,
-      "gm_pct": -1618.2669491525423,
-      "share_pct": 0.005389358300981955
-    },
-    {
-      "name": "Cashew, BBQ 25 lbs",
-      "sales": 53.45,
-      "cost": 101313.75,
-      "gp": -101260.3,
-      "gm_pct": -1894.4864359214218,
-      "share_pct": 0.004882393240465856
-    },
-    {
-      "name": "Almond, Salt & Pepper 25 lbs",
-      "sales": 52.7,
-      "cost": 87777.9,
-      "gp": -87725.2,
-      "gm_pct": -1664.6148007590132,
-      "share_pct": 0.004813884448504221
-    },
-    {
-      "name": "Almond, Raw 24x3oz",
-      "sales": 51.5,
-      "cost": 15218.25,
-      "gp": -15166.75,
-      "gm_pct": -294.5,
-      "share_pct": 0.004704270381365605
-    },
-    {
-      "name": "Almond, Chili lime 25lb",
-      "sales": 48.75,
-      "cost": 28503.85,
-      "gp": -28455.1,
-      "gm_pct": -583.6943589743589,
-      "share_pct": 0.004453071477506276
-    },
-    {
-      "name": "Cashews, Raw Organic LP Pasteurized",
-      "sales": 41.5,
-      "cost": 45991.75,
-      "gp": -45950.25,
-      "gm_pct": -1107.2349397590363,
-      "share_pct": 0.003790819821877138
-    },
-    {
-      "name": "Raisin, California Natural 48x5.3oz/150g",
-      "sales": 40.25,
-      "cost": 15537.6,
-      "gp": -15497.35,
-      "gm_pct": -385.0273291925466,
-      "share_pct": 0.0036766385019410793
-    },
-    {
-      "name": "Almond, Oil Roasted Unsalted 27/30 25 lbs",
-      "sales": 39.9,
-      "cost": 56578.2,
-      "gp": -56538.299999999996,
-      "gm_pct": -1417.0,
-      "share_pct": 0.003644667732358983
-    },
-    {
-      "name": "Peanut, Dry Roasted Blanched Unsalted 30 lbs",
-      "sales": 39.0,
-      "cost": 6690.0,
-      "gp": -6651.0,
-      "gm_pct": -170.53846153846155,
-      "share_pct": 0.003562457182005021
-    },
-    {
-      "name": "Peanut, Dry Roasted Blanched Salted  30lbs",
-      "sales": 39.0,
-      "cost": 7080.0,
-      "gp": -7041.0,
-      "gm_pct": -180.53846153846155,
-      "share_pct": 0.003562457182005021
-    },
-    {
-      "name": "Packing - Banana 15oz (bag) Nature World",
-      "sales": 39.0,
-      "cost": 158025.0,
-      "gp": -157986.0,
-      "gm_pct": -4050.923076923077,
-      "share_pct": 0.003562457182005021
-    },
-    {
-      "name": "Peanut, Oil Roasted Red Skin Jumbo Salted for Sunridge 30 lbs",
-      "sales": 38.75,
-      "cost": 28450.75,
-      "gp": -28412.0,
-      "gm_pct": -733.2129032258065,
-      "share_pct": 0.003539620918017809
-    },
-    {
-      "name": "Cashew, Dry Roasted Unsalted 25 lbs",
-      "sales": 38.5,
-      "cost": 148079.5,
-      "gp": -148041.0,
-      "gm_pct": -3845.220779220779,
-      "share_pct": 0.0035167846540305977
-    },
-    {
-      "name": "Almond, Dry roasted NS 25 lbs",
-      "sales": 37.5,
-      "cost": 15667.6,
-      "gp": -15630.1,
-      "gm_pct": -416.80266666666665,
-      "share_pct": 0.003425439598081751
-    },
-    {
-      "name": "Almond, Dry Roasted Salted 25 lbs",
-      "sales": 36.25,
-      "cost": 15630.1,
-      "gp": -15593.85,
-      "gm_pct": -430.1751724137931,
-      "share_pct": 0.0033112582781456928
-    },
-    {
-      "name": "Cashew, Raw W320",
-      "sales": 35.0,
-      "cost": 56462.7,
-      "gp": -56427.7,
-      "gm_pct": -1612.22,
-      "share_pct": 0.003197076958209634
-    },
-    {
-      "name": "Almond, Jalapeno 25lb",
-      "sales": 33.75,
-      "cost": 29857.85,
-      "gp": -29824.1,
-      "gm_pct": -883.6770370370369,
-      "share_pct": 0.003082895638273576
-    },
-    {
-      "name": "Cashew, Chili lime 25 lbs",
-      "sales": 29.15,
-      "cost": 29730.35,
-      "gp": -29701.199999999997,
-      "gm_pct": -1018.9090909090909,
-      "share_pct": 0.002662708380908881
-    },
-    {
-      "name": "Cashew, Chili lemon 25 lbs",
-      "sales": 28.2,
-      "cost": 72810.4,
-      "gp": -72782.2,
-      "gm_pct": -2580.929078014184,
-      "share_pct": 0.0025759305777574766
-    },
-    {
-      "name": "Cashew, Salt & Pepper 25lbs",
-      "sales": 25.35,
-      "cost": 4730.3,
-      "gp": -4704.95,
-      "gm_pct": -185.59960552268242,
-      "share_pct": 0.0023155971683032637
-    },
-    {
-      "name": "Dry roasting - Almonds Whole & Broken NS",
-      "sales": 25.25,
-      "cost": 43654.25,
-      "gp": -43629.0,
-      "gm_pct": -1727.881188118812,
-      "share_pct": 0.002306462662708379
-    },
-    {
-      "name": "Raisin, California Organic 12x2.5lb",
-      "sales": 22.5,
-      "cost": 7485.25,
-      "gp": -7462.75,
-      "gm_pct": -331.6777777777778,
-      "share_pct": 0.0020552637588490508
-    },
-    {
-      "name": "Cashew, OR/H&P Salted 30 lbs",
-      "sales": 22.5,
-      "cost": 135046.5,
-      "gp": -135024.0,
-      "gm_pct": -6001.066666666667,
-      "share_pct": 0.0020552637588490508
-    },
-    {
-      "name": "Packing - Macambo Imlak'esh (pouch)1.75oz",
-      "sales": 21.0,
-      "cost": 62979.0,
-      "gp": -62958.0,
-      "gm_pct": -2998.0,
-      "share_pct": 0.0019182461749257806
-    },
-    {
-      "name": "Cashew, Hickory Smoke 25 lbs",
-      "sales": 15.35,
-      "cost": 4776.1,
-      "gp": -4760.75,
-      "gm_pct": -310.14657980456025,
-      "share_pct": 0.0014021466088147967
-    },
-    {
-      "name": "Dry Roasting, Pumpkin Seeds Conventional No Salt vacuum 25 Lbs",
-      "sales": 15.25,
-      "cost": 2465.25,
-      "gp": -2450.0,
-      "gm_pct": -160.65573770491804,
-      "share_pct": 0.0013930121032199121
-    },
-    {
-      "name": "Packing - RS Pistachios 16oz(bag) x24",
-      "sales": 14.54,
-      "cost": 148817.86,
-      "gp": -148803.31999999998,
-      "gm_pct": -10234.066024759284,
-      "share_pct": 0.0013281571134962308
-    },
-    {
-      "name": "Peanut, Oil Roasted Salted  48x7oz",
-      "sales": 14.15,
-      "cost": 15377.35,
-      "gp": -15363.2,
-      "gm_pct": -1085.73851590106,
-      "share_pct": 0.0012925325416761808
-    },
-    {
-      "name": "Pumpkin Seed, Roasted Salted 25 lbs",
-      "sales": 14.0,
-      "cost": 8144.0,
-      "gp": -8130.0,
-      "gm_pct": -580.7142857142857,
-      "share_pct": 0.0012788307832838537
-    },
-    {
-      "name": "Peanuts, Butter Stock DR Honey Roasted Splits 30 lbs",
-      "sales": 14.0,
-      "cost": 22367.0,
-      "gp": -22353.0,
-      "gm_pct": -1596.642857142857,
-      "share_pct": 0.0012788307832838537
-    },
-    {
-      "name": "Almond, Chili lemon 25lb",
-      "sales": 14.0,
-      "cost": 58134.4,
-      "gp": -58120.4,
-      "gm_pct": -4151.457142857143,
-      "share_pct": 0.0012788307832838537
-    },
-    {
-      "name": "Peanut, Oil Roasted Blanched Salted 30lbs",
-      "sales": 14.0,
-      "cost": 96778.4,
-      "gp": -96764.4,
-      "gm_pct": -6911.742857142856,
-      "share_pct": 0.0012788307832838537
-    },
-    {
-      "name": "Peanut, Honey Roasted 25lbs",
-      "sales": 11.28,
-      "cost": 155411.75,
-      "gp": -155400.47,
-      "gm_pct": -13776.63741134752,
-      "share_pct": 0.0010303722311029906
-    },
-    {
-      "name": "Italian Mixed Nuts 25 lbs",
-      "sales": 11.25,
-      "cost": 7451.5,
-      "gp": -7440.25,
-      "gm_pct": -661.3555555555556,
-      "share_pct": 0.0010276318794245254
-    },
-    {
-      "name": "Cashew, Picante 25 lbs",
-      "sales": 11.25,
-      "cost": 58276.15,
-      "gp": -58264.9,
-      "gm_pct": -5179.102222222223,
-      "share_pct": 0.0010276318794245254
-    },
-    {
-      "name": "Dry roasting - Almonds Sliced Honey 80/20",
-      "sales": 11.25,
-      "cost": 148029.75,
-      "gp": -148018.5,
-      "gm_pct": -13157.2,
-      "share_pct": 0.0010276318794245254
-    },
-    {
-      "name": "Cashew, Dry Roasted Salted 25 lbs",
-      "sales": 11.25,
-      "cost": 148041.0,
-      "gp": -148029.75,
-      "gm_pct": -13158.2,
-      "share_pct": 0.0010276318794245254
-    },
-    {
-      "name": "4634980364",
-      "sales": 11.25,
-      "cost": 168682.0,
-      "gp": -168670.75,
-      "gm_pct": -14992.955555555556,
-      "share_pct": 0.0010276318794245254
-    },
-    {
-      "name": "4633280305",
-      "sales": 11.25,
-      "cost": 47721.5,
-      "gp": -47710.25,
-      "gm_pct": -4240.9111111111115,
-      "share_pct": 0.0010276318794245254
-    },
-    {
-      "name": "Packing - Sacha Inchi (pouch) 6/6oz",
-      "sales": 1.07,
-      "cost": 141535.32,
-      "gp": -141534.25,
-      "gm_pct": -132275.0,
-      "share_pct": 9.773920986526596e-05
-    },
-    {
-      "name": "Packing - Sacha Inchi (pouch) 8/2.25oz",
-      "sales": 1.07,
-      "cost": 330249.08,
-      "gp": -330248.01,
-      "gm_pct": -308643.0,
-      "share_pct": 9.773920986526596e-05
-    },
-    {
-      "name": "Almond, Organic, Pasteurized",
-      "sales": 0.35,
-      "cost": 13055.65,
-      "gp": -13055.3,
-      "gm_pct": -37300.857142857145,
-      "share_pct": 3.197076958209634e-05
-    },
-    {
-      "name": "Almond, Oil Roasted Salted 27/30 25 lbs",
-      "sales": 0.03,
-      "cost": 57854.4,
-      "gp": -57854.37,
-      "gm_pct": -1928479.0000000002,
-      "share_pct": 2.740351678465401e-06
-    },
-    {
-      "name": "Peanut, Chili Lemon 30 lbs",
-      "sales": 0.03,
-      "cost": 97997.9,
-      "gp": -97997.87,
-      "gm_pct": -3266595.6666666665,
-      "share_pct": 2.740351678465401e-06
+      "name": "Wal-Mart Stores, Inc.",
+      "sales": 1072995.4500000002,
+      "cost": 1037827.5599999999,
+      "gp": 35167.89000000025,
+      "gm_pct": 0.032775432551927636,
+      "share_pct": 0.5491128093081005
+    },
+    {
+      "name": "Imlak'esh Organics",
+      "sales": 534763.4,
+      "cost": 471163.1,
+      "gp": 63600.30000000005,
+      "gm_pct": 0.11893166211449782,
+      "share_pct": 0.2736688518941543
+    },
+    {
+      "name": "Krishna International",
+      "sales": 94789.2,
+      "cost": 64568.35,
+      "gp": 30220.85,
+      "gm_pct": 0.31882165900756626,
+      "share_pct": 0.048509025741038686
+    },
+    {
+      "name": "Falcon Trading Co., Inc. & SunRidge Farms",
+      "sales": 82883.75,
+      "cost": 76766.54,
+      "gp": 6117.210000000006,
+      "gm_pct": 0.07380469633673677,
+      "share_pct": 0.04241632973233043
+    },
+    {
+      "name": "Kloster Company",
+      "sales": 72067.5,
+      "cost": 55271.77,
+      "gp": 16795.730000000003,
+      "gm_pct": 0.2330555382107053,
+      "share_pct": 0.03688103932296407
+    },
+    {
+      "name": "Long An Food Processing Export Joint Stoc",
+      "sales": 48051.9,
+      "cost": 32175.16,
+      "gp": 15876.740000000002,
+      "gm_pct": 0.3304081628405953,
+      "share_pct": 0.02459089067115048
+    },
+    {
+      "name": "Dollarama",
+      "sales": 14925.0,
+      "cost": 16954.32,
+      "gp": -2029.3199999999997,
+      "gm_pct": -0.13596783919597988,
+      "share_pct": 0.007637971511364189
+    },
+    {
+      "name": "Beckner Farms",
+      "sales": 8130.0,
+      "cost": 6206.96,
+      "gp": 1923.04,
+      "gm_pct": 0.23653628536285362,
+      "share_pct": 0.004160583476542101
+    },
+    {
+      "name": "DOF My Phuoc 3",
+      "sales": 7400.0,
+      "cost": 6468.11,
+      "gp": 931.8900000000003,
+      "gm_pct": 0.12593108108108111,
+      "share_pct": 0.003787000950358124
+    },
+    {
+      "name": "Concord Wholesale",
+      "sales": 7366.25,
+      "cost": 6204.51,
+      "gp": 1161.7399999999998,
+      "gm_pct": 0.15771118275920581,
+      "share_pct": 0.0037697291554831796
+    },
+    {
+      "name": "The Shopee at Bravo Farms",
+      "sales": 3980.4,
+      "cost": 2698.84,
+      "gp": 1281.56,
+      "gm_pct": 0.32196764144307105,
+      "share_pct": 0.002036997105784524
+    },
+    {
+      "name": "DOF - Vietnam",
+      "sales": 2280.0,
+      "cost": 2466.71,
+      "gp": -186.71000000000004,
+      "gm_pct": -0.081890350877193,
+      "share_pct": 0.001166805698218449
+    },
+    {
+      "name": "Tropicon Foods, Inc.",
+      "sales": 1870.0,
+      "cost": 1409.83,
+      "gp": 460.1700000000001,
+      "gm_pct": 0.24608021390374335,
+      "share_pct": 0.0009569853752932016
+    },
+    {
+      "name": "Arizona Nut Company",
+      "sales": 1350.0,
+      "cost": 177.9,
+      "gp": 1172.1,
+      "gm_pct": 0.8682222222222221,
+      "share_pct": 0.0006908717949977659
+    },
+    {
+      "name": "Vacaville Fruit",
+      "sales": 1200.0,
+      "cost": 853.4300000000001,
+      "gp": 346.56999999999994,
+      "gm_pct": 0.2888083333333333,
+      "share_pct": 0.0006141082622202363
     }
   ],
-  "total_sales_cust": 10947.50000000001,
+  "total_sales_cust": 1954052.8499999999,
   "top_items": [
     {
       "name": "Almond, NP EXTRA #1 27/30 Unpasteurized",

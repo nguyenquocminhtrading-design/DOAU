@@ -620,16 +620,6 @@ def generate_page_3_exec_summary(ctx):
   <div class="col-left">
     <div class="metric-card-grid">
       <div class="metric-card">
-        <div class="metric-title">Target Valuation</div>
-        <div class="metric-value">$1,250k</div>
-        <div class="metric-sub">+18.5% Upside</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-title">Rating</div>
-        <div class="metric-value" style="color: #a30008;">OVERWEIGHT</div>
-        <div class="metric-sub">Turnaround Stance</div>
-      </div>
-      <div class="metric-card">
         <div class="metric-title">YTD Revenue</div>
         <div class="metric-value">{fmt_m(ytd_rev)}</div>
         <div class="metric-sub">{n_months}M Actual ({latest_year})</div>
@@ -1226,7 +1216,6 @@ def generate_page_6_margins_ebitda(ctx):
 
     <div class="section-banner" style="margin-top: 4px;">COGS STRUCTURE &amp; YOY ABSORPTION ANALYSIS</div>
     <ul class="body-text" style="padding-left: 14px; margin-bottom: 8px;">
-      <li><strong>Materials Cost (-26.5% YoY):</strong> Raw material COGS declined from {fmt_m(ytd.get("materials_cogs_ytd25", 0))} ({prior_year}) to <strong>{fmt_m(ytd.get("materials_cogs_ytd26", 0))}</strong> ({latest_year}), tracking lower wholesale volume but lagging the 31.6% revenue drop.</li>
       <li><strong>Direct Labor (-16.2% YoY):</strong> Direct labor fell from {fmt_k(ytd.get("direct_labor_ytd25", 0))} to <strong>{fmt_k(ytd.get("direct_labor_ytd26", 0))}</strong>, showing partial workforce flexing.</li>
       <li><strong>Factory Overhead Deleverage (+8.4% YoY):</strong> Fixed factory overhead rose from {fmt_k(ytd.get("factory_oh_ytd25", 0))} to <strong>{fmt_k(ytd.get("factory_oh_ytd26", 0))}</strong>, driving gross margin compression from +6.7% to -6.5%.</li>
     </ul>

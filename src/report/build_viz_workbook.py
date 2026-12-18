@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
+import zipfile
 from collections import defaultdict
 from datetime import datetime
 from typing import Any
@@ -72,6 +74,52 @@ def ext_formula(file_path: str, sheet_name: str, row: int, col: int) -> str:
 
 def ext_sum_formula(refs: list[tuple[str, str, int, int]]) -> str:
     return "=" + "+".join(ext_ref(fp, sh, r, c) for fp, sh, r, c in refs)
+
+
+def restore_explicit_external_formula_links(viz_path: str) -> None:
+    """Restore Excel COM's [1] source aliases to explicit source file links."""
+    workbook_dir = os.path.dirname(os.path.abspath(viz_path))
+    fd, temp_path = tempfile.mkstemp(suffix=".xlsx", dir=workbook_dir)
+    os.close(fd)
+
+    try:
+        with zipfile.ZipFile(viz_path, "r") as zin:
+            source_target = None
+            rel_names = [
+                name for name in zin.namelist()
+                if name.startswith("xl/externalLinks/_rels/")
+                and name.endswith(".rels")
+            ]
+            for rel_name in rel_names:
+                rel_xml = zin.read(rel_name).decode("utf-8")
+                match = re.search(
+                    r'<Relationship[^>]*Id="rId3"[^>]*Target="([^"]+)"',
+                    rel_xml,
+                )
+                if match:
+                    source_target = match.group(1).replace("/", "\\")
+                    break
+
+            if not source_target:
+                os.unlink(temp_path)
+                return
+
+            source_path = os.path.abspath(os.path.join(workbook_dir, source_target))
+            source_folder = os.path.dirname(source_path)
+            source_name = os.path.basename(source_path)
+            explicit_alias = f"{source_folder}\\[{source_name}]"
+
+            with zipfile.ZipFile(temp_path, "w", zipfile.ZIP_DEFLATED) as zout:
+                for item in zin.infolist():
+                    data = zin.read(item.filename)
+                    if item.filename.startswith("xl/worksheets/sheet") and item.filename.endswith(".xml"):
+                        data = data.replace(b"[1]", explicit_alias.encode("utf-8"))
+                    zout.writestr(item, data)
+
+        os.replace(temp_path, viz_path)
+    finally:
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
 
 
 def ext_range_sum_formula(file_path: str, sheet_name: str, row: int, col_start: int, col_end: int) -> str:
@@ -895,27 +943,57 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         r += 1
     hr_end = r - 1
 
-    # 6c. Top Customers (from 'Sales by cust' via live Raw_Sales_Cust sheet + SUMIFS)
+    # 6c. Top Customers and Products (from 'Sales by cust' via live Raw_Sales_Cust sheet + SUMIFS)
     ws_cust = wb_fs["Sales by cust"]
     ws_raw_cust = viz.create_sheet("Raw_Sales_Cust")
-    _write_table_header(ws_raw_cust, 1, ["Customer Name", "Sales", "Cost"])
+    _write_table_header(ws_raw_cust, 1, ["Customer Name", "Sales (Col L)", "Cost"])
+    ws_raw_cust.cell(1, 5, "Product / Item")
+    ws_raw_cust.cell(1, 6, "Sales (Col L)")
+    ws_raw_cust.cell(1, 7, "Cost")
+    _style_header_row(ws_raw_cust, 1, 7)
     raw_cust_r = 2
+    raw_product_r = 2
     cust_dict: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cost": 0.0, "gp": 0.0})
+    product_dict: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cost": 0.0, "gp": 0.0})
+    product_raw_row_by_name: dict[str, int] = {}
     for sr in range(2, ws_cust.max_row + 1):
-        c_name = ws_cust.cell(sr, 1).value
-        if not c_name:
+        # Customer columns change after row 129.
+        # Product/item column E is sourced directly from column B on every row.
+        if sr <= 129:
+            customer_col = 1
+        else:
+            customer_col = 7
+        product_col = 2
+        c_name = ws_cust.cell(sr, customer_col).value
+        p_name = ws_cust.cell(sr, product_col).value
+        sales = float(ws_cust.cell(sr, 12).value or 0)
+        cost = float(ws_cust.cell(sr, 14).value or 0)
+        gp = float(ws_cust.cell(sr, 15).value or 0)
+        if cost == 0:
             continue
-        cname = str(c_name).strip()
-        cust_dict[cname]["sales"] += float(ws_cust.cell(sr, 11).value or 0)
-        cust_dict[cname]["cost"] += float(ws_cust.cell(sr, 13).value or 0)
-        cust_dict[cname]["gp"] += float(ws_cust.cell(sr, 14).value or 0)
-
-        ws_raw_cust.cell(raw_cust_r, 1, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 1))
-        ws_raw_cust.cell(raw_cust_r, 2, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 11)).number_format = CURRENCY_FMT
-        ws_raw_cust.cell(raw_cust_r, 3, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 13)).number_format = CURRENCY_FMT
-        raw_cust_r += 1
+        if c_name:
+            cname = str(c_name).strip()
+            cust_dict[cname]["sales"] += sales
+            cust_dict[cname]["cost"] += cost
+            cust_dict[cname]["gp"] += gp
+            ws_raw_cust.cell(raw_cust_r, 1, ext_formula(period_inputs.fs_path, "Sales by cust", sr, customer_col))
+            ws_raw_cust.cell(raw_cust_r, 2, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 12)).number_format = CURRENCY_FMT
+            ws_raw_cust.cell(raw_cust_r, 3, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 14)).number_format = CURRENCY_FMT
+            raw_cust_r += 1
+        if p_name:
+            pname = str(p_name).strip()
+            product_dict[pname]["sales"] += sales
+            product_dict[pname]["cost"] += cost
+            product_dict[pname]["gp"] += gp
+            ws_raw_cust.cell(raw_product_r, 5, ext_formula(period_inputs.fs_path, "Sales by cust", sr, product_col))
+            ws_raw_cust.cell(raw_product_r, 6, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 12)).number_format = CURRENCY_FMT
+            ws_raw_cust.cell(raw_product_r, 7, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 14)).number_format = CURRENCY_FMT
+            product_raw_row_by_name.setdefault(pname, raw_product_r)
+            raw_product_r += 1
     raw_cust_end = max(2, raw_cust_r - 1)
+    raw_product_end = max(2, raw_product_r - 1)
     sorted_custs = sorted(cust_dict.items(), key=lambda kv: kv[1]["sales"], reverse=True)
+    sorted_products = sorted(product_dict.items(), key=lambda kv: kv[1]["sales"], reverse=True)
 
     r += 2
     ws_top.cell(r, 1, "Top Customers (Aggregated from 'Sales by cust')").font = SECTION_FONT
@@ -925,11 +1003,11 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     cust_end = cust_start + len(sorted_custs) - 1
     for cname, _vals in sorted_custs:
         ws_top.cell(r, 1, cname)
-        ws_top.cell(r, 2, f"=SUMIFS(Raw_Sales_Cust!$B$2:$B${raw_cust_end}, Raw_Sales_Cust!$A$2:$A${raw_cust_end}, A{r})").number_format = CURRENCY_FMT
-        ws_top.cell(r, 3, f"=SUMIFS(Raw_Sales_Cust!$C$2:$C${raw_cust_end}, Raw_Sales_Cust!$A$2:$A${raw_cust_end}, A{r})").number_format = CURRENCY_FMT
+        ws_top.cell(r, 2, f"=SUMIFS(Raw_Sales_Cust!$B$2:$B${raw_cust_end},Raw_Sales_Cust!$A$2:$A${raw_cust_end},A{r})").number_format = CURRENCY_FMT
+        ws_top.cell(r, 3, f"=SUMIFS(Raw_Sales_Cust!$C$2:$C${raw_cust_end},Raw_Sales_Cust!$A$2:$A${raw_cust_end},A{r})").number_format = CURRENCY_FMT
         ws_top.cell(r, 4, f"=B{r}-C{r}").number_format = CURRENCY_FMT
-        ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r}, 0)").number_format = PCT_FMT
-        ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${cust_end + 1}, 0)").number_format = PCT_FMT
+        ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r},0)").number_format = PCT_FMT
+        ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${cust_end + 1},0)").number_format = PCT_FMT
         r += 1
     ws_top.cell(r, 1, "TOTAL_CUSTOMERS").font = BOLD_FONT
     ws_top.cell(r, 2, f"=SUM(B{cust_start}:B{cust_end})").number_format = CURRENCY_FMT
@@ -938,6 +1016,29 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     record_audit("top_customers_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"Raw_Sales_Cust!B2:B{raw_cust_end} (SUMIFS)", f"=SUM(B{cust_start}:B{cust_end})", "LIVE_SUMIFS")
     r += 1
 
+    r += 1
+    ws_top.cell(r, 1, "Top Products / Items (Aggregated from 'Sales by cust')").font = SECTION_FONT
+    r += 1
+    r = _write_table_header(ws_top, r, ["Product / Item", "Sales", "Cost", "Gross Profit", "GM %", "Share %"])
+    product_start = r
+    product_end = product_start + len(sorted_products) - 1
+    for pname, _vals in sorted_products:
+        raw_product_row = product_raw_row_by_name[pname]
+        ws_top.cell(r, 1, f"=Raw_Sales_Cust!E{raw_product_row}")
+        ws_top.cell(r, 2, f"=SUMIFS(Raw_Sales_Cust!$F$2:$F${raw_product_end},Raw_Sales_Cust!$E$2:$E${raw_product_end},A{r})").number_format = CURRENCY_FMT
+        ws_top.cell(r, 3, f"=SUMIFS(Raw_Sales_Cust!$G$2:$G${raw_product_end},Raw_Sales_Cust!$E$2:$E${raw_product_end},A{r})").number_format = CURRENCY_FMT
+        ws_top.cell(r, 4, f"=B{r}-C{r}").number_format = CURRENCY_FMT
+        ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r},0)").number_format = PCT_FMT
+        ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${product_end + 1},0)").number_format = PCT_FMT
+        r += 1
+    ws_top.cell(r, 1, "TOTAL_PRODUCTS").font = BOLD_FONT
+    ws_top.cell(r, 2, f"=SUM(B{product_start}:B{product_end})").number_format = CURRENCY_FMT
+    ws_top.cell(r, 3, f"=SUM(C{product_start}:C{product_end})").number_format = CURRENCY_FMT
+    ws_top.cell(r, 4, f"=SUM(D{product_start}:D{product_end})").number_format = CURRENCY_FMT
+    record_audit("top_products_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"Raw_Sales_Cust!F2:F{raw_product_end} (SUMIFS)", f"=SUM(B{product_start}:B{product_end})", "LIVE_SUMIFS")
+    r += 1
+
+    r += 1
     # 6d. Top Items (from 'GP' sheet via live Raw_GP sheet + SUMIFS)
     ws_gp = wb_fs["GP"]
     ws_raw_gp = viz.create_sheet("Raw_GP")
@@ -1100,3 +1201,5 @@ def recalculate_workbook_via_excel(viz_path: str) -> None:
         del wb
         del excel
         gc.collect()
+
+    restore_explicit_external_formula_links(viz_path)
