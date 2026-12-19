@@ -58,6 +58,14 @@ class PeriodDirs:
         return self.reports / f"DOAU_Management_Report_{self.period}.pdf"
 
     @property
+    def report_vi_html(self) -> Path:
+        return self.reports / f"DOAU_Management_Report_{self.period}_VI.html"
+
+    @property
+    def report_vi_pdf(self) -> Path:
+        return self.reports / f"DOAU_Management_Report_{self.period}_VI.pdf"
+
+    @property
     def rendered_pages(self) -> Path:
         return self.reports / "rendered_pages"
 

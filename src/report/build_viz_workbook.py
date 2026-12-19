@@ -20,6 +20,7 @@ from typing import Any
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from src.report.diagnostics import MissingDataError
 from src.report.input_resolver import PeriodInputs, REPO_ROOT
@@ -127,6 +128,11 @@ def ext_range_sum_formula(file_path: str, sheet_name: str, row: int, col_start: 
     folder = os.path.dirname(abs_path)
     fname = os.path.basename(abs_path)
     return f"=SUM('{folder}\\[{fname}]{sheet_name}'!${get_column_letter(col_start)}${row}:${get_column_letter(col_end)}${row})"
+
+
+def audit_textjoin_formula(*parts: str) -> str:
+    """Build a formula that concatenates auditable source values for one figure."""
+    return '=CONCATENATE(' + '," | ",'.join(parts) + ")"
 
 
 def _style_header_row(ws, row_idx: int, max_col: int) -> None:
@@ -400,10 +406,12 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ]
 
     r = _write_table_header(ws_kpi, 4, ["Key", "YTD Line Item", f"YTD {period_inputs.year}", f"YTD {period_inputs.year - 1}", "YoY Change ($)", "YoY Change (%)"])
+    ytd_row_by_key: dict[str, int] = {}
     ytd_start_row = r
     for key, label, r26_src, r25_src in ytd_items:
         ws_kpi.cell(r, 1, key)
         ws_kpi.cell(r, 2, label)
+        ytd_row_by_key[key] = r
         f_26 = ext_range_sum_formula(period_inputs.fs_path, data_sheet_name, r26_src, c26_start, c_latest)
         ws_kpi.cell(r, 3, f_26).number_format = CURRENCY_FMT
         if ws_25 is not None:
@@ -605,6 +613,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     }
 
     r = _write_table_header(ws_cf_viz, 3, ["Field_Key", "Cash Flow Line Item", "YTD", *months])
+    cf_row_by_field: dict[str, int] = {}
     cf_start_row = r
     if wb_cf is not None and "CF" in wb_cf.sheetnames and period_inputs.cf_path:
         ws_cf_src = wb_cf["CF"]
@@ -630,6 +639,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
                 )
             ws_cf_viz.cell(r, 1, field)
             ws_cf_viz.cell(r, 2, lbl)
+            cf_row_by_field[field] = r
             f_ytd = ext_formula(period_inputs.cf_path, "CF", src_r, 3)
             ws_cf_viz.cell(r, 3, f_ytd).number_format = CURRENCY_FMT
             record_audit(f"cf_ytd_{field}", "Cash_Flow", r, 3, str(period_inputs.year), period_inputs.cf_path, "CF", f"C{src_r}", f_ytd)
@@ -649,6 +659,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         for field, lbl in cf_fields.items():
             ws_cf_viz.cell(r, 1, field)
             ws_cf_viz.cell(r, 2, lbl)
+            cf_row_by_field[field] = r
             ws_cf_viz.cell(r, 3, 0).number_format = CURRENCY_FMT
             for idx_m, _m_lbl in enumerate(months):
                 ws_cf_viz.cell(r, 4 + idx_m, 0).number_format = CURRENCY_FMT
@@ -708,10 +719,12 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ]
 
     r = _write_table_header(ws_bs_viz, 3, ["Key", "Balance Sheet Line Item", f"As of {latest_month}", "Link_Check"])
+    bs_row_by_key: dict[str, int] = {}
     bs_start_row = r
     for key, lbl, src_rows in bs_defs:
         ws_bs_viz.cell(r, 1, key)
         ws_bs_viz.cell(r, 2, lbl)
+        bs_row_by_key[key] = r
         f_bs = ext_sum_formula([(period_inputs.fs_path, data_sheet_name, sr, c_latest) for sr in src_rows])
         ws_bs_viz.cell(r, 3, f_bs).number_format = CURRENCY_FMT
         ws_bs_viz.cell(r, 4, f'=IF(ISERROR(C{r}),"ERR","OK")')
@@ -1139,7 +1152,299 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
             r += 1
 
     # ==================================================================
-    # SHEET 7: Audit_Log
+    # SHEET 7: Figure_Calc (PDF figure-to-Excel audit table)
+    # ==================================================================
+    ws_fig = viz.create_sheet("Figure_Calc")
+    ws_fig.cell(1, 1, f"PDF Figure Calculation Audit ({period_inputs.period})").font = SECTION_FONT
+    ws_fig.cell(2, 1, "Each PDF figure note links to one Audit_ID below. Calculated_Value uses live formulas against the Viz source sheets.")
+    fig_header_row = 3
+    fig_headers = ["Audit_ID", "Page", "Figure", "Figure_Title", "Source_Sheet", "Source_Cells", "Formula_Text", "Calculated_Value", "Status"]
+    _write_table_header(ws_fig, fig_header_row, fig_headers)
+
+    latest_col = get_column_letter(2 + len(months))
+    prior_col = get_column_letter(1 + len(months))
+    cf_latest_col = get_column_letter(3 + len(months))
+    latest_pnl = lambda key: f"Monthly_PnL!{latest_col}{pnl_row_by_key[key]}"
+    prior_pnl = lambda key: f"Monthly_PnL!{prior_col}{pnl_row_by_key[key]}"
+    kpi_ytd = lambda key, col="C": f"KPI_Summary!{col}{ytd_row_by_key[key]}"
+    bs_cell = lambda key: f"AR_AP_BS!C{bs_row_by_key[key]}"
+    cf_cell = lambda key, col="C": f"Cash_Flow!{col}{cf_row_by_field[key]}"
+
+    def _fig_formula(*parts: str) -> str:
+        return audit_textjoin_formula(*parts)
+
+    def _range_refs(sheet: str, col_start: int, row_start: int, col_end: int, row_end: int) -> list[str]:
+        return [
+            f"{sheet}!{get_column_letter(col)}{row}"
+            for row in range(row_start, row_end + 1)
+            for col in range(col_start, col_end + 1)
+        ]
+
+    figure_specs: list[tuple[str, int, str, str, str, str, str]] = []
+
+    def _add_fig(audit_id: str, page: int, figure: str, title: str, source_sheet: str, source_cells: str, formula: str) -> None:
+        figure_specs.append((audit_id, page, figure, title, source_sheet, source_cells, formula))
+
+    _add_fig(
+        "P02-F01", 2, "1", "Core Financial Performance Indicators", "Monthly_PnL / KPI_Summary",
+        "Latest month P&L + YTD KPI rows",
+        _fig_formula(
+            '"Revenue_Latest="', latest_pnl("revenue"), '"Revenue_YTD="', kpi_ytd("revenue_ytd"),
+            '"GM_Latest="', latest_pnl("gm_pct"), '"GM_YTD="', kpi_ytd("gross_profit_ytd") + "/" + kpi_ytd("revenue_ytd"),
+            '"OPEX_Latest="', latest_pnl("total_opex"), '"OPEX_YTD="', kpi_ytd("total_opex_ytd"),
+            '"EBITDA_Latest="', latest_pnl("ebitda"), '"EBITDA_YTD="',
+            f"SUM(Monthly_PnL!C{pnl_row_by_key['ebitda']}:{latest_col}{pnl_row_by_key['ebitda']})",
+            '"NOI_Latest="', latest_pnl("net_operating_income"), '"NOI_YTD="', kpi_ytd("net_ordinary_income_ytd"),
+        ),
+    )
+    _add_fig(
+        "P02-F03", 2, "3", "YTD P&L YoY Comparison", "KPI_Summary",
+        "YTD 2025 / YTD 2026 / YoY",
+        _fig_formula(
+            '"Revenue="', kpi_ytd("revenue_ytd", "C"), kpi_ytd("revenue_ytd", "D"), kpi_ytd("revenue_ytd", "F"),
+            '"COGS="', kpi_ytd("cogs_ytd", "C"), kpi_ytd("cogs_ytd", "D"), kpi_ytd("cogs_ytd", "F"),
+            '"GP="', kpi_ytd("gross_profit_ytd", "C"), kpi_ytd("gross_profit_ytd", "D"),
+            '"OPEX="', kpi_ytd("total_opex_ytd", "C"), kpi_ytd("total_opex_ytd", "D"), kpi_ytd("total_opex_ytd", "F"),
+            '"NetIncome="', kpi_ytd("net_income_ytd", "C"), kpi_ytd("net_income_ytd", "D"),
+        ),
+    )
+    _add_fig(
+        "P02-F04", 2, "4", "Working Capital Ratios & CCC Diagnostics", "AR_AP_BS",
+        "Current assets / liabilities / AR / inventory / AP",
+        _fig_formula(
+            '"CA="', bs_cell("total_current_assets"), '"CL="', bs_cell("total_current_liabilities"),
+            '"AR="', bs_cell("ar_net"), '"Inventory="', bs_cell("inventory"),
+            '"AP="', bs_cell("accounts_payable"), '"LT_Debt="', bs_cell("total_lt_liabilities"),
+        ),
+    )
+    _add_fig(
+        "P03-F01", 3, "1", "Monthly Revenue Trajectory", "Monthly_PnL",
+        f"C{pnl_row_by_key['revenue']}:{latest_col}{pnl_row_by_key['revenue']}",
+        _fig_formula(f"Monthly_PnL!C{pnl_row_by_key['revenue']}:{latest_col}{pnl_row_by_key['revenue']}"),
+    )
+    _add_fig(
+        "P03-F02", 3, "2", "Monthly Revenue & Growth Summary", "Monthly_PnL",
+        f"C{pnl_row_by_key['revenue']}:{latest_col}{pnl_row_by_key['revenue']}",
+        _fig_formula(f"Monthly_PnL!C{pnl_row_by_key['revenue']}:{latest_col}{pnl_row_by_key['revenue']}"),
+    )
+    _add_fig(
+        "P03-F03", 3, "3", "YTD Revenue & Cost Structure", "KPI_Summary",
+        "YTD 2025 / YTD 2026 revenue, sales, COGS and OPEX",
+        _fig_formula(
+            '"Revenue="', kpi_ytd("revenue_ytd", "C"), kpi_ytd("revenue_ytd", "D"),
+            '"Sales="', kpi_ytd("sales_ytd", "C"), kpi_ytd("sales_ytd", "D"),
+            '"COGS="', kpi_ytd("cogs_ytd", "C"), kpi_ytd("cogs_ytd", "D"),
+            '"OPEX="', kpi_ytd("total_opex_ytd", "C"), kpi_ytd("total_opex_ytd", "D"),
+        ),
+    )
+    _add_fig(
+        "P03-F04", 3, "4", "Quarterly Run-Rate & Margin Progression", "Monthly_PnL",
+        f"A{q_start_row}:G{q_end_row}",
+        _fig_formula(*_range_refs("Monthly_PnL", 1, q_start_row, 7, q_end_row)),
+    )
+    _add_fig(
+        "P04-F01", 4, "1", "EBITDA & Operating Income Bridge", "Monthly_PnL",
+        f"Latest month P&L rows",
+        _fig_formula(
+            '"Revenue="', latest_pnl("revenue"), '"GP="', latest_pnl("gross_profit"),
+            '"Admin="', latest_pnl("admin_exp"), '"Sales="', latest_pnl("sales_exp"),
+            '"NOI="', latest_pnl("net_operating_income"), '"EBITDA="', latest_pnl("ebitda"),
+        ),
+    )
+    _add_fig(
+        "P04-F02", 4, "2", "OPEX & Margin Shift", "KPI_Summary",
+        "YTD 2025 / YTD 2026",
+        _fig_formula(
+            '"Admin="', kpi_ytd("admin_exp_ytd", "C"), kpi_ytd("admin_exp_ytd", "D"),
+            '"Sales="', kpi_ytd("sales_exp_ytd", "C"), kpi_ytd("sales_exp_ytd", "D"),
+            '"OPEX="', kpi_ytd("total_opex_ytd", "C"), kpi_ytd("total_opex_ytd", "D"),
+            '"GP="', kpi_ytd("gross_profit_ytd", "C"), kpi_ytd("gross_profit_ytd", "D"),
+        ),
+    )
+    _add_fig(
+        "P04-F03", 4, "3", "COGS Cost Structure", "KPI_Summary",
+        "YTD materials / direct labor / factory overhead",
+        _fig_formula(
+            '"Materials="', kpi_ytd("materials_cogs_ytd", "C"), kpi_ytd("materials_cogs_ytd", "D"),
+            '"DirectLabor="', kpi_ytd("direct_labor_ytd", "C"), kpi_ytd("direct_labor_ytd", "D"),
+            '"FactoryOH="', kpi_ytd("factory_oh_ytd", "C"), kpi_ytd("factory_oh_ytd", "D"),
+        ),
+    )
+    sensitivity_parts: list[str] = []
+    opex_ref = latest_pnl("total_opex")
+    for revenue in (1150000, 1359000, 1500000, 1750000):
+        for gm in (-0.065, 0.0, 0.038, 0.067, 0.09):
+            sensitivity_parts.extend([f'"{revenue}-{gm}="', f"({revenue}*{gm})-{opex_ref}"])
+    _add_fig(
+        "P04-F04", 4, "4", "Monthly EBITDA Break-Even Sensitivity Matrix", "Monthly_PnL",
+        "Revenue scenarios × GM scenarios - fixed monthly OPEX",
+        _fig_formula(*sensitivity_parts),
+    )
+    _add_fig(
+        "P05-F01", 5, "1", "Oct 2025 vs Oct 2026 OPEX Comparison", "OPEX_YoY",
+        f"2025 row {opx25_end} / 2026 row {opx26_end}",
+        _fig_formula(
+            '"Admin_25="', f"OPEX_YoY!C{opx25_end}", '"Admin_26="', f"OPEX_YoY!C{opx26_end}",
+            '"Sales_25="', f"OPEX_YoY!D{opx25_end}", '"Sales_26="', f"OPEX_YoY!D{opx26_end}",
+            '"OPEX_25="', f"OPEX_YoY!E{opx25_end}", '"OPEX_26="', f"OPEX_YoY!E{opx26_end}",
+        ),
+    )
+    _add_fig(
+        "P05-F02", 5, "2", "12-Month OPEX Trajectory", "OPEX_YoY",
+        f"2025 rows {opx25_start}:{opx25_end}; 2026 rows {opx26_start}:{opx26_end}",
+        _fig_formula(
+            *_range_refs("OPEX_YoY", 3, opx25_start, 5, opx25_end),
+            *_range_refs("OPEX_YoY", 3, opx26_start, 5, opx26_end),
+        ),
+    )
+    _add_fig(
+        "P05-F02B", 5, "2B", "Top OPEX Cost Drivers", "OPEX_YoY",
+        f"2025 row {opx25_end} / 2026 row {opx26_end}",
+        _fig_formula(
+            '"Admin="', f"OPEX_YoY!C{opx25_end}", f"OPEX_YoY!C{opx26_end}",
+            '"Sales="', f"OPEX_YoY!D{opx25_end}", f"OPEX_YoY!D{opx26_end}",
+        ),
+    )
+    _add_fig(
+        "P05-F03", 5, "3", "OPEX Benchmark & Cost-Reduction Targets", "Monthly_PnL",
+        "Latest revenue / OPEX + target run-rate assumptions",
+        _fig_formula(
+            '"Revenue="', latest_pnl("revenue"), '"OPEX="', latest_pnl("total_opex"),
+            '"Target_OPEX="', "91900", '"Savings="', "16800",
+        ),
+    )
+    _add_fig(
+        "P06-F01", 6, "1", "Customer Revenue Distribution", "Top_Customer_SKU",
+        f"B{cust_start}:F{min(cust_start + 6, cust_end)}",
+        _fig_formula(*_range_refs("Top_Customer_SKU", 2, cust_start, 6, min(cust_start + 6, cust_end))),
+    )
+    _add_fig(
+        "P06-F02", 6, "2", "Top 5 SKU Item Sales Performance", "Top_Customer_SKU",
+        f"B{product_start}:F{min(product_start + 4, product_end)}",
+        _fig_formula(*_range_refs("Top_Customer_SKU", 2, product_start, 6, min(product_start + 4, product_end))),
+    )
+    _add_fig(
+        "P06-F03", 6, "3", "Customer Share Shift", "Top_Customer_SKU",
+        f"B{cust_start}:F{min(cust_start + 6, cust_end)}",
+        _fig_formula(*_range_refs("Top_Customer_SKU", 2, cust_start, 6, min(cust_start + 6, cust_end))),
+    )
+    _add_fig(
+        "P06-F04", 6, "4", "Top 8 SKU Gross Margin & Profitability", "Top_Customer_SKU",
+        f"B{item_start}:F{min(item_start + 7, item_end)}",
+        _fig_formula(*_range_refs("Top_Customer_SKU", 2, item_start, 6, min(item_start + 7, item_end))),
+    )
+    _add_fig(
+        "P07-F01", 7, "1", "Top 6 Inventory Asset Value SKUs", "Top_Customer_SKU",
+        f"B{sku_start}:B{min(sku_start + 5, sku_end)}",
+        _fig_formula(*_range_refs("Top_Customer_SKU", 2, sku_start, 2, min(sku_start + 5, sku_end))),
+    )
+    _add_fig(
+        "P07-F02", 7, "2", "Inventory Category Breakdown", "Top_Customer_SKU",
+        f"C{inv_bk_start}:C{inv_bk_end}",
+        _fig_formula(*_range_refs("Top_Customer_SKU", 3, inv_bk_start, 3, inv_bk_end)),
+    )
+    _add_fig(
+        "P07-F03", 7, "3", "Current Asset & Inventory Shift", "AR_AP_BS",
+        "2025 baseline and latest balance sheet",
+        _fig_formula(
+            '"Cash_25="', f"AR_AP_BS!C{bs25_start_row}", '"AR_25="', f"AR_AP_BS!C{bs25_start_row + 1}",
+            '"Inv_25="', f"AR_AP_BS!C{bs25_start_row + 2}", '"Cash_26="', bs_cell("cash_and_equiv"),
+            '"AR_26="', bs_cell("ar_net"), '"Inv_26="', bs_cell("inventory"),
+        ),
+    )
+    _add_fig(
+        "P07-F04", 7, "4", "Inventory Turnover & Working Capital Release", "AR_AP_BS / Monthly_PnL",
+        "Inventory / revenue / COGS inputs",
+        _fig_formula(
+            '"Inventory="', bs_cell("inventory"), '"Revenue="', latest_pnl("revenue"),
+            '"COGS="', latest_pnl("cogs"), '"TargetRelease="', "580000",
+        ),
+    )
+    _add_fig(
+        "P08-F01", 8, "1", "Balance Sheet Capital Structure", "AR_AP_BS",
+        "Current assets / liabilities / inventory / fixed assets / working capital",
+        _fig_formula(
+            '"CA="', bs_cell("total_current_assets"), '"CL="', bs_cell("total_current_liabilities"),
+            '"AR="', bs_cell("ar_net"), '"Inv="', bs_cell("inventory"),
+            '"FA="', bs_cell("total_fixed_assets"), '"AP="', bs_cell("accounts_payable"),
+        ),
+    )
+    _add_fig(
+        "P08-F02", 8, "2", "3rd-Party AR & AP Aging", "AR_AP_BS",
+        f"AR total row {ar_tot_row_viz} / AP total row {ap_tot_row_viz}",
+        _fig_formula(
+            *_range_refs("AR_AP_BS", 2, ar_tot_row_viz, 7, ar_tot_row_viz),
+            *_range_refs("AR_AP_BS", 2, ap_tot_row_viz, 7, ap_tot_row_viz),
+        ),
+    )
+    _add_fig(
+        "P08-F4A", 8, "4A", "Top 7 3rd-Party AR Customers", "AR_AP_BS",
+        f"A{ar_detail_start}:H{min(ar_detail_start + 6, ar_detail_end)}",
+        _fig_formula(*_range_refs("AR_AP_BS", 1, ar_detail_start, 8, min(ar_detail_start + 6, ar_detail_end))),
+    )
+    _add_fig(
+        "P08-F4B", 8, "4B", "Top 7 3rd-Party AP Suppliers", "AR_AP_BS",
+        f"A{ap_detail_start}:H{min(ap_detail_start + 6, ap_detail_end)}",
+        _fig_formula(*_range_refs("AR_AP_BS", 1, ap_detail_start, 8, min(ap_detail_start + 6, ap_detail_end))),
+    )
+    _add_fig(
+        "P09-F01", 9, "1", "Fixed Assets & Capex Schedule", "AR_AP_BS",
+        "Fixed asset / accumulated depreciation / net fixed assets",
+        _fig_formula(
+            '"ProdEquip="', bs_cell("fixed_assets_prod_equip"), '"Automation="', bs_cell("fixed_assets_automation"),
+            '"Building="', bs_cell("fixed_assets_building_imp"), '"Auto="', bs_cell("fixed_assets_auto"),
+            '"OfficeIT="', bs_cell("fixed_assets_office_computer"), '"AccumDep="', bs_cell("accum_depreciation"),
+            '"NetFA="', bs_cell("total_fixed_assets"),
+        ),
+    )
+    _add_fig(
+        "P09-F02", 9, "2", "Cash Flow Statement Summary", "Cash_Flow",
+        "YTD CFO / CFI / CFF / net change / closing cash",
+        _fig_formula(
+            '"CFO="', cf_cell("net_cfo"), '"CFI="', cf_cell("net_cfi"),
+            '"CFF="', cf_cell("net_cff"), '"NetChange="', cf_cell("net_change_cash"),
+            '"ClosingCash="', cf_cell("closing_cash"),
+        ),
+    )
+    _add_fig(
+        "P09-F03", 9, "3", "Monthly Cash Flow Trend", "Cash_Flow",
+        f"CFO/CFI/CFF monthly columns D:{cf_latest_col}",
+        _fig_formula(
+            f"Cash_Flow!D{cf_row_by_field['net_cfo']}:{cf_latest_col}{cf_row_by_field['net_cfo']}",
+            f"Cash_Flow!D{cf_row_by_field['net_cfi']}:{cf_latest_col}{cf_row_by_field['net_cfi']}",
+            f"Cash_Flow!D{cf_row_by_field['net_cff']}:{cf_latest_col}{cf_row_by_field['net_cff']}",
+        ),
+    )
+    _add_fig(
+        "P09-F04", 9, "4", "Long-Term Debt & Intercompany Financing", "AR_AP_BS",
+        "LT lenders / total long-term liabilities",
+        _fig_formula(
+            '"EastWest1="', bs_cell("lt_east_west_1"), '"EastWest2="', bs_cell("lt_east_west_2"),
+            '"DanDFoods="', bs_cell("lt_dan_d_foods_ltd"), '"Danway="', bs_cell("lt_danway"),
+            '"DDP="', bs_cell("lt_ddp_llc"), '"Horseshoe="', bs_cell("lt_horseshoe"),
+            '"TotalLT="', bs_cell("total_lt_liabilities"),
+        ),
+    )
+
+    fig_row = fig_header_row + 1
+    for audit_id, page, figure, title, source_sheet, source_cells, formula in figure_specs:
+        ws_fig.cell(fig_row, 1, audit_id)
+        ws_fig.cell(fig_row, 2, page)
+        ws_fig.cell(fig_row, 3, figure)
+        ws_fig.cell(fig_row, 4, title)
+        ws_fig.cell(fig_row, 5, source_sheet)
+        ws_fig.cell(fig_row, 6, source_cells)
+        ws_fig.cell(fig_row, 7, "Formula: " + formula)
+        ws_fig.cell(fig_row, 8, formula)
+        ws_fig.cell(fig_row, 9, "LIVE")
+        fig_row += 1
+    fig_end_row = fig_row - 1
+    fig_table = Table(displayName="Figure_Calc_Table", ref=f"A{fig_header_row}:I{fig_end_row}")
+    fig_table.tableStyleInfo = TableStyleInfo(name="TableStyleMedium2", showRowStripes=True)
+    ws_fig.add_table(fig_table)
+
+    # ==================================================================
+    # SHEET 8: Audit_Log
     # ==================================================================
     ws_audit = viz.create_sheet("Audit_Log")
     ws_audit.cell(1, 1, f"DOAU Visualization Audit Trail ({period_inputs.period})").font = SECTION_FONT

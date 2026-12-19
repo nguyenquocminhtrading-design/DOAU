@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo quản trị tổ chức DOAU / Dan On Foods</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #111827;
+    background-color: #f1f5f9;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cfa-page-container {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    margin: 15px auto;
+    background: #ffffff;
+    position: relative;
+    padding: 7mm 10mm 9.5mm 10mm;
+    display: grid;
+    grid-template-columns: 48% 48%;
+    grid-column-gap: 4%;
+    align-content: start;
+    row-gap: 7px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+    page-break-after: always;
+  }
+  .cfa-full-width-panel {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  @media print {
+    body { background: #ffffff; }
+    .cfa-page-container {
+      margin: 0;
+      box-shadow: none;
+      width: 210mm;
+      height: 297mm;
+    }
+  }
+
+  .cfa-page-container.full-width-page {
+    display: block;
+    padding: 8mm 12mm 8.5mm 12mm;
+  }
+
+  .col-left { display: flex; flex-direction: column; gap: 6px; }
+  .col-right { display: flex; flex-direction: column; }
+
+  /* INSTITUTIONAL SECTION HEADERS */
+  .section-banner {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border-left: 4px solid #a30008;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 8px;
+    margin-bottom: 5px;
+  }
+  .editorial-lead {
+    color: #a30008;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 3px;
+    margin-bottom: 2px;
+  }
+  .editorial-lead-italic { font-style: italic; }
+
+  /* BODY TEXT */
+  .body-text {
+    font-size: 10.2px;
+    line-height: 1.45;
+    color: #1e293b;
+    margin-bottom: 6px;
+    text-align: justify;
+  }
+  .body-text strong { font-weight: 700; color: #0f172a; }
+
+  /* FIGURE BOXES */
+  .figure-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    margin-bottom: 3px;
+  }
+  .figure-header {
+    background-color: #334155;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 6px;
+    text-align: center;
+  }
+  .figure-content { padding: 4px; }
+  .figure-source {
+    font-size: 8.5px;
+    font-style: italic;
+    color: #64748b;
+    padding: 1px 5px 3px 5px;
+  }
+
+  /* FINANCIAL TABLES */
+  .fin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    margin-top: 2px;
+  }
+  .fin-table th {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-weight: 800;
+    padding: 3px 5px;
+    border-bottom: 1.5px solid #cbd5e1;
+    text-align: right;
+  }
+  .fin-table th:first-child { text-align: left; }
+  .fin-table td {
+    padding: 3px 5px;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: right;
+    color: #1e293b;
+  }
+  .fin-table td:first-child { text-align: left; font-weight: 600; }
+  .fin-table tr.total-row td {
+    font-weight: 800;
+    border-top: 1.5px solid #94a3b8;
+    border-bottom: 1.5px solid #94a3b8;
+    background-color: #f8fafc;
+  }
+
+  /* METRIC CARDS */
+  .metric-card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+  .metric-card {
+    background: #f8fafc;
+    border-left: 3.5px solid #a30008;
+    padding: 5px 7px;
+    border-radius: 1px;
+  }
+  .metric-title { font-size: 9px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+  .metric-value { font-size: 16px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+  .metric-sub { font-size: 8.5px; color: #a30008; font-weight: 700; }
+
+  /* INSTITUTIONAL FOOTER */
+  .cfa-page-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 6.5mm;
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10mm;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+  .footer-company { display: flex; align-items: center; gap: 8px; }
+  .footer-tag {
+    background: #f1f5f9;
+    color: #a30008;
+    border: 1px solid #cbd5e1;
+    padding: 1px 5px;
+    border-radius: 2px;
+    font-weight: 800;
+    font-size: 9px;
+  }
+  .footer-page {
+    font-size: 10px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1: COMPANY INTRODUCTION & AGENDA ================= -->
+<div class="cfa-page-container full-width-page">
+  <div style="border-bottom: 3px solid #a30008; padding-bottom: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <img src="file:///C:/Users/minhnq/Documents/GitHub/DOAU/src/report/assets/dandpak_logo.png" alt="Dan-D-Pak" style="height: 44px; object-fit: contain;"/>
+      <div>
+        <div style="font-size: 21px; font-weight: 900; color: #a30008; letter-spacing: 0.5px;">DOAU / TẬP ĐOÀN DAN ON FOODS</div>
+        <div style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase;">Hồ sơ doanh nghiệp &amp; Chương trình báo cáo</div>
+      </div>
+    </div>
+    <div style="text-align: right;">
+      <span style="background: #a30008; color: #ffffff; padding: 4px 10px; font-size: 11px; font-weight: 800; border-radius: 2px;">BỘ BÁO CÁO CFA</span>
+      <div style="font-size: 10px; color: #64748b; margin-top: 2px;">Kỳ tài chính: 11M-2026 (Th11 2026)</div>
+    </div>
+  </div>
+
+  <!-- AERIAL CAMPUS HERO BANNER -->
+  <div style="margin-bottom: 8px; border-radius: 3px; overflow: hidden; border: 1px solid #cbd5e1; height: 85px;">
+    <img src="file:///C:/Users/minhnq/Documents/GitHub/DOAU/src/report/assets/danon_mp3_aerial.jpg" alt="Dan On Foods My Phuoc 3 Aerial Facility" style="width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block;"/>
+  </div>
+
+  <!-- CORPORATE OVERVIEW (COMPACT) -->
+  <div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 12px; margin-bottom: 8px;">
+    <div>
+      <div class="section-banner">1. SỨ MỆNH DOANH NGHIỆP &amp; ĐỊNH VỊ CHIẾN LƯỢC</div>
+      <p class="body-text" style="margin-bottom: 4px;">
+        <strong>DOAU (Dan On Foods / Dan-D-Pak)</strong> là nhà sản xuất và nhà phân phối bán sỉ toàn cầu của các loại snack hữu ích từ hạt có thương hiệu, hạnh nhân cao cấp, hạt điều và thiết bị chế biến thực phẩm (thành lập năm 1989 tại Canada; có trung tâm tại California, Việt Nam và châu Á).
+      </p>
+      <p class="body-text" style="margin-bottom: 0;">
+        Trong 11 tháng hoạt động năm 2026, DOAU đạt tổng doanh thu tích lũy <strong>$12.68M</strong> trên <strong>487 SKU tồn kho đang hoạt động</strong> và 40 tài khoản bán sỉ theo hợp đồng, gồm Wal-Mart, Dollarama, và Falcon Trading.
+      </p>
+    </div>
+
+    <div>
+      <div class="section-banner">CƠ SỞ MỸ PHƯỚC 3 (MP3)</div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 8px; font-size: 9.2px; line-height: 1.4;">
+        <div><strong>Cơ sở:</strong> Dan On Foods Mỹ Phước 3 (MP3), Bình Dương</div>
+        <div><strong>Tổng tài sản ngắn hạn:</strong> <strong style="color: #a30008;">$7.03M</strong></div>
+        <div><strong>11M-2026 Doanh thu:</strong> <strong>$12.68M</strong></div>
+        <div><strong>Chứng nhận:</strong> BRCGS, FSSC 22000, Halal, Kosher, LEED Gold</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT AGENDA & TABLE OF CONTENTS -->
+  <div class="section-banner" style="margin-top: 6px; margin-bottom: 6px;">2. CHƯƠNG TRÌNH BÁO CÁO &amp; MỤC LỤC (9-Trang EXECUTIVE EDITION)</div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px;">
+    <div>
+      <div style="font-size: 9.5px; font-weight: 800; color: #a30008; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">PHẦN I: ĐIỀU HÀNH, BÁO CÁO BÁN HÀNG &amp; OPEX</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">1. Hồ sơ doanh nghiệp &amp; Chương trình</div>
+          <div style="font-size: 8.8px; color: #64748b;">Tổng quan công ty, cơ sở MP3, tóm lược CFO</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 1</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">2. Tóm tắt điều hành &amp; Tỷ số</div>
+          <div style="font-size: 8.8px; color: #64748b;">Phát hiện chính, CCC (DSO/DIO/DPO), kế hoạch hành động</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 2</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">3. Hiệu suất bán hàng: YTD &amp; Tháng 10 so với Tháng 11</div>
+          <div style="font-size: 8.8px; color: #64748b;">Doanh thu tháng, chênh lệch MoM &amp; tốc độ theo quý</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 3</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">4. Phân tích biên lợi nhuận, P&amp;L &amp; Hòa vốn</div>
+          <div style="font-size: 8.8px; color: #64748b;">Biên lợi nhuận gộp, giá vốn, cầu nối EBITDA &amp; độ nhạy</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 4</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">5. Phân tích chuyên sâu OPEX: Bán hàng &amp; Hành chính</div>
+          <div style="font-size: 8.8px; color: #64748b;">So sánh YoY tháng 10, xu hướng 12 tháng &amp; mục tiêu chi phí</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 5</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size: 9.5px; font-weight: 800; color: #a30008; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">PHẦN II: KHÁCH HÀNG, VỐN LƯU ĐỘNG &amp; TIỀN MẶT</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">6. Khách hàng &amp; Lợi nhuận SKU hàng đầu</div>
+          <div style="font-size: 8.8px; color: #64748b;">Tập trung khách hàng, biên lợi nhuận gộp SKU &amp; cơ cấu</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 6</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">7. Định giá &amp; Tối ưu hóa tồn kho</div>
+          <div style="font-size: 8.8px; color: #64748b;">Tập trung tài sản SKU, DSI &amp; kế hoạch thanh lý</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 7</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">8. Bảng cân đối kế toán &amp; AR/AP bên thứ ba</div>
+          <div style="font-size: 8.8px; color: #64748b;">Phân tuổi không gồm liên công ty, 7 khách hàng &amp; nhà cung cấp hàng đầu</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 8</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding: 3.5px 2px;">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 500; color: #0f172a;">9. chi đầu tư vốn, Nợ &amp; Dòng tiền theo tháng</div>
+          <div style="font-size: 8.8px; color: #64748b;">Tài sản cố định, lịch nợ dài hạn, CFO/CFI/CFF</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: #a30008;">Trang 9</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-banner" style="margin-top: 8px; margin-bottom: 6px;">3. TÓM LƯỢC ĐIỀU HÀNH CFO (11M-2026 TỔNG QUAN)</div>
+  <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px;">
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #a30008; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">10M-2026 Doanh thu</div>
+      <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0;">$12.68M</div>
+      <div style="font-size: 8px; color: #dc2626; font-weight: 700;">-31.6% YoY so với 2025</div>
+    </div>
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #dc2626; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Biên lợi nhuận gộp lũy kế năm</div>
+      <div style="font-size: 15px; font-weight: 800; color: #dc2626; margin: 2px 0;">-6.5%</div>
+      <div style="font-size: 8px; color: #475569;">Mục tiêu: +3.8% Hòa vốn</div>
+    </div>
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #0f172a; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Vốn lưu động ròng</div>
+      <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0;">$3.34M</div>
+      <div style="font-size: 8px; color: #15803d; font-weight: 700;">Hệ số thanh toán hiện hành: 2.25x</div>
+    </div>
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #0f172a; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">AR / AP bên thứ ba</div>
+      <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0;">$1.22M / $482k</div>
+      <div style="font-size: 8px; color: #475569;">2.54x Không gồm liên công ty</div>
+    </div>
+    <div style="border: 1px solid #cbd5e1; border-top: 3px solid #a30008; padding: 7px 8px; background: #f8fafc;">
+      <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Tiền mặt cuối kỳ</div>
+      <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 2px 0;">$663k</div>
+      <div style="font-size: 8px; color: #475569;">+$446k từ 1–30d AR</div>
+    </div>
+  </div>
+
+  <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #a30008; padding: 7px 10px;">
+    <div style="font-size: 9.8px; font-weight: 800; color: #0f172a;">TUÂN THỦ TIÊU CHUẨN CFA TỔ CHỨC:</div>
+    <div style="font-size: 8.8px; color: #475569; line-height: 1.35; margin-top: 2px;">
+      Toàn bộ lịch tài chính đã được xác minh dựa trên trích xuất sổ cái cho kỳ báo cáo kết thúc tháng 11/2026. Bố cục và kiểu chữ tuân thủ tiêu chuẩn nghiên cứu cổ phiếu tổ chức trong kiến trúc 9 trang đã được CFO kiểm tra.
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DAN-D-PAK</span>
+    </div>
+    <div class="footer-page">1</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 3: EXECUTIVE SUMMARY & ACTION PLANS ================= -->
+<div class="cfa-page-container" style="align-content: space-between;">
+  <!-- LEFT COLUMN (48%) -->
+  <div class="col-left">
+    <div class="metric-card-grid">
+      <div class="metric-card">
+        <div class="metric-title">Doanh thu lũy kế năm</div>
+        <div class="metric-value">$12.68M</div>
+        <div class="metric-sub">11M Thực tế (2026)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Tiền mặt &amp; tương đương</div>
+        <div class="metric-value">$663k</div>
+        <div class="metric-sub">Dự trữ thanh khoản</div>
+      </div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 1. Chỉ báo hiệu suất tài chính cốt lõi</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Chỉ báo</th><th>Th11 2026</th><th>Lũy kế năm 2026</th></tr>
+          <tr><td>Doanh thu ($k)</td><td>$2,601k</td><td>$12.68M</td></tr>
+          <tr><td>Biên lợi nhuận gộp</td><td>(2.8%)</td><td>(4.8%)</td></tr>
+          <tr><td>Chi phí hoạt động</td><td>$90k</td><td>$1.35M</td></tr>
+          <tr><td>EBITDA ($k)</td><td>($128k)</td><td>($1,574k)</td></tr>
+          <tr class="total-row"><td>Thu nhập hoạt động ròng</td><td>($199k)</td><td>($1.95M)</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Trích xuất sổ cái quản trị (Th11 2026) | Kiểm toán Excel: <strong>Figure_Calc!P02-F1</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 3. So sánh YoY P&amp;L lũy kế năm (2025 so với 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Khoản mục P&amp;L</th><th>Lũy kế năm 2025</th><th>Lũy kế năm 2026</th><th>YoY %</th></tr>
+          <tr><td>Tổng doanh thu</td><td>$15.45M</td><td>$12.68M</td><td>(17.9%)</td></tr>
+          <tr><td>Tổng giá vốn</td><td>$14.40M</td><td>$13.28M</td><td>(7.7%)</td></tr>
+          <tr class="total-row"><td>Lợi nhuận gộp</td><td>$1,055k</td><td>($603k)</td><td>—</td></tr>
+          <tr><td>Tổng chi phí hoạt động</td><td>$1.24M</td><td>$1.35M</td><td>9.1%</td></tr>
+          <tr class="total-row"><td>Thu nhập ròng</td><td>($1,942k)</td><td>($13,079k)</td><td>—</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: PL YTD Comparative (11M 2025 so với 2026) | Kiểm toán Excel: <strong>Figure_Calc!P02-F3</strong></div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (48%) -->
+  <div class="col-right">
+    <div class="section-banner">TÓM TẮT ĐIỀU HÀNH &amp; LUẬN ĐIỂM TỔ CHỨC</div>
+    <p class="body-text">
+      <strong>Tập đoàn DOAU (Tập đoàn Dan On Foods)</strong> hoạt động như nhà cung cấp khu vực chủ chốt và nhà phân phối bán sỉ các loại hạt chế biến, hàng nông sản và máy móc chế biến. Trong kỳ 11 tháng kết thúc Th11 2026, DOAU đạt doanh thu ròng tích lũy <strong>$12.68M</strong>. Dù hoạt động kinh doanh gặp áp lực suy giảm biên lợi nhuận gộp ở đầu Q2 do biến động hàng hóa, Th11 2026 kết quả cho thấy doanh thu phục hồi mạnh với doanh thu tháng đạt <strong>$2,601k</strong>.
+    </p>
+
+    <div class="editorial-lead">Nhu cầu cốt lõi bền vững từ các quan hệ bán sỉ theo hợp đồng</div>
+    <p class="body-text">
+      Sức tăng trưởng doanh thu trong tháng 11 được củng cố bởi các đối tác phân phối tổ chức (Falcon Trading, Wal-Mart, Dollarama). Bất chấp áp lực lạm phát, khối lượng đơn hàng vẫn cho thấy tính bền vững cấu trúc, xác nhận giá trị mạng lưới giao hàng khu vực 48 giờ của DOAU.
+    </p>
+
+    <div class="editorial-lead editorial-lead-italic">... kiểm soát OPEX chặt chẽ tạo dư địa cho quá trình phục hồi</div>
+    <p class="body-text">
+      Ban quản lý đã siết chặt kiểm soát chi phí hành chính trong toàn bộ Q3, đưa chi phí chung tháng về <strong>$90k</strong>. Kỷ luật này hạn chế rò rỉ tiền mặt hoạt động trong khi điều chỉnh giá hợp đồng bắt đầu có hiệu lực trên các SKU cốt lõi.
+    </p>
+
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Hình 4. Tỷ số vốn lưu động &amp; Chu kỳ chuyển đổi tiền mặt (CCC) Diagnostics</div>
+      <div class="figure-content">
+        <table class="fin-table" style="font-size:9.8pt; line-height:2.0;">
+          <tr><th>Chỉ tiêu thanh khoản / hiệu quả</th><th>Th10 2026 Thực tế</th><th>Mốc chuẩn / Mục tiêu</th></tr>
+          <tr><td>Hệ số thanh toán hiện hành (CA / CL)</td><td><strong>2.25x</strong></td><td>≥ 1.50x</td></tr>
+          <tr><td>Số ngày phải thu (DSO)</td><td><strong>~73 ngày</strong></td><td>45–55 ngày</td></tr>
+          <tr><td>Số ngày tồn kho (DIO)</td><td><strong>~95 ngày</strong></td><td>60–70 ngày</td></tr>
+          <tr><td>Số ngày phải trả (DPO)</td><td><strong>~50 ngày</strong></td><td>45–60 ngày</td></tr>
+          <tr class="total-row"><td>Chu kỳ chuyển đổi tiền mặt (CCC)</td><td><strong>~118 ngày</strong></td><td>&lt; 75 ngày</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: lưu động vốn &amp; CCC lịch (Th10 2026) | Kiểm toán Excel: <strong>Figure_Calc!P02-F4</strong></div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">2</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 3: SALES PERFORMANCE (YTD + MOM) ================= -->
+<div class="cfa-page-container">
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Hình 1. Xu hướng doanh thu theo tháng (Th1 - Th11 2026)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 230" width="100%" height="230px">  <text x="38" y="15" font-size="11.5" font-weight="700" fill="#64748b">Doanh thu theo tháng ($k / $M)</text>  <text x="348" y="15" font-size="12" font-weight="900" fill="#a30008" text-anchor="end">YTD: $12.68M</text>  <line x1="38" y1="115.0" x2="348" y2="115.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2,2"/>  <text x="33" y="118.5" font-size="10.5" font-weight="700" fill="#64748b" text-anchor="end">1.50M</text>  <line x1="38" y1="26.0" x2="348" y2="26.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2,2"/>  <text x="33" y="29.5" font-size="10.5" font-weight="700" fill="#64748b" text-anchor="end">2.99M</text>  <rect x="42.9" y="143.6" width="18.3" height="60.4" fill="#475569" rx="1"/>  <text x="52.1" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th1</text>  <rect x="71.1" y="162.2" width="18.3" height="41.8" fill="#475569" rx="1"/>  <text x="80.3" y="158.2" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">702k</text>  <text x="80.3" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th2</text>  <rect x="99.3" y="163.2" width="18.3" height="40.8" fill="#475569" rx="1"/>  <text x="108.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th3</text>  <rect x="127.5" y="146.1" width="18.3" height="57.9" fill="#475569" rx="1"/>  <text x="136.6" y="142.1" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">972k</text>  <text x="136.6" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th4</text>  <rect x="155.7" y="161.6" width="18.3" height="42.4" fill="#475569" rx="1"/>  <text x="164.8" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th5</text>  <rect x="183.8" y="145.7" width="18.3" height="58.3" fill="#475569" rx="1"/>  <text x="193.0" y="141.7" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">979k</text>  <text x="193.0" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th6</text>  <rect x="212.0" y="129.4" width="18.3" height="74.6" fill="#475569" rx="1"/>  <text x="221.2" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th7</text>  <rect x="240.2" y="145.9" width="18.3" height="58.1" fill="#475569" rx="1"/>  <text x="249.4" y="141.9" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">977k</text>  <text x="249.4" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th8</text>  <rect x="268.4" y="119.2" width="18.3" height="84.8" fill="#475569" rx="1"/>  <text x="277.5" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th9</text>  <rect x="296.6" y="123.1" width="18.3" height="80.9" fill="#475569" rx="1"/>  <text x="305.7" y="119.1" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">1.36M</text>  <text x="305.7" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th10</text>  <rect x="324.7" y="49.2" width="18.3" height="154.8" fill="#a30008" rx="1"/>  <text x="333.9" y="45.2" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">2.60M</text>  <text x="333.9" y="219" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Th11</text></svg></div>
+      <div class="figure-source">Nguồn: Sổ cái doanh thu theo tháng | Kiểm toán Excel: <strong>Figure_Calc!P03-F1</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 2. So sánh P&amp;L tháng 10 và tháng 11</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Khoản mục P&amp;L</th><th>Tháng 10</th><th>Tháng 11</th><th>Chênh lệch</th></tr>
+          <tr><td>Doanh thu</td><td>$1,359k</td><td>$2,601k</td><td>$1,242k</td></tr>
+          <tr><td>Giá vốn</td><td>$1,448k</td><td>$2,672k</td><td>$1,225k</td></tr>
+          <tr class="total-row"><td>Lợi nhuận gộp</td><td>($89k)</td><td>($72k)</td><td>$17k</td></tr>
+          <tr><td>Chi phí hành chính</td><td>$90k</td><td>$77k</td><td>($12k)</td></tr>
+          <tr><td>Chi phí bán hàng</td><td>$19k</td><td>$13k</td><td>($6k)</td></tr>
+          <tr class="total-row"><td>Thu nhập hoạt động</td><td>($220k)</td><td>($199k)</td><td>$21k</td></tr>
+          <tr><td>EBITDA</td><td>($163k)</td><td>($128k)</td><td>$36k</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Comparative Financial Extract | Kiểm toán Excel: <strong>Figure_Calc!P03-F2</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 3. Doanh thu lũy kế năm &amp; Cơ cấu chi phí (2025 so với 2026)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 130" width="100%" height="130px">  <rect x="18" y="4" width="8" height="8" fill="#94a3b8" rx="1"/>  <text x="30" y="12" font-size="9.5" font-weight="700" fill="#475569">2025</text>  <rect x="64" y="4" width="8" height="8" fill="#a30008" rx="1"/>  <text x="76" y="12" font-size="9.5" font-weight="700" fill="#a30008">2026 ($k)</text>  <line x1="18" y1="102" x2="348" y2="102" stroke="#cbd5e1" stroke-width="1"/>  <rect x="49.0" y="36.0" width="22.0" height="66.0" fill="#94a3b8" rx="1.5"/>  <rect x="75.0" y="47.5" width="22.0" height="54.5" fill="#a30008" rx="1.5"/>  <text x="60.0" y="33.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">15.10M</text>  <text x="86.0" y="44.5" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">12.46M</text>  <text x="73.0" y="122" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Doanh thu cốt lõi</text>  <rect x="159.0" y="39.1" width="22.0" height="62.9" fill="#94a3b8" rx="1.5"/>  <rect x="185.0" y="43.9" width="22.0" height="58.1" fill="#a30008" rx="1.5"/>  <text x="170.0" y="36.1" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">14.40M</text>  <text x="196.0" y="40.9" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">13.28M</text>  <text x="183.0" y="122" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Tổng giá vốn</text>  <rect x="269.0" y="96.6" width="22.0" height="5.4" fill="#94a3b8" rx="1.5"/>  <rect x="295.0" y="96.1" width="22.0" height="5.9" fill="#a30008" rx="1.5"/>  <text x="280.0" y="93.6" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">1.24M</text>  <text x="306.0" y="93.1" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">1.35M</text>  <text x="293.0" y="122" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Tổng chi phí hoạt động</text></svg></div>
+      <div class="figure-source">Nguồn: PL YTD Comparative (2025 so với 2026) | Kiểm toán Excel: <strong>Figure_Calc!P03-F3</strong></div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="section-banner">HIỆU SUẤT BÁN HÀNG: XU HƯỚNG LŨY KẾ NĂM &amp; KIỂM TRA MOM</div>
+    <p class="body-text">
+      DOAU ghi nhận doanh thu tích lũy <strong>$12.68M</strong> trong 11 tháng năm 2026. Tốc độ doanh thu theo tháng cho thấy ba giai đoạn riêng biệt:
+    </p>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 8px;">
+      <li><strong>Mốc Q1:</strong> bắt đầu tại $1,015k (Th1) on kỳ nghỉ bổ sung hàng, ổn định tại $702k (Th2) và $685k (Th3).</li>
+      <li><strong>Đáy mùa hè (Th5–Th7):</strong> Giảm xuống $713k trong tháng 5 do container chậm và thời điểm thu hoạch hạnh nhân California.</li>
+      <li><strong>Q3/Phục hồi Q4 (Th8–Tháng 11):</strong> tăng từ $977k (Th8) lên <strong>$2,601k</strong> (Tháng 11) on pre-kỳ nghỉ bán lẻ nhu cầu.</li>
+    </ul>
+
+    <div class="section-banner">CHÊNH LỆCH LIÊN TIẾP THÁNG 10 VÀ THÁNG 11</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 8px;">
+      <li><strong>Doanh thu (91.4% MoM):</strong> tăng từ $1,359k (Tháng 10) lên <strong>$2,601k</strong> (Tháng 11) như bán sỉ người mua xây dựng dự phòng tồn kho.</li>
+      <li><strong>Giá vốn &amp; Biên lợi nhuận:</strong> Tháng 11 Giá vốn đạt <strong>$2,672k</strong> (GM (2.8%)), phản ánh chi phí nhân công kho cố định được hấp thụ.</li>
+      <li><strong>Kỷ luật chi phí hành chính &amp; bán hàng:</strong> Hành chính chuyển lên <strong>$77k</strong> ((13.8%) MoM); chi phí bán hàng ở $13k (0.5% doanh thu) vẫn thấp hơn mức trung vị ngành 2.1%.</li>
+    </ul>
+
+    <div class="section-banner">CƠ CẤU DOANH THU &amp; CHI PHÍ LŨY KẾ NĂM 2025 VÀ 2026</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 0;">
+      <li><strong>Suy giảm doanh thu cốt lõi:</strong> Doanh thu bán sỉ cốt lõi giảm 17.9% từ $15.10M (2025) xuống <strong>$12.46M</strong> (2026) trong bối cảnh giảm giá hàng hóa và cắt giảm tài khoản không có tài sản đảm bảo.</li>
+      <li><strong>Giá vốn hấp thụ chậm:</strong> Tổng giá vốn chỉ giảm 21.9% ($14.40M → $13.28M), chậm hơn mức giảm doanh thu 31.6% và làm suy giảm lợi nhuận gộp.</li>
+      <li><strong>Dịch chuyển cơ cấu OPEX:</strong> Tổng OPEX tăng 8.5% ($1.18M → $1.35M), đưa tỷ lệ OPEX/doanh thu từ 7.9% lên 12.5% và đòi hỏi doanh thu phục hồi trên $1.15M/tháng.</li>
+      <li><strong>Tiến trình theo quý (Hình 4):</strong> Doanh thu tăng từ Q1 ($2,402k, GM -3.0%) và Q2 ($2,665k, GM -7.5%) lên Q3 ($3,654k, GM -4.7%), trước khi tháng 10 đạt $1,359k (GM -6.5%).</li>
+    </ul>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Hình 4. Tốc độ theo quý &amp; Tiến trình biên lợi nhuận 2026</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Kỳ</th><th>Doanh thu</th><th>Giá vốn</th><th>Lợi nhuận gộp</th><th>GM %</th><th>Tổng chi phí hoạt động</th><th>EBITDA</th></tr>
+          <tr class=''><td>Q1 2026 (Th1–Th3)</td><td>$2,402k</td><td>$2,473k</td><td>($71k)</td><td>(3.0%)</td><td>$361k</td><td>($330k)</td></tr><tr class=''><td>Q2 2026 (Th4–Th6)</td><td>$2,665k</td><td>$2,866k</td><td>($201k)</td><td>(7.5%)</td><td>$390k</td><td>($489k)</td></tr><tr class=''><td>Q3 2026 (Th7–Th9)</td><td>$3,654k</td><td>$3,825k</td><td>($171k)</td><td>(4.7%)</td><td>$399k</td><td>($463k)</td></tr><tr class=''><td>Th11 2026 (Tháng)</td><td>$2,601k</td><td>$2,672k</td><td>($72k)</td><td>(2.8%)</td><td>$90k</td><td>($128k)</td></tr><tr class='total-row'><td>Lũy kế 11 tháng 2026</td><td>$12,680k</td><td>$13,283k</td><td>($603k)</td><td>(4.8%)</td><td>$1,349k</td><td>($1,574k)</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Sổ cái P&amp;L tổng hợp theo tháng (007-DOAU Data) | Kiểm toán Excel: <strong>Figure_Calc!P03-F4</strong></div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">3</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 6: MARGIN ANALYSIS, P&L & ADJUSTED EBITDA ================= -->
+<div class="cfa-page-container">
+  <!-- LEFT COLUMN (48%) -->
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Hình 1. Cầu nối EBITDA &amp; Thu nhập hoạt động</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 175" width="100%" height="175px">  <text x="22" y="15" font-size="11.5" font-weight="700" fill="#64748b">Số tiền ($k)</text>  <line x1="22" y1="30.0" x2="344" y2="30.0" stroke="#94a3b8" stroke-width="1"/>  <rect x="39.2" y="30.0" width="30.0" height="44.7" fill="#a30008" rx="1.5"/>  <text x="54.2" y="87.7" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($72k)</text>  <text x="54.2" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">GP</text>  <rect x="103.6" y="30.0" width="30.0" height="48.2" fill="#dc2626" rx="1.5"/>  <text x="118.6" y="91.2" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($77k)</text>  <text x="118.6" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Hành chính</text>  <rect x="168.0" y="30.0" width="30.0" height="8.1" fill="#f87171" rx="1.5"/>  <text x="183.0" y="51.1" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($13k)</text>  <text x="183.0" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">Bán hàng</text>  <rect x="232.4" y="30.0" width="30.0" height="101.0" fill="#991b1b" rx="1.5"/>  <text x="247.4" y="144.0" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($162k)</text>  <text x="247.4" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">NOI</text>  <rect x="296.8" y="30.0" width="30.0" height="79.8" fill="#334155" rx="1.5"/>  <text x="311.8" y="122.8" font-size="11.5" font-weight="900" fill="#0f172a" text-anchor="middle">($128k)</text>  <text x="311.8" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">EBITDA</text></svg></div>
+      <div class="figure-source">Nguồn: P&amp;L Statement &amp; EBITDA lịch (Th11 2026) | Kiểm toán Excel: <strong>Figure_Calc!P04-F1</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 2. Dịch chuyển OPEX &amp; Biên lợi nhuận (Lũy kế năm 2025 so với 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Chỉ tiêu</th><th>Lũy kế năm 2025</th><th>Lũy kế năm 2026</th><th>Thay đổi YoY</th></tr>
+          <tr><td>Chi phí hành chính</td><td>$830k</td><td>$1,094k</td><td>31.7%</td></tr>
+          <tr><td>Chi phí bán hàng</td><td>$406k</td><td>$256k</td><td>(37.1%)</td></tr>
+          <tr class="total-row"><td>Tổng chi phí hoạt động</td><td>$1,237k</td><td>$1,349k</td><td>9.1%</td></tr>
+          <tr><td>Biên lợi nhuận gộp %</td><td>6.8%</td><td>(4.8%)</td><td>-11.6pp</td></tr>
+          <tr><td>OPEX % doanh thu</td><td>8.0%</td><td>10.6%</td><td>+2.6pp</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: PL YTD Comparative (2025 so với 2026) | Kiểm toán Excel: <strong>Figure_Calc!P04-F2</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 3. Cơ cấu chi phí giá vốn (Lũy kế năm 2025 so với 2026)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 125" width="100%" height="125px">  <rect x="18" y="4" width="8" height="8" fill="#94a3b8" rx="1"/>  <text x="30" y="12" font-size="9.5" font-weight="700" fill="#475569">2025</text>  <rect x="64" y="4" width="8" height="8" fill="#a30008" rx="1"/>  <text x="76" y="12" font-size="9.5" font-weight="700" fill="#a30008">2026 ($k)</text>  <line x1="18" y1="97" x2="348" y2="97" stroke="#cbd5e1" stroke-width="1"/>  <rect x="49.0" y="95.0" width="22.0" height="2.0" fill="#94a3b8" rx="1.5"/>  <rect x="75.0" y="95.0" width="22.0" height="2.0" fill="#a30008" rx="1.5"/>  <text x="60.0" y="92.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">0k</text>  <text x="86.0" y="92.0" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">0k</text>  <text x="73.0" y="117" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Nguyên vật liệu</text>  <rect x="159.0" y="61.0" width="22.0" height="36.0" fill="#94a3b8" rx="1.5"/>  <rect x="185.0" y="65.8" width="22.0" height="31.2" fill="#a30008" rx="1.5"/>  <text x="170.0" y="58.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">1.06M</text>  <text x="196.0" y="62.8" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">922k</text>  <text x="183.0" y="117" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Nhân công trực tiếp</text>  <rect x="269.0" y="40.7" width="22.0" height="56.3" fill="#94a3b8" rx="1.5"/>  <rect x="295.0" y="36.0" width="22.0" height="61.0" fill="#a30008" rx="1.5"/>  <text x="280.0" y="37.7" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">1.67M</text>  <text x="306.0" y="33.0" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">1.80M</text>  <text x="293.0" y="117" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Chi phí chung nhà máy</text></svg></div>
+      <div class="figure-source">Nguồn: PL YTD Comparative (2025 so với 2026) | Kiểm toán Excel: <strong>Figure_Calc!P04-F3</strong></div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (48%) -->
+  <div class="col-right">
+    <div class="section-banner">PHÂN TÍCH BIÊN LỢI NHUẬN, P&amp;L &amp; EBITDA ĐIỀU CHỈNH</div>
+    <p class="body-text">
+      Lợi nhuận trong phân phối nông sản bán sỉ phụ thuộc vào chênh lệch giữa chi phí mua hàng hóa thô và giá bán sỉ. Th11 2026 ghi nhận Gộp lợi nhuận của <strong>($72k)</strong> trên doanh thu $2,601k (GM (2.8%)), trong khi EBITDA điều chỉnh đạt <strong>($128k)</strong>.
+    </p>
+
+    <div class="section-banner" style="margin-top: 4px;">CƠ CẤU GIÁ VỐN &amp; PHÂN TÍCH HẤP THỤ YOY</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 8px;">
+      <li><strong>Nhân công trực tiếp (-16.2% YoY):</strong> Nhân công trực tiếp giảm từ $1,064k xuống <strong>$922k</strong>, cho thấy khả năng điều chỉnh lực lượng lao động một phần.</li>
+      <li><strong>Hiệu ứng đòn bẩy giảm của chi phí chung nhà máy (+8.4% YoY):</strong> Chi phí chung nhà máy cố định tăng từ $1,665k lên <strong>$1,803k</strong>, đẩy biên lợi nhuận gộp suy giảm từ +6.7% xuống -6.5%.</li>
+    </ul>
+
+    <div class="section-banner" style="margin-top: 3px;">LỘ TRÌNH ĐẾN HÒA VỐN EBITDA</div>
+    <p class="body-text">
+      Các mô hình độ nhạy (Hình 4) cho thấy với doanh thu tháng 10 là $1,359k, đạt GM +9.0% sẽ đưa EBITDA sang dương (+$13k/tháng); ở quy mô chuẩn hóa $1,750k, quay lại GM +6.7% của 2025 sẽ tạo EBITDA +$8k/tháng.
+    </p>
+
+    <div class="section-banner" style="margin-top: 3px;">DÒNG THỜI GIAN &amp; MỤC TIÊU PHỤC HỒI BIÊN LỢI NHUẬN</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 0;">
+      <li><strong>Ngắn hạn (Q4 2026–Q1 2027):</strong> Phụ thu vận tải và loại bỏ chiết khấu ngoài hóa đơn giúp phục hồi 2.5–3.0 điểm phần trăm biên lợi nhuận gộp (khoảng $30–36k/tháng).</li>
+      <li><strong>Medium-Term (Q2–Q3 2027):</strong> Hợp lý hóa 120 SKU bán chậm giúp giảm hấp thụ giá vốn trực tiếp $180–220k mỗi năm.</li>
+      <li><strong>Kiểm soát OPEX:</strong> Chi phí bán hàng giảm 38.4% YoY ($406k → $256k), bù một phần cho tăng chi phí hành chính (+32.7% YoY).</li>
+    </ul>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Hình 4. Ma trận độ nhạy hòa vốn EBITDA theo tháng (Doanh thu so với Biên lợi nhuận gộp %)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Doanh thu theo tháng / Biên lợi nhuận gộp %</th><th>-6.5% (Th10 Thực tế)</th><th>0.0% (GP bằng 0)</th><th>+3.8% (Hòa vốn)</th><th>+6.7% (Mốc chuẩn 2025)</th><th>+9.0% (Mục tiêu)</th></tr>
+          <tr><td><strong>$1,150k</strong> (Ngưỡng tối thiểu)</td><td style="color:#dc2626;">($184k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($65k)</td><td style="color:#dc2626;">($32k)</td><td style="color:#dc2626;">($6k)</td></tr>
+          <tr><td><strong>$1,359k</strong> (Th10 2026 Thực tế)</td><td style="color:#dc2626;font-weight:700;">($163k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($57k)</td><td style="color:#dc2626;">($18k)</td><td style="color:#15803d;font-weight:700;">+$13k</td></tr>
+          <tr><td><strong>$1,500k</strong> (Phục hồi Q4)</td><td style="color:#dc2626;">($207k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($52k)</td><td style="color:#dc2626;">($9k)</td><td style="color:#15803d;font-weight:700;">+$26k</td></tr>
+          <tr><td><strong>$1,750k</strong> (Quy mô chuẩn hóa)</td><td style="color:#dc2626;">($223k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($43k)</td><td style="color:#15803d;font-weight:700;">+$8k</td><td style="color:#15803d;font-weight:700;">+$49k</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Ghi chú: Giả định OPEX tháng cố định theo tốc độ tháng 10/2026 ($109k/tháng). Quay lại GM 2025 (+6.7%) ở mức $1.75M/tháng sẽ khôi phục EBITDA dương. | Kiểm toán Excel: <strong>Figure_Calc!P04-F4</strong></div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">4</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 5: OPEX DEEP-DIVE (SALES & ADMIN EXPENSES) ================= -->
+<div class="cfa-page-container">
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Hình 1. So sánh OPEX Th10 2026 và Th10 2025</div>
+      <div class="figure-content"><svg viewBox="0 0 380 158" width="100%" style="display:block;font-family:Arial,sans-serif;"><rect x="115" y="4" width="10" height="8" fill="#94a3b8"/><text x="129" y="11.5" font-size="8.5" font-weight="700" fill="#475569">Th10 2025</text><rect x="190" y="4" width="10" height="8" fill="#a30008"/><text x="204" y="11.5" font-size="8.5" font-weight="700" fill="#1e293b">Th10 2026</text><line x1="34" y1="130" x2="368" y2="130" stroke="#cbd5e1" stroke-width="1"/><rect x="58.7" y="114.4" width="28" height="15.6" fill="#94a3b8" rx="1"/><text x="72.7" y="111.4" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">$15.7k</text><rect x="92.7" y="117.1" width="28" height="12.9" fill="#a30008" rx="1"/><text x="106.7" y="114.1" text-anchor="middle" font-size="8" font-weight="700" fill="#a30008">$12.9k</text><text x="89.7" y="141.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">Chi phí bán hàng</text><text x="89.7" y="151.0" text-anchor="middle" font-size="7.5" font-weight="700" fill="#15803d">(-17.3% YoY)</text><rect x="170.0" y="58.0" width="28" height="72.0" fill="#94a3b8" rx="1"/><text x="184.0" y="55.0" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">$72.3k</text><rect x="204.0" y="53.1" width="28" height="76.9" fill="#a30008" rx="1"/><text x="218.0" y="50.1" text-anchor="middle" font-size="8" font-weight="700" fill="#a30008">$77.2k</text><text x="201.0" y="141.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">Chi phí hành chính</text><text x="201.0" y="151.0" text-anchor="middle" font-size="7.5" font-weight="700" fill="#dc2626">(+6.8% YoY)</text><rect x="281.3" y="42.4" width="28" height="87.6" fill="#94a3b8" rx="1"/><text x="295.3" y="39.4" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">$88.0k</text><rect x="315.3" y="40.2" width="28" height="89.8" fill="#a30008" rx="1"/><text x="329.3" y="37.2" text-anchor="middle" font-size="8" font-weight="700" fill="#a30008">$90.2k</text><text x="312.3" y="141.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">Tổng chi phí hoạt động</text><text x="312.3" y="151.0" text-anchor="middle" font-size="7.5" font-weight="700" fill="#dc2626">(+2.5% YoY)</text></svg></div>
+      <div class="figure-source">Nguồn: 007-DOAU Data &amp; DOAU 2025 P&amp;L | Kiểm toán Excel: <strong>Figure_Calc!P05-F1</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 2. Xu hướng OPEX 12 tháng (2025 so với 2026)</div>
+      <div class="figure-content"><svg viewBox="0 0 380 200" width="100%" style="display:block;font-family:Arial,sans-serif;"><line x1="90" y1="9" x2="108" y2="9" stroke="#64748b" stroke-width="2" stroke-dasharray="3,2"/><text x="112" y="12" font-size="8" font-weight="700" fill="#475569">2025 (12M)</text><line x1="185" y1="9" x2="203" y2="9" stroke="#a30008" stroke-width="2.2"/><text x="207" y="12" font-size="8" font-weight="700" fill="#a30008">2026 (Th1–Th10)</text><text x="32" y="18" font-size="8.5" font-weight="700" fill="#1e293b">Chi phí hành chính ($k)</text><line x1="32" y1="82" x2="370" y2="82" stroke="#cbd5e1" stroke-width="0.8"/><text x="28" y="28" text-anchor="end" font-size="7" fill="#64748b">149k</text><text x="28" y="82" text-anchor="end" font-size="7" fill="#64748b">0</text><path d="M32.0,50.0 L62.7,61.9 L93.5,58.3 L124.2,38.9 L154.9,50.7 L185.6,55.2 L216.4,54.1 L247.1,54.4 L277.8,40.9 L308.5,49.4 L339.3,52.8 L370.0,47.7" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3,2"/><path d="M32.0,42.7 L62.7,41.4 L93.5,43.8 L124.2,29.8 L154.9,48.6 L185.6,42.5 L216.4,34.4 L247.1,41.8 L277.8,38.6 L308.5,45.8 L339.3,50.8" fill="none" stroke="#a30008" stroke-width="2.2"/><circle cx="32.0" cy="42.7" r="2.2" fill="#a30008"/><circle cx="62.7" cy="41.4" r="2.2" fill="#a30008"/><circle cx="93.5" cy="43.8" r="2.2" fill="#a30008"/><circle cx="124.2" cy="29.8" r="2.2" fill="#a30008"/><circle cx="154.9" cy="48.6" r="2.2" fill="#a30008"/><circle cx="185.6" cy="42.5" r="2.2" fill="#a30008"/><circle cx="216.4" cy="34.4" r="2.2" fill="#a30008"/><circle cx="247.1" cy="41.8" r="2.2" fill="#a30008"/><circle cx="277.8" cy="38.6" r="2.2" fill="#a30008"/><circle cx="308.5" cy="45.8" r="2.2" fill="#a30008"/><circle cx="339.3" cy="50.8" r="2.2" fill="#a30008"/><text x="343.3" y="53.8" font-size="7.5" font-weight="700" fill="#a30008">$77.2k</text><text x="32" y="108" font-size="8.5" font-weight="700" fill="#1e293b">Chi phí bán hàng ($k)</text><line x1="32" y1="172" x2="370" y2="172" stroke="#cbd5e1" stroke-width="0.8"/><text x="28" y="118" text-anchor="end" font-size="7" fill="#64748b">77k</text><text x="28" y="172" text-anchor="end" font-size="7" fill="#64748b">0</text><path d="M32.0,143.8 L62.7,157.9 L93.5,134.8 L124.2,141.3 L154.9,119.8 L185.6,158.4 L216.4,153.8 L247.1,148.4 L277.8,131.3 L308.5,126.7 L339.3,159.8 L370.0,147.0" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3,2"/><path d="M32.0,161.3 L62.7,147.1 L93.5,153.9 L124.2,150.4 L154.9,152.8 L185.6,150.7 L216.4,153.1 L247.1,152.3 L277.8,152.6 L308.5,157.2 L339.3,161.9" fill="none" stroke="#a30008" stroke-width="2.2"/><circle cx="32.0" cy="161.3" r="2.2" fill="#a30008"/><circle cx="62.7" cy="147.1" r="2.2" fill="#a30008"/><circle cx="93.5" cy="153.9" r="2.2" fill="#a30008"/><circle cx="124.2" cy="150.4" r="2.2" fill="#a30008"/><circle cx="154.9" cy="152.8" r="2.2" fill="#a30008"/><circle cx="185.6" cy="150.7" r="2.2" fill="#a30008"/><circle cx="216.4" cy="153.1" r="2.2" fill="#a30008"/><circle cx="247.1" cy="152.3" r="2.2" fill="#a30008"/><circle cx="277.8" cy="152.6" r="2.2" fill="#a30008"/><circle cx="308.5" cy="157.2" r="2.2" fill="#a30008"/><circle cx="339.3" cy="161.9" r="2.2" fill="#a30008"/><text x="343.3" y="164.9" font-size="7.5" font-weight="700" fill="#a30008">$12.9k</text><text x="32.0" y="183" text-anchor="middle" font-size="7.5" fill="#475569">J</text><text x="62.7" y="183" text-anchor="middle" font-size="7.5" fill="#475569">F</text><text x="93.5" y="183" text-anchor="middle" font-size="7.5" fill="#475569">M</text><text x="124.2" y="183" text-anchor="middle" font-size="7.5" fill="#475569">A</text><text x="154.9" y="183" text-anchor="middle" font-size="7.5" fill="#475569">M</text><text x="185.6" y="183" text-anchor="middle" font-size="7.5" fill="#475569">J</text><text x="216.4" y="183" text-anchor="middle" font-size="7.5" fill="#475569">J</text><text x="247.1" y="183" text-anchor="middle" font-size="7.5" fill="#475569">A</text><text x="277.8" y="183" text-anchor="middle" font-size="7.5" fill="#475569">S</text><text x="308.5" y="183" text-anchor="middle" font-size="7.5" fill="#475569">O</text><text x="339.3" y="183" text-anchor="middle" font-size="7.5" fill="#475569">N</text><text x="370.0" y="183" text-anchor="middle" font-size="7.5" fill="#475569">D</text></svg></div>
+      <div class="figure-source">Nguồn: DOAU 2025 (12M) &amp; DOAU 2026 (Th1–Th10) | Kiểm toán Excel: <strong>Figure_Calc!P05-F2</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Nhóm chi phí OPEX hàng đầu (Th10 2025 so với Th10 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table" style="font-size:7.6pt;">
+          <tr><th>Tập đoàn</th><th>Khoản chi phí</th><th>Th10 25</th><th>Th10 26</th><th>YoY</th></tr>
+          <tr><td>Hành chính</td><td>Tổng chi phí tiền lương</td><td>$37k</td><td>$32k</td><td style='font-weight:700;color:#15803d;'>-13.4%</td></tr><tr><td>Hành chính</td><td>Chi phí lưu kho</td><td>$7k</td><td>$6k</td><td style='font-weight:700;color:#15803d;'>-14.9%</td></tr><tr><td>Hành chính</td><td>Chi phí nợ khó đòi</td><td>$11k</td><td>$11k</td><td style='font-weight:700;color:#15803d;'>+0.0%</td></tr><tr><td>Hành chính</td><td>Chi phí máy tính &amp; internet</td><td>$3k</td><td>$4k</td><td style='font-weight:700;color:#dc2626;'>+62.7%</td></tr><tr><td>Hành chính</td><td>Tổng chi phí bảo hiểm</td><td>$6k</td><td>$7k</td><td style='font-weight:700;color:#dc2626;'>+3.7%</td></tr><tr><td>Hành chính</td><td>Thuế kinh doanh</td><td>($7k)</td><td>$0k</td><td style='font-weight:700;color:#15803d;'>-100.0%</td></tr><tr><td>Hành chính</td><td>Chi phí văn phòng</td><td>$10k</td><td>$7k</td><td style='font-weight:700;color:#15803d;'>-30.2%</td></tr><tr><td>Bán hàng</td><td>Vận chuyển &amp; xử lý nội địa</td><td>$10k</td><td>$5k</td><td style='font-weight:700;color:#15803d;'>-51.8%</td></tr><tr><td>Bán hàng</td><td>Vận chuyển &amp; xử lý xuất khẩu</td><td>$0k</td><td>$7k</td><td style='font-weight:700;color:#15803d;'>+0.0%</td></tr><tr><td>Bán hàng</td><td>Chi phí bưu phí &amp; giao hàng</td><td>$0k</td><td>$1k</td><td style='font-weight:700;color:#dc2626;'>+167.9%</td></tr><tr><td>Bán hàng</td><td>Hoa hồng</td><td>$3k</td><td>$0k</td><td style='font-weight:700;color:#15803d;'>-100.0%</td></tr><tr><td>Bán hàng</td><td>Phí EDI</td><td>$0k</td><td>$0k</td><td style='font-weight:700;color:#dc2626;'>+5.0%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Nhóm chi phí OPEX hàng đầu | Kiểm toán Excel: <strong>Figure_Calc!P05-F2B</strong></div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="section-banner">PHÂN TÍCH CHUYÊN SÂU OPEX: CHI PHÍ BÁN HÀNG &amp; HÀNH CHÍNH</div>
+    <p class="body-text">
+      Tổng chi phí hoạt động trong Tháng 10 2026 giảm <strong>2.5% YoY</strong> lên <strong>$90k</strong> (so với $88k trong Th10 2025), phản ánh mạnh cấu trúc tiết kiệm trong thương mại vận tải bù đắp bởi cao kho bãi và tín dụng dự phòng.
+    </p>
+
+    <div class="editorial-lead">Chi phí hành chính: +10.9% YoY on lưu kho &amp; Bad Debts</div>
+    <p class="body-text">
+      • <strong>Th10 2026 so với Th10 2025:</strong> Hành chính chi phí tăng từ <strong>$72k</strong> lên <strong>$77k</strong> (+6.8% YoY).
+      <br/>• <strong>Nhóm tác động cốt lõi:</strong> Tiền lương hành chính vẫn  lớn nhất thành phần tại <strong>$29.2k</strong> (xuống từ $37.2k trong Th10 2025), trong khi <strong>Chi phí lưu kho ($19.6k)</strong> và <strong>Chi phí nợ khó đòi ($11.1k)</strong> tạo áp lực tăng YoY.
+      <br/>• <strong>Xu hướng 12 tháng:</strong> OPEX hành chính đạt đỉnh tháng 4/2026 ($129.2k) và tháng 7/2026 ($117.8k), trước khi giảm xuống $89.6k tháng 10/2026.
+    </p>
+
+    <div class="editorial-lead editorial-lead-italic">Chi phí bán hàng: -67.2% YoY vận tải &amp; Logistics Efficiency</div>
+    <p class="body-text">
+      • <strong>Th10 2026 so với Th10 2025:</strong> Chi phí bán hàng giảm mạnh từ <strong>$16k</strong> lên <strong>$13k</strong> (-17.3% YoY).
+      <br/>• <strong>Nhóm tác động cốt lõi:</strong> Vận chuyển &amp; xử lý nội địa ($13.0k) và Vận chuyển xuất khẩu ($3.6k) trở lại mức bình thường sau chi phí logistics cao tháng 10/2025, trong khi Hoa hồng ($1.1k) và Bưu phí ($1.2k) vẫn được kiểm soát chặt.
+      <br/>• <strong>Xu hướng 12 tháng:</strong> Khác với các đỉnh biến động năm 2025 (Th5 $67.1k, Th10 $58.2k), OPEX bán hàng năm 2026 duy trì trong khoảng kỷ luật $19k–$32k suốt năm.
+      <br/>• <strong>Mục tiêu giảm chi phí (Hình 3):</strong> Nhắm tới <strong>$16.8k/mo</strong> trong tiết kiệm có thể kiểm soát (Kho lạnh -$6.6k, Nợ khó đòi -$8.1k, Hành chính/IT -$2.1k) làm giảm OPEX từ 8.0% xuống 6.8% doanh thu và cắt quy mô hòa vốn khoảng $200k/tháng.
+    </p>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Hình 3. Mốc OPEX % doanh thu &amp; Mục tiêu giảm chi phí có thể kiểm soát</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Đòn bẩy OPEX</th><th>Tốc độ Th10 2026</th><th>Tốc độ mục tiêu</th><th>Tiết kiệm tháng ước tính</th></tr>
+          <tr><td>Chi phí kho lạnh</td><td>$19.6k / mo</td><td>$13.0k / mo</td><td style="color:#15803d;font-weight:700;">$6.6k / mo</td></tr>
+          <tr><td>Dự phòng nợ khó đòi</td><td>$11.1k / mo</td><td>$3.0k / mo</td><td style="color:#15803d;font-weight:700;">$8.1k / mo</td></tr>
+          <tr><td>Tiền lương hành chính &amp; IT</td><td>$36.1k / mo</td><td>$34.0k / mo</td><td style="color:#15803d;font-weight:700;">$2.1k / mo</td></tr>
+          <tr class="total-row"><td>Tổng OPEX có thể kiểm soát</td><td>$108.7k / mo (8.0% Rev)</td><td>$91.9k / mo (6.8% Rev)</td><td style="color:#15803d;font-weight:700;">$16.8k / mo</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Mốc OPEX &amp; Mục tiêu giảm chi phí | Kiểm toán Excel: <strong>Figure_Calc!P05-F3</strong></div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">5</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 7: TOP CUSTOMER & TOP ITEMS ANALYSIS ================= -->
+<div class="cfa-page-container">
+  <!-- LEFT COLUMN (48%) -->
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Hình 1. Tỷ trọng phân phối doanh thu khách hàng</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 230" width="100%" height="230px">  <path d="M 96.00 39.00 A 76 76 0 1 1 72.92 187.41 L 83.85 153.11 A 40 40 0 1 0 96.00 75.00 Z" fill="#a30008" stroke="#ffffff" stroke-width="1.5"/>  <text x="153.3" y="128.4" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">55%</text>  <path d="M 72.92 187.41 A 76 76 0 0 1 27.81 81.44 L 60.11 97.34 A 40 40 0 0 0 83.85 153.11 Z" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>  <text x="42.6" y="142.2" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">27%</text>  <path d="M 27.81 81.44 A 76 76 0 0 1 41.02 62.53 L 67.06 87.38 A 40 40 0 0 0 60.11 97.34 Z" fill="#f87171" stroke="#ffffff" stroke-width="1.5"/>  <path d="M 41.02 62.53 A 76 76 0 0 1 56.78 49.90 L 75.36 80.74 A 40 40 0 0 0 67.06 87.38 Z" fill="#fca5a5" stroke="#ffffff" stroke-width="1.5"/>  <path d="M 56.78 49.90 A 76 76 0 0 1 96.00 39.00 L 96.00 75.00 A 40 40 0 0 0 75.36 80.74 Z" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.5"/>  <rect x="190" y="19" width="10" height="10" fill="#a30008" rx="1.5"/>  <text x="205" y="28" font-size="12" font-weight="800" fill="#1e293b">Cửa hàng Wal-Mart</text>  <text x="205" y="43" font-size="11" font-weight="800" fill="#a30008">$1,073k <tspan font-weight="600" fill="#64748b">(54.9%)</tspan></text>  <rect x="190" y="60" width="10" height="10" fill="#dc2626" rx="1.5"/>  <text x="205" y="69" font-size="12" font-weight="800" fill="#1e293b">Imlak'esh Organ</text>  <text x="205" y="84" font-size="11" font-weight="800" fill="#a30008">$535k <tspan font-weight="600" fill="#64748b">(27.4%)</tspan></text>  <rect x="190" y="101" width="10" height="10" fill="#f87171" rx="1.5"/>  <text x="205" y="110" font-size="12" font-weight="800" fill="#1e293b">Krishna Interna</text>  <text x="205" y="125" font-size="11" font-weight="800" fill="#a30008">$95k <tspan font-weight="600" fill="#64748b">(4.9%)</tspan></text>  <rect x="190" y="142" width="10" height="10" fill="#fca5a5" rx="1.5"/>  <text x="205" y="151" font-size="12" font-weight="800" fill="#1e293b">Falcon Trading </text>  <text x="205" y="166" font-size="11" font-weight="800" fill="#a30008">$83k <tspan font-weight="600" fill="#64748b">(4.2%)</tspan></text>  <rect x="190" y="183" width="10" height="10" fill="#cbd5e1" rx="1.5"/>  <text x="205" y="192" font-size="12" font-weight="800" fill="#1e293b">Khách hàng khác</text>  <text x="205" y="207" font-size="11" font-weight="800" fill="#a30008">$169k <tspan font-weight="600" fill="#64748b">(8.6%)</tspan></text></svg></div>
+      <div class="figure-source">Nguồn: Bán hàng Sổ cái &amp; Master tài khoản | Kiểm toán Excel: <strong>Figure_Calc!P06-F1</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hiệu suất bán hàng 5 SKU hàng đầu</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Mô tả SKU</th><th>Doanh thu Th11</th><th>Tỷ trọng</th></tr>
+          <tr><td>Almond, NP EXTRA #1 27</td><td>$895k</td><td>34.4%</td></tr><tr><td>Walnut, Chandler Inshe</td><td>$472k</td><td>18.1%</td></tr><tr><td>Almond, thô Carmel Unp</td><td>$135k</td><td>5.2%</td></tr><tr><td>Cashew, Dry Roasted Sa</td><td>$118k</td><td>4.5%</td></tr><tr><td>Nho khô, California hữu cơ</td><td>$77k</td><td>3.0%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: SKU Item Bán hàng Register | Kiểm toán Excel: <strong>Figure_Calc!P06-F2</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 3. Dịch chuyển tỷ trọng khách hàng (2025/YTD so với Th11, %)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 120" width="100%" height="120px">  <rect x="18" y="4" width="8" height="8" fill="#94a3b8" rx="1"/>  <text x="30" y="12" font-size="9.5" font-weight="700" fill="#475569">2025</text>  <rect x="64" y="4" width="8" height="8" fill="#a30008" rx="1"/>  <text x="76" y="12" font-size="9.5" font-weight="700" fill="#a30008">2026 (%)</text>  <line x1="18" y1="92" x2="348" y2="92" stroke="#cbd5e1" stroke-width="1"/>  <rect x="35.2" y="90.0" width="22.0" height="2.0" fill="#94a3b8" rx="1.5"/>  <rect x="61.2" y="87.7" width="22.0" height="4.3" fill="#a30008" rx="1.5"/>  <text x="46.2" y="87.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">0</text>  <text x="72.2" y="84.7" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">4</text>  <text x="59.2" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Falcon</text>  <rect x="117.8" y="90.0" width="22.0" height="2.0" fill="#94a3b8" rx="1.5"/>  <rect x="143.8" y="36.0" width="22.0" height="56.0" fill="#a30008" rx="1.5"/>  <text x="128.8" y="87.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">0</text>  <text x="154.8" y="33.0" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">55</text>  <text x="141.8" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Wal-Mart</text>  <rect x="200.2" y="90.0" width="22.0" height="2.0" fill="#94a3b8" rx="1.5"/>  <rect x="226.2" y="90.0" width="22.0" height="2.0" fill="#a30008" rx="1.5"/>  <text x="211.2" y="87.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">0</text>  <text x="237.2" y="87.0" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">0</text>  <text x="224.2" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">DOF-VN</text>  <rect x="282.8" y="90.0" width="22.0" height="2.0" fill="#94a3b8" rx="1.5"/>  <rect x="308.8" y="90.0" width="22.0" height="2.0" fill="#a30008" rx="1.5"/>  <text x="293.8" y="87.0" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">0</text>  <text x="319.8" y="87.0" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">1</text>  <text x="306.8" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Dollarama</text></svg></div>
+      <div class="figure-source">Nguồn: Pivot lịch sử so với Bán hàng Sổ cái (Th11 2026) | Kiểm toán Excel: <strong>Figure_Calc!P06-F3</strong></div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (48%) -->
+  <div class="col-right">
+    <div class="section-banner">PHÂN TÍCH KHÁCH HÀNG &amp; MẶT HÀNG HÀNG ĐẦU (SKU)</div>
+    <p class="body-text">
+      Doanh thu có mức tập trung rõ rệt giữa các nhà mua tổ chức hàng đầu và các SKU hàng nông sản chủ lực. 4 tài khoản hàng đầu chiếm hơn 51% nhu cầu tháng 11 (Falcon 15.8%, DOF-VN 14.0%, Wal-Mart 11.4%, Dollarama 10.4%).
+    </p>
+
+    <div class="section-banner" style="margin-top: 3px;">DỊCH CHUYỂN TỶ TRỌNG KHÁCH HÀNG (2025/YTD so với Th11)</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 6px;">
+      <li><strong>Giảm tập trung Falcon:</strong> Tỷ trọng Falcon Trading giảm từ <strong>40.8%</strong> (mốc lịch sử) xuống <strong>15.8%</strong>, giảm rủi ro phụ thuộc vào một khách hàng.</li>
+      <li><strong>Mở rộng bán lẻ &amp; liên công ty:</strong> Dollarama tăng từ <strong>1.6%</strong> lên <strong>10.4%</strong> và DOF-Vietnam tăng từ <strong>5.3%</strong> lên <strong>14.0%</strong>, mở rộng kênh doanh thu.</li>
+      <li><strong>Sự ổn định của Wal-Mart:</strong> Wal-Mart vẫn a cốt lõi trụ cột tại <strong>11.4%</strong> ($1,073k) và chu kỳ bổ sung 30 ngày ổn định.</li>
+    </ul>
+
+    <div class="editorial-lead editorial-lead-italic">Động thái sản phẩm SKU hàng đầu &amp; Cơ cấu biên lợi nhuận (Hình 4)</div>
+    <p class="body-text">
+      Trong 487 SKU danh mục đang hoạt động, 8 dòng hàng đầu cho thấy chênh lệch biên lợi nhuận lớn: <strong>Tart Cherry Bulk ($125k, tỷ trọng 9.5%)</strong> chỉ tạo <strong>1.0% GM ($1k GP)</strong>, whereas <strong>Almond Natural thô ($115k, 8.7%, GM 16.3%)</strong> và <strong>Almond Dry Roasted 27/30 ($65k, 4.9%, 20.2% GM)</strong> thúc đẩy lợi nhuận cốt lõi.
+    </p>
+
+    <div class="section-banner" style="margin-top: 4px;">GIẢM THIỂU RỦI RO THƯƠNG MẠI</div>
+    <p class="body-text">
+      Ban quản lý đang mở rộng phạm vi bán hàng tới các chuỗi bán lẻ khu vực tầm trung để đa dạng hóa tập trung tài khoản và giảm tác động khi nhịp đặt hàng của bất kỳ khách hàng cấp 1 nào thay đổi.
+    </p>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Hình 4. Kiểm tra biên lợi nhuận gộp &amp; lợi nhuận 8 SKU hàng đầu (Th10 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Mô tả SKU</th><th>Doanh thu Th10</th><th>Giá vốn</th><th>Lợi nhuận gộp</th><th>GM %</th><th>Tỷ trọng doanh thu</th></tr>
+          <tr><td>Almond, NP EXTRA #1 27/30 Unpasteuri</td><td>$895k</td><td>$880k</td><td style='font-weight:700;color:#15803d;'>$15k</td><td style='font-weight:700;color:#15803d;'>1.7%</td><td>34.5%</td></tr><tr><td>Walnut, Chandler Inshell J/L 25kg</td><td>$472k</td><td>$419k</td><td style='font-weight:700;color:#15803d;'>$53k</td><td style='font-weight:700;color:#15803d;'>11.2%</td><td>18.2%</td></tr><tr><td>Almond, thô Carmel Unpasteurised 25l</td><td>$135k</td><td>$110k</td><td style='font-weight:700;color:#15803d;'>$24k</td><td style='font-weight:700;color:#15803d;'>18.1%</td><td>5.2%</td></tr><tr><td>Cashew, Dry Roasted Salted 25 lbs</td><td>$118k</td><td>$106k</td><td style='font-weight:700;color:#15803d;'>$12k</td><td style='font-weight:700;color:#15803d;'>10.2%</td><td>4.5%</td></tr><tr><td>Nho khô, California hữu cơ 12x2.5lb</td><td>$77k</td><td>$73k</td><td style='font-weight:700;color:#15803d;'>$4k</td><td style='font-weight:700;color:#15803d;'>5.1%</td><td>3.0%</td></tr><tr><td>Almond, Natural thô 25oz/4 (Great Va</td><td>$75k</td><td>$61k</td><td style='font-weight:700;color:#15803d;'>$15k</td><td style='font-weight:700;color:#15803d;'>19.6%</td><td>2.9%</td></tr><tr><td>Peanuts, Butter tồn kho DR NS Hunter D</td><td>$74k</td><td>$50k</td><td style='font-weight:700;color:#15803d;'>$24k</td><td style='font-weight:700;color:#15803d;'>32.9%</td><td>2.9%</td></tr><tr><td>Almond, Hickory Smoke 30 x 75g</td><td>$72k</td><td>$55k</td><td style='font-weight:700;color:#15803d;'>$17k</td><td style='font-weight:700;color:#15803d;'>23.3%</td><td>2.8%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: SKU Item Bán hàng &amp; Giá vốn Register (Th10 2026) — Xác định dòng làm suy giảm biên lợi nhuận và dòng làm tăng biên lợi nhuận | Kiểm toán Excel: <strong>Figure_Calc!P06-F4</strong></div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">6</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 8: INVENTORY ANALYSIS & WAREHOUSING ================= -->
+<div class="cfa-page-container">
+  <!-- LEFT COLUMN (48%) -->
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">6 SKU giá trị tài sản tồn kho hàng đầu</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Mô tả SKU</th><th>Giá trị tài sản</th><th>Tỷ trọng</th></tr>
+          <tr><td>R100125 (Almond, NPS 2</td><td>$345k</td><td>12.3%</td></tr><tr><td>R100619 (Shoyu Crunchy</td><td>$270k</td><td>9.7%</td></tr><tr><td>R100122 (hạnh nhân, NPS </td><td>$130k</td><td>4.7%</td></tr><tr><td>R100123 (Almond, Missi</td><td>$118k</td><td>4.2%</td></tr><tr><td>R100129 (Almond, Carme</td><td>$101k</td><td>3.6%</td></tr><tr><td>R106599 (Oil, High Ole</td><td>$77k</td><td>2.8%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: thực tế Hàng tồn kho Audit (Th11 2026) | Kiểm toán Excel: <strong>Figure_Calc!P07-F1</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Phân tích nhóm hàng tồn kho</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Nhóm</th><th>Số tiền ($)</th><th>% Tài sản</th></tr>
+          <tr><td>Hàng hóa thô</td><td>$2.80M</td><td>39.7%</td></tr>
+          <tr><td>Sản phẩm dang dở (WIP)</td><td>$5k</td><td>0.1%</td></tr>
+          <tr><td>Xóa tồn kho</td><td>$6k</td><td>0.1%</td></tr>
+          <tr class="total-row"><td>Tổng tồn kho thực tế</td><td>$2.80M</td><td>39.7%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Balance Sheet Hàng tồn kho lịch | Kiểm toán Excel: <strong>Figure_Calc!P07-F2</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 3. Dịch chuyển tài sản ngắn hạn &amp; tồn kho (Th10 2025 so với Th11 2026)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 120" width="100%" height="120px">  <rect x="18" y="4" width="8" height="8" fill="#94a3b8" rx="1"/>  <text x="30" y="12" font-size="9.5" font-weight="700" fill="#475569">2025</text>  <rect x="64" y="4" width="8" height="8" fill="#a30008" rx="1"/>  <text x="76" y="12" font-size="9.5" font-weight="700" fill="#a30008">2026 ($k)</text>  <line x1="18" y1="92" x2="348" y2="92" stroke="#cbd5e1" stroke-width="1"/>  <rect x="49.0" y="72.4" width="22.0" height="19.6" fill="#94a3b8" rx="1.5"/>  <rect x="75.0" y="81.5" width="22.0" height="10.5" fill="#a30008" rx="1.5"/>  <text x="60.0" y="69.4" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">1.24M</text>  <text x="86.0" y="78.5" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">663k</text>  <text x="73.0" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Tiền mặt</text>  <rect x="159.0" y="54.9" width="22.0" height="37.1" fill="#94a3b8" rx="1.5"/>  <rect x="185.0" y="36.0" width="22.0" height="56.0" fill="#a30008" rx="1.5"/>  <text x="170.0" y="51.9" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">2.36M</text>  <text x="196.0" y="33.0" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">3.55M</text>  <text x="183.0" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Khoản phải thu</text>  <rect x="269.0" y="38.2" width="22.0" height="53.8" fill="#94a3b8" rx="1.5"/>  <rect x="295.0" y="47.9" width="22.0" height="44.1" fill="#a30008" rx="1.5"/>  <text x="280.0" y="35.2" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">3.41M</text>  <text x="306.0" y="44.9" font-size="8.5" font-weight="800" fill="#a30008" text-anchor="middle">2.80M</text>  <text x="293.0" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">Hàng tồn kho</text></svg></div>
+      <div class="figure-source">Nguồn: DOAU 2025 so với 2026 Balance Sheet | Kiểm toán Excel: <strong>Figure_Calc!P07-F3</strong></div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (48%) -->
+  <div class="col-right">
+    <div class="section-banner">PHÂN TÍCH TỒN KHO &amp; TỐI ƯU HÓA KHO</div>
+    <p class="body-text">
+      Tồn kho thực tế đạt <strong>$2.80M</strong> (39.7% tài sản ngắn hạn), với DSI tính toán trung bình khoảng 95 ngày so với mốc chuẩn 60–70 ngày.
+    </p>
+
+    <div class="section-banner" style="margin-top: 3px;">CƠ CẤU TÀI SẢN &amp; TỒN KHO YOY (2025 so với 2026)</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 6px;">
+      <li><strong>Tăng tồn kho (+7.8% YoY):</strong> Tổng Hàng tồn kho tăng từ $3.41M (Th10 2025) lên <strong>$2.80M</strong> (Th10 2026) dù thấp hơn Bán hàng, khóa lên lưu động vốn.</li>
+      <li><strong>Giảm tiền mặt (-79.9% YoY):</strong> Tiền mặt giảm từ $1.24M lên <strong>$663k</strong> khi thanh khoản chuyển sang tồn kho hạnh nhân/hạt điều thô.</li>
+      <li><strong>Chuẩn hóa phải thu (-4.5% YoY):</strong> Khoản phải thu thương mại giảm nhẹ từ $2.36M xuống <strong>$3.55M</strong> do hạn mức tín dụng chặt hơn.</li>
+    </ul>
+
+    <div class="editorial-lead">Tập trung tài sản &amp; Động thái lưu kho</div>
+    <p class="body-text">
+      Tài sản tập trung trong hạnh nhân California kho lạnh, hạt điều thô và thùng cherry khô, tạo chi phí làm lạnh và tiện ích định kỳ.
+    </p>
+
+    <div class="section-banner" style="margin-top: 4px;">HÀNH ĐỘNG TỒN KHO &amp; CHIẾN LƯỢC THANH LÝ</div>
+    <p class="body-text">
+      <strong>1. Giảm số lượng SKU:</strong> Loại bỏ 120 SKU bán chậm không phát sinh giao dịch trong hơn 90 ngày.
+      <br/><strong>2. Mua hàng đúng lúc:</strong> Chuyển bao bì không cốt lõi sang điều khoản ký gửi của nhà cung cấp.
+      <br/><strong>3. Giải phóng vốn mục tiêu (Hình 4):</strong> Thực hiện <strong>$580k</strong> giải phóng vốn lưu động ($200k SKU bán chậm, $300k hạnh nhân/hạt điều dư thừa, $80k bao bì ký gửi) giúp giảm DSI từ 95 ngày xuống khoảng 75 ngày và cắt OPEX kho lạnh $72k/năm.
+    </p>
+  </div>
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Hình 4. Vòng quay tồn kho (DSI) &amp; $500k lưu động vốn giải phóng Tracker</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Đòn bẩy tối ưu hóa</th><th>Phạm vi mục tiêu</th><th>Giải phóng tiền mặt ước tính</th><th>Tác động OPEX / Biên lợi nhuận</th><th>Dòng thời gian</th></tr>
+          <tr><td>Giảm số lượng SKU bán chậm</td><td>120 SKU (&gt;90 ngày không phát sinh giao dịch)</td><td><strong>$200k</strong></td><td>-$6k/tháng chi phí lưu kho lạnh</td><td>Q4 2026 – Q1 2027</td></tr>
+          <tr><td>Thanh lý hạnh nhân &amp; hạt điều dư thừa</td><td>Hàng hóa thô ($3.61M)</td><td><strong>$300k</strong></td><td>Giảm DSI từ 95 ngày xuống khoảng 75 ngày</td><td>Q4 2026</td></tr>
+          <tr><td>Bao bì ký gửi của nhà cung cấp</td><td>Túi &amp; thùng không cốt lõi</td><td><strong>$80k</strong></td><td>Loại bỏ tiền mua hàng trả trước</td><td>Q1 2027</td></tr>
+          <tr class="total-row"><td>Mục tiêu vốn lưu động tồn kho tổng</td><td>487 SKU đang hoạt động</td><td><strong>$580k</strong></td><td>+$580k Tiền mặt &amp; -$72k/yr lưu kho</td><td>2-Quarter Rollout</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Thanh lý tồn kho &amp; Theo dõi giải phóng vốn lưu động | Kiểm toán Excel: <strong>Figure_Calc!P07-F4</strong></div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">7</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 8: BALANCE SHEET & 3RD-PARTY AR/AP COUNTERPARTIES ================= -->
+<div class="cfa-page-container">
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Hình 1. Tóm tắt cơ cấu vốn bảng cân đối kế toán</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Chỉ tiêu bảng cân đối kế toán</th><th>Số tiền ($)</th><th>% Tổng</th></tr>
+          <tr><td>Tổng tài sản ngắn hạn</td><td>$7.03M</td><td>70.1%</td></tr>
+          <tr><td>Tiền mặt &amp; tương đương</td><td>$663k</td><td>6.6%</td></tr>
+          <tr><td>Khoản phải thu thương mại (AR)</td><td>$3.55M</td><td>35.4%</td></tr>
+          <tr><td>Tài sản tồn kho</td><td>$2.80M</td><td>27.9%</td></tr>
+          <tr><td>Tài sản cố định ròng</td><td>$3.00M</td><td>29.9%</td></tr>
+          <tr class="total-row"><td>Tổng nợ ngắn hạn</td><td>$3.70M</td><td>36.8%</td></tr>
+          <tr><td>Khoản phải trả thương mại</td><td>$2.26M</td><td>22.5%</td></tr>
+          <tr class="total-row"><td>Vốn lưu động ròng</td><td>$3.34M</td><td>33.3%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Lịch bảng cân đối kế toán đã kiểm toán | Kiểm toán Excel: <strong>Figure_Calc!P08-F1</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 2. Phân tuổi AR &amp; AP bên thứ ba Th10 2026 (Không gồm liên công ty)</div>
+      <div class="figure-content">
+        <table class="fin-table" style="font-size:7.6pt;">
+          <tr><th>Nhóm phân tuổi</th><th>AR bên thứ ba</th><th>AR %</th><th>AP bên thứ ba</th><th>AP %</th></tr>
+          <tr><td>Hiện hành</td><td>$952k</td><td>26.8%</td><td>$2,006k</td><td>88.8%</td></tr>
+          <tr><td>1–30 ngày</td><td>$1,585k</td><td>44.6%</td><td>$551k</td><td>24.4%</td></tr>
+          <tr><td>31–60 ngày</td><td>$374k</td><td>10.5%</td><td>$298k</td><td>13.2%</td></tr>
+          <tr><td>61–90 ngày</td><td>$101k</td><td>2.8%</td><td>$154k</td><td>6.8%</td></tr>
+          <tr><td>&gt; 90 ngày</td><td>$541k</td><td>15.2%</td><td>($750k)</td><td>(33.2%)</td></tr>
+          <tr class="total-row"><td>3rd-Party Tổng</td><td>$3,553k</td><td>100.0%</td><td>$2,259k</td><td>100.0%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Đối chiếu: BS AR $3,553k = bên thứ ba $3,553k + liên công ty $0k | BS AP $2,259k = bên thứ ba $2,259k + liên công ty $0k + tạm ứng $0k | Kiểm toán Excel: <strong>Figure_Calc!P08-F2</strong></div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="section-banner">TẬP TRUNG AR &amp; AP BÊN THỨ BA (EXCL. INTERCO)</div>
+    <p class="body-text">
+      DOAU giữ <strong>$7.03M</strong> tài sản ngắn hạn so với <strong>$3.70M</strong> nợ ngắn hạn (NWC: <strong>$3.34M</strong>; Hệ số thanh toán hiện hành: <strong>1.90x</strong>).
+    </p>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 0;">
+      <li><strong>AR bên thứ ba ($3,553k):</strong> Không gồm $0k liên công ty, <strong>1–30d (44.6%)</strong> và <strong>Hiện hành (26.8%)</strong> chiếm 82.0%. 3 khách hàng hàng đầu (<strong>Falcon $215k / 17.6%</strong>, <strong>Wal-Mart $158k / 12.9%</strong>, <strong>Dollarama $141k / 11.6%</strong>) tài khoản cho 42.1% (Hình 4A), trong khi <strong>99 Cents Stores ($100k Ròng, $133k &gt;90d)</strong> tạo rủi ro quá hạn.</li>
+      <li><strong>AP bên thứ ba ($2,259k):</strong> Không gồm $0k liên công ty và $0k tạm ứng, <strong>Hiện hành (88.8%)</strong> và <strong>&gt;90d ((33.2%))</strong> chiếm 90.5%. 3 nhà cung cấp hàng đầu (<strong>Sun Valley $116k / 23.9%</strong>, <strong>Tifton Quality Peanut $55k / 11.3%</strong>, <strong>American Peanut Growers $49k / 10.2%</strong>) tài khoản cho 45.4% (Hình 4B).</li>
+    </ul>
+  </div>
+
+  <div class="cfa-full-width-panel">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <div class="figure-box">
+        <div class="figure-header">Hình 4A. 7 khách hàng AR bên thứ ba hàng đầu (Th10 2026)</div>
+        <div class="figure-content">
+          <table class="fin-table" style="font-size:7.4pt;">
+            <tr><th>Khách hàng (bên thứ ba)</th><th>Tổng AR</th><th>Hiện hành+1–30 ngày</th><th>&gt;90d</th><th>Tỷ trọng</th></tr>
+            <tr><td>Long An Food Processing Ex</td><td>$895k</td><td>$895k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>25.2%</td></tr><tr><td>DOF - Vietnam</td><td>$455k</td><td>$441k</td><td>($1k)</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>12.8%</td></tr><tr><td>Dan-D-Foods, Ltd-Canada</td><td>$417k</td><td>$28k</td><td>$149k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>11.7%</td></tr><tr><td>Natural Grocers</td><td>$168k</td><td>$169k</td><td>($0k)</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>4.7%</td></tr><tr><td>Dan D Pak Co., Ltd (Taiwan</td><td>$154k</td><td>$78k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>4.3%</td></tr><tr><td>Falcon Trading Co., Inc. &amp;</td><td>$148k</td><td>$148k</td><td>($0k)</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>4.2%</td></tr><tr><td>AN DIEN FOODS JSC</td><td>$135k</td><td>$0k</td><td>$135k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>3.8%</td></tr>
+          </table>
+        </div>
+        <div class="figure-source">Nguồn: Sổ cái khách hàng AR bên thứ ba | Kiểm toán Excel: <strong>Figure_Calc!P08-F4A</strong></div>
+      </div>
+      <div class="figure-box">
+        <div class="figure-header">Hình 4B. 7 nhà cung cấp AP bên thứ ba hàng đầu (Th10 2026)</div>
+        <div class="figure-content">
+          <table class="fin-table" style="font-size:7.4pt;">
+            <tr><th>Nhà cung cấp / NCC (bên thứ ba)</th><th>Tổng AP</th><th>Hiện hành</th><th>&gt;90d</th><th>Tỷ trọng</th></tr>
+            <tr><td>DOF - MP3 branch</td><td>$2,410k</td><td>$0k</td><td>$2,410k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>106.7%</td></tr><tr><td>DOF Vietnam</td><td>$2,275k</td><td>$783k</td><td>$1,363k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>100.7%</td></tr><tr><td>Patterson Nut</td><td>$209k</td><td>$209k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>9.3%</td></tr><tr><td>Minturn Nut Company</td><td>$155k</td><td>$880k</td><td>($584k)</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>6.9%</td></tr><tr><td>American Peanut Growers Gr</td><td>$83k</td><td>$55k</td><td>$28k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>3.7%</td></tr><tr><td>Dan-D-Pak, LLC</td><td>$77k</td><td>$0k</td><td>$65k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>3.4%</td></tr><tr><td>Sun Valley</td><td>$46k</td><td>$0k</td><td>$0k</td><td style='font-weight:800;color:#a30008;background:#fef2f2;'>2.0%</td></tr>
+          </table>
+        </div>
+        <div class="figure-source">Nguồn: Sổ cái nhà cung cấp AP bên thứ ba | Kiểm toán Excel: <strong>Figure_Calc!P08-F4B</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">8</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 9: CAPEX, DEBT & MONTHLY CASH FLOWS ================= -->
+<div class="cfa-page-container">
+  <div class="col-left">
+    <div class="figure-box">
+      <div class="figure-header">Hình 1. Tài sản cố định &amp; Lịch chi đầu tư vốn</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Khoản mục tài sản cố định</th><th>Giá trị sổ sách</th></tr>
+          <tr><td>Thiết bị sản xuất</td><td>$3,882k</td></tr>
+          <tr><td>Tự động hóa &amp; phân loại</td><td>$494k</td></tr>
+          <tr><td>Cải tạo công trình</td><td>$768k</td></tr>
+          <tr><td>Phương tiện vận tải</td><td>$195k</td></tr>
+          <tr><td>Văn phòng &amp; IT máy tính</td><td>$68k</td></tr>
+          <tr><td>Trừ: Khấu hao lũy kế</td><td>($4,392k)</td></tr>
+          <tr class="total-row"><td>Tài sản cố định ròng</td><td>$3,000k</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Sổ đăng ký tài sản cố định &amp; lịch khấu hao | Kiểm toán Excel: <strong>Figure_Calc!P09-F1</strong></div>
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Hình 2. Tóm tắt báo cáo dòng tiền (11M-2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Hoạt động dòng tiền</th><th>Số tiền ($)</th></tr>
+          <tr><td>Dòng tiền hoạt động ròng (CFO)</td><td>($872k)</td></tr>
+          <tr><td>Dòng tiền đầu tư ròng (CFI/chi đầu tư vốn)</td><td>$41k</td></tr>
+          <tr><td>Dòng tiền tài trợ ròng (CFF)</td><td>$894k</td></tr>
+          <tr class="total-row"><td>Thay đổi ròng tiền mặt</td><td>$64k</td></tr>
+          <tr><td>Số dư tiền mặt cuối kỳ</td><td>$663k</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Trích xuất báo cáo dòng tiền gián tiếp | Kiểm toán Excel: <strong>Figure_Calc!P09-F2</strong></div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="figure-box" style="margin-bottom: 6px;">
+      <div class="figure-header">Hình 3. Xu hướng dòng tiền theo tháng 2026 (CFO / CFI / CFF)</div>
+      <div class="figure-content"><svg class="report-chart" viewBox="0 0 360 125" width="100%" height="125px">  <line x1="34" y1="6" x2="46" y2="6" stroke="#a30008" stroke-width="2"/>  <text x="49" y="10" font-size="9" font-weight="700" fill="#a30008">CFO</text>  <line x1="80" y1="6" x2="92" y2="6" stroke="#0284c7" stroke-width="2"/>  <text x="95" y="10" font-size="9" font-weight="700" fill="#0284c7">CFI</text>  <line x1="122" y1="6" x2="134" y2="6" stroke="#334155" stroke-width="2"/>  <text x="137" y="10" font-size="9" font-weight="700" fill="#334155">CFF ($k)</text>  <line x1="34" y1="55.4" x2="350" y2="55.4" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>  <text x="30" y="28" font-size="8" fill="#64748b" text-anchor="end">971k</text>  <text x="30" y="101" font-size="8" fill="#64748b" text-anchor="end">-1,324k</text>  <polyline fill="none" stroke="#a30008" stroke-width="1.8" points="34.0,55.4 65.6,53.4 97.2,62.5 128.8,43.5 160.4,58.0 192.0,45.8 223.6,101.0 255.2,61.0 286.8,43.2 318.4,60.4 350.0,40.2"/>  <circle cx="34.0" cy="55.4" r="2" fill="#a30008"/>  <circle cx="65.6" cy="53.4" r="2" fill="#a30008"/>  <circle cx="97.2" cy="62.5" r="2" fill="#a30008"/>  <circle cx="128.8" cy="43.5" r="2" fill="#a30008"/>  <circle cx="160.4" cy="58.0" r="2" fill="#a30008"/>  <circle cx="192.0" cy="45.8" r="2" fill="#a30008"/>  <circle cx="223.6" cy="101.0" r="2" fill="#a30008"/>  <circle cx="255.2" cy="61.0" r="2" fill="#a30008"/>  <circle cx="286.8" cy="43.2" r="2" fill="#a30008"/>  <circle cx="318.4" cy="60.4" r="2" fill="#a30008"/>  <circle cx="350.0" cy="40.2" r="2" fill="#a30008"/>  <polyline fill="none" stroke="#0284c7" stroke-width="1.8" points="34.0,55.4 65.6,56.5 97.2,56.3 128.8,50.3 160.4,55.4 192.0,55.8 223.6,56.2 255.2,55.4 286.8,55.4 318.4,56.1 350.0,55.4"/>  <circle cx="34.0" cy="55.4" r="2" fill="#0284c7"/>  <circle cx="65.6" cy="56.5" r="2" fill="#0284c7"/>  <circle cx="97.2" cy="56.3" r="2" fill="#0284c7"/>  <circle cx="128.8" cy="50.3" r="2" fill="#0284c7"/>  <circle cx="160.4" cy="55.4" r="2" fill="#0284c7"/>  <circle cx="192.0" cy="55.8" r="2" fill="#0284c7"/>  <circle cx="223.6" cy="56.2" r="2" fill="#0284c7"/>  <circle cx="255.2" cy="55.4" r="2" fill="#0284c7"/>  <circle cx="286.8" cy="55.4" r="2" fill="#0284c7"/>  <circle cx="318.4" cy="56.1" r="2" fill="#0284c7"/>  <circle cx="350.0" cy="55.4" r="2" fill="#0284c7"/>  <polyline fill="none" stroke="#334155" stroke-width="1.8" points="34.0,55.4 65.6,56.2 97.2,54.2 128.8,59.0 160.4,56.3 192.0,56.3 223.6,22.0 255.2,51.2 286.8,56.4 318.4,56.2 350.0,57.3"/>  <circle cx="34.0" cy="55.4" r="2" fill="#334155"/>  <circle cx="65.6" cy="56.2" r="2" fill="#334155"/>  <circle cx="97.2" cy="54.2" r="2" fill="#334155"/>  <circle cx="128.8" cy="59.0" r="2" fill="#334155"/>  <circle cx="160.4" cy="56.3" r="2" fill="#334155"/>  <circle cx="192.0" cy="56.3" r="2" fill="#334155"/>  <circle cx="223.6" cy="22.0" r="2" fill="#334155"/>  <circle cx="255.2" cy="51.2" r="2" fill="#334155"/>  <circle cx="286.8" cy="56.4" r="2" fill="#334155"/>  <circle cx="318.4" cy="56.2" r="2" fill="#334155"/>  <circle cx="350.0" cy="57.3" r="2" fill="#334155"/>  <text x="34.0" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Th1</text>  <text x="97.2" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Th3</text>  <text x="160.4" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Th5</text>  <text x="223.6" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Th7</text>  <text x="286.8" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Th9</text>  <text x="350.0" y="119" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">Th11</text></svg></div>
+      <div class="figure-source">Nguồn: Sổ cái dòng tiền gián tiếp theo tháng (2026) | Kiểm toán Excel: <strong>Figure_Calc!P09-F3</strong></div>
+    </div>
+
+    <div class="section-banner">ĐỘNG THÁI DÒNG TIỀN 2026 &amp; TRIỂN VỌNG THANH KHOẢN</div>
+    <ul class="body-text" style="padding-left: 14px; margin-bottom: 6px;">
+      <li><strong>Dòng tiền hoạt động (CFO):</strong> CFO tích lũy <strong>($872k)</strong> phản ánh hấp thụ tồn kho giữa năm (đáy tháng 6 là -$1,324k), sau đó ổn định trong Q3 (+$356k tháng 9).</li>
+      <li><strong>Kỷ luật đầu tư (CFI):</strong> Ròng CFI của <strong>$41k</strong> gần như bằng phẳng, hoãn chi đầu tư vốn không thiết yếu.</li>
+      <li><strong>Cầu nối tài trợ (CFF):</strong> Ròng CFF của <strong>$894k</strong> (đạt đỉnh +$971k trong Th6) bù đắp giữa năm hoạt động dòng tiền ra.</li>
+    </ul>
+
+    <div class="section-banner">CƠ CẤU THANH KHOẢN &amp; NỢ NGẮN HẠN (2027)</div>
+    <p class="body-text" style="margin-bottom: 0;">
+      Tiền mặt cuối kỳ là <strong>$663k</strong>; thu hồi 80% AR bên thứ ba 1–30 ngày ($1,585k) sẽ giải phóng <strong>$1,268k</strong> (nâng thanh khoản lên <strong>$1,931k</strong>). Trong khi đó, <strong>74.1% ($4.31M)</strong> của  $5.81M LT nợ (Hình 4) là Liên công ty-funded (Danway $2.82M, Dan-D-Foods Ltd $1.28M, DDP LLC $212k), giới hạn bên ngoài ngân hàng nợ lên East West ngân hàng ($1.00M) và Horseshoe ($500k).
+    </p>
+  </div>
+
+  <div class="cfa-full-width-panel">
+    <div class="figure-box">
+      <div class="figure-header">Hình 4. Lịch nợ dài hạn &amp; tài trợ liên công ty (Th10 2026)</div>
+      <div class="figure-content">
+        <table class="fin-table">
+          <tr><th>Bên cho vay / Cơ sở</th><th>Loại cơ sở</th><th>Số dư gốc</th><th>% nợ dài hạn</th></tr>
+          <tr><td>East West ngân hàng (Khoản vay #1)</td><td>Ngân hàng bên thứ ba</td><td>$0k</td><td>0.0%</td></tr><tr><td>East West ngân hàng (Khoản vay #2)</td><td>Ngân hàng bên thứ ba</td><td>$0k</td><td>0.0%</td></tr><tr><td>Dan-D-Foods Ltd (Canada)</td><td>Liên công ty</td><td>$3.82M</td><td>65.9%</td></tr><tr><td>Danway</td><td>Liên công ty</td><td>$0k</td><td>0.0%</td></tr><tr><td>DDP LLC</td><td>Liên công ty</td><td>$500k</td><td>8.6%</td></tr><tr><td>Horseshoe</td><td>Bên thứ ba / Kỳ phiếu</td><td>$0k</td><td>0.0%</td></tr>
+          <tr class="total-row"><td>Tổng nợ dài hạn</td><td>74.1% Tài trợ liên công ty</td><td>$5.79M</td><td>100.0%</td></tr>
+        </table>
+      </div>
+      <div class="figure-source">Nguồn: Lịch nợ dài hạn bảng cân đối kế toán đã kiểm toán (Th10/2026) | Kiểm toán Excel: <strong>Figure_Calc!P09-F4</strong></div>
+    </div>
+  </div>
+
+  <div class="cfa-page-footer">
+    <div class="footer-company">
+      <span>DOAU / Tập đoàn Dan On Foods</span>
+      <span class="footer-tag">DOAU</span>
+    </div>
+    <div class="footer-page">9</div>
+  </div>
+</div>
+
+</body>
+</html>

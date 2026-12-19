@@ -4,10 +4,98 @@ Takes generated HTML and renders pixel-accurate PNG screenshots for each page an
 """
 
 import os
+import re
 import sys
 from playwright.sync_api import sync_playwright
 
-def render_multi_page_report(html_path, output_dir, pdf_name="DOAU_Comprehensive_Management_Report.pdf"):
+
+FORBIDDEN_ENGLISH_WORDS = re.compile(
+    r"\b(?:"
+    r"the|and|of|to|from|with|for|while|despite|operates|supplier|distributor|"
+    r"registered|cumulative|profitability|depends|physical|stands|holds|excluding|"
+    r"reconciliation|reflects|collecting|unlocks|lifting|meanwhile|management|"
+    r"revenue|sales|cash|flow|source|month|gross|margin|current|assets|liabilities|"
+    r"working|capital|reporting|period|ending|business|encountered|due|results|"
+    r"exhibited|monthly|reaching|strength|anchored|distribution|partners|headwinds|"
+    r"order|volumes|demonstrated|structural|durability|confirming|value|regional|"
+    r"fulfillment|network|discipline|providing|runway|turnaround|enacted|tight|"
+    r"administrative|expense|controls|throughout|consolidating|overhead|curbed|"
+    r"operational|leakage|pricing|realignments|take|effect|core|collect|receivables|"
+    r"within|days|rationalization|across|catalog|lines|contract|freight|surcharges|"
+    r"targeting|threshold|deploy|credit|collection|taskforce|convert|into|compressing|"
+    r"cycle|toward|liquidate|slow-moving|secondary|volume|carrying|release|trapped|"
+    r"reduce|cold-storage|healthy|coverage|unlock|stock|tied|up|target|aligned|terms|"
+    r"reducing|releases|run-rates|show|distinct|phases|baseline|opened|holiday|"
+    r"restocking|stabilizing|summer|trough|softened|delays|harvest|timing|"
+    r"recovery|climbed|pre-holiday|retail|demand|shifted|buyers|built|safety|reached|"
+    r"reflecting|fixed|warehouse|labor|absorption|moved|selling|cost|stays|below|"
+    r"industry|median|declined|fell|lagging|compressing|profit|rose|elevating|"
+    r"requiring|above|scaled|spread|raw|commodity|procurement|costs|wholesale|"
+    r"pricing|adjusted|stood|direct|labor|showing|partial|workforce|flexing|factory|"
+    r"overhead|driving|compression|sensitivity|models|flips|positive|normalized|"
+    r"scale|returning|yields|assumes|restores|sharp|savings|commercial|offset|"
+    r"elevated|warehousing|provisions|expenses|rose|drivers|remains|largest|component|"
+    r"down|accounted|upward|pressure|peaked|before|moderating|contracted|sharply|"
+    r"normalized|remained|tightly|controlled|unlike|volatile|spikes|held|disciplined|"
+    r"band|all|year|controllable|lowers|cuts|break-even|consolidate|outside|pallets|"
+    r"liquidation|enforce|holds|delinquent|accounts|freeze|non-essential|hiring|until|"
+    r"generation|exhibits|pronounced|concentration|top|institutional|purchasers|"
+    r"flagship|agricultural|commodity|represent|demand|share|dropped|historical|"
+    r"baseline|reducing|single-buyer|dependency|risk|surged|broadening|channels|"
+    r"remained|anchor|steady|replenishment|out|active|catalog|lines|sharp|divergence|"
+    r"yields|drive|expanding|coverage|mid-tier|regional|grocery|chains|further|"
+    r"diversify|account|concentration|cushion|against|cadence|shifts|any|single|"
+    r"tier-1|buyer|identifies|margin-dilutive|versus|accretive|physical|inventory|"
+    r"stands|calculated|averaging|benchmark|total|rose|despite|lower|sales|tying|"
+    r"working|capital|fell|liquidity|shifted|raw|almond/cashew|stock|edged|down|"
+    r"tighter|credit|limits|holdings|concentrated|cold-storage|almonds|"
+    r"raw|cashews|dried|drums|driving|recurring|refrigeration|utility|costs|"
+    r"retiring|slow-moving|zero|movement|over|days|shifting|non-core|packaging|onto|"
+    r"vendor|consignment|terms|executing|release|lowers|cuts|storage|holds|assets|"
+    r"versus|liabilities|excluding|represent|top|customers|account|drives|overdue|"
+    r"risk|advances|suppliers|account|reconciliation|cumulative|reflects|mid-year|"
+    r"absorption|followed|stabilization|stayed|near|flat|deferring|non-essential|"
+    r"capex|peaking|offset|mid-year|operating|outflows|closing|cash|stands|"
+    r"collecting|unlocks|lifting|liquidity|meanwhile|intercompany-funded|limiting|"
+    r"external|bank|debt|audited|schedule"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def audit_vietnamese_report(page, expected_pages=9):
+    """Audit rendered Vietnamese report text using Playwright."""
+    containers = page.locator(".cfa-page-container")
+    count = containers.count()
+    if count != expected_pages:
+        raise RuntimeError(
+            f"Vietnamese report audit failed: expected {expected_pages} pages, found {count}"
+        )
+
+    violations = []
+    for page_num in range(count):
+        text = containers.nth(page_num).inner_text()
+        matches = sorted(set(FORBIDDEN_ENGLISH_WORDS.findall(text)))
+        if matches:
+            violations.append(
+                f"page {page_num + 1}: {', '.join(matches[:20])}"
+            )
+
+    if violations:
+        raise RuntimeError(
+            "Vietnamese report audit failed; English text remains:\n"
+            + "\n".join(violations)
+        )
+
+    print(f"Vietnamese report audit passed: {count} pages, no English text detected.")
+
+
+def render_multi_page_report(
+    html_path,
+    output_dir,
+    pdf_name="DOAU_Comprehensive_Management_Report.pdf",
+    audit_vietnamese=False,
+):
     if not os.path.isabs(html_path):
         html_path = os.path.abspath(html_path)
 
@@ -29,6 +117,9 @@ def render_multi_page_report(html_path, output_dir, pdf_name="DOAU_Comprehensive
         print(f"Loading URL: {file_url}")
         page.goto(file_url, wait_until="networkidle")
 
+        if audit_vietnamese:
+            audit_vietnamese_report(page)
+
         # 1. Capture each page individually
         page_containers = page.locator(".cfa-page-container")
         count = page_containers.count()
@@ -37,12 +128,25 @@ def render_multi_page_report(html_path, output_dir, pdf_name="DOAU_Comprehensive
         for i in range(count):
             container = page_containers.nth(i)
             overflow = container.evaluate(
-                "el => ({ scrollH: el.scrollHeight, clientH: el.clientHeight })"
+                """
+                el => {
+                    const box = el.getBoundingClientRect();
+                    const overflowing = [...el.querySelectorAll("*")].filter(child => {
+                        const rect = child.getBoundingClientRect();
+                        return rect.bottom > box.bottom + 2 || rect.top < box.top - 2;
+                    });
+                    return {
+                        scrollH: el.scrollHeight,
+                        clientH: el.clientHeight,
+                        overflowingElements: overflowing.length,
+                    };
+                }
+                """
             )
-            if overflow["clientH"] > 0 and overflow["scrollH"] > overflow["clientH"] + 2:
+            if overflow["overflowingElements"] > 0:
                 print(
                     f"⚠ WARNING: Page {i + 1} content overflow detected "
-                    f"(scrollHeight={overflow['scrollH']}px > clientHeight={overflow['clientH']}px)"
+                    f"({overflow['overflowingElements']} elements outside page bounds)"
                 )
             page_num_str = f"{i + 1:02d}"
             png_name = f"page_{page_num_str}.png"

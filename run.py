@@ -84,18 +84,32 @@ def run_pipeline(
         diag.ok("Pipeline", str(pdirs.extracted_json), f"Extracted & reconciled JSON for {latest_month}")
         logger.info("  [OK] Data extracted & reconciled for period: %s (%d active months)", latest_month, len(data.get("months", [])))
 
-        # 4. Generate HTML Report & Render PDF/PNGs
-        logger.info("[Step 4/4] Generating CFA Institutional HTML, Vector PDF & PNGs...")
+        # 4. Generate English & Vietnamese HTML Reports & Render PDFs/PNGs
+        logger.info("[Step 4/4] Generating English & Vietnamese CFA reports...")
         html_path = generate_report(
             data_file=str(pdirs.extracted_json),
             output_html=str(pdirs.report_html),
         )
         logger.info("  [OK] HTML Report generated: %s", html_path)
 
+        vi_html_path = generate_report(
+            data_file=str(pdirs.extracted_json),
+            output_html=str(pdirs.report_vi_html),
+            language="vi",
+        )
+        logger.info("  [OK] Vietnamese HTML Report generated: %s", vi_html_path)
+
         output_dir = str(pdirs.reports)
         pdf_name = pdirs.report_pdf.name
         render_multi_page_report(html_path, output_dir, pdf_name=pdf_name)
-        diag.ok("Pipeline", str(pdirs.report_pdf), "Rendered vector PDF and page PNGs")
+        render_multi_page_report(
+            vi_html_path,
+            output_dir,
+            pdf_name=pdirs.report_vi_pdf.name,
+            audit_vietnamese=True,
+        )
+        diag.ok("Pipeline", str(pdirs.report_pdf), "Rendered English vector PDF and page PNGs")
+        diag.ok("Pipeline", str(pdirs.report_vi_pdf), "Rendered Vietnamese vector PDF")
 
         elapsed = time.time() - start_time
         logger.info("=" * 70)
@@ -105,6 +119,8 @@ def run_pipeline(
         logger.info("  [Check] Health MD   : %s", pdirs.preflight_md)
         logger.info("  [Final] Output PDF  : %s", pdirs.report_pdf)
         logger.info("  [Final] Output HTML : %s", html_path)
+        logger.info("  [Final] Vietnamese PDF  : %s", pdirs.report_vi_pdf)
+        logger.info("  [Final] Vietnamese HTML : %s", vi_html_path)
         logger.info("  [Final] Screenshots : %s", pdirs.rendered_pages)
         logger.info("  [Debug] Log File    : %s", log_path)
         logger.info("=" * 70)

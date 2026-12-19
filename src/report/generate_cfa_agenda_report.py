@@ -13,6 +13,7 @@ import os
 from html import escape as escape_html
 
 from src.report.paths import AUDIT_CHECK_DIR, REPORTS_DIR
+from src.report.vi_translation import translate_report_html
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
@@ -418,6 +419,14 @@ def _render_footer(page_num, tag="DOAU"):
   </div>"""
 
 
+def _figure_audit_note(page_num, figure_id, source):
+    """Attach a direct Excel audit-table reference to a PDF figure note."""
+    return (
+        f'<div class="figure-source">{source} | Excel audit: '
+        f'<strong>Figure_Calc!P{page_num:02d}-F{figure_id}</strong></div>'
+    )
+
+
 def generate_page_1_intro_and_agenda(ctx):
     bs = ctx["bs"]
     ytd_rev = ctx["ytd_rev"]
@@ -602,7 +611,6 @@ def generate_page_3_exec_summary(ctx):
     latest_year = ctx["latest_year"]
     prior_year = ctx["prior_year"]
     n_months = ctx["n_months"]
-    d1_30 = ctx["ar_totals"].get("d1_30", 844000)
 
     rev25 = ytd.get("revenue_ytd25", 0) or 1
     cogs26 = ytd.get("cogs_ytd26", 0)
@@ -615,7 +623,7 @@ def generate_page_3_exec_summary(ctx):
 
     return f"""
 <!-- ================= PAGE 3: EXECUTIVE SUMMARY & ACTION PLANS ================= -->
-<div class="cfa-page-container">
+<div class="cfa-page-container" style="align-content: space-between;">
   <!-- LEFT COLUMN (48%) -->
   <div class="col-left">
     <div class="metric-card-grid">
@@ -643,25 +651,7 @@ def generate_page_3_exec_summary(ctx):
           <tr class="total-row"><td>Net Operating Inc</td><td>{fmt_k(oct_data.get("net_operating_income", 0))}</td><td>{fmt_m(ytd_noi)}</td></tr>
         </table>
       </div>
-      <div class="figure-source">Source: Management Ledger Extracts ({latest_month})</div>
-    </div>
-
-    <div class="figure-box">
-      <div class="figure-header">Fig 2. Strategic Action Priorities</div>
-      <div class="figure-content">
-        <div style="font-size: 9.8px; padding: 3px; line-height: 1.4;">
-          <div style="margin-bottom: 5px; border-left: 3px solid #a30008; padding-left: 6px;">
-            <strong>Immediate:</strong> Collect {fmt_k(d1_30)} 1–30d receivables within 25 days.
-          </div>
-          <div style="margin-bottom: 5px; border-left: 3px solid #334155; padding-left: 6px;">
-            <strong>Medium-term:</strong> SKU rationalization across 487 catalog lines.
-          </div>
-          <div style="border-left: 3px solid #a30008; padding-left: 6px;">
-            <strong>Strategic:</strong> Contract pricing & regional freight surcharges.
-          </div>
-        </div>
-      </div>
-      <div class="figure-source">Source: Executive Committee Action Framework</div>
+      {_figure_audit_note(2, "1", f"Source: Management Ledger Extracts ({latest_month})")}
     </div>
 
     <div class="figure-box">
@@ -676,7 +666,7 @@ def generate_page_3_exec_summary(ctx):
           <tr class="total-row"><td>Net Income</td><td>{fmt_k(ni25)}</td><td>{fmt_k(ni26)}</td><td>—</td></tr>
         </table>
       </div>
-      <div class="figure-source">Source: PL YTD Comparative ({n_months}M {prior_year} vs {latest_year})</div>
+      {_figure_audit_note(2, "3", f"Source: PL YTD Comparative ({n_months}M {prior_year} vs {latest_year})")}
     </div>
   </div>
 
@@ -697,33 +687,21 @@ def generate_page_3_exec_summary(ctx):
       Management enacted tight administrative expense controls throughout Q3, consolidating monthly overhead at <strong>{fmt_k(oct_data.get("total_opex", 0))}</strong>. This discipline curbed operational cash leakage while contract pricing realignments take effect across core SKUs.
     </p>
 
-    <div class="section-banner" style="margin-top: 4px;">MANAGEMENT STRATEGIC ACTION PLANS</div>
-    <p class="body-text">
-      <strong>Action Plan 1: Margin Rehabilitation & Surcharges</strong><br/>
-      Eliminate off-invoice volume discounts and enforce freight surcharges outside the primary California transit radius, targeting a 4.5% gross margin threshold for {ctx["next_year"]}.
-    </p>
-    <p class="body-text">
-      <strong>Action Plan 2: Working Capital & Cash Acceleration</strong><br/>
-      Deploy a credit collection taskforce to convert 80% of the <strong>{fmt_k(d1_30)}</strong> 3rd-party 1–30 day receivables into cash within 25 days (+$446k cash), compressing the 118-day Cash Conversion Cycle toward &lt;75 days.
-    </p>
-    <p class="body-text">
-      <strong>Action Plan 3: Inventory SKU Rationalization</strong><br/>
-      Liquidate slow-moving secondary SKUs (&lt;5% of volume, &gt;$400k carrying value) to release trapped cash and reduce cold-storage overhead.
-    </p>
   </div>
   <div class="cfa-full-width-panel">
     <div class="figure-box">
       <div class="figure-header">Fig 4. Working Capital Ratios &amp; Cash Conversion Cycle (CCC) Diagnostics</div>
       <div class="figure-content">
-        <table class="fin-table">
-          <tr><th>Liquidity / Efficiency Metric</th><th>Oct 2026 Actual</th><th>Benchmark / Target</th><th>CFO Diagnostic &amp; Action</th></tr>
-          <tr><td>Current Ratio (CA / CL)</td><td><strong>2.25x</strong></td><td>&ge; 1.50x</td><td>Healthy short-term coverage ($6.33M CA vs $2.81M CL)</td></tr>
-          <tr><td>Days Sales Outstanding (DSO)</td><td><strong>~73 days</strong></td><td>45–55 days</td><td>Collect $558k 1–30d 3rd-party AR to unlock $446k cash</td></tr>
-          <tr><td>Days Inventory Outstanding (DIO)</td><td><strong>~95 days</strong></td><td>60–70 days</td><td>$3.61M stock tied up in almonds/cashews; target $500k liquidation</td></tr>
-          <tr><td>Days Payable Outstanding (DPO)</td><td><strong>~50 days</strong></td><td>45–60 days</td><td>Aligned with supplier terms; 63.9% of 3rd-party AP is Current</td></tr>
-          <tr class="total-row"><td>Cash Conversion Cycle (CCC)</td><td><strong>~118 days</strong></td><td>&lt; 75 days</td><td>Reducing DIO by 25d + DSO by 18d releases ~$1.1M working capital</td></tr>
+        <table class="fin-table" style="font-size:9.8pt; line-height:2.0;">
+          <tr><th>Liquidity / Efficiency Metric</th><th>Oct 2026 Actual</th><th>Benchmark / Target</th></tr>
+          <tr><td>Current Ratio (CA / CL)</td><td><strong>2.25x</strong></td><td>&ge; 1.50x</td></tr>
+          <tr><td>Days Sales Outstanding (DSO)</td><td><strong>~73 days</strong></td><td>45–55 days</td></tr>
+          <tr><td>Days Inventory Outstanding (DIO)</td><td><strong>~95 days</strong></td><td>60–70 days</td></tr>
+          <tr><td>Days Payable Outstanding (DPO)</td><td><strong>~50 days</strong></td><td>45–60 days</td></tr>
+          <tr class="total-row"><td>Cash Conversion Cycle (CCC)</td><td><strong>~118 days</strong></td><td>&lt; 75 days</td></tr>
         </table>
       </div>
+      {_figure_audit_note(2, "4", "Source: Working Capital & CCC Schedule (Oct 2026)")}
     </div>
   </div>
 {_render_footer(2, "DOAU")}
@@ -777,7 +755,7 @@ def generate_page_3_sales_performance(ctx):
     <div class="figure-box">
       <div class="figure-header">Fig 1. Monthly Revenue Trajectory ({first_short} - {latest_month})</div>
       <div class="figure-content">{fig_sales}</div>
-      <div class="figure-source">Source: Monthly Revenue Ledgers</div>
+      {_figure_audit_note(3, "1", "Source: Monthly Revenue Ledgers")}
     </div>
 
     <div class="figure-box">
@@ -794,13 +772,13 @@ def generate_page_3_sales_performance(ctx):
           <tr><td>EBITDA</td><td>{fmt_k(sep_data.get("ebitda", 0))}</td><td>{fmt_k(oct_data.get("ebitda", 0))}</td><td>{fmt_k(oct_data.get("ebitda", 0) - sep_data.get("ebitda", 0))}</td></tr>
         </table>
       </div>
-      <div class="figure-source">Source: Comparative Financial Extract</div>
+      {_figure_audit_note(3, "2", "Source: Comparative Financial Extract")}
     </div>
 
     <div class="figure-box">
       <div class="figure-header">Fig 3. YTD Revenue &amp; Cost Structure ({prior_year} vs {latest_year})</div>
       <div class="figure-content">{fig_rev_mix}</div>
-      <div class="figure-source">Source: PL YTD Comparative ({prior_year} vs {latest_year})</div>
+      {_figure_audit_note(3, "3", f"Source: PL YTD Comparative ({prior_year} vs {latest_year})")}
     </div>
   </div>
 
@@ -839,7 +817,7 @@ def generate_page_3_sales_performance(ctx):
           {"".join(f"<tr class='{'total-row' if 'YTD' in q['period'] else ''}'><td>{q['period']}</td><td>{fmt_k(q['revenue'])}</td><td>{fmt_k(q['cogs'])}</td><td>{fmt_k(q['gross_profit'])}</td><td>{pct(q['gm_pct'])}</td><td>{fmt_k(q['total_opex'])}</td><td>{fmt_k(q['ebitda'])}</td></tr>" for q in ctx.get("quarterly_summary", []))}
         </table>
       </div>
-      <div class="figure-source">Source: Aggregated Monthly P&amp;L Ledger (007-DOAU Data)</div>
+      {_figure_audit_note(3, "4", "Source: Aggregated Monthly P&amp;L Ledger (007-DOAU Data)")}
     </div>
   </div>
 {_render_footer(3, "DOAU")}
@@ -915,7 +893,7 @@ def generate_page_4_sales_report(ctx):
     <div class="figure-box">
       <div class="figure-header">Fig 1. Monthly Revenue Trajectory ({first_short} - {latest_month})</div>
       <div class="figure-content">{fig_sales}</div>
-      <div class="figure-source">Source: Monthly Revenue Ledgers</div>
+      {_figure_audit_note(3, "1", "Source: Monthly Revenue Ledgers")}
     </div>
 
     <div class="figure-box">
@@ -926,7 +904,7 @@ def generate_page_4_sales_report(ctx):
           {"".join(mom_rows)}
         </table>
       </div>
-      <div class="figure-source">Source: Historical Trend Extract</div>
+      {_figure_audit_note(3, "2", "Source: Historical Trend Extract")}
     </div>
   </div>
 
@@ -975,7 +953,7 @@ def generate_page_4_sales_report(ctx):
           {"".join(f"<tr class='{'total-row' if 'YTD' in q['period'] else ''}'><td>{q['period']}</td><td>{fmt_k(q['revenue'])}</td><td>{fmt_k(q['cogs'])}</td><td>{fmt_k(q['gross_profit'])}</td><td>{pct(q['gm_pct'])}</td><td>{fmt_k(q['total_opex'])}</td><td>{fmt_k(q['ebitda'])}</td></tr>" for q in ctx.get("quarterly_summary", []))}
         </table>
       </div>
-      <div class="figure-source">Source: Aggregated Monthly P&amp;L Ledger (007-DOAU Data)</div>
+      {_figure_audit_note(3, "3", "Source: Aggregated Monthly P&amp;L Ledger (007-DOAU Data)")}
     </div>
   </div>
 {_render_footer(3, "DOAU")}
@@ -1182,7 +1160,7 @@ def generate_page_6_margins_ebitda(ctx):
     <div class="figure-box">
       <div class="figure-header">Fig 1. EBITDA & Operating Income Bridge</div>
       <div class="figure-content">{fig_ebitda}</div>
-      <div class="figure-source">Source: P&L Statement & EBITDA Schedule ({latest_month})</div>
+      {_figure_audit_note(4, "1", f"Source: P&L Statement & EBITDA Schedule ({latest_month})")}
     </div>
 
     <div class="figure-box">
@@ -1197,13 +1175,13 @@ def generate_page_6_margins_ebitda(ctx):
           <tr><td>OPEX % of Rev</td><td>{pct(opx25 / rev25)}</td><td>{pct(opx26 / rev26)}</td><td>{((opx26/rev26)-(opx25/rev25))*100:+.1f}pp</td></tr>
         </table>
       </div>
-      <div class="figure-source">Source: PL YTD Comparative ({prior_year} vs {latest_year})</div>
+      {_figure_audit_note(4, "2", f"Source: PL YTD Comparative ({prior_year} vs {latest_year})")}
     </div>
 
     <div class="figure-box">
       <div class="figure-header">Fig 3. COGS Cost Structure (YTD {prior_year} vs {latest_year})</div>
       <div class="figure-content">{fig_cogs_yoy}</div>
-      <div class="figure-source">Source: PL YTD Comparative ({prior_year} vs {latest_year})</div>
+      {_figure_audit_note(4, "3", f"Source: PL YTD Comparative ({prior_year} vs {latest_year})")}
     </div>
   </div>
 
@@ -1244,7 +1222,7 @@ def generate_page_6_margins_ebitda(ctx):
           <tr><td><strong>$1,750k</strong> (Normalized Scale)</td><td style="color:#dc2626;">($223k)</td><td style="color:#dc2626;">($109k)</td><td style="color:#dc2626;">($43k)</td><td style="color:#15803d;font-weight:700;">+$8k</td><td style="color:#15803d;font-weight:700;">+$49k</td></tr>
         </table>
       </div>
-      <div class="figure-source">Note: Assumes fixed monthly OPEX at Oct 2026 run-rate ($109k/mo). Returning to 2025 GM (+6.7%) at $1.75M/mo restores positive EBITDA.</div>
+      {_figure_audit_note(4, "4", "Note: Assumes fixed monthly OPEX at Oct 2026 run-rate ($109k/mo). Returning to 2025 GM (+6.7%) at $1.75M/mo restores positive EBITDA.")}
     </div>
   </div>
 {_render_footer(4, "DOAU")}
@@ -1338,7 +1316,7 @@ def generate_page_7_customers_items(ctx):
     <div class="figure-box">
       <div class="figure-header">Fig 1. Customer Revenue Distribution Share</div>
       <div class="figure-content">{fig_cust_donut}</div>
-      <div class="figure-source">Source: Sales Ledger & Master Accounts</div>
+      {_figure_audit_note(6, "1", "Source: Sales Ledger & Master Accounts")}
     </div>
 
     <div class="figure-box">
@@ -1349,13 +1327,13 @@ def generate_page_7_customers_items(ctx):
           {"".join(f'<tr><td>{escape_html(item["name"][:22])}</td><td>{fmt_k(item["sales"])}</td><td>{pct(item["sales"] / rev)}</td></tr>' for item in top_i[:5])}
         </table>
       </div>
-      <div class="figure-source">Source: SKU Item Sales Register</div>
+      {_figure_audit_note(6, "2", "Source: SKU Item Sales Register")}
     </div>
 
     <div class="figure-box">
       <div class="figure-header">Fig 3. Customer Share Shift (2025/YTD vs {latest_short}, %)</div>
       <div class="figure-content">{fig_cust_yoy}</div>
-      <div class="figure-source">Source: Pivot Historical vs Sales Ledger ({ctx["latest_month"]})</div>
+      {_figure_audit_note(6, "3", f"Source: Pivot Historical vs Sales Ledger ({ctx['latest_month']})")}
     </div>
   </div>
 
@@ -1392,7 +1370,7 @@ def generate_page_7_customers_items(ctx):
           {"".join(f"<tr><td>{escape_html(it['name'][:36])}</td><td>{fmt_k(it['sales'])}</td><td>{fmt_k(it['cogs'])}</td><td style='font-weight:700;color:{'#15803d' if it['gp']>=0 else '#dc2626'};'>{fmt_k(it['gp'])}</td><td style='font-weight:700;color:{'#15803d' if it['gm_pct']>=0 else '#dc2626'};'>{pct(it['gm_pct'])}</td><td>{pct(it['share_pct'])}</td></tr>" for it in top_i[:8])}
         </table>
       </div>
-      <div class="figure-source">Source: SKU Item Sales &amp; COGS Register (Oct 2026) — Identifies margin-dilutive vs accretive lines</div>
+      {_figure_audit_note(6, "4", "Source: SKU Item Sales &amp; COGS Register (Oct 2026) — Identifies margin-dilutive vs accretive lines")}
     </div>
   </div>
 {_render_footer(6, "DOAU")}
@@ -1429,7 +1407,7 @@ def generate_page_8_inventory(ctx):
           {"".join(f'<tr><td>{escape_html(it["name"][:22])}</td><td>{fmt_k(it["asset_value"])}</td><td>{pct(it["asset_value"] / inv_val)}</td></tr>' for it in top_inv)}
         </table>
       </div>
-      <div class="figure-source">Source: Physical Inventory Audit ({latest_month})</div>
+      {_figure_audit_note(7, "1", f"Source: Physical Inventory Audit ({latest_month})")}
     </div>
 
     <div class="figure-box">
@@ -1443,13 +1421,13 @@ def generate_page_8_inventory(ctx):
           <tr class="total-row"><td>Total Physical Inventory</td><td>{fmt_m(bs.get("inventory", 0))}</td><td>{pct(inv_pct)}</td></tr>
         </table>
       </div>
-      <div class="figure-source">Source: Balance Sheet Inventory Schedule</div>
+      {_figure_audit_note(7, "2", "Source: Balance Sheet Inventory Schedule")}
     </div>
 
     <div class="figure-box">
       <div class="figure-header">Fig 3. Current Asset &amp; Inventory Shift (Oct 2025 vs {latest_month})</div>
       <div class="figure-content">{fig_inv_yoy}</div>
-      <div class="figure-source">Source: DOAU 2025 vs 2026 Balance Sheet</div>
+      {_figure_audit_note(7, "3", "Source: DOAU 2025 vs 2026 Balance Sheet")}
     </div>
   </div>
 
@@ -1491,6 +1469,7 @@ def generate_page_8_inventory(ctx):
           <tr class="total-row"><td>Total Inventory Working Capital Target</td><td>487 Active SKUs</td><td><strong>$580k</strong></td><td>+$580k Cash &amp; -$72k/yr Storage</td><td>2-Quarter Rollout</td></tr>
         </table>
       </div>
+      {_figure_audit_note(7, "4", "Source: Inventory Liquidation & Working Capital Release Tracker")}
     </div>
   </div>
 {_render_footer(7, "DOAU")}
@@ -1894,13 +1873,13 @@ def generate_page_opex_deep_dive(ctx):
     <div class="figure-box">
       <div class="figure-header">Fig 1. Oct 2026 vs Oct 2025 OPEX Comparison</div>
       <div class="figure-content">{fig_yoy}</div>
-      <div class="figure-source">Source: 007-DOAU Data & DOAU 2025 P&L</div>
+      {_figure_audit_note(5, "1", "Source: 007-DOAU Data & DOAU 2025 P&L")}
     </div>
 
     <div class="figure-box">
       <div class="figure-header">Fig 2. 12-Month OPEX Trajectory (2025 vs 2026)</div>
       <div class="figure-content">{fig_12m}</div>
-      <div class="figure-source">Source: DOAU 2025 (12M) & DOAU 2026 (Jan–Oct)</div>
+      {_figure_audit_note(5, "2", "Source: DOAU 2025 (12M) & DOAU 2026 (Jan–Oct)")}
     </div>
 
     <div class="figure-box">
@@ -1911,6 +1890,7 @@ def generate_page_opex_deep_dive(ctx):
           {rows_html}
         </table>
       </div>
+      {_figure_audit_note(5, "2B", "Source: Top OPEX Cost Drivers")}
     </div>
   </div>
 
@@ -1940,13 +1920,14 @@ def generate_page_opex_deep_dive(ctx):
       <div class="figure-header">Fig 3. OPEX % of Revenue Benchmark &amp; Controllable Cost-Reduction Targets</div>
       <div class="figure-content">
         <table class="fin-table">
-          <tr><th>OPEX Lever</th><th>Oct 2026 Run-Rate</th><th>Target Run-Rate</th><th>Est. Monthly Savings</th><th>CFO Action Plan</th></tr>
-          <tr><td>Cold Storage Expense</td><td>$19.6k / mo</td><td>$13.0k / mo</td><td style="color:#15803d;font-weight:700;">$6.6k / mo</td><td>Consolidate outside cold-storage pallets via $500k stock liquidation</td></tr>
-          <tr><td>Bad Debts Provision</td><td>$11.1k / mo</td><td>$3.0k / mo</td><td style="color:#15803d;font-weight:700;">$8.1k / mo</td><td>Enforce credit holds on &gt;90d delinquent 3rd-party accounts</td></tr>
-          <tr><td>Admin Payroll &amp; IT</td><td>$36.1k / mo</td><td>$34.0k / mo</td><td style="color:#15803d;font-weight:700;">$2.1k / mo</td><td>Freeze non-essential G&amp;A hiring until GM% &gt; +3.8%</td></tr>
-          <tr class="total-row"><td>Total Controllable OPEX</td><td>$108.7k / mo (8.0% Rev)</td><td>$91.9k / mo (6.8% Rev)</td><td style="color:#15803d;font-weight:700;">$16.8k / mo</td><td>Lowers monthly EBITDA break-even revenue by ~$200k/mo</td></tr>
+          <tr><th>OPEX Lever</th><th>Oct 2026 Run-Rate</th><th>Target Run-Rate</th><th>Est. Monthly Savings</th></tr>
+          <tr><td>Cold Storage Expense</td><td>$19.6k / mo</td><td>$13.0k / mo</td><td style="color:#15803d;font-weight:700;">$6.6k / mo</td></tr>
+          <tr><td>Bad Debts Provision</td><td>$11.1k / mo</td><td>$3.0k / mo</td><td style="color:#15803d;font-weight:700;">$8.1k / mo</td></tr>
+          <tr><td>Admin Payroll &amp; IT</td><td>$36.1k / mo</td><td>$34.0k / mo</td><td style="color:#15803d;font-weight:700;">$2.1k / mo</td></tr>
+          <tr class="total-row"><td>Total Controllable OPEX</td><td>$108.7k / mo (8.0% Rev)</td><td>$91.9k / mo (6.8% Rev)</td><td style="color:#15803d;font-weight:700;">$16.8k / mo</td></tr>
         </table>
       </div>
+      {_figure_audit_note(5, "3", "Source: OPEX Benchmark & Cost-Reduction Targets")}
     </div>
   </div>
 {_render_footer(5, "DOAU")}
@@ -2057,6 +2038,7 @@ def generate_page_8_balance_sheet_ar_ap(ctx):
           <tr class="total-row"><td>Net Working Capital</td><td>{fmt_m(nwc)}</td><td>{pct(nwc / tot_assets)}</td></tr>
         </table>
       </div>
+      {_figure_audit_note(8, "1", "Source: Audited Balance Sheet Schedule")}
     </div>
 
     <div class="figure-box">
@@ -2072,7 +2054,7 @@ def generate_page_8_balance_sheet_ar_ap(ctx):
           <tr class="total-row"><td>3rd-Party Total</td><td>{fmt_k(ar_3rd_tot)}</td><td>100.0%</td><td>{fmt_k(ap_3rd_tot)}</td><td>100.0%</td></tr>
         </table>
       </div>
-      <div class="figure-source">Reconciliation: BS AR {fmt_k(tot_ar)} = 3rd {fmt_k(ar_3rd_tot)} + Interco {fmt_k(ar_ico.get("total", 0))} | BS AP {fmt_k(tot_ap)} = 3rd {fmt_k(ap_3rd_tot)} + Interco {fmt_k(ap_ico.get("total", 0))} + Adv {fmt_k(ap_adv.get("total", 0))}</div>
+      {_figure_audit_note(8, "2", f"Reconciliation: BS AR {fmt_k(tot_ar)} = 3rd {fmt_k(ar_3rd_tot)} + Interco {fmt_k(ar_ico.get('total', 0))} | BS AP {fmt_k(tot_ap)} = 3rd {fmt_k(ap_3rd_tot)} + Interco {fmt_k(ap_ico.get('total', 0))} + Adv {fmt_k(ap_adv.get('total', 0))}")}
     </div>
   </div>
 
@@ -2097,6 +2079,7 @@ def generate_page_8_balance_sheet_ar_ap(ctx):
             {ar_rows_html}
           </table>
         </div>
+        {_figure_audit_note(8, "4A", "Source: 3rd-Party AR Customer Ledger")}
       </div>
       <div class="figure-box">
         <div class="figure-header">Fig 4B. Top 7 3rd-Party AP Suppliers (Oct 2026)</div>
@@ -2106,6 +2089,7 @@ def generate_page_8_balance_sheet_ar_ap(ctx):
             {ap_rows_html}
           </table>
         </div>
+        {_figure_audit_note(8, "4B", "Source: 3rd-Party AP Supplier Ledger")}
       </div>
     </div>
   </div>
@@ -2140,7 +2124,7 @@ def generate_page_9_capex_debt_cash_flow(ctx):
         ("Horseshoe", lt.get("horseshoe", 0), "3rd-Party / Note"),
     ]
     lt_html = "".join(
-        f"<tr><td>{name}</td><td>{kind}</td><td>{fmt_k(val)}</td><td>{pct(val / tot_lt)}</td></tr>"
+        f"<tr><td>{name}</td><td>{kind}</td><td>{fmt_compact_usd(val, prefix='$')}</td><td>{pct(val / tot_lt)}</td></tr>"
         for name, val, kind in lt_rows
     )
 
@@ -2162,6 +2146,7 @@ def generate_page_9_capex_debt_cash_flow(ctx):
           <tr class="total-row"><td>Net Fixed Assets</td><td>{fmt_k(bs.get("total_fixed_assets", 0))}</td></tr>
         </table>
       </div>
+      {_figure_audit_note(9, "1", "Source: Fixed Asset Register & Depreciation Ledger")}
     </div>
 
     <div class="figure-box">
@@ -2176,6 +2161,7 @@ def generate_page_9_capex_debt_cash_flow(ctx):
           <tr><td>Closing Cash Balance</td><td>{fmt_k(cash)}</td></tr>
         </table>
       </div>
+      {_figure_audit_note(9, "2", "Source: Indirect Cash Flow Statement Extract")}
     </div>
   </div>
 
@@ -2183,7 +2169,7 @@ def generate_page_9_capex_debt_cash_flow(ctx):
     <div class="figure-box" style="margin-bottom: 6px;">
       <div class="figure-header">Fig 3. {latest_year} Monthly Cash Flow Trend (CFO / CFI / CFF)</div>
       <div class="figure-content">{fig_cf_line}</div>
-      <div class="figure-source">Source: Monthly Indirect Cash Flow Ledger ({latest_year})</div>
+      {_figure_audit_note(9, "3", f"Source: Monthly Indirect Cash Flow Ledger ({latest_year})")}
     </div>
 
     <div class="section-banner">2026 CASH FLOW DYNAMICS &amp; LIQUIDITY OUTLOOK</div>
@@ -2209,7 +2195,7 @@ def generate_page_9_capex_debt_cash_flow(ctx):
           <tr class="total-row"><td>Total Long-Term Liabilities</td><td>74.1% Intercompany Funded</td><td>{fmt_m(tot_lt)}</td><td>100.0%</td></tr>
         </table>
       </div>
-      <div class="figure-source">Source: Audited Balance Sheet Long-Term Liabilities Schedule (Oct 2026)</div>
+      {_figure_audit_note(9, "4", "Source: Audited Balance Sheet Long-Term Liabilities Schedule (Oct 2026)")}
     </div>
   </div>
 {_render_footer(9, "DOAU")}
@@ -2254,7 +2240,7 @@ def generate_complete_cfa_agenda_report(data):
 """
 
 
-def generate_report(data_file=None, output_html=None):
+def generate_report(data_file=None, output_html=None, language="en"):
     data_path = data_file or DATA_FILE
     out_path = output_html or OUTPUT_HTML
 
@@ -2263,6 +2249,10 @@ def generate_report(data_file=None, output_html=None):
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     full_html = generate_complete_cfa_agenda_report(data)
+    if language == "vi":
+        full_html = translate_report_html(full_html)
+    elif language != "en":
+        raise ValueError(f"Unsupported report language: {language}")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(full_html)
     return out_path
