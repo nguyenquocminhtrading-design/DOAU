@@ -95,6 +95,7 @@ def render_multi_page_report(
     output_dir,
     pdf_name="DOAU_Comprehensive_Management_Report.pdf",
     audit_vietnamese=False,
+    exco_mode=False,
 ):
     if not os.path.isabs(html_path):
         html_path = os.path.abspath(html_path)
@@ -111,8 +112,8 @@ def render_multi_page_report(
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        # Viewport set to standard A4 ratio at 2x device scale for crisp charts
-        page = browser.new_page(viewport={"width": 1200, "height": 1700}, device_scale_factor=2)
+        viewport = {"width": 1280, "height": 720} if exco_mode else {"width": 1200, "height": 1700}
+        page = browser.new_page(viewport=viewport, device_scale_factor=2)
         
         print(f"Loading URL: {file_url}")
         page.goto(file_url, wait_until="networkidle")
@@ -121,9 +122,10 @@ def render_multi_page_report(
             audit_vietnamese_report(page)
 
         # 1. Capture each page individually
-        page_containers = page.locator(".cfa-page-container")
+        selector = ".exco-slide-container" if exco_mode else ".cfa-page-container"
+        page_containers = page.locator(selector)
         count = page_containers.count()
-        print(f"Detected {count} CFA report pages.")
+        print(f"Detected {count} {'Exco slides' if exco_mode else 'CFA report pages'}.")
 
         for i in range(count):
             container = page_containers.nth(i)
@@ -149,18 +151,27 @@ def render_multi_page_report(
                     f"({overflow['overflowingElements']} elements outside page bounds)"
                 )
             page_num_str = f"{i + 1:02d}"
-            png_name = f"page_{page_num_str}.png"
+            png_name = f"exco_slide_{page_num_str}.png" if exco_mode else f"page_{page_num_str}.png"
             png_path = os.path.join(pages_dir, png_name)
             container.screenshot(path=png_path)
-            print(f"Rendered Page {i + 1}: {png_path} ({os.path.getsize(png_path):,} bytes)")
+            print(f"Rendered {'Slide' if exco_mode else 'Page'} {i + 1}: {png_path} ({os.path.getsize(png_path):,} bytes)")
 
         # 2. Export vector PDF (all pages)
-        page.pdf(
-            path=pdf_path,
-            format="A4",
-            print_background=True,
-            margin={"top": "0mm", "bottom": "0mm", "left": "0mm", "right": "0mm"}
-        )
+        if exco_mode:
+            page.pdf(
+                path=pdf_path,
+                width="13.333in",
+                height="7.5in",
+                print_background=True,
+                margin={"top": "0mm", "bottom": "0mm", "left": "0mm", "right": "0mm"}
+            )
+        else:
+            page.pdf(
+                path=pdf_path,
+                format="A4",
+                print_background=True,
+                margin={"top": "0mm", "bottom": "0mm", "left": "0mm", "right": "0mm"}
+            )
         print(f"Exported Vector PDF: {pdf_path} ({os.path.getsize(pdf_path):,} bytes)")
 
         browser.close()

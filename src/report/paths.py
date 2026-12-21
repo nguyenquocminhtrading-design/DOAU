@@ -66,6 +66,18 @@ class PeriodDirs:
         return self.reports / f"DOAU_Management_Report_{self.period}_VI.pdf"
 
     @property
+    def exco_html(self) -> Path:
+        return self.reports / f"DOAU_Exco_Report_{self.period}.html"
+
+    @property
+    def exco_pdf(self) -> Path:
+        return self.reports / f"DOAU_Exco_Report_{self.period}.pdf"
+
+    @property
+    def exco_pptx(self) -> Path:
+        return self.reports / f"DOAU_Exco_Report_{self.period}.pptx"
+
+    @property
     def rendered_pages(self) -> Path:
         return self.reports / "rendered_pages"
 

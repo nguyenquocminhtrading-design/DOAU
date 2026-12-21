@@ -1010,3 +1010,291 @@ page 9: Fixed
 2026-12-19 11:56:24 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
 2026-12-19 11:56:24 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=8 | WARN=0 | MISSING=0 | ERROR=0
 2026-12-19 11:56:24 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:22:00 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:22:00 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 10:22:00 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:22:00 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 10:22:00 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:22:00 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:22:00 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 10:22:00 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 10:22:02 | ERROR   | doau.pipeline.2026-11 | Pipeline failed with error: [Errno 13] Permission denied: 'C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\03_audit_check\\2026-11\\DOAU_Viz_2026-11.xlsx'
+2026-12-21 10:22:02 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:22:02 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=3 | WARN=0 | MISSING=0 | ERROR=1
+2026-12-21 10:22:02 | ERROR   | doau.pipeline.2026-11 | [ERROR] [Pipeline] 2026-11 -> [Errno 13] Permission denied: 'C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\03_audit_check\\2026-11\\DOAU_Viz_2026-11.xlsx'
+2026-12-21 10:22:02 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Inspect C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log or re-run with --debug.
+2026-12-21 10:22:02 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:25:32 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:25:32 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 10:25:32 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:25:32 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 10:25:32 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:25:32 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:25:32 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 10:25:32 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 10:25:34 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 10:25:34 | WARNING | doau.pipeline.2026-11 |   [WARN] Skipped Excel COM recalculation (--skip-recalc)
+2026-12-21 10:25:34 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 10:25:34 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Missing cached formula value (None) at Monthly_PnL!R4C3 (revenue)
+  * Where    : Monthly_PnL!R4C3 (revenue)
+  * Why      : Excel COM recalculation has not populated cached values in DOAU_Viz.
+  * Fix Hint : Run `python run.py --period YYYY-MM` WITHOUT `--skip-recalc` (or open and save DOAU_Viz in Excel).
+========================================================================
+2026-12-21 10:25:34 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:25:34 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=4 | WARN=1 | MISSING=1 | ERROR=0
+2026-12-21 10:25:34 | WARNING | doau.pipeline.2026-11 | [WARN] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx -> Skipped Excel COM recalculation (--skip-recalc).
+2026-12-21 10:25:34 | WARNING | doau.pipeline.2026-11 |     [FIX HINT] Run `python run.py --period 2026-11` without --skip-recalc for final numbers.
+2026-12-21 10:25:34 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] Monthly_PnL!R4C3 (revenue) -> Missing cached formula value (None) at Monthly_PnL!R4C3 (revenue)
+2026-12-21 10:25:34 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Run `python run.py --period YYYY-MM` WITHOUT `--skip-recalc` (or open and save DOAU_Viz in Excel).
+2026-12-21 10:25:34 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:26:37 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:26:37 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 10:26:37 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:26:37 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 10:26:37 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:26:37 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:26:37 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 10:26:37 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 10:26:39 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 10:26:39 | WARNING | doau.pipeline.2026-11 |   [WARN] Skipped Excel COM recalculation (--skip-recalc)
+2026-12-21 10:26:39 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 10:26:40 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Missing cached formula value (None) at Monthly_PnL!R4C3 (revenue)
+  * Where    : Monthly_PnL!R4C3 (revenue)
+  * Why      : Excel COM recalculation has not populated cached values in DOAU_Viz.
+  * Fix Hint : Run `python run.py --period YYYY-MM` WITHOUT `--skip-recalc` (or open and save DOAU_Viz in Excel).
+========================================================================
+2026-12-21 10:26:40 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:26:40 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=4 | WARN=1 | MISSING=1 | ERROR=0
+2026-12-21 10:26:40 | WARNING | doau.pipeline.2026-11 | [WARN] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx -> Skipped Excel COM recalculation (--skip-recalc).
+2026-12-21 10:26:40 | WARNING | doau.pipeline.2026-11 |     [FIX HINT] Run `python run.py --period 2026-11` without --skip-recalc for final numbers.
+2026-12-21 10:26:40 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] Monthly_PnL!R4C3 (revenue) -> Missing cached formula value (None) at Monthly_PnL!R4C3 (revenue)
+2026-12-21 10:26:40 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Run `python run.py --period YYYY-MM` WITHOUT `--skip-recalc` (or open and save DOAU_Viz in Excel).
+2026-12-21 10:26:40 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:26:47 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:26:47 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 10:26:47 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:26:47 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 10:26:47 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:26:47 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:26:47 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 10:26:47 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 10:26:49 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 10:26:49 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-21 10:26:54 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-21 10:26:54 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 10:26:54 | INFO    | doau.pipeline.2026-11 |   [OK] Data extracted & reconciled for period: Nov 2026 (11 active months)
+2026-12-21 10:26:54 | INFO    | doau.pipeline.2026-11 | [Step 4/4] Generating 16:9 Exco Report...
+2026-12-21 10:26:54 | INFO    | doau.pipeline.2026-11 |   [OK] Exco HTML Report generated: C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 | PIPELINE COMPLETED SUCCESSFULLY IN 14.60s
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 |   [Check] Audit Excel : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 |   [Check] JSON Data   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\extracted_data.json
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 |   [Check] Health MD   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\preflight_check_2026-11.md
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 |   [Final] Output PDF  : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Management_Report_2026-11.pdf
+2026-12-21 10:27:01 | ERROR   | doau.pipeline.2026-11 | Pipeline failed with error: cannot access local variable 'html_path' where it is not associated with a value
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=7 | WARN=0 | MISSING=0 | ERROR=1
+2026-12-21 10:27:01 | ERROR   | doau.pipeline.2026-11 | [ERROR] [Pipeline] 2026-11 -> cannot access local variable 'html_path' where it is not associated with a value
+2026-12-21 10:27:01 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Inspect C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log or re-run with --debug.
+2026-12-21 10:27:01 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:27:10 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:27:10 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 10:27:10 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:27:10 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 10:27:10 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:27:10 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 10:27:10 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 10:27:10 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 10:27:12 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 10:27:12 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-21 10:27:17 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-21 10:27:17 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 10:27:17 | INFO    | doau.pipeline.2026-11 |   [OK] Data extracted & reconciled for period: Nov 2026 (11 active months)
+2026-12-21 10:27:17 | INFO    | doau.pipeline.2026-11 | [Step 4/4] Generating 16:9 Exco Report...
+2026-12-21 10:27:17 | INFO    | doau.pipeline.2026-11 |   [OK] Exco HTML Report generated: C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 | PIPELINE COMPLETED SUCCESSFULLY IN 13.14s
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 |   [Check] Audit Excel : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 |   [Check] JSON Data   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\extracted_data.json
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 |   [Check] Health MD   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\preflight_check_2026-11.md
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PDF    : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pdf
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 |   [Final] Exco HTML   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 |   [Final] Screenshots : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\rendered_pages
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 |   [Debug] Log File    : C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=7 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-21 10:27:23 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 12:16:56 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:16:56 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 12:16:56 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:16:57 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 12:16:57 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 12:16:57 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 12:16:57 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 12:16:57 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 12:17:01 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 12:17:01 | WARNING | doau.pipeline.2026-11 |   [WARN] Skipped Excel COM recalculation (--skip-recalc)
+2026-12-21 12:17:01 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 12:17:02 | ERROR   | doau.pipeline.2026-11 | 
+========================================================================
+[MISSING / ERROR] Missing cached formula value (None) at Monthly_PnL!R4C3 (revenue)
+  * Where    : Monthly_PnL!R4C3 (revenue)
+  * Why      : Excel COM recalculation has not populated cached values in DOAU_Viz.
+  * Fix Hint : Run `python run.py --period YYYY-MM` WITHOUT `--skip-recalc` (or open and save DOAU_Viz in Excel).
+========================================================================
+2026-12-21 12:17:02 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 12:17:02 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=4 | WARN=1 | MISSING=1 | ERROR=0
+2026-12-21 12:17:02 | WARNING | doau.pipeline.2026-11 | [WARN] [Pipeline] C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx -> Skipped Excel COM recalculation (--skip-recalc).
+2026-12-21 12:17:02 | WARNING | doau.pipeline.2026-11 |     [FIX HINT] Run `python run.py --period 2026-11` without --skip-recalc for final numbers.
+2026-12-21 12:17:02 | ERROR   | doau.pipeline.2026-11 | [MISSING] [Pipeline] Monthly_PnL!R4C3 (revenue) -> Missing cached formula value (None) at Monthly_PnL!R4C3 (revenue)
+2026-12-21 12:17:02 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Run `python run.py --period YYYY-MM` WITHOUT `--skip-recalc` (or open and save DOAU_Viz in Excel).
+2026-12-21 12:17:02 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 12:17:32 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:17:32 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 12:17:32 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:17:33 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 12:17:33 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 12:17:33 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 12:17:33 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 12:17:33 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 12:17:37 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 12:17:37 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-21 12:17:46 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-21 12:17:46 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 12:17:47 | INFO    | doau.pipeline.2026-11 |   [OK] Data extracted & reconciled for period: Nov 2026 (11 active months)
+2026-12-21 12:17:47 | INFO    | doau.pipeline.2026-11 | [Step 4/4] Generating 16:9 Exco Report...
+2026-12-21 12:17:47 | INFO    | doau.pipeline.2026-11 |   [OK] Exco HTML Report generated: C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 12:18:01 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:18:01 | INFO    | doau.pipeline.2026-11 | PIPELINE COMPLETED SUCCESSFULLY IN 29.43s
+2026-12-21 12:18:01 | INFO    | doau.pipeline.2026-11 |   [Check] Audit Excel : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 12:18:01 | INFO    | doau.pipeline.2026-11 |   [Check] JSON Data   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\extracted_data.json
+2026-12-21 12:18:01 | INFO    | doau.pipeline.2026-11 |   [Check] Health MD   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\preflight_check_2026-11.md
+2026-12-21 12:18:02 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PDF    : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pdf
+2026-12-21 12:18:02 | INFO    | doau.pipeline.2026-11 |   [Final] Exco HTML   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 12:18:02 | INFO    | doau.pipeline.2026-11 |   [Final] Screenshots : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\rendered_pages
+2026-12-21 12:18:02 | INFO    | doau.pipeline.2026-11 |   [Debug] Log File    : C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log
+2026-12-21 12:18:02 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:18:02 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 12:18:02 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=7 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-21 12:18:02 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 12:19:27 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:19:27 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 12:19:27 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:19:28 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 12:19:28 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 12:19:28 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 12:19:28 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 12:19:28 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 12:19:33 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 12:19:33 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-21 12:19:40 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-21 12:19:40 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 12:19:41 | INFO    | doau.pipeline.2026-11 |   [OK] Data extracted & reconciled for period: Nov 2026 (11 active months)
+2026-12-21 12:19:41 | INFO    | doau.pipeline.2026-11 | [Step 4/4] Generating 16:9 Exco Report...
+2026-12-21 12:19:41 | INFO    | doau.pipeline.2026-11 |   [OK] Exco HTML Report generated: C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 | PIPELINE COMPLETED SUCCESSFULLY IN 26.33s
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 |   [Check] Audit Excel : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 |   [Check] JSON Data   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\extracted_data.json
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 |   [Check] Health MD   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\preflight_check_2026-11.md
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PDF    : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pdf
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PPTX   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 |   [Final] Exco HTML   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 |   [Final] Screenshots : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\rendered_pages
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 |   [Debug] Log File    : C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=8 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-21 12:19:53 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 13:43:39 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 13:43:39 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 13:43:39 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 13:43:39 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 13:43:39 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 13:43:39 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 13:43:39 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 13:43:39 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 13:43:41 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 13:43:41 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-21 13:43:44 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-21 13:43:44 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 13:43:44 | INFO    | doau.pipeline.2026-11 |   [OK] Data extracted & reconciled for period: Nov 2026 (11 active months)
+2026-12-21 13:43:44 | INFO    | doau.pipeline.2026-11 | [Step 4/4] Generating 16:9 Exco Report...
+2026-12-21 13:43:44 | INFO    | doau.pipeline.2026-11 |   [OK] Exco HTML Report generated: C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 | PIPELINE COMPLETED SUCCESSFULLY IN 13.29s
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 |   [Check] Audit Excel : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 |   [Check] JSON Data   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\extracted_data.json
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 |   [Check] Health MD   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\preflight_check_2026-11.md
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PDF    : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pdf
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PPTX   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 |   [Final] Exco HTML   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 |   [Final] Screenshots : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\rendered_pages
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 |   [Debug] Log File    : C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=8 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-21 13:43:52 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 14:35:45 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 14:35:45 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 14:35:45 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 14:35:45 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 14:35:45 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 14:35:45 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 14:35:45 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 14:35:45 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 14:35:47 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 14:35:47 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-21 14:35:53 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-21 14:35:53 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 14:35:53 | INFO    | doau.pipeline.2026-11 |   [OK] Data extracted & reconciled for period: Nov 2026 (11 active months)
+2026-12-21 14:35:53 | INFO    | doau.pipeline.2026-11 | [Step 4/4] Generating 16:9 Exco Report...
+2026-12-21 14:35:53 | INFO    | doau.pipeline.2026-11 |   [OK] Exco HTML Report generated: C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 | PIPELINE COMPLETED SUCCESSFULLY IN 13.69s
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 |   [Check] Audit Excel : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 |   [Check] JSON Data   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\extracted_data.json
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 |   [Check] Health MD   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\preflight_check_2026-11.md
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PDF    : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pdf
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PPTX   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 |   [Final] Exco HTML   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 |   [Final] Screenshots : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\rendered_pages
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 |   [Debug] Log File    : C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=8 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-21 14:35:59 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 14:39:07 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 14:39:07 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-21 14:39:07 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 14:39:07 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-21 14:39:07 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 14:39:07 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-21 14:39:07 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-21 14:39:07 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-21 14:39:09 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 14:39:09 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-21 14:39:13 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-21 14:39:13 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-21 14:39:13 | INFO    | doau.pipeline.2026-11 |   [OK] Data extracted & reconciled for period: Nov 2026 (11 active months)
+2026-12-21 14:39:13 | INFO    | doau.pipeline.2026-11 | [Step 4/4] Generating 16:9 Exco Report...
+2026-12-21 14:39:13 | INFO    | doau.pipeline.2026-11 |   [OK] Exco HTML Report generated: C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 | PIPELINE COMPLETED SUCCESSFULLY IN 11.79s
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 |   [Check] Audit Excel : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 |   [Check] JSON Data   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\extracted_data.json
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 |   [Check] Health MD   : C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\preflight_check_2026-11.md
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PDF    : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pdf
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PPTX   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 |   [Final] Exco HTML   : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 |   [Final] Screenshots : C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\rendered_pages
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 |   [Debug] Log File    : C:\Users\Acer\Desktop\Dan on food\DOAU\logs\2026-11_pipeline.log
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=8 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-21 14:39:18 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------

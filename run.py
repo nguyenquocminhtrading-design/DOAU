@@ -24,6 +24,7 @@ from src.report.build_viz_workbook import build_viz_workbook, recalculate_workbo
 from src.report.diagnostics import DiagnosticReport, MissingDataError, setup_logger
 from src.report.extract_from_viz import extract_from_viz
 from src.report.generate_cfa_agenda_report import generate_report
+from src.report.generate_exco_report import export_exco_pptx, generate_exco_report
 from src.report.input_resolver import prompt_or_resolve_period, resolve_period_files
 from src.report.paths import get_period_dirs
 from src.report.render_playwright import render_multi_page_report
@@ -34,6 +35,7 @@ def run_pipeline(
     skip_recalc: bool = False,
     allow_missing_cf: bool = False,
     debug: bool = False,
+    report_format: str = "cfa",
 ):
     start_time = time.time()
     chosen_period = prompt_or_resolve_period(period)
@@ -84,32 +86,49 @@ def run_pipeline(
         diag.ok("Pipeline", str(pdirs.extracted_json), f"Extracted & reconciled JSON for {latest_month}")
         logger.info("  [OK] Data extracted & reconciled for period: %s (%d active months)", latest_month, len(data.get("months", [])))
 
-        # 4. Generate English & Vietnamese HTML Reports & Render PDFs/PNGs
-        logger.info("[Step 4/4] Generating English & Vietnamese CFA reports...")
-        html_path = generate_report(
-            data_file=str(pdirs.extracted_json),
-            output_html=str(pdirs.report_html),
-        )
-        logger.info("  [OK] HTML Report generated: %s", html_path)
-
-        vi_html_path = generate_report(
-            data_file=str(pdirs.extracted_json),
-            output_html=str(pdirs.report_vi_html),
-            language="vi",
-        )
-        logger.info("  [OK] Vietnamese HTML Report generated: %s", vi_html_path)
-
+        # 4. Generate HTML Reports & Render PDFs/PNGs
         output_dir = str(pdirs.reports)
-        pdf_name = pdirs.report_pdf.name
-        render_multi_page_report(html_path, output_dir, pdf_name=pdf_name)
-        render_multi_page_report(
-            vi_html_path,
-            output_dir,
-            pdf_name=pdirs.report_vi_pdf.name,
-            audit_vietnamese=True,
-        )
-        diag.ok("Pipeline", str(pdirs.report_pdf), "Rendered English vector PDF and page PNGs")
-        diag.ok("Pipeline", str(pdirs.report_vi_pdf), "Rendered Vietnamese vector PDF")
+        if report_format in ("cfa", "all"):
+            logger.info("[Step 4/4] Generating English & Vietnamese CFA reports...")
+            html_path = generate_report(
+                data_file=str(pdirs.extracted_json),
+                output_html=str(pdirs.report_html),
+            )
+            logger.info("  [OK] HTML Report generated: %s", html_path)
+
+            vi_html_path = generate_report(
+                data_file=str(pdirs.extracted_json),
+                output_html=str(pdirs.report_vi_html),
+                language="vi",
+            )
+            logger.info("  [OK] Vietnamese HTML Report generated: %s", vi_html_path)
+
+            render_multi_page_report(html_path, output_dir, pdf_name=pdirs.report_pdf.name)
+            render_multi_page_report(
+                vi_html_path,
+                output_dir,
+                pdf_name=pdirs.report_vi_pdf.name,
+                audit_vietnamese=True,
+            )
+            diag.ok("Pipeline", str(pdirs.report_pdf), "Rendered English vector PDF and page PNGs")
+            diag.ok("Pipeline", str(pdirs.report_vi_pdf), "Rendered Vietnamese vector PDF")
+
+        if report_format in ("exco", "all"):
+            logger.info("[Step 4/4] Generating 16:9 Exco Report...")
+            exco_html_path = generate_exco_report(
+                data_file=str(pdirs.extracted_json),
+                output_html=str(pdirs.exco_html),
+            )
+            logger.info("  [OK] Exco HTML Report generated: %s", exco_html_path)
+            render_multi_page_report(
+                exco_html_path,
+                output_dir,
+                pdf_name=pdirs.exco_pdf.name,
+                exco_mode=True,
+            )
+            exco_pptx_path = export_exco_pptx(str(pdirs.rendered_pages), str(pdirs.exco_pptx))
+            diag.ok("Pipeline", str(pdirs.exco_pdf), "Rendered 16:9 Exco vector PDF and slide PNGs")
+            diag.ok("Pipeline", exco_pptx_path, "Exported 16:9 Exco PowerPoint (.pptx)")
 
         elapsed = time.time() - start_time
         logger.info("=" * 70)
@@ -117,10 +136,15 @@ def run_pipeline(
         logger.info("  [Check] Audit Excel : %s", viz_path)
         logger.info("  [Check] JSON Data   : %s", pdirs.extracted_json)
         logger.info("  [Check] Health MD   : %s", pdirs.preflight_md)
-        logger.info("  [Final] Output PDF  : %s", pdirs.report_pdf)
-        logger.info("  [Final] Output HTML : %s", html_path)
-        logger.info("  [Final] Vietnamese PDF  : %s", pdirs.report_vi_pdf)
-        logger.info("  [Final] Vietnamese HTML : %s", vi_html_path)
+        if report_format in ("cfa", "all"):
+            logger.info("  [Final] Output PDF  : %s", pdirs.report_pdf)
+            logger.info("  [Final] Output HTML : %s", html_path)
+            logger.info("  [Final] Vietnamese PDF  : %s", pdirs.report_vi_pdf)
+            logger.info("  [Final] Vietnamese HTML : %s", vi_html_path)
+        if report_format in ("exco", "all"):
+            logger.info("  [Final] Exco PDF    : %s", pdirs.exco_pdf)
+            logger.info("  [Final] Exco PPTX   : %s", pdirs.exco_pptx)
+            logger.info("  [Final] Exco HTML   : %s", exco_html_path)
         logger.info("  [Final] Screenshots : %s", pdirs.rendered_pages)
         logger.info("  [Debug] Log File    : %s", log_path)
         logger.info("=" * 70)
@@ -147,6 +171,12 @@ if __name__ == "__main__":
     parser.add_argument("--skip-recalc", action="store_true", help="Skip Excel COM recalculation step")
     parser.add_argument("--allow-missing-cf", action="store_true", help="Continue even if YYYY-MM_CF.xlsm is not yet available")
     parser.add_argument("--debug", action="store_true", help="Enable verbose debug logging and full tracebacks")
+    parser.add_argument(
+        "--format",
+        choices=["cfa", "exco", "all"],
+        default="cfa",
+        help="Report format to generate: cfa (default), exco (16:9 slides), or all",
+    )
     args = parser.parse_args()
 
     try:
@@ -155,6 +185,7 @@ if __name__ == "__main__":
             skip_recalc=args.skip_recalc,
             allow_missing_cf=args.allow_missing_cf,
             debug=args.debug,
+            report_format=args.format,
         )
     except MissingDataError:
         sys.exit(1)
