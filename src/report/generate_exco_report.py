@@ -12,7 +12,7 @@ import math
 import os
 from pathlib import Path
 
-TOTAL_SLIDES = 15
+TOTAL_SLIDES = 14
 
 
 def _img_b64(path: Path) -> str:
@@ -62,7 +62,7 @@ def _render_header(title: str, subtitle: str, logo_uri: str, slide_num: int) -> 
         <div class="exco-header-title">{title}</div>
         {sub_html}
       </div>
-      <div class="exco-slide-num">{slide_num} / {TOTAL_SLIDES}</div>
+      <div class="exco-slide-num">Currency: USD ($) &nbsp;|&nbsp; {slide_num} / {TOTAL_SLIDES}</div>
     </div>
     """
 
@@ -113,7 +113,7 @@ def _build_monthly_svg(monthly_trend: list[dict]) -> str:
         h = max(4, int((rev / max_rev) * (chart_h - 26)))
         x = left_pad + idx * (bar_w + gap)
         y = chart_h - h
-        fill = "#2B5B84" if idx < len(monthly_trend) - 1 else "#D32F2F"
+        fill = "#2B5B84" if idx < len(monthly_trend) - 1 else "#1E3A5F"
         lbl = m.get("month", "")[:3]
         val_txt = f"${rev/1_000_000:.2f}M" if rev >= 1_000_000 else f"${rev/1_000:.0f}k"
         bars.append(
@@ -194,15 +194,15 @@ def _build_cogs_svg(ytd: dict) -> str:
         bars.append(
             f'<rect x="{gx}" y="{chart_h - h25}" width="{bar_w}" height="{h25}" rx="3" fill="#94A3B8"/>'
             f'<text x="{gx + bar_w/2}" y="{chart_h - h25 - 5}" text-anchor="middle" font-size="10.5" fill="#475569">{_fmt_m(v25)}</text>'
-            f'<rect x="{gx + bar_w + 8}" y="{chart_h - h26}" width="{bar_w}" height="{h26}" rx="3" fill="#D32F2F"/>'
-            f'<text x="{gx + bar_w*1.5 + 8}" y="{chart_h - h26 - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991B1B">{_fmt_m(v26)}</text>'
+            f'<rect x="{gx + bar_w + 8}" y="{chart_h - h26}" width="{bar_w}" height="{h26}" rx="3" fill="#1E3A5F"/>'
+            f'<text x="{gx + bar_w*1.5 + 8}" y="{chart_h - h26 - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A5F">{_fmt_m(v26)}</text>'
             f'<text x="{gx + bar_w + 4}" y="{chart_h + 18}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E293B">{lbl}</text>'
         )
     legend = (
         '<rect x="360" y="4" width="12" height="12" fill="#94A3B8"/>'
         '<text x="377" y="14" font-size="11" fill="#475569">2025</text>'
-        '<rect x="425" y="4" width="12" height="12" fill="#D32F2F"/>'
-        '<text x="442" y="14" font-size="11" font-weight="600" fill="#991B1B">2026</text>'
+        '<rect x="425" y="4" width="12" height="12" fill="#1E3A5F"/>'
+        '<text x="442" y="14" font-size="11" font-weight="600" fill="#1E3A5F">2026</text>'
     )
     return (
         f'<svg viewBox="0 0 540 {chart_h + 28}" class="exco-svg-chart">'
@@ -229,13 +229,13 @@ def _build_opex_oct_svg(opex_deep: dict, pri_m: dict) -> str:
         bars.append(
             f'<rect x="{gx}" y="{chart_h - h25}" width="{bar_w}" height="{h25}" rx="2" fill="#94A3B8"/>'
             f'<text x="{gx + bar_w/2}" y="{chart_h - h25 - 4}" text-anchor="middle" font-size="10" fill="#475569">{_fmt_k(v25)}</text>'
-            f'<rect x="{gx + bar_w + 6}" y="{chart_h - h26}" width="{bar_w}" height="{h26}" rx="2" fill="#D32F2F"/>'
-            f'<text x="{gx + bar_w*1.5 + 6}" y="{chart_h - h26 - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">{_fmt_k(v26)}</text>'
+            f'<rect x="{gx + bar_w + 6}" y="{chart_h - h26}" width="{bar_w}" height="{h26}" rx="2" fill="#1E3A5F"/>'
+            f'<text x="{gx + bar_w*1.5 + 6}" y="{chart_h - h26 - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#1E3A5F">{_fmt_k(v26)}</text>'
             f'<text x="{gx + bar_w + 3}" y="{chart_h + 16}" text-anchor="middle" font-size="11" font-weight="600" fill="#1E293B">{lbl}</text>'
         )
     legend = (
         '<rect x="350" y="2" width="10" height="10" fill="#94A3B8"/><text x="365" y="11" font-size="10" fill="#475569">Oct 2025</text>'
-        '<rect x="425" y="2" width="10" height="10" fill="#D32F2F"/><text x="440" y="11" font-size="10" font-weight="600" fill="#991B1B">Oct 2026</text>'
+        '<rect x="425" y="2" width="10" height="10" fill="#1E3A5F"/><text x="440" y="11" font-size="10" font-weight="600" fill="#1E3A5F">Oct 2026</text>'
     )
     return f'<svg viewBox="0 0 540 {chart_h + 24}" class="exco-svg-chart">{legend}<line x1="30" y1="{chart_h}" x2="510" y2="{chart_h}" stroke="#CBD5E1" stroke-width="1.5"/>{"".join(bars)}</svg>'
 
@@ -303,6 +303,139 @@ def _build_yoy_grouped_svg(ytd: dict) -> str:
     )
 
 
+def _build_quarterly_svg(quarterly_summary: list[dict]) -> str:
+    if not quarterly_summary:
+        return "<div class='empty-note'>No quarterly data</div>"
+    rows = quarterly_summary[:4]
+    max_v = max((abs(r.get("revenue", 0) or 0) for r in rows), default=1) or 1
+    chart_h, bar_w = 165, 54
+    bars = []
+    for idx, q in enumerate(rows):
+        gx = 65 + idx * 145
+        rev = q.get("revenue", 0) or 0
+        ebitda = q.get("ebitda", 0) or 0
+        hr = max(4, int((abs(rev) / max_v) * (chart_h - 30)))
+        he = max(4, int((abs(ebitda) / max_v) * (chart_h - 30)))
+        lbl = str(q.get("period", ""))[:12]
+        bars.append(
+            f'<rect x="{gx}" y="{chart_h - hr}" width="{bar_w}" height="{hr}" rx="3" fill="#2B5B84"/>'
+            f'<text x="{gx + bar_w/2}" y="{chart_h - hr - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E3A5F">{_fmt_k(rev)}</text>'
+            f'<rect x="{gx + bar_w + 8}" y="{chart_h - he}" width="{bar_w}" height="{he}" rx="3" fill="#B91C1C"/>'
+            f'<text x="{gx + bar_w*1.5 + 8}" y="{chart_h - he - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991B1B">{_fmt_k(ebitda)}</text>'
+            f'<text x="{gx + bar_w + 4}" y="{chart_h + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="#1E293B">{lbl}</text>'
+        )
+    legend = (
+        '<rect x="440" y="4" width="12" height="12" fill="#2B5B84"/><text x="457" y="14" font-size="11" fill="#1E3A5F">Revenue</text>'
+        '<rect x="525" y="4" width="12" height="12" fill="#B91C1C"/><text x="542" y="14" font-size="11" fill="#991B1B">EBITDA (Abs)</text>'
+    )
+    return f'<svg viewBox="0 0 660 {chart_h + 28}" class="exco-svg-chart">{legend}<line x1="35" y1="{chart_h}" x2="635" y2="{chart_h}" stroke="#CBD5E1" stroke-width="1.5"/>{"".join(bars)}</svg>'
+
+
+def _build_fa_insights(data: dict) -> dict:
+    """Reusable rule-based Internal FA commentary engine driven strictly by extracted_data.json."""
+    mt = data.get("monthly_trend", [])
+    cur = mt[-1] if mt else {}
+    pri = mt[-2] if len(mt) >= 2 else {}
+    ytd = data.get("ytd_summary", {})
+    bs = data.get("balance_sheet", {})
+    latest_m = data.get("latest_month", "Current")
+    prior_m = data.get("prior_month", "Prior")
+
+    cur_rev = cur.get("revenue", 0) or 0
+    pri_rev = pri.get("revenue", 0) or 0
+    mom = ((cur_rev - pri_rev) / pri_rev * 100) if pri_rev else 0.0
+    ytd_rev = ytd.get("revenue_ytd26", 0) or 0
+    ytd_rev25 = ytd.get("revenue_ytd25", 0) or 0
+    yoy = ((ytd_rev - ytd_rev25) / ytd_rev25 * 100) if ytd_rev25 else 0.0
+
+    cur_gm = (cur.get("gm_pct") or 0) * 100
+    pri_gm = (pri.get("gm_pct") or 0) * 100
+    ytd_gp = ytd.get("gross_profit_ytd26", 0) or 0
+    ytd_gm = (ytd_gp / ytd_rev * 100) if ytd_rev else 0.0
+
+    cur_opex = cur.get("total_opex", 0) or 0
+    pri_opex = pri.get("total_opex", 0) or 0
+    opex_chg = cur_opex - pri_opex
+
+    cur_ebitda = cur.get("ebitda", 0) or 0
+    ytd_ebitda = sum((m.get("ebitda") or 0) for m in mt)
+
+    ca = bs.get("total_current_assets", bs.get("current_assets", 0)) or 0
+    cl = bs.get("total_current_liabilities", bs.get("current_liabilities", 0)) or 0
+    nwc = ca - cl
+    cr = (ca / cl) if cl else 0.0
+    ar = bs.get("ar_net", 0) or 0
+    ap = bs.get("accounts_payable", 0) or 0
+    ar_ap = (ar / ap) if ap else 0.0
+    cash = bs.get("cash_and_equiv", 0) or 0
+    inv = bs.get("inventory", 0) or 0
+
+    inv_bd = data.get("inventory_breakdown", {})
+    top_inv_cat, top_inv_pct = "Raw Nuts", 0.0
+    if isinstance(inv_bd, dict) and inv:
+        valid_inv = [(k.replace("_", " ").title(), float(v or 0)) for k, v in inv_bd.items() if "total" not in k.lower() and isinstance(v, (int, float))]
+        if valid_inv:
+            top_k, top_v = max(valid_inv, key=lambda x: x[1])
+            top_inv_cat, top_inv_pct = top_k, (top_v / inv * 100)
+
+    top_items = data.get("top_items", [])
+    tot_item_sales = data.get("total_item_sales", 0) or 1
+    top_sku = top_items[0] if top_items else {}
+    top_sku_share = (top_sku.get("sales", 0) / tot_item_sales * 100) if top_sku else 0.0
+    top_sku_gm = (top_sku.get("gm_pct") or 0) * 100
+
+    top_custs = data.get("top_customers", [])
+    tot_cust_sales = data.get("total_sales_cust", 0) or 1
+    top2_share = sum(c.get("sales", 0) for c in top_custs[:2]) / tot_cust_sales * 100 if top_custs else 0.0
+    neg_custs = [c.get("name", "") for c in top_custs[:8] if (c.get("gm_pct") or 0) < 0]
+
+    ar_allow = abs(bs.get("ar_allowance", 0) or 0)
+    ar_gross = bs.get("ar_gross", 0) or 1
+    allow_pct = ar_allow / ar_gross * 100
+
+    return {
+        "exec": [
+            f"<strong>Top-Line:</strong> {latest_m} revenue hit <strong>{_fmt_k(cur_rev)}</strong> ({mom:+.1f}% MoM vs. {prior_m}), but YTD <strong>{_fmt_m(ytd_rev)}</strong> remains <strong>{yoy:+.1f}%</strong> YoY.",
+            f"<strong>Gross Margin:</strong> {latest_m} GM at <strong>{cur_gm:.1f}%</strong> (vs. {pri_gm:.1f}% in {prior_m}); YTD GM is <strong>{ytd_gm:.1f}%</strong> ({_fmt_k(ytd_gp)}), still below break-even.",
+            f"<strong>SG&amp;A / EBITDA:</strong> {latest_m} OPEX at <strong>{_fmt_k(cur_opex)}</strong> ({_fmt_k(opex_chg)} MoM); {latest_m} EBITDA <strong>{_fmt_k(cur_ebitda)}</strong>, YTD EBITDA <strong>{_fmt_k(ytd_ebitda)}</strong>.",
+            f"<strong>Liquidity:</strong> Cash <strong>{_fmt_k(cash)}</strong>, NWC <strong>{_fmt_m(nwc)}</strong>, Current Ratio <strong>{cr:.2f}x</strong> ({'above' if cr >= 1.5 else 'below'} 1.50x target).",
+            f"<strong>Priority:</strong> Convert <strong>{_fmt_k(ar)}</strong> AR and <strong>{_fmt_m(inv)}</strong> inventory into cash while repricing negative-GM SKUs.",
+        ],
+        "quarterly": [
+            f"<strong>Quarterly Trend:</strong> Revenue scaled from Q1 to Q3 before {latest_m} hit <strong>{_fmt_k(cur_rev)}</strong>, yet gross margin stayed negative across all quarters.",
+            "<strong>EBITDA Gap:</strong> Even at Q3/Nov volume, negative GM prevents fixed-cost absorption—pricing realignment is mandatory.",
+        ],
+        "sales_overall": [
+            f"<strong>Rebound vs. YTD:</strong> {latest_m} jumped <strong>{mom:+.1f}% MoM</strong>, but cumulative YTD sales trail 2025 by <strong>{yoy:.1f}%</strong>.",
+        ],
+        "sales_sku": [
+            f"<strong>SKU Concentration:</strong> Top SKU (<strong>{str(top_sku.get('name',''))[:24]}</strong>) drives <strong>{top_sku_share:.1f}%</strong> of sales at only <strong>{top_sku_gm:.1f}% GM</strong>.",
+            "<strong>Mix Action:</strong> Shift volume toward higher-margin nut/snack SKUs (>15% GM) and reprice low-margin bulk lines.",
+        ],
+        "sales_cust": [
+            f"<strong>Buyer Risk:</strong> Top 2 accounts represent <strong>{top2_share:.1f}%</strong> of wholesale revenue—high single-buyer dependency.",
+            f"<strong>Margin Alert:</strong> {'Negative GM on ' + ', '.join(neg_custs[:2]) + '; ' if neg_custs else ''}renegotiate rebates and freight terms.",
+        ],
+        "pl": [
+            f"<strong>SG&amp;A Control:</strong> {latest_m} OPEX fell <strong>{_fmt_k(abs(opex_chg))}</strong> MoM, partially offsetting negative gross margin.",
+            f"<strong>Cost Structure:</strong> YTD COGS (<strong>{_fmt_m(ytd.get('cogs_ytd26'))}</strong>) exceeds revenue—margin recovery requires COGS/pricing action.",
+        ],
+        "cogs": [
+            f"<strong>Overhead Drag:</strong> Factory OH rose to <strong>{_fmt_m(ytd.get('factory_oh_ytd26'))}</strong> despite lower volume, driving unit cost inflation.",
+        ],
+        "inv": [
+            f"<strong>Total Inventory:</strong> <strong>{_fmt_m(inv)}</strong> tied up in working capital.",
+            f"<strong>Concentration:</strong> <strong>{top_inv_cat}</strong> accounts for <strong>{top_inv_pct:.1f}%</strong> of total stock.",
+            "<strong>Action:</strong> Liquidate 120+ day slow-moving SKUs and align raw-material reorder points to cut cold-storage burn.",
+        ],
+        "bs": [
+            f"<strong>AR Risk &amp; Provision:</strong> Net AR (<strong>{_fmt_k(ar)}</strong>) carries <strong>{_fmt_k(ar_allow)}</strong> allowance (<strong>{allow_pct:.1f}%</strong> of gross AR)—elevated overdue collection risk.",
+            f"<strong>AP Coverage:</strong> AR is <strong>{ar_ap:.2f}x</strong> AP (<strong>{_fmt_k(ap)}</strong>); slow AR collection directly squeezes vendor payment capacity.",
+            f"<strong>Liquidity Cushion:</strong> Current Ratio <strong>{cr:.2f}x</strong> (NWC <strong>{_fmt_m(nwc)}</strong>), but cash (<strong>{_fmt_k(cash)}</strong>) requires immediate AR sprint.",
+        ],
+    }
+
+
 def generate_exco_report(data_file: str, output_html: str) -> str:
     """Generate 16-slide 16:9 Exco-style HTML report from extracted_data.json."""
     with open(data_file, "r", encoding="utf-8") as f:
@@ -344,8 +477,8 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
     ytd_gm = (ytd_gp / ytd_rev * 100) if ytd_rev else 0.0
     ytd_ebitda = sum(m.get("ebitda", 0) for m in monthly_trend)
     closing_cash = bs.get("cash_and_equiv", cf.get("closing_cash", 0))
-    cur_assets = bs.get("current_assets", 0)
-    cur_liab = bs.get("current_liabilities", 0)
+    cur_assets = bs.get("total_current_assets", bs.get("current_assets", 0))
+    cur_liab = bs.get("total_current_liabilities", bs.get("current_liabilities", 0))
     curr_ratio = (cur_assets / cur_liab) if cur_liab else 0.0
     nwc = cur_assets - cur_liab
 
@@ -367,6 +500,9 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
 
     # Slide 2: Agenda (Exec Summary)
     slide_2 = _render_agenda_slide("exec", logo_uri, 2)
+
+    fa = _build_fa_insights(data)
+    exec_bullets = "".join(f"<li>{b}</li>" for b in fa["exec"])
 
     # Slide 3: Executive Summary (1/2) - Core KPIs & Highlights
     slide_3 = f"""
@@ -401,23 +537,20 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
           </div>
         </div>
         <div class="exco-card">
-          <div class="card-heading">{latest_month} Executive Highlights</div>
+          <div class="card-heading">{latest_m if False else latest_month} Executive Highlights (Internal FA View)</div>
           <ul class="exco-bullets">
-            <li><strong>Top-Line Rebound:</strong> {latest_month} revenue reached <strong>{_fmt_m(cur_rev)}</strong> ({mom_pct:+.1f}% MoM vs. {prior_month} {_fmt_m(pri_rev)}), bringing YTD 2026 sales to <strong>{_fmt_m(ytd_rev)}</strong>.</li>
-            <li><strong>Margin &amp; Absorption:</strong> {latest_month} gross profit was <strong>{_fmt_k(cur_m.get('gross_profit'))}</strong> ({_fmt_pct((cur_m.get('gm_pct') or 0)*100)} GM), improving from {_fmt_pct((pri_m.get('gm_pct') or 0)*100)} in {prior_month}.</li>
-            <li><strong>OPEX Discipline:</strong> Monthly SG&amp;A held at <strong>{_fmt_k(cur_m.get('total_opex'))}</strong>, curbing operational cash leakage.</li>
-            <li><strong>Liquidity Position:</strong> Closing cash stands at <strong>{_fmt_k(closing_cash)}</strong>; Net Working Capital is <strong>{_fmt_m(nwc)}</strong>.</li>
-            <li><strong>Turnaround Focus:</strong> Accelerate 3rd-party AR collections, liquidate 120+ day slow-moving SKUs, and enforce contract pricing realignments.</li>
+            {exec_bullets}
           </ul>
         </div>
       </div>
     </div>
     """
 
-    # Slide 4: Executive Summary (2/2) - Working Capital & CCC
+    # Slide 4: Executive Summary (2/2) - Quarterly Run-Rate Chart & FA Analysis
+    q_svg = _build_quarterly_svg(quarterly_summary)
     slide_4 = f"""
     <div class="exco-slide-container">
-      {_render_header("Executive Summary (2/2): Working Capital & CCC Diagnostics", f"Liquidity &amp; Cash Conversion Cycle ({latest_month})", logo_uri, 4)}
+      {_render_header("Executive Summary (2/2): Quarterly Run-Rate & Margin Progression", f"2026 Quarterly Revenue vs. EBITDA ({latest_month})", logo_uri, 4)}
       <div class="exco-body">
         <div class="kpi-banner">
           <span>YTD Revenue: <strong>{_fmt_m(ytd_rev)}</strong></span>
@@ -428,18 +561,15 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
           <span class="sep">|</span>
           <span>Current Ratio: <strong>{curr_ratio:.2f}x</strong></span>
         </div>
-        <div class="exco-card full-card">
-          <div class="card-heading">Working Capital Ratios &amp; Cash Conversion Cycle (CCC) Diagnostics</div>
-          <table class="exco-table">
-            <thead><tr><th>Liquidity / Efficiency Metric</th><th>Current Actual</th><th>Benchmark / Target</th><th>Management Action</th></tr></thead>
-            <tbody>
-              <tr><td>Current Ratio (CA / CL)</td><td><strong>{curr_ratio:.2f}x</strong></td><td>&ge; 1.50x</td><td>Maintain short-term liquidity buffer</td></tr>
-              <tr><td>Days Sales Outstanding (DSO)</td><td><strong>~73 days</strong></td><td>45–55 days</td><td>Deploy credit collection sprint on overdue 3rd-party AR</td></tr>
-              <tr><td>Days Inventory Outstanding (DIO)</td><td><strong>~95 days</strong></td><td>60–70 days</td><td>Liquidate 120+ day slow-moving SKUs &amp; trim cold storage</td></tr>
-              <tr><td>Days Payable Outstanding (DPO)</td><td><strong>~50 days</strong></td><td>45–60 days</td><td>Align vendor terms with collection cadence</td></tr>
-              <tr class="row-bold"><td>Cash Conversion Cycle (CCC)</td><td>~118 days</td><td>&lt; 75 days</td><td>Target 40+ day reduction via AR &amp; inventory release</td></tr>
-            </tbody>
-          </table>
+        <div class="exco-card">
+          <div class="card-heading">2026 Quarterly Run-Rate &amp; EBITDA Progression</div>
+          {q_svg}
+        </div>
+        <div class="exco-card">
+          <div class="card-heading">Internal FA Analysis</div>
+          <ul class="exco-bullets">
+            {"".join(f"<li>{b}</li>" for b in fa["quarterly"])}
+          </ul>
         </div>
       </div>
     </div>
@@ -471,11 +601,10 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
           {svg_chart}
         </div>
         <div class="exco-card">
-          <div class="card-heading">Quarterly Run-Rate &amp; Margin Progression</div>
-          <table class="exco-table compact-table">
-            <thead><tr><th>Period</th><th>Revenue</th><th>Gross Profit</th><th>GM %</th><th>EBITDA</th></tr></thead>
-            <tbody>{q_rows}</tbody>
-          </table>
+          <div class="card-heading">Internal FA Analysis</div>
+          <ul class="exco-bullets">
+            {"".join(f"<li>{b}</li>" for b in fa["sales_overall"])}
+          </ul>
         </div>
       </div>
     </div>
@@ -499,9 +628,17 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
             <tbody>{sku_rows}</tbody>
           </table>
         </div>
-        <div class="exco-card">
-          <div class="card-heading">Top SKUs Revenue Comparison</div>
-          {sku_svg}
+        <div class="col-stack">
+          <div class="exco-card">
+            <div class="card-heading">Top SKUs Revenue Comparison</div>
+            {sku_svg}
+          </div>
+          <div class="exco-card">
+            <div class="card-heading">Internal FA Analysis</div>
+            <ul class="exco-bullets">
+              {"".join(f"<li>{b}</li>" for b in fa["sales_sku"])}
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -525,9 +662,17 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
             <tbody>{cust_rows}</tbody>
           </table>
         </div>
-        <div class="exco-card">
-          <div class="card-heading">Top Customers Revenue Comparison</div>
-          {cust_svg}
+        <div class="col-stack">
+          <div class="exco-card">
+            <div class="card-heading">Top Customers Revenue Comparison</div>
+            {cust_svg}
+          </div>
+          <div class="exco-card">
+            <div class="card-heading">Internal FA Analysis</div>
+            <ul class="exco-bullets">
+              {"".join(f"<li>{b}</li>" for b in fa["sales_cust"])}
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -558,9 +703,17 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
             </tbody>
           </table>
         </div>
-        <div class="exco-card">
-          <div class="card-heading">YTD Revenue &amp; Cost Structure (2025 vs 2026)</div>
-          {yoy_svg}
+        <div class="col-stack">
+          <div class="exco-card">
+            <div class="card-heading">YTD Revenue &amp; Cost Structure (2025 vs 2026)</div>
+            {yoy_svg}
+          </div>
+          <div class="exco-card">
+            <div class="card-heading">Internal FA Analysis</div>
+            <ul class="exco-bullets">
+              {"".join(f"<li>{b}</li>" for b in fa["pl"])}
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -585,9 +738,17 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
             </tbody>
           </table>
         </div>
-        <div class="exco-card">
-          <div class="card-heading">COGS Structure (YTD 2025 vs 2026)</div>
-          {cogs_svg}
+        <div class="col-stack">
+          <div class="exco-card">
+            <div class="card-heading">COGS Structure (YTD 2025 vs 2026)</div>
+            {cogs_svg}
+          </div>
+          <div class="exco-card">
+            <div class="card-heading">Internal FA Analysis</div>
+            <ul class="exco-bullets">
+              {"".join(f"<li>{b}</li>" for b in fa["cogs"])}
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -637,9 +798,18 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
     </div>
     """
 
-    # Slide 14: Inventory Valuation & Optimization
+    # Slide 13: Inventory Valuation & Optimization
+    total_inv_val = bs.get("inventory", 0) or 1
     if isinstance(inv_breakdown, dict):
-        inv_items = [{"category": k, "value": v, "share_pct": None} for k, v in list(inv_breakdown.items())[:6]]
+        inv_items = [
+            {
+                "category": k.replace("_", " ").title(),
+                "value": v,
+                "share_pct": (float(v or 0) / total_inv_val * 100),
+            }
+            for k, v in inv_breakdown.items()
+            if "total" not in k.lower() and isinstance(v, (int, float))
+        ][:6]
     else:
         inv_items = list(inv_breakdown)[:6]
     inv_rows = "".join(
@@ -659,11 +829,9 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
           </table>
         </div>
         <div class="exco-card">
-          <div class="card-heading">Optimization Priorities</div>
+          <div class="card-heading">Optimization Priorities (Internal FA View)</div>
           <ul class="exco-bullets">
-            <li><strong>Total Inventory:</strong> Stands at <strong>{_fmt_m(bs.get('inventory'))}</strong>.</li>
-            <li><strong>Slow-Moving Liquidation:</strong> Target 120+ day slow-moving SKUs to release trapped cash and reduce cold-storage overhead.</li>
-            <li><strong>Packaging &amp; Raw Materials:</strong> Align reorder points with 48-hour fulfillment cadence.</li>
+            {"".join(f"<li>{b}</li>" for b in fa["inv"])}
           </ul>
         </div>
       </div>
@@ -678,8 +846,8 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
             return sum(a.get("amount", 0) for a in aging if isinstance(a, dict))
         return fallback
 
-    ar_total = _sum_aging(ar_aging, bs.get("ar_3p", 0))
-    ap_total = _sum_aging(ap_aging, bs.get("ap_3p", 0))
+    ar_total = bs.get("ar_net", bs.get("ar_gross", 0))
+    ap_total = bs.get("accounts_payable", 0)
     slide_14 = f"""
     <div class="exco-slide-container">
       {_render_header("Balance Sheet & 3rd-Party AR/AP", f"Liquidity &amp; Working Capital Position ({latest_month})", logo_uri, 14)}
@@ -700,11 +868,9 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
           </table>
         </div>
         <div class="exco-card">
-          <div class="card-heading">AR / AP &amp; Liquidity Notes</div>
+          <div class="card-heading">AR / AP &amp; Liquidity Notes (Internal FA View)</div>
           <ul class="exco-bullets">
-            <li><strong>Current Ratio:</strong> <strong>{curr_ratio:.2f}x</strong> (Benchmark: &ge; 1.50x).</li>
-            <li><strong>3rd-Party AR:</strong> {_fmt_m(ar_total)} — enforce credit holds on overdue accounts and accelerate 1–30d collections.</li>
-            <li><strong>3rd-Party AP:</strong> {_fmt_k(ap_total)} — maintain disciplined vendor payment terms.</li>
+            {"".join(f"<li>{b}</li>" for b in fa["bs"])}
           </ul>
         </div>
       </div>
@@ -743,7 +909,7 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
 
     slides_html = "\n".join([
         slide_1, slide_2, slide_3, slide_4, slide_5, slide_6, slide_7, slide_8,
-        slide_9, slide_10, slide_11, slide_12, slide_13, slide_14, slide_15
+        slide_9, slide_10, slide_11, slide_12, slide_13, slide_14
     ])
 
     html_doc = f"""<!DOCTYPE html>

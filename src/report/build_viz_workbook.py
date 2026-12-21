@@ -1462,6 +1462,9 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     viz.remove(default_ws)
     for sheet in viz.worksheets:
         sheet.views.sheetView[0].showGridLines = True
+        note_row = sheet.max_row + 2
+        note_cell = sheet.cell(row=note_row, column=1, value="Note: All financial figures are presented in USD ($).")
+        note_cell.font = Font(name="Calibri", size=9, italic=True, color="475569")
         _auto_fit(sheet)
 
     viz.save(output_path)
