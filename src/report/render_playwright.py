@@ -133,18 +133,72 @@ def render_multi_page_report(
                 """
                 el => {
                     const box = el.getBoundingClientRect();
+                    const decorative = child => child.matches(".cover-bg,.cover-overlay");
                     const overflowing = [...el.querySelectorAll("*")].filter(child => {
+                        if (["metadata", "title"].includes(child.tagName.toLowerCase()) || decorative(child)) return false;
                         const rect = child.getBoundingClientRect();
-                        return rect.bottom > box.bottom + 2 || rect.top < box.top - 2;
+                        return rect.bottom > box.bottom + 2 || rect.top < box.top - 2 ||
+                            rect.right > box.right + 2 || rect.left < box.left - 2;
                     });
+                    const textOverflow = [...el.querySelectorAll(
+                        ".exco-header-title,.exco-header-sub,.exco-slide-num,.card-heading,.exco-bullets li,th,td,.cover-brand,.cover-tagline,.cover-title,.cover-period"
+                    )].filter(child =>
+                        child.scrollWidth > child.clientWidth + 2 ||
+                        (!child.matches(".cover-title") && child.scrollHeight > child.clientHeight + 2)
+                    );
+                    const overlapParents = [
+                        el, ...el.querySelectorAll(".exco-header,.exco-body,.col-stack,.exco-card,.agenda-group")
+                    ];
+                    const overlaps = [];
+                    for (const parent of overlapParents) {
+                        const children = [...parent.children].filter(child => {
+                            const style = getComputedStyle(child);
+                            return style.display !== "none" && style.visibility !== "hidden" &&
+                                style.position !== "absolute" && !decorative(child);
+                        });
+                        for (let i = 0; i < children.length; i++) {
+                            const a = children[i].getBoundingClientRect();
+                            for (let j = i + 1; j < children.length; j++) {
+                                const b = children[j].getBoundingClientRect();
+                                const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                                const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                                if (width > 3 && height > 3) {
+                                    overlaps.push({
+                                        parent: parent.className || parent.tagName,
+                                        first: children[i].className || children[i].tagName,
+                                        second: children[j].className || children[j].tagName,
+                                        width,
+                                        height
+                                    });
+                                }
+                            }
+                        }
+                    }
                     return {
                         scrollH: el.scrollHeight,
                         clientH: el.clientHeight,
                         overflowingElements: overflowing.length,
+                        overflowDetails: overflowing.slice(0, 5).map(child => child.className || child.tagName),
+                        textOverflow: textOverflow.map(child => ({
+                            text: child.innerText || child.textContent,
+                            className: child.className || child.tagName
+                        })),
+                        overlaps
                     };
                 }
                 """
             )
+            if exco_mode and (
+                overflow["overflowingElements"] > 0
+                or overflow["textOverflow"]
+                or overflow["overlaps"]
+            ):
+                raise RuntimeError(
+                    f"Exco slide {i + 1} failed layout checks: "
+                    f"out_of_bounds={overflow['overflowDetails']}, "
+                    f"text_overflow={overflow['textOverflow']}, "
+                    f"overlaps={overflow['overlaps']}"
+                )
             if overflow["overflowingElements"] > 0:
                 print(
                     f"⚠ WARNING: Page {i + 1} content overflow detected "
@@ -160,8 +214,8 @@ def render_multi_page_report(
         if exco_mode:
             page.pdf(
                 path=pdf_path,
-                width="13.333in",
-                height="7.5in",
+                width="20in",
+                height="11.25in",
                 print_background=True,
                 margin={"top": "0mm", "bottom": "0mm", "left": "0mm", "right": "0mm"}
             )

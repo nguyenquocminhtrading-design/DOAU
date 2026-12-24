@@ -1,0 +1,97 @@
+{
+  "slides": [
+    {
+      "slide": 1,
+      "status": "checked",
+      "mean_channel_diff": 0.0,
+      "changed_pixel_ratio": 0.0,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_01.png"
+    },
+    {
+      "slide": 2,
+      "status": "checked",
+      "mean_channel_diff": 21.0473,
+      "changed_pixel_ratio": 0.691594,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_02.png"
+    },
+    {
+      "slide": 3,
+      "status": "checked",
+      "mean_channel_diff": 18.3023,
+      "changed_pixel_ratio": 0.281171,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_03.png"
+    },
+    {
+      "slide": 4,
+      "status": "checked",
+      "mean_channel_diff": 18.3898,
+      "changed_pixel_ratio": 0.410396,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_04.png"
+    },
+    {
+      "slide": 5,
+      "status": "checked",
+      "mean_channel_diff": 23.6115,
+      "changed_pixel_ratio": 0.825392,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_05.png"
+    },
+    {
+      "slide": 6,
+      "status": "checked",
+      "mean_channel_diff": 20.5509,
+      "changed_pixel_ratio": 0.541686,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_06.png"
+    },
+    {
+      "slide": 7,
+      "status": "checked",
+      "mean_channel_diff": 16.1105,
+      "changed_pixel_ratio": 0.343432,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_07.png"
+    },
+    {
+      "slide": 8,
+      "status": "checked",
+      "mean_channel_diff": 19.6164,
+      "changed_pixel_ratio": 0.343881,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_08.png"
+    },
+    {
+      "slide": 9,
+      "status": "checked",
+      "mean_channel_diff": 4.2222,
+      "changed_pixel_ratio": 0.294502,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_09.png"
+    },
+    {
+      "slide": 10,
+      "status": "checked",
+      "mean_channel_diff": 22.8631,
+      "changed_pixel_ratio": 0.412654,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_10.png"
+    },
+    {
+      "slide": 11,
+      "status": "checked",
+      "mean_channel_diff": 20.7266,
+      "changed_pixel_ratio": 0.290011,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_11.png"
+    },
+    {
+      "slide": 12,
+      "status": "checked",
+      "mean_channel_diff": 10.4406,
+      "changed_pixel_ratio": 0.176428,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_12.png"
+    },
+    {
+      "slide": 13,
+      "status": "checked",
+      "mean_channel_diff": 23.792,
+      "changed_pixel_ratio": 0.825796,
+      "rendered": "04_reports\\2026-11\\rendered_pages\\exco_slide_13.png"
+    }
+  ],
+  "updated": "04_reports\\2026-11\\DOAU_Exco_Report_2026-11_updated.pptx",
+  "render_dir": "04_reports\\2026-11\\rendered_pages"
+}

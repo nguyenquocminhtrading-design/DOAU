@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PPTX visual comparison</title>
+  </head>
+  <body>
+    <label>
+      PPTX file
+      <input id="pptx-file" type="file" accept=".pptx" />
+    </label>
+    <label>
+      Slide
+      <select id="slide-index">
+        <option value="1">1</option>
+        <option value="2" selected>2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+        <option value="11">11</option>
+        <option value="12">12</option>
+        <option value="13">13</option>
+        <option value="14">14</option>
+      </select>
+    </label>
+    <output id="render-status" data-ready="false">Waiting for PPTX</output>
+    <canvas id="slide-canvas" width="1280" height="720"></canvas>
+    <script type="module" src="/tests/pptx-renderer.ts"></script>
+  </body>
+</html>

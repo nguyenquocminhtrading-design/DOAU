@@ -1,0 +1,437 @@
+{
+  "status": "archived",
+  "reason": "User requested archiving superseded Exco drafts; explicit confirmation is required before moving these files.",
+  "archive_root": "99_archive/reports/exco_2026-11_refresh_2026-12-22",
+  "protected": [
+    "04_reports/2026-11/DOAU_Exco_Report_2026-11_hybrid_editable_text_ghost_fixed.pptx",
+    "04_reports/2026-11/DOAU_Exco_Report_2026-11_hybrid_editable_text.pptx.pptx",
+    "tracked current Exco HTML/PDF/PPTX and rendered pages",
+    "03_audit_check data, source code, Management/VI reports and their chart SVGs",
+    "open PowerPoint lock file (~$DOAU_Exco_Report_2026-11_hybrid_editable_text_ghost_fixed.pptx)"
+  ],
+  "file_count": 70,
+  "files": [
+    {
+      "source": "04_reports/2026-11/DOAU_Exco_Report_2026-11_editable.pptx",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/legacy_exports/DOAU_Exco_Report_2026-11_editable.pptx",
+      "size_bytes": 178372,
+      "sha256": "ba5244827c89c4abae3bf67051143d6589eb8a628b22782493f1ecbc8ad970db"
+    },
+    {
+      "source": "04_reports/2026-11/DOAU_Exco_Report_2026-11_hybrid_editable_text.pdf",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/legacy_exports/DOAU_Exco_Report_2026-11_hybrid_editable_text.pdf",
+      "size_bytes": 2006882,
+      "sha256": "2ebcc8f4252dfc719359c9efb4c7250d708d180a4eabdf11622af72d2c169bdd"
+    },
+    {
+      "source": "04_reports/2026-11/DOAU_Exco_Report_2026-11_hybrid_editable_text.pptx",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/legacy_exports/DOAU_Exco_Report_2026-11_hybrid_editable_text.pptx",
+      "size_bytes": 150744,
+      "sha256": "6e2270c8ea2317e9aee8b34c50dc91e61de5f52d772c787e546b05239e3597d4"
+    },
+    {
+      "source": "04_reports/2026-11/DOAU_Exco_Report_2026-11_native_editable.pptx",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/legacy_exports/DOAU_Exco_Report_2026-11_native_editable.pptx",
+      "size_bytes": 75501,
+      "sha256": "60a3926677ead91835fbaa85e70b49006e52a58252a3b19b93984ad90da30a9a"
+    },
+    {
+      "source": "04_reports/2026-11/DOAU_Exco_Report_2026-11_planrun.pptx",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/legacy_exports/DOAU_Exco_Report_2026-11_planrun.pptx",
+      "size_bytes": 178372,
+      "sha256": "25ccc0cc365257e89c28a4ceedc5782cefb7b531d358b63cdf1bb4746341304f"
+    },
+    {
+      "source": "04_reports/2026-11/DOAU_Exco_Report_2026-11_updated.pdf",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/legacy_exports/DOAU_Exco_Report_2026-11_updated.pdf",
+      "size_bytes": 192078,
+      "sha256": "1bbfd680e02403979f1357fefc63b018758f93d6e8f0fe721fa42ea503acc799"
+    },
+    {
+      "source": "04_reports/2026-11/DOAU_Exco_Report_2026-11_updated.pptx",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/legacy_exports/DOAU_Exco_Report_2026-11_updated.pptx",
+      "size_bytes": 3499773,
+      "sha256": "0a8c1747485bac923dc1324dcbac42e18bd95b23f7e1ae7f5d55f9314136aacc"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image1.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image1.png",
+      "size_bytes": 12787,
+      "sha256": "3a00d0c47ed5d53828c1c7dac6ae7bd59821add060c4df5f9d7767521eee8f9f"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image2.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image2.png",
+      "size_bytes": 12750,
+      "sha256": "d4491688074600beba6d1320eafc91ad1ba16897ba966ee4880696f5188a95d1"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image3.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image3.png",
+      "size_bytes": 29251,
+      "sha256": "7f225509e185c0190db4fa37ece48f91e669a91c9f29cdb1911191f4c957af0c"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image4.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image4.png",
+      "size_bytes": 28395,
+      "sha256": "92644a155d9d0a0fc396c3bb50f3167051819606e45e62c79d0b3fcf87d6540c"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image5.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image5.png",
+      "size_bytes": 9010,
+      "sha256": "ba550445bf0bf9dcc0bbebf0331b450406f365cd8ac2fbacb68a25263dccc0ea"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image6.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image6.png",
+      "size_bytes": 7813,
+      "sha256": "f17cf10b2dd8d94132068b8a8504d00e1e6af3e0f4d33bea625ea974c5073029"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image7.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image7.png",
+      "size_bytes": 11073,
+      "sha256": "0f1a1f943da7665fdb3bd52b273f9afff3ea5f730e56bafa55eda547a2a28669"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image8.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image8.png",
+      "size_bytes": 8324,
+      "sha256": "75eb354ea281b37aef64827e40859218188addb87c15d6b459f0e37125b20937"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_editable_media/image9.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_editable_media/image9.png",
+      "size_bytes": 8116,
+      "sha256": "51ec35da99156c408b6153c4d868c8e5e3e503a2fef19755abfceba8cbab475c"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image1.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image1.png",
+      "size_bytes": 1399549,
+      "sha256": "d5cf02a20962c49112a8717cfbb78ebeb7de00ff2efc1b6a61d51c024d3abc9f"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image10.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image10.png",
+      "size_bytes": 198080,
+      "sha256": "f2591ee4fcf17c754f10b27ebd095e6dcd864212f0312c800d1cabef13498c61"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image11.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image11.png",
+      "size_bytes": 216757,
+      "sha256": "2206ccd0a9164fad742bbd5fc10956f36e83a39ac28a05cfa594295d90ecc930"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image12.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image12.png",
+      "size_bytes": 140884,
+      "sha256": "519cf30463885ec31914408b78a58aa1bf8911ccb814e153636cd3094ab34a65"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image13.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image13.png",
+      "size_bytes": 221965,
+      "sha256": "8cbc3b1fc045fb74c74d10f2860ac510464c8d9177a5b531d682d5943dea3649"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image2.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image2.png",
+      "size_bytes": 134481,
+      "sha256": "fe27f353a3375c75e54e2f213696fac168d8668dd5cb1636175f8320f9bf34b1"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image3.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image3.png",
+      "size_bytes": 244572,
+      "sha256": "41e595c986f3af87e8f32678ca0841f37add9c73f0ff7a8d6bcff17e3e89c6f9"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image4.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image4.png",
+      "size_bytes": 169283,
+      "sha256": "6fd826aa3382f3f4bd15cbf12fa7897352913643f9674feb106d600074a11850"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image5.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image5.png",
+      "size_bytes": 134793,
+      "sha256": "716e68a52a8b8eda7fe55c74720356aa6c2867316a49a2445568dbbec45364e2"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image6.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image6.png",
+      "size_bytes": 139908,
+      "sha256": "aa9c5e3b415ffa1776a62e3f3f7463601e4ef8bd433f807b3038562fa29aee89"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image7.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image7.png",
+      "size_bytes": 268257,
+      "sha256": "bc48635904652c57e72a149add8fd7a4f24dc8b734986a2c9895213d34c53c7e"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image8.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image8.png",
+      "size_bytes": 238706,
+      "sha256": "325fd420d3ecf2daefc8f453ea02adc7cf335a31b1cbd2e4d998888d84087756"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Report_2026-11_updated_media/image9.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Report_2026-11_updated_media/image9.png",
+      "size_bytes": 135383,
+      "sha256": "f3e0810850f13feca0821236a4e7634528abd3ccb4cdca5ae2b67fdbf7996988"
+    },
+    {
+      "source": "04_reports/2026-11/qa/DOAU_Exco_Studio_reexport_plan_audit.pptx",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/DOAU_Exco_Studio_reexport_plan_audit.pptx",
+      "size_bytes": 5542265,
+      "sha256": "d77d300aaaab0cb64e99b1a2de1bf2e4946d711dd58fb6711d43655e3f810afa"
+    },
+    {
+      "source": "04_reports/2026-11/qa/ghost_text_rebuild/DOAU_Exco_Report_2026-11_ghost_fixed.html",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/ghost_text_rebuild/DOAU_Exco_Report_2026-11_ghost_fixed.html",
+      "size_bytes": 299243,
+      "sha256": "87d45848c1f1df39c0ac663b3c3eee5ae05591db78f038a7670eff95ba36c529"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/DOAU_Exco_Report_2026-11_plan_audit.html",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/DOAU_Exco_Report_2026-11_plan_audit.html",
+      "size_bytes": 241887,
+      "sha256": "a7bc9001e3f544cec1e1432e3db3db2bcf2891e7892aef1c593d8624c468fe68"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/DOAU_Exco_Report_2026-11_plan_audit.pdf",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/DOAU_Exco_Report_2026-11_plan_audit.pdf",
+      "size_bytes": 192218,
+      "sha256": "25fa08b5d5207b223ac12b8d0771a0374444dd784efdc6adc6c928b85e38e1cb"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/DOAU_Exco_Report_2026-11_plan_audit.pptx",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/DOAU_Exco_Report_2026-11_plan_audit.pptx",
+      "size_bytes": 177451,
+      "sha256": "a740198a3823bfd76106aa72747319d68c2a2ec17bd3adbd970fefe625bc1084"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_01.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_01.png",
+      "size_bytes": 1399549,
+      "sha256": "d5cf02a20962c49112a8717cfbb78ebeb7de00ff2efc1b6a61d51c024d3abc9f"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_02.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_02.png",
+      "size_bytes": 138845,
+      "sha256": "a6128d3284e75cf97d4e8117ea8e0a21891d55f08f0c8bea8e635b611eda2f3f"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_03.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_03.png",
+      "size_bytes": 294061,
+      "sha256": "bcd172b598e2762fee3869fcc70bf2a27584e9a2550260f2aeddb1e08b9c59bf"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_04.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_04.png",
+      "size_bytes": 182368,
+      "sha256": "ad41f90730383d3a0918aed127b493d775a6d248bfd013d32d1c233a4d9cfa4f"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_05.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_05.png",
+      "size_bytes": 139032,
+      "sha256": "9b655259df9242eff488529cb785bdc4e0b2a1aaf08d9e46cff42414ad439316"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_06.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_06.png",
+      "size_bytes": 147600,
+      "sha256": "6516b599ba7727d1e254aaf572a10277aa83a2875da344933f8fa161c873950f"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_07.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_07.png",
+      "size_bytes": 302193,
+      "sha256": "f6911ba91d89c028425b7e9187f382d63421a0a32a9a2f38c61963827bd8c4f6"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_08.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_08.png",
+      "size_bytes": 268033,
+      "sha256": "2901766e2095265a786caefa23d9f6e4f63549dd7a9264006b657765e4380a16"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_09.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_09.png",
+      "size_bytes": 139472,
+      "sha256": "c3c581a95e3cc8f1ed38d3d5897d4b827ada3e02dd43bbabe7fef47e689316d8"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_10.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_10.png",
+      "size_bytes": 227560,
+      "sha256": "7577c8374f9cdb92dda77b4798450a5dc848877dd2b1f379d26e4a0cc125421b"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_11.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_11.png",
+      "size_bytes": 229879,
+      "sha256": "34ab5c25ee5602ded541c0f6140f9a3d0cf029cebe7fa8c31219cc8848c746d4"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_12.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_12.png",
+      "size_bytes": 165967,
+      "sha256": "8750d0910e213d2275a985c8f848c5519d96bb504453f91684101cb9b975fcee"
+    },
+    {
+      "source": "04_reports/2026-11/qa/plan_audit_clean_html/rendered_pages/exco_slide_13.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/qa/plan_audit_clean_html/rendered_pages/exco_slide_13.png",
+      "size_bytes": 220555,
+      "sha256": "fe9b6f0509e6c1f1ee25163116d5363895f07aa313803ebbab5ff9de9f262131"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_01.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_01.png",
+      "size_bytes": 10811,
+      "sha256": "d0d7168ecd28d0db6b72a8c60df62f953862c5f0bc227690f335518ca7ddd388"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_02.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_02.png",
+      "size_bytes": 284309,
+      "sha256": "aee611752adb9453e25bdc8eb33ea13d7b364ff37770c15332f3b09217e0b575"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_03.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_03.png",
+      "size_bytes": 410727,
+      "sha256": "bf1f5180b19c6f8d4e50168f05573ea1787815297047302817fdb06f2d4700e7"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_04.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_04.png",
+      "size_bytes": 263996,
+      "sha256": "eaff073e2052e4a184cac7295c37897530a54c6047b57739a4d701173c5d09bb"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_05.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_05.png",
+      "size_bytes": 310306,
+      "sha256": "37c9c67e5cd727ac8b8b5bcb828cb18c6e410e9bf0652698c43543071068d966"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_06.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_06.png",
+      "size_bytes": 221521,
+      "sha256": "c038c68b2ecdaf70e4e9c7f0d7cff295da4dad451078128ade6ff23fe4cc2c65"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_07.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_07.png",
+      "size_bytes": 444461,
+      "sha256": "0c0e31f130925c6de17831f07c81555a5abd68be36bf49d285d33a3b206e1361"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_08.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_08.png",
+      "size_bytes": 359297,
+      "sha256": "d343dc5292d73035e51b8321a3296b8b23fd529a70edf72660f3f61931deb25e"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_09.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_09.png",
+      "size_bytes": 57356,
+      "sha256": "49d3ed6d4ab892f08ff15140a8fa991769a91392fcdbede3a7fd97d7eb4f2f1e"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_10.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_10.png",
+      "size_bytes": 291528,
+      "sha256": "a215e0d00356634b165d77fe7124d0c75d09a928151c5addb9f3bc3c1e2c603f"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_11.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_11.png",
+      "size_bytes": 432078,
+      "sha256": "79edfcc39b4bb730f02434d9f028cf0aab82b3779be880d4d7ad5b0e84d591e3"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_12.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_12.png",
+      "size_bytes": 326589,
+      "sha256": "5f2d5ffbf3e3be59bee1bdc800f75bc828a62ea82565e59c8ee6bf7522b39a9d"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/diff_13.png",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/diff_13.png",
+      "size_bytes": 310396,
+      "sha256": "af7ad90b8820a70b5b56e4110ab22d02463bc7595d53073521db8b0f9e0da1db"
+    },
+    {
+      "source": "04_reports/2026-11/pixel_check_pipeline_vs_updated/pixel_check.json",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/pixel_check_pipeline_vs_updated/pixel_check.json",
+      "size_bytes": 2943,
+      "sha256": "7100e8e14a7c7a6c5aabec04d576a56c3e55fcc29d0fe18d26a78c0a2f4dec3c"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_01.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_01.svg",
+      "size_bytes": 2289,
+      "sha256": "2ecfc74c6eb3f3e86b3f9a25ee877dfb3e43146c140bc9f69bbac5a53182400b"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_02.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_02.svg",
+      "size_bytes": 3266,
+      "sha256": "edd053243d7e24f79dbd5fbc2aa20a1eb2977a3d100ecc13f7a332b62dedf5d7"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_03.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_03.svg",
+      "size_bytes": 3086,
+      "sha256": "b287a23eb5444aebdb05600373725e3976cceeba7782c790a26b01a9991d3f42"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_04.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_04.svg",
+      "size_bytes": 3054,
+      "sha256": "4638a2a7245dff0065924e27b00372555765b0a612ba83a9e999581e5bfe1b78"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_05.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_05.svg",
+      "size_bytes": 1784,
+      "sha256": "8c0a50a8ac925ba350d45807946f89f8547e367530db2814c9eb30c6a862d256"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_06.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_06.svg",
+      "size_bytes": 1752,
+      "sha256": "3a138575fe431f56a2633418b3dfa159adcba08ccf82cb642a2783dda4d6dec7"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_07.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_07.svg",
+      "size_bytes": 2124,
+      "sha256": "bda9f0d626e2c72878cd6b645b74ab720b1d64f0f4e0b570146e85c417ef8a17"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_08.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_08.svg",
+      "size_bytes": 1783,
+      "sha256": "e1a323656297d7eda568640f0e8ed20eb03df46dd53d9793d5a567ecdb042628"
+    },
+    {
+      "source": "04_reports/2026-11/chart_assets/DOAU_Exco_Report_2026-11_chart_09.svg",
+      "archive_destination": "99_archive/reports/exco_2026-11_refresh_2026-12-22/chart_assets/DOAU_Exco_Report_2026-11_chart_09.svg",
+      "size_bytes": 2900,
+      "sha256": "9553bf5bcbe7f126469cba67be2ef0c563ab8d7698c6d3adc5d53ff4fef1e8fe"
+    }
+  ],
+  "archive_manifest": "99_archive/reports/exco_2026-11_refresh_2026-12-22/archive-manifest.json",
+  "moved_file_count": 70
+}

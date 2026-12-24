@@ -520,6 +520,19 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
             r += 1
     opx25_end = r - 1
 
+    # Append 2025 Monthly Revenue block to Monthly_PnL for YoY sales charts
+    if ws_25 is not None and cols_25:
+        r25_rev = row_map_25.get("total revenue", 103)
+        mr_row = ws_pnl.max_row + 2
+        ws_pnl.cell(mr_row, 1, "2025 Monthly Revenue").font = SECTION_FONT
+        mr_row = _write_table_header(ws_pnl, mr_row + 1, ["Month", "Revenue"])
+        for m_lbl, c25 in cols_25:
+            ws_pnl.cell(mr_row, 1, m_lbl)
+            f_rev25 = ext_formula(y2025_src_path, "DOAU 2025", r25_rev, c25)
+            ws_pnl.cell(mr_row, 2, f_rev25).number_format = CURRENCY_FMT
+            record_audit(f"rev_2025_{m_lbl}", "Monthly_PnL", mr_row, 2, "2025", y2025_src_path, "DOAU 2025", f"{get_column_letter(c25)}{r25_rev}", f_rev25)
+            mr_row += 1
+
     # 2026 series referencing Monthly_PnL!
     opx26_start = r
     for idx_m, m_lbl in enumerate(months):

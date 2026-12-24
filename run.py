@@ -21,6 +21,7 @@ if CURRENT_DIR not in sys.path:
     sys.path.insert(0, CURRENT_DIR)
 
 from src.report.build_viz_workbook import build_viz_workbook, recalculate_workbook_via_excel
+from src.report.chart_assets import export_inline_chart_svgs
 from src.report.diagnostics import DiagnosticReport, MissingDataError, setup_logger
 from src.report.extract_from_viz import extract_from_viz
 from src.report.generate_cfa_agenda_report import generate_report
@@ -95,6 +96,9 @@ def run_pipeline(
                 output_html=str(pdirs.report_html),
             )
             logger.info("  [OK] HTML Report generated: %s", html_path)
+            chart_assets = export_inline_chart_svgs(html_path, pdirs.chart_assets)
+            diag.ok("Pipeline", str(pdirs.chart_assets), f"Saved {len(chart_assets)} editable chart SVGs")
+            logger.info("  [OK] Editable chart SVGs saved: %s (%d files)", pdirs.chart_assets, len(chart_assets))
 
             vi_html_path = generate_report(
                 data_file=str(pdirs.extracted_json),
@@ -102,6 +106,9 @@ def run_pipeline(
                 language="vi",
             )
             logger.info("  [OK] Vietnamese HTML Report generated: %s", vi_html_path)
+            chart_assets = export_inline_chart_svgs(vi_html_path, pdirs.chart_assets)
+            diag.ok("Pipeline", str(pdirs.chart_assets), f"Saved {len(chart_assets)} editable Vietnamese chart SVGs")
+            logger.info("  [OK] Editable Vietnamese chart SVGs saved: %s (%d files)", pdirs.chart_assets, len(chart_assets))
 
             render_multi_page_report(html_path, output_dir, pdf_name=pdirs.report_pdf.name)
             render_multi_page_report(
@@ -120,13 +127,23 @@ def run_pipeline(
                 output_html=str(pdirs.exco_html),
             )
             logger.info("  [OK] Exco HTML Report generated: %s", exco_html_path)
+            chart_assets = export_inline_chart_svgs(exco_html_path, pdirs.chart_assets)
+            diag.ok("Pipeline", str(pdirs.chart_assets), f"Saved {len(chart_assets)} editable Exco chart SVGs")
+            logger.info("  [OK] Editable Exco chart SVGs saved: %s (%d files)", pdirs.chart_assets, len(chart_assets))
             render_multi_page_report(
                 exco_html_path,
                 output_dir,
                 pdf_name=pdirs.exco_pdf.name,
                 exco_mode=True,
             )
-            exco_pptx_path = export_exco_pptx(str(pdirs.rendered_pages), str(pdirs.exco_pptx))
+            exco_pptx_path = export_exco_pptx(
+                str(pdirs.rendered_pages),
+                str(pdirs.exco_pptx),
+                str(exco_html_path),
+                slide_width_inches=20,
+                slide_height_inches=11.25,
+                use_css_typography=True,
+            )
             diag.ok("Pipeline", str(pdirs.exco_pdf), "Rendered 16:9 Exco vector PDF and slide PNGs")
             diag.ok("Pipeline", exco_pptx_path, "Exported 16:9 Exco PowerPoint (.pptx)")
 
@@ -146,6 +163,7 @@ def run_pipeline(
             logger.info("  [Final] Exco PPTX   : %s", pdirs.exco_pptx)
             logger.info("  [Final] Exco HTML   : %s", exco_html_path)
         logger.info("  [Final] Screenshots : %s", pdirs.rendered_pages)
+        logger.info("  [Final] Chart SVGs  : %s", pdirs.chart_assets)
         logger.info("  [Debug] Log File    : %s", log_path)
         logger.info("=" * 70)
     except MissingDataError as mde:

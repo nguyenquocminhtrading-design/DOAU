@@ -81,6 +81,10 @@ class PeriodDirs:
     def rendered_pages(self) -> Path:
         return self.reports / "rendered_pages"
 
+    @property
+    def chart_assets(self) -> Path:
+        return self.reports / "chart_assets"
+
 
 def get_period_dirs(period: str, create: bool = False) -> PeriodDirs:
     """Return PeriodDirs for a YYYY-MM period, optionally creating directories."""

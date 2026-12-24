@@ -176,6 +176,23 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         q_r += 1
     data["quarterly_summary"] = quarterly_summary
 
+    monthly_trend_2025 = []
+    try:
+        r25_sec = _find_section_row(ws_pnl, "2025 Monthly Revenue")
+        r25 = r25_sec + 2
+        while r25 <= ws_pnl.max_row:
+            m_lbl = ws_pnl.cell(r25, 1).value
+            if not m_lbl:
+                break
+            monthly_trend_2025.append({
+                "month": str(m_lbl).strip(),
+                "revenue": _num(ws_pnl.cell(r25, 2).value, f"Monthly_PnL!B{r25}"),
+            })
+            r25 += 1
+    except ValueError:
+        pass
+    data["monthly_trend_2025"] = monthly_trend_2025
+
     # ------------------------------------------------------------------
     # 2. KPI_Summary -> ytd_summary, pl_oct, ebitda_schedule
     # ------------------------------------------------------------------
@@ -301,6 +318,18 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             "total_yoy_pct": ((tot_26 - tot_25) / tot_25) if tot_25 else 0.0,
         },
         "line_items": line_items,
+        "top_drivers": [
+            {
+                "group": item["category"],
+                "name": item["label"],
+                "oct": item["oct25"],
+                "nov": item["oct26"],
+                "ytd25": item["ytd25"],
+                "ytd26": item["ytd26"],
+                "yoy_pct": item["yoy_pct"],
+            }
+            for item in sorted(line_items, key=lambda item: abs(item["ytd26"]), reverse=True)[:5]
+        ],
     }
 
     # ------------------------------------------------------------------

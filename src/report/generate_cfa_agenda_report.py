@@ -151,11 +151,13 @@ def _build_context(data):
         "ar_totals": data.get("ar_aging", {}).get("totals", {}),
         "ar_3rd": data.get("ar_aging", {}).get("third_party_buckets", {}),
         "ar_ico": data.get("ar_aging", {}).get("interco_buckets", {}),
+        "ar_rows": data.get("ar_aging", {}).get("rows", []),
         "ar_top_3rd": data.get("ar_aging", {}).get("top_third_party", []),
         "ap_totals": data.get("ap_aging", {}).get("totals", {}),
         "ap_3rd": data.get("ap_aging", {}).get("third_party_buckets", {}),
         "ap_ico": data.get("ap_aging", {}).get("interco_buckets", {}),
         "ap_adv": data.get("ap_aging", {}).get("advances_buckets", {}),
+        "ap_rows": data.get("ap_aging", {}).get("rows", []),
         "ap_top_3rd": data.get("ap_aging", {}).get("top_third_party", []),
         "opex_deep_dive": data.get("opex_deep_dive", {}),
         "quarterly_summary": data.get("quarterly_summary", []),
@@ -747,6 +749,7 @@ def generate_page_3_sales_performance(ctx):
         {"lbl": "Total COGS", "v25": ytd.get("cogs_ytd25", 0), "v26": ytd.get("cogs_ytd26", 0)},
         {"lbl": "Total OPEX", "v25": ytd.get("total_opex_ytd25", 0), "v26": ytd.get("total_opex_ytd26", 0)},
     ], width=360, height=130, unit_div=1000.0, unit_lbl="$k")
+    fig_rev_cogs = build_sales_revenue_cogs_svg(m_trend)
 
     return f"""
 <!-- ================= PAGE 3: SALES PERFORMANCE (YTD + MOM) ================= -->
@@ -779,6 +782,12 @@ def generate_page_3_sales_performance(ctx):
       <div class="figure-header">Fig 3. YTD Revenue &amp; Cost Structure ({prior_year} vs {latest_year})</div>
       <div class="figure-content">{fig_rev_mix}</div>
       {_figure_audit_note(3, "3", f"Source: PL YTD Comparative ({prior_year} vs {latest_year})")}
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Additional Fig. Monthly Revenue vs COGS</div>
+      <div class="figure-content">{fig_rev_cogs}</div>
+      {_figure_audit_note(3, "3A", "Source: Aggregated Monthly P&amp;L Ledger")}
     </div>
   </div>
 
@@ -825,6 +834,44 @@ def generate_page_3_sales_performance(ctx):
 """
 
 
+def build_sales_revenue_cogs_svg(m_trend):
+    """Monthly Revenue vs COGS with compact labels; latest month is always labeled."""
+    width, height = 360, 150
+    pad_l, pad_r, pad_t, pad_b = 38, 10, 18, 24
+    plot_w = width - pad_l - pad_r
+    plot_h = height - pad_t - pad_b
+    values = [abs(float(m.get("revenue", 0) or 0)) for m in m_trend]
+    values += [abs(float(m.get("cogs", 0) or 0)) for m in m_trend]
+    max_v = max(values or [1]) * 1.12
+    n = len(m_trend) or 1
+    step = plot_w / n
+    bar_w = min(9.0, step * 0.28)
+
+    parts = [f'<svg class="report-chart" viewBox="0 0 {width} {height}" width="100%" height="{height}px">']
+    for frac in (0.5, 1.0):
+        gy = pad_t + plot_h - frac * plot_h
+        parts.append(f'<line x1="{pad_l}" y1="{gy:.1f}" x2="{width-pad_r}" y2="{gy:.1f}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2,2"/>')
+        parts.append(f'<text x="{pad_l-5}" y="{gy+3:.1f}" text-anchor="end" font-size="8" fill="#64748b">{fmt_compact_usd(max_v*frac)}</text>')
+
+    for i, m in enumerate(m_trend):
+        cx = pad_l + i * step + step / 2
+        rev = float(m.get("revenue", 0) or 0)
+        cogs = float(m.get("cogs", 0) or 0)
+        rh = abs(rev) / max_v * plot_h
+        ch = abs(cogs) / max_v * plot_h
+        ry = pad_t + plot_h - rh
+        cy = pad_t + plot_h - ch
+        parts.append(f'<rect x="{cx-bar_w-1:.1f}" y="{ry:.1f}" width="{bar_w:.1f}" height="{rh:.1f}" fill="#a30008" rx="1"/>')
+        parts.append(f'<rect x="{cx+1:.1f}" y="{cy:.1f}" width="{bar_w:.1f}" height="{ch:.1f}" fill="#94a3b8" rx="1"/>')
+        if i == len(m_trend) - 1 or i % 3 == 0:
+            parts.append(f'<text x="{cx:.1f}" y="{ry-4:.1f}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">{fmt_compact_usd(rev)}</text>')
+        parts.append(f'<text x="{cx:.1f}" y="{height-8:.1f}" text-anchor="middle" font-size="7.5" fill="#475569">{str(m.get("month",""))[:3]}</text>')
+    parts.append('<line x1="38" y1="10" x2="50" y2="10" stroke="#a30008" stroke-width="4"/><text x="54" y="13" font-size="8" fill="#475569">Revenue</text>')
+    parts.append('<line x1="105" y1="10" x2="117" y2="10" stroke="#94a3b8" stroke-width="4"/><text x="121" y="13" font-size="8" fill="#475569">COGS</text>')
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 def generate_page_4_sales_report(ctx):
     m_trend = ctx["m_trend"]
     ytd_rev = ctx["ytd_rev"]
@@ -867,14 +914,15 @@ def generate_page_4_sales_report(ctx):
         color = "#a30008" if is_latest else "#475569"
 
         svg.append(f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" fill="{color}" rx="1"/>')
-        if i % 2 == 1 or is_latest:
-            svg.append(f'  <text x="{xc:.1f}" y="{by - 4:.1f}" font-size="10.5" font-weight="900" fill="#0f172a" text-anchor="middle">{fmt_compact_usd(val)}</text>')
+        label_y = by - 5 if (i % 2 == 0 or is_latest) else by - 18
+        svg.append(f'  <text x="{xc:.1f}" y="{label_y:.1f}" font-size="9.5" font-weight="900" fill="#0f172a" text-anchor="middle">{fmt_compact_usd(val)}</text>')
         m_name = m["month"].split()[0]
         svg.append(f'  <text x="{xc:.1f}" y="{height - pad_b + 15}" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">{m_name}</text>')
 
     svg.append("</svg>")
     fig_sales = "".join(svg)
 
+    fig_rev_cogs = build_sales_revenue_cogs_svg(m_trend)
     start_idx = max(0, len(m_trend) - 6)
     mom_rows = []
     for idx in range(start_idx, len(m_trend)):
@@ -905,6 +953,12 @@ def generate_page_4_sales_report(ctx):
         </table>
       </div>
       {_figure_audit_note(3, "2", "Source: Historical Trend Extract")}
+    </div>
+
+    <div class="figure-box">
+      <div class="figure-header">Additional Fig. Monthly Revenue vs COGS</div>
+      <div class="figure-content">{fig_rev_cogs}</div>
+      {_figure_audit_note(3, "3", "Source: Aggregated Monthly P&amp;L Ledger")}
     </div>
   </div>
 
@@ -1849,21 +1903,68 @@ def build_opex_12m_growth_line_svg(opex_dd):
     return "".join(parts)
 
 
+def build_key_opex_drivers_svg(items):
+    """Top-five OPEX driver chart: Month and YTD 2025 vs 2026."""
+    width, height = 360, 225
+    pad_l, pad_r, pad_t, pad_b = 118, 10, 28, 18
+    panel_h = 86
+    if not items:
+        return ""
+
+    def panel(start_y, field25, field26, title):
+        vals = [abs(float(i.get(field25, 0) or 0)) for i in items] + [abs(float(i.get(field26, 0) or 0)) for i in items]
+        max_v = max(vals or [1]) * 1.12
+        plot_w = width - pad_l - pad_r
+        parts = [f'<text x="{pad_l}" y="{start_y-8}" font-size="9" font-weight="800" fill="#334155">{title}</text>']
+        row_h = panel_h / max(len(items), 1)
+        for j, item in enumerate(items):
+            cy = start_y + j * row_h + row_h * 0.5
+            v25 = abs(float(item.get(field25, 0) or 0))
+            v26 = abs(float(item.get(field26, 0) or 0))
+            h25 = v25 / max_v * (plot_w * 0.42)
+            h26 = v26 / max_v * (plot_w * 0.42)
+            label = str(item.get("label", ""))
+            if len(label) > 18:
+                label = label[:17] + "..."
+            parts.append(f'<text x="{pad_l-5}" y="{cy+3:.1f}" text-anchor="end" font-size="7" fill="#475569">{escape_html(label)}</text>')
+            parts.append(f'<rect x="{pad_l}" y="{cy-7:.1f}" width="{h25:.1f}" height="6" fill="#94a3b8" rx="1"/>')
+            parts.append(f'<rect x="{pad_l}" y="{cy+1:.1f}" width="{h26:.1f}" height="6" fill="#a30008" rx="1"/>')
+        parts.append(f'<text x="{pad_l}" y="{start_y+panel_h+2}" font-size="7" fill="#64748b">2025</text>')
+        parts.append(f'<text x="{pad_l+28}" y="{start_y+panel_h+2}" font-size="7" fill="#991b1b">2026</text>')
+        return "".join(parts)
+
+    parts = [f'<svg class="report-chart" viewBox="0 0 {width} {height}" width="100%" height="{height}px">',
+             '<line x1="118" y1="10" x2="350" y2="10" stroke="#cbd5e1" stroke-width="1"/>']
+    parts.append(panel(pad_t, "oct25", "oct26", "Month 2025 vs 2026"))
+    parts.append(panel(pad_t + 112, "ytd25", "ytd26", "YTD 2025 vs 2026"))
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 def generate_page_opex_deep_dive(ctx):
     opex_dd = ctx.get("opex_deep_dive", {})
     oct_yoy = opex_dd.get("oct_yoy", {})
     items = opex_dd.get("line_items", [])
+    top_items = sorted(items, key=lambda i: abs(float(i.get("ytd26", 0) or 0)), reverse=True)[:5]
+    fig_key_opex = build_key_opex_drivers_svg(top_items)
     fig_yoy = build_opex_oct_yoy_bar_svg(opex_dd)
     fig_12m = build_opex_12m_growth_line_svg(opex_dd)
 
     rows_html = ""
-    for it in items:
-        yoy_pct = it.get("yoy_pct", 0) * 100
-        yoy_cls = "color:#15803d;" if yoy_pct <= 0 else "color:#dc2626;"
+    for it in top_items:
+        month25 = float(it.get("oct25", 0) or 0)
+        month26 = float(it.get("oct26", 0) or 0)
+        ytd25 = float(it.get("ytd25", 0) or 0)
+        ytd26 = float(it.get("ytd26", 0) or 0)
+        month_yoy = ((month26 - month25) / month25) if month25 else 0.0
+        ytd_yoy = ((ytd26 - ytd25) / ytd25) if ytd25 else 0.0
+        yoy_cls = "color:#15803d;" if month_yoy <= 0 else "color:#dc2626;"
         rows_html += (
             f"<tr><td>{it['category']}</td><td>{it['label']}</td>"
-            f"<td>{fmt_k(it['oct25'])}</td><td>{fmt_k(it['oct26'])}</td>"
-            f"<td style='font-weight:700;{yoy_cls}'>{yoy_pct:+.1f}%</td></tr>"
+            f"<td>{fmt_k(month25)}</td><td>{fmt_k(month26)}</td>"
+            f"<td style='font-weight:700;{yoy_cls}'>{month_yoy*100:+.1f}%</td>"
+            f"<td>{fmt_k(ytd25)} / {fmt_k(ytd26)}</td>"
+            f"<td style='font-weight:700;'>{ytd_yoy*100:+.1f}%</td></tr>"
         )
 
     return f"""
@@ -1883,10 +1984,11 @@ def generate_page_opex_deep_dive(ctx):
     </div>
 
     <div class="figure-box">
-      <div class="figure-header">Top OPEX Cost Drivers (Oct 2025 vs Oct 2026)</div>
+      <div class="figure-header">Key OPEX Drivers (Month &amp; YTD YoY) — Top 5</div>
+      <div class="figure-content">{fig_key_opex}</div>
       <div class="figure-content">
-        <table class="fin-table" style="font-size:7.6pt;">
-          <tr><th>Group</th><th>Expense Line</th><th>Oct 25</th><th>Oct 26</th><th>YoY</th></tr>
+        <table class="fin-table" style="font-size:6.8pt;">
+          <tr><th>Group</th><th>Expense Line</th><th>Month 25</th><th>Month 26</th><th>Month YoY</th><th>YTD 25 / 26</th><th>YTD YoY</th></tr>
           {rows_html}
         </table>
       </div>
@@ -1989,6 +2091,8 @@ def generate_page_8_balance_sheet_ar_ap(ctx):
     ap_ico = ctx.get("ap_ico", {})
     ap_adv = ctx.get("ap_adv", {})
     ap_top = ctx.get("ap_top_3rd", [])
+    ar_rows = ctx.get("ar_rows", [])
+    ap_rows = ctx.get("ap_rows", [])
 
     cur_assets = bs.get("total_current_assets", 0) or 0
     fixed_assets = bs.get("total_fixed_assets", 0) or 0
@@ -2006,17 +2110,34 @@ def generate_page_8_balance_sheet_ar_ap(ctx):
 
     fig_aging = build_ar_ap_aging_bar_svg(ar_3rd, ap_3rd)
 
+    def risk_score(row):
+        pos = lambda k: max(0.0, float(row.get(k, 0) or 0))
+        return pos("d1_30") + 2 * pos("d31_60") + 3 * pos("d61_90") + 4 * pos("over90")
+
+    ar_risk_rows = sorted(
+        [r for r in ar_rows if "interco" not in str(r.get("nature", "")).lower()],
+        key=risk_score,
+        reverse=True,
+    )[:7]
+    ap_risk_rows = sorted(
+        [r for r in ap_rows if "interco" not in str(r.get("kind", "")).lower()],
+        key=risk_score,
+        reverse=True,
+    )[:7]
+
     ar_rows_html = "".join(
-        f"<tr><td>{escape_html(r['name'][:26])}</td><td>{fmt_k(r['total'])}</td>"
-        f"<td>{fmt_k(r['prime'])}</td><td>{fmt_k(r['over90'])}</td>"
-        f"<td style='font-weight:800;color:#a30008;background:#fef2f2;'>{pct(r['share_pct'])}</td></tr>"
-        for r in ar_top[:7]
+        f"<tr><td>{escape_html(r['name'][:26])}</td><td>{fmt_k(max(0, r.get('d1_30', 0)))}</td>"
+        f"<td>{fmt_k(max(0, r.get('d31_60', 0)) + max(0, r.get('d61_90', 0)) + max(0, r.get('over90', 0)))}</td>"
+        f"<td>{fmt_k(max(0, r.get('over90', 0)))}</td>"
+        f"<td style='font-weight:800;color:#a30008;background:#fef2f2;'>{fmt_k(risk_score(r))}</td></tr>"
+        for r in ar_risk_rows
     )
     ap_rows_html = "".join(
-        f"<tr><td>{escape_html(r['name'][:26])}</td><td>{fmt_k(r['total'])}</td>"
-        f"<td>{fmt_k(r['current'])}</td><td>{fmt_k(r['over90'])}</td>"
-        f"<td style='font-weight:800;color:#a30008;background:#fef2f2;'>{pct(r['share_pct'])}</td></tr>"
-        for r in ap_top[:7]
+        f"<tr><td>{escape_html(r['name'][:26])}</td><td>{fmt_k(max(0, r.get('d1_30', 0)))}</td>"
+        f"<td>{fmt_k(max(0, r.get('d31_60', 0)) + max(0, r.get('d61_90', 0)) + max(0, r.get('over90', 0)))}</td>"
+        f"<td>{fmt_k(max(0, r.get('over90', 0)))}</td>"
+        f"<td style='font-weight:800;color:#a30008;background:#fef2f2;'>{fmt_k(risk_score(r))}</td></tr>"
+        for r in ap_risk_rows
     )
 
     return f"""
@@ -2072,24 +2193,24 @@ def generate_page_8_balance_sheet_ar_ap(ctx):
   <div class="cfa-full-width-panel">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
       <div class="figure-box">
-        <div class="figure-header">Fig 4A. Top 7 3rd-Party AR Customers (Oct 2026)</div>
+        <div class="figure-header">Risk Table 1A. Top 7 AR Near-Due / Overdue (Nov 2026)</div>
         <div class="figure-content">
           <table class="fin-table" style="font-size:7.4pt;">
-            <tr><th>Customer (3rd-Party)</th><th>Total AR</th><th>Cur+1–30d</th><th>&gt;90d</th><th>Share</th></tr>
+            <tr><th>Customer</th><th>1–30d</th><th>31d+</th><th>&gt;90d</th><th>Risk Score*</th></tr>
             {ar_rows_html}
           </table>
         </div>
-        {_figure_audit_note(8, "4A", "Source: 3rd-Party AR Customer Ledger")}
+        {_figure_audit_note(8, "4A", "Source: 3rd-Party AR Ledger; *Risk score weights 1–30d=1, 31–60d=2, 61–90d=3, >90d=4")}
       </div>
       <div class="figure-box">
-        <div class="figure-header">Fig 4B. Top 7 3rd-Party AP Suppliers (Oct 2026)</div>
+        <div class="figure-header">Risk Table 1B. Top 7 AP Near-Due / Overdue (Nov 2026)</div>
         <div class="figure-content">
           <table class="fin-table" style="font-size:7.4pt;">
-            <tr><th>Supplier / NCC (3rd-Party)</th><th>Total AP</th><th>Current</th><th>&gt;90d</th><th>Share</th></tr>
+            <tr><th>Vendor</th><th>1–30d</th><th>31d+</th><th>&gt;90d</th><th>Risk Score*</th></tr>
             {ap_rows_html}
           </table>
         </div>
-        {_figure_audit_note(8, "4B", "Source: 3rd-Party AP Supplier Ledger")}
+        {_figure_audit_note(8, "4B", "Source: 3rd-Party AP Ledger; *Risk score weights 1–30d=1, 31–60d=2, 61–90d=3, >90d=4")}
       </div>
     </div>
   </div>

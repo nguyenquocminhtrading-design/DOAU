@@ -261,6 +261,56 @@
       "ebitda": -1573636.0827300001
     }
   ],
+  "monthly_trend_2025": [
+    {
+      "month": "Jan 2025",
+      "revenue": 1783645.97
+    },
+    {
+      "month": "Feb 2025",
+      "revenue": 1304451.41
+    },
+    {
+      "month": "Mar 2025",
+      "revenue": 1479107.33
+    },
+    {
+      "month": "Apr 2025",
+      "revenue": 1663481.1
+    },
+    {
+      "month": "May 2025",
+      "revenue": 1458575.53
+    },
+    {
+      "month": "Jun 2025",
+      "revenue": 1562664.92
+    },
+    {
+      "month": "Jul 2025",
+      "revenue": 1538637.79
+    },
+    {
+      "month": "Aug 2025",
+      "revenue": 1370509.7
+    },
+    {
+      "month": "Sep 2025",
+      "revenue": 1315517.04
+    },
+    {
+      "month": "Oct 2025",
+      "revenue": 1249341.7
+    },
+    {
+      "month": "Nov 2025",
+      "revenue": 726508.86
+    },
+    {
+      "month": "Dec 2025",
+      "revenue": 1030330.38
+    }
+  ],
   "ytd_summary": {
     "revenue_ytd26": 12680037.35,
     "revenue_ytd25": 15452441.349999998,
@@ -604,6 +654,53 @@
         "yoy_pct": 0.04996219077454899,
         "ytd25": 3023.8700000000003,
         "ytd26": 2082.7899999999995
+      }
+    ],
+    "top_drivers": [
+      {
+        "group": "Admin",
+        "name": "Total Payroll Expenses",
+        "oct": 36666.81,
+        "nov": 31740.68,
+        "ytd25": 453341.69,
+        "ytd26": 438192.44999999995,
+        "yoy_pct": -0.13434847481959836
+      },
+      {
+        "group": "Admin",
+        "name": "Storage Expense",
+        "oct": 7453.6,
+        "nov": 6342.0,
+        "ytd25": 71877.66,
+        "ytd26": 122311.12,
+        "yoy_pct": -0.1491359879789632
+      },
+      {
+        "group": "Admin",
+        "name": "Bad Debts Expense",
+        "oct": 11106.4,
+        "nov": 11106.4,
+        "ytd25": 44425.6,
+        "ytd26": 122170.39999999997,
+        "yoy_pct": 0.0
+      },
+      {
+        "group": "Sales",
+        "name": "Domestic Shipping & Handling",
+        "oct": 10431.14000000003,
+        "nov": 5025.0,
+        "ytd25": 242331.69000000003,
+        "ytd26": 118907.08000000003,
+        "yoy_pct": -0.5182693358539925
+      },
+      {
+        "group": "Admin",
+        "name": "Office Expenses",
+        "oct": 10068.56999999981,
+        "nov": 7022.969999999988,
+        "ytd25": 54137.13999999981,
+        "ytd26": 81378.29,
+        "yoy_pct": -0.30248585449571086
       }
     ]
   },
