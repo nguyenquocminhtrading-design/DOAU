@@ -1,8 +1,8 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-24 15:11",
+  "generated": "2026-12-24 20:01",
   "gate": "PASS",
-  "expected_slides": 15,
+  "expected_slides": 13,
   "thresholds": {
     "min_content_fill_pct": 75.0,
     "warn_content_fill_pct": 65.0,
@@ -39,7 +39,7 @@
       "metrics": {
         "is_cover": false,
         "title": "Table of Contents",
-        "content_fill_pct": 83.4,
+        "content_fill_pct": 85.5,
         "visual_share_pct": 0,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 0,
@@ -259,7 +259,7 @@
         "min_bullet_font_px": 15.26,
         "takeaway_texts": [
           "Cost driver: Total Payroll Expenses is 35.2% of Nov OPEX ($32K).",
-          "Watch item: Bad Debts Expense at $11K (12.3% of OPEX); keep OPEX discipline while collecting $642K AR aged 61+ days.",
+          "Watch item: Bad Debts Expense at $11K (12.3% of OPEX); keep OPEX discipline while collecting $199K AR aged 61+ days.",
           "COGS mix: YTD Factory OH $1.80M is 2.0x Direct Labor ($0.92M) — overhead absorption is the key margin lever."
         ]
       }
@@ -296,14 +296,14 @@
     },
     {
       "slide": 11,
-      "title": "71% of AR is current/1–30d; $642K is 61+ days overdue",
+      "title": "87% of AR is current/1–30d; $199K is 61+ days overdue",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "71% of AR is current/1–30d; $642K is 61+ days overdue",
+        "title": "87% of AR is current/1–30d; $199K is 61+ days overdue",
         "content_fill_pct": 82,
         "visual_share_pct": 74.9,
         "bottom_gap_pct": 3.6,
@@ -318,24 +318,24 @@
         "min_table_font_px": 14.66,
         "min_bullet_font_px": 13,
         "takeaway_texts": [
-          "Concentration: Current + 1–30d = 71.4% of net 3rd-party AR ($3.55M).",
-          "Overdue risk: $642K (18.1%) sits in 61–90d and >90d buckets — enforce credit holds.",
-          "Action: accelerate 1–30d collections ($1.59M) to release working capital."
+          "Concentration: Current + 1–30d = 87.3% of net 3rd-party AR ($2.27M).",
+          "Overdue risk: $199K (8.8%) sits in 61–90d and >90d buckets — enforce credit holds.",
+          "Action: accelerate 1–30d collections ($1.25M) to release working capital."
         ]
       }
     },
     {
       "slide": 12,
-      "title": "89% of AP is current; $750K >90d needs reconciliation",
+      "title": "AP ex-interco net ($2.51M): ($4.59M) >90d credits vs $1.22M current",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "89% of AP is current; $750K >90d needs reconciliation",
+        "title": "AP ex-interco net ($2.51M): ($4.59M) >90d credits vs $1.22M current",
         "content_fill_pct": 82,
-        "visual_share_pct": 73.8,
+        "visual_share_pct": 69.9,
         "bottom_gap_pct": 3.6,
         "takeaway_share_pct": 0,
         "chart_max_height_px": 568,
@@ -348,9 +348,9 @@
         "min_table_font_px": 15.55,
         "min_bullet_font_px": 15.65,
         "takeaway_texts": [
-          "Current payables: $2.01M (88.8% of net 3rd-party AP) sits within vendor terms.",
-          ">90d balance: ($750K) credit balance needs reconciliation with key suppliers.",
-          "Liquidity sync: align AP payment runs with 1–30d AR collections."
+          "Net AP position: ex-intercompany AP nets ($2.51M) — $2.08M near-term payables (current $1.22M) offset by ($4.59M) of >90d supplier credits/advances.",
+          ">90d credits: ($4.59M) balance needs supplier-level reconciliation; advance classifications stay in scope per FA view.",
+          "Action: net supplier advances against open payables and align current AP runs with 1–30d AR collections."
         ]
       }
     },
@@ -382,69 +382,12 @@
           "Reconciliation: opening cash $212K + net change $64K = closing cash $276K."
         ]
       }
-    },
-    {
-      "slide": 14,
-      "title": "Four actions are required to convert recovery into cash",
-      "kind": "control",
-      "status": "PASS",
-      "fails": [],
-      "warns": [],
-      "metrics": {
-        "is_cover": false,
-        "title": "Four actions are required to convert recovery into cash",
-        "content_fill_pct": 75.9,
-        "visual_share_pct": 47.7,
-        "bottom_gap_pct": 3.6,
-        "takeaway_share_pct": 0,
-        "chart_max_height_px": 0,
-        "chart_count": 0,
-        "text_clip_count": 0,
-        "text_clip_details": [],
-        "overlap_count": 0,
-        "overlap_details": [],
-        "overflow_count": 0,
-        "min_table_font_px": 15.55,
-        "min_bullet_font_px": 16.4,
-        "takeaway_texts": []
-      }
-    },
-    {
-      "slide": 15,
-      "title": "Appendix: reconciliations, definitions and source basis",
-      "kind": "control",
-      "status": "PASS",
-      "fails": [],
-      "warns": [],
-      "metrics": {
-        "is_cover": false,
-        "title": "Appendix: reconciliations, definitions and source basis",
-        "content_fill_pct": 75,
-        "visual_share_pct": 58.7,
-        "bottom_gap_pct": 3.6,
-        "takeaway_share_pct": 0,
-        "chart_max_height_px": 0,
-        "chart_count": 0,
-        "text_clip_count": 0,
-        "text_clip_details": [],
-        "overlap_count": 0,
-        "overlap_details": [],
-        "overflow_count": 0,
-        "min_table_font_px": 15.55,
-        "min_bullet_font_px": 16.04,
-        "takeaway_texts": [
-          "Currency: US Dollar (USD).",
-          "Data as of: Nov 2026.",
-          "Source: DOAU_Viz_2026-11.xlsx → extracted_data.json.",
-          "Cash flow: Statement of Cash Flows - Indirect Method (2026-11)."
-        ]
-      }
     }
   ],
   "pptx_check": {
     "ok": true,
     "issues": [],
-    "slide_count": 15,
+    "slide_count": 13,
     "cover_pictures": 1,
     "cover_text_shapes": 7,
     "cover_shapes": 11,
@@ -452,6 +395,6 @@
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-24 15:11"
+    "checked_at": "2026-12-24 20:01"
   }
 }

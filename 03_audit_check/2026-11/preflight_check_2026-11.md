@@ -1,8 +1,8 @@
 # DOAU Pre-Flight Health Check — `2026-11` (run_pipeline)
 
-- **Generated:** 2026-12-21 20:25:43
+- **Generated:** 2026-12-24 20:01:02
 - **Overall Status:** **PASS**
-- **Counts:** `OK: 8` | `WARN: 0` | `MISSING: 0` | `ERROR: 0`
+- **Counts:** `OK: 10` | `WARN: 0` | `MISSING: 0` | `ERROR: 0`
 
 ---
 
@@ -22,5 +22,7 @@ All checks passed with no warnings or missing items.
 | Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx` | Built DOAU_Viz audit workbook |
 | Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx` | Excel COM recalculation & cache save complete |
 | Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\extracted_data.json` | Extracted & reconciled JSON for Nov 2026 |
-| Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pdf` | Rendered 16:9 Exco vector PDF and slide PNGs |
-| Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx` | Exported 16:9 Exco PowerPoint (.pptx) |
+| Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\chart_assets` | Saved 11 editable Exco chart SVGs |
+| Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\rendered_pages` | Rendered 13 Exco slide PNGs |
+| Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\exco_visual_review.md` | Exco visual review PASS (13 slides) |
+| Pipeline | `C:\Users\Acer\Desktop\Dan on food\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx` | Exported 13-slide 16:9 Exco PowerPoint (.pptx) |

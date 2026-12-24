@@ -11,6 +11,7 @@ import json
 import math
 import re
 
+from src.report.aging_scope import resolve_ex_intercompany_buckets
 from src.report.exco_format import esc, fmt_k, fmt_m
 
 NAVY = "#1E3A5F"
@@ -732,7 +733,7 @@ def cash_bridge_svg(data: dict) -> str:
 
 
 def aging_svg(data: dict, kind: str) -> str:
-    buckets = (data.get(f"{kind}_aging") or {}).get("third_party_buckets") or {}
+    buckets = resolve_ex_intercompany_buckets(data.get(f"{kind}_aging") or {}, kind)
     items = [
         ("Current", "current", "current_pct"),
         ("1–30d", "d1_30", "d1_30_pct"),
@@ -741,23 +742,37 @@ def aging_svg(data: dict, kind: str) -> str:
         (">90d", "over90", "over90_pct"),
     ]
     total = float(buckets.get("total") or 0.0)
+    show_share = total > 0
     cats: list[str] = []
     values: list[float] = []
     labels: list[str] = []
     colors: list[str] = []
     for label, key, pct_key in items:
         val = float(buckets.get(key) or 0.0)
-        share = buckets.get(pct_key)
-        share = float(share) if share is not None else (val / total if total else 0.0)
         cats.append(label)
         values.append(round(val / 1000.0, 1))
-        labels.append(f"{fmt_k(val)} ({share * 100:.1f}%)")
+        if show_share:
+            share = buckets.get(pct_key)
+            share = (
+                float(share) if share is not None else (val / total if total else 0.0)
+            )
+            labels.append(f"{fmt_k(val)} ({share * 100:.1f}%)")
+        else:
+            labels.append(fmt_k(val))
         colors.append(
             RED if (val < 0 or (kind == "ar" and label in ("61–90d", ">90d"))) else BLUE
         )
+    if kind == "ar":
+        series_name = "3rd-party AR ($K)"
+        spec_title = "3rd-Party AR Aging ($K)"
+        svg_title = "3rd-party AR aging"
+    else:
+        series_name = "AP excl. intercompany ($K)"
+        spec_title = "AP Aging excl. Intercompany ($K)"
+        svg_title = "AP aging excluding intercompany"
     series = [
         {
-            "name": f"3rd-party {kind.upper()} ($K)",
+            "name": series_name,
             "values": values,
             "labels": labels,
             "colors": colors,
@@ -765,11 +780,11 @@ def aging_svg(data: dict, kind: str) -> str:
     ]
     spec = {
         "kind": "column",
-        "title": f"3rd-Party {kind.upper()} Aging ($K)",
+        "title": spec_title,
         "categories": cats,
         "series": [
             {
-                "name": f"3rd-party {kind.upper()} ($K)",
+                "name": series_name,
                 "values": values,
                 "color": BLUE.lstrip("#"),
                 "point_labels": labels,
@@ -787,5 +802,5 @@ def aging_svg(data: dict, kind: str) -> str:
         width=600,
         height=540,
         tick_fmt=lambda v: _money_axis_label(v, "K", 0),
-        title=f"3rd-party {kind.upper()} aging",
+        title=svg_title,
     )

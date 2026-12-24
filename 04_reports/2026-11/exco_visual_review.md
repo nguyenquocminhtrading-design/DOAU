@@ -1,13 +1,13 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-24 15:11 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 0
+> Generated: 2026-12-24 20:01 | Gate: **PASS** | Slides: 13 | Fail: 0 | Warn: 0
 
 ## Summary
 
 | # | Slide | Kind | Fill % | Visual % | Bottom gap % | Takeaway % | Chart px | Clip | Overlap | Status |
 | :-: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | :-: | :-: | :---: |
 | 01 | Cover | cover | — | — | — | — | — | — | — | PASS |
-| 02 | Table of Contents | control | 83.4 | 0.0 | 2.2 | 0.0 | 0 | 0 | 0 | PASS |
+| 02 | Table of Contents | control | 85.5 | 0.0 | 2.2 | 0.0 | 0 | 0 | 0 | PASS |
 | 03 | Nov revenue +91.4% MoM; GM -2.8%, YTD EBITDA ($1.57M) | data | 77.7 | 62.0 | 3.6 | 0.0 | 405 | 0 | 0 | PASS |
 | 04 | Revenue scaled since Q1, but EBITDA stayed negative in … | data | 78.6 | 60.1 | 3.7 | 12.2 | 419 | 0 | 0 | PASS |
 | 05 | Nov rebounded +91.4% MoM, yet YTD sales remain 17.9% be… | data | 79.0 | 64.6 | 3.7 | 8.8 | 450 | 0 | 0 | PASS |
@@ -16,11 +16,9 @@
 | 08 | SG&A is under control; the gap is COGS exceeding revenue | data | 79.9 | 69.4 | 3.6 | 0.0 | 444 | 0 | 0 | PASS |
 | 09 | Payroll is 35% of OPEX and fell 13.4% YoY; bad debt is … | data | 76.0 | 60.4 | 2.2 | 11.4 | 424 | 0 | 0 | PASS |
 | 10 | $2.80M inventory, 57% raw nuts: reorder discipline & sl… | data | 79.9 | 65.8 | 3.6 | 0.0 | 399 | 0 | 0 | PASS |
-| 11 | 71% of AR is current/1–30d; $642K is 61+ days overdue | data | 82.0 | 74.9 | 3.6 | 0.0 | 570 | 0 | 0 | PASS |
-| 12 | 89% of AP is current; $750K >90d needs reconciliation | data | 82.0 | 73.8 | 3.6 | 0.0 | 568 | 0 | 0 | PASS |
+| 11 | 87% of AR is current/1–30d; $199K is 61+ days overdue | data | 82.0 | 74.9 | 3.6 | 0.0 | 570 | 0 | 0 | PASS |
+| 12 | AP ex-interco net ($2.51M): ($4.59M) >90d credits vs $1… | data | 82.0 | 69.9 | 3.6 | 0.0 | 568 | 0 | 0 | PASS |
 | 13 | Cash bridge is positive, but operating cash remains neg… | data | 78.6 | 65.7 | 2.2 | 0.0 | 415 | 0 | 0 | PASS |
-| 14 | Four actions are required to convert recovery into cash | control | 75.9 | 47.7 | 3.6 | 0.0 | 0 | 0 | 0 | PASS |
-| 15 | Appendix: reconciliations, definitions and source basis | control | 75.0 | 58.7 | 3.6 | 0.0 | 0 | 0 | 0 | PASS |
 
 ## Slide notes
 
@@ -29,7 +27,7 @@
 - **Status:** PASS
 
 ### Slide 02 — Table of Contents
-- **Layout:** fill 83.4% (target ≥ 75%) · control slide (visual share not gated) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 0px.
+- **Layout:** fill 85.5% (target ≥ 75%) · control slide (visual share not gated) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 0px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font n/a · min bullet font n/a.
 - **Status:** PASS
 
@@ -92,7 +90,7 @@
 - **Status:** PASS
 - **FA takeaway:**
   - Cost driver: Total Payroll Expenses is 35.2% of Nov OPEX ($32K).
-  - Watch item: Bad Debts Expense at $11K (12.3% of OPEX); keep OPEX discipline while collecting $642K AR aged 61+ days.
+  - Watch item: Bad Debts Expense at $11K (12.3% of OPEX); keep OPEX discipline while collecting $199K AR aged 61+ days.
   - COGS mix: YTD Factory OH $1.80M is 2.0x Direct Labor ($0.92M) — overhead absorption is the key margin lever.
 
 ### Slide 10 — $2.80M inventory, 57% raw nuts: reorder discipline & slow-mover action
@@ -104,23 +102,23 @@
   - Concentration: Raw Nuts + Packaging = 75.1% of inventory — reorder discipline matters most here.
   - Action: liquidate slow movers and align reorder points to demand; aging report to be confirmed.
 
-### Slide 11 — 71% of AR is current/1–30d; $642K is 61+ days overdue
+### Slide 11 — 87% of AR is current/1–30d; $199K is 61+ days overdue
 - **Layout:** fill 82.0% (target ≥ 75%) · visual share 74.9% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 570px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 14.7px · min bullet font 13.0px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Concentration: Current + 1–30d = 71.4% of net 3rd-party AR ($3.55M).
-  - Overdue risk: $642K (18.1%) sits in 61–90d and >90d buckets — enforce credit holds.
-  - Action: accelerate 1–30d collections ($1.59M) to release working capital.
+  - Concentration: Current + 1–30d = 87.3% of net 3rd-party AR ($2.27M).
+  - Overdue risk: $199K (8.8%) sits in 61–90d and >90d buckets — enforce credit holds.
+  - Action: accelerate 1–30d collections ($1.25M) to release working capital.
 
-### Slide 12 — 89% of AP is current; $750K >90d needs reconciliation
-- **Layout:** fill 82.0% (target ≥ 75%) · visual share 73.8% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 568px.
+### Slide 12 — AP ex-interco net ($2.51M): ($4.59M) >90d credits vs $1.22M current
+- **Layout:** fill 82.0% (target ≥ 75%) · visual share 69.9% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 568px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 15.7px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Current payables: $2.01M (88.8% of net 3rd-party AP) sits within vendor terms.
-  - >90d balance: ($750K) credit balance needs reconciliation with key suppliers.
-  - Liquidity sync: align AP payment runs with 1–30d AR collections.
+  - Net AP position: ex-intercompany AP nets ($2.51M) — $2.08M near-term payables (current $1.22M) offset by ($4.59M) of >90d supplier credits/advances.
+  - >90d credits: ($4.59M) balance needs supplier-level reconciliation; advance classifications stay in scope per FA view.
+  - Action: net supplier advances against open payables and align current AP runs with 1–30d AR collections.
 
 ### Slide 13 — Cash bridge is positive, but operating cash remains negative
 - **Layout:** fill 78.6% (target ≥ 75%) · visual share 65.7% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 415px.
@@ -130,22 +128,7 @@
   - Cash bridge: Net CFO ($872K) is negative; CFF $894K and CFI $41K offset the operating outflow.
   - Reconciliation: opening cash $212K + net change $64K = closing cash $276K.
 
-### Slide 14 — Four actions are required to convert recovery into cash
-- **Layout:** fill 75.9% (target ≥ 75%) · control slide (visual share not gated) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 0px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 16.4px.
-- **Status:** PASS
-
-### Slide 15 — Appendix: reconciliations, definitions and source basis
-- **Layout:** fill 75.0% (target ≥ 75%) · control slide (visual share not gated) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 0px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 16.0px.
-- **Status:** PASS
-- **FA takeaway:**
-  - Currency: US Dollar (USD).
-  - Data as of: Nov 2026.
-  - Source: DOAU_Viz_2026-11.xlsx → extracted_data.json.
-  - Cash flow: Statement of Cash Flows - Indirect Method (2026-11).
-
 ## PPTX structural check — PASS
 
-- Slides: 15 · cover pictures: 1 · cover text shapes: 7 · cover total shapes: 11.
+- Slides: 13 · cover pictures: 1 · cover text shapes: 7 · cover total shapes: 11.
 - Issues: none.

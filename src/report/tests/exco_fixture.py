@@ -160,6 +160,14 @@ def make_exco_data() -> dict:
             "bs_total_inventory": 1_500_000.0,
         },
         "ar_aging": {
+            "ex_intercompany_buckets": {
+                "current": 800_000.0,
+                "d1_30": 700_000.0,
+                "d31_60": 200_000.0,
+                "d61_90": 150_000.0,
+                "over90": 150_000.0,
+                "total": 2_000_000.0,
+            },
             "third_party_buckets": {
                 "current": 800_000.0,
                 "d1_30": 700_000.0,
@@ -182,6 +190,7 @@ def make_exco_data() -> dict:
                     "d61_90": 50_000.0,
                     "over90": 100_000.0,
                     "total": 200_000.0,
+                    "nature": "3rd Party",
                 },
                 {
                     "name": "Beta Markets",
@@ -191,6 +200,7 @@ def make_exco_data() -> dict:
                     "d61_90": 30_000.0,
                     "over90": 40_000.0,
                     "total": 200_000.0,
+                    "nature": "3rd Party",
                 },
                 {
                     "name": "DOF - Vietnam",
@@ -200,10 +210,19 @@ def make_exco_data() -> dict:
                     "d61_90": 0.0,
                     "over90": 0.0,
                     "total": 0.0,
+                    "nature": "Interco",
                 },
             ],
         },
         "ap_aging": {
+            "ex_intercompany_buckets": {
+                "current": 1_000_000.0,
+                "d1_30": 200_000.0,
+                "d31_60": 50_000.0,
+                "d61_90": 50_000.0,
+                "over90": -100_000.0,
+                "total": 1_200_000.0,
+            },
             "third_party_buckets": {
                 "current": 1_000_000.0,
                 "d1_30": 200_000.0,
@@ -226,15 +245,17 @@ def make_exco_data() -> dict:
                     "d61_90": 0.0,
                     "over90": 0.0,
                     "total": 300_000.0,
+                    "kind": "3rd Party",
                 },
                 {
-                    "name": "DOF - MP3",
+                    "name": "DOF - MP3 branch",
                     "current": 0.0,
                     "d1_30": 0.0,
                     "d31_60": 0.0,
                     "d61_90": 0.0,
                     "over90": 0.0,
                     "total": 0.0,
+                    "kind": "Interco",
                 },
             ],
         },

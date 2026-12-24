@@ -27,7 +27,7 @@ FAIL_TABLE_FONT = 10.5
 MIN_BULLET_FONT = 13.0
 FAIL_BULLET_FONT = 12.0
 
-CONTROL_SLIDES = {2, 14, 15}
+CONTROL_SLIDES = {2}
 CHART_HEIGHT_SLIDES = set(range(4, 14))  # slides 4-13 carry the primary charts
 
 METRICS_JS = r"""
@@ -319,7 +319,7 @@ def review_exco_visuals(
     html_path: str | Path,
     output_md: str | Path,
     output_json: str | Path,
-    expected_slides: int = 15,
+    expected_slides: int = 13,
     control_slides: set[int] | None = None,
     chart_slides: set[int] | None = None,
 ) -> list[dict]:
@@ -329,16 +329,8 @@ def review_exco_visuals(
     source = Path(html_path).resolve()
     if not source.is_file():
         raise FileNotFoundError(f"Exco HTML not found: {source}")
-    controls = (
-        control_slides
-        if control_slides is not None
-        else (CONTROL_SLIDES if expected_slides == 15 else set())
-    )
-    charts = (
-        chart_slides
-        if chart_slides is not None
-        else (CHART_HEIGHT_SLIDES if expected_slides == 15 else set())
-    )
+    controls = control_slides if control_slides is not None else CONTROL_SLIDES
+    charts = chart_slides if chart_slides is not None else CHART_HEIGHT_SLIDES
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -399,7 +391,7 @@ def review_exco_visuals(
     return reviews
 
 
-def check_pptx_structure(pptx_path: str | Path, expected_slides: int = 15) -> dict:
+def check_pptx_structure(pptx_path: str | Path, expected_slides: int = 13) -> dict:
     """Structural assertions for the exported PPTX (cover + slide count + bounds)."""
     from pptx import Presentation
     from pptx.enum.shapes import MSO_SHAPE_TYPE

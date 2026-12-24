@@ -23,7 +23,7 @@ def test_bullet_rendering_skips_empty_and_markup_only_entries():
     assert bullets == "<li><strong>Gross Margin:</strong> margin remains negative.</li>"
 
 
-def test_agenda_toc_lists_15_slide_sections_without_removed_working_capital():
+def test_agenda_toc_lists_13_slide_sections_without_removed_working_capital():
     from src.report.generate_exco_report import _slide_toc
 
     data = make_exco_data()
@@ -34,11 +34,13 @@ def test_agenda_toc_lists_15_slide_sections_without_removed_working_capital():
             "logo_uri": "",
         }
     )
-    assert html.count('class="agenda-group') == 8  # 7 sections + report basis card
+    assert html.count('class="agenda-group') == 6  # 5 sections + report basis card
     assert "Working Capital" not in html
     assert "Slides 3–4" in html
     assert "Slides 5–7" in html
-    assert "Slide 15 | Reconciliation and definitions" in html
+    assert "Slide 13 | Capital structure and cash bridge" in html
+    assert "Slide 14" not in html
+    assert "Slide 15" not in html
 
 
 def test_insights_are_data_driven_and_non_empty():
@@ -113,6 +115,6 @@ def test_generated_report_is_generic_to_the_period(tmp_path: Path):
     report = report_path.read_text(encoding="utf-8")
     assert "Mar revenue" in report
     assert "Mar 2027" in report
-    assert "15 / 15" in report
+    assert "13 / 13" in report
     assert "Nov 2026" not in report
     assert "91.4" not in report

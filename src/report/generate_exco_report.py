@@ -1,4 +1,4 @@
-"""15-slide 16:9 Exco-style monthly report generator for DOAU.
+"""13-slide 16:9 Exco-style monthly report generator for DOAU.
 
 Consumes ``extracted_data.json`` and produces a data-driven HTML deck (inline SVG
 charts + Plotly chart specs) that is rendered to PNG/PPTX. Every headline and
@@ -27,13 +27,11 @@ from src.report.exco_charts import (
 )
 from src.report.exco_format import esc, fmt_delta, fmt_k, fmt_m, pct, pct_change
 from src.report.exco_insights import (
-    aging_buckets,
     aging_bullets,
     aging_rows,
     cash_bullets,
     cogs_opex_bullets,
     customer_bullets,
-    drivers_and_issues,
     exec_highlights,
     inventory_bullets,
     inventory_items,
@@ -55,7 +53,7 @@ from src.report.exco_insights import (
     top_items,
 )
 
-TOTAL_SLIDES = 15
+TOTAL_SLIDES = 13
 COVER_BG_BRAND = "DAN-D FOODS / DOAU"
 COVER_TAGLINE = "Leading Global Producer of Branded Nut-Based Healthy Snacks"
 
@@ -129,14 +127,13 @@ body { font-family: "Aptos", "Segoe UI", Calibri, Arial, sans-serif; background:
 .stat-value { font-size: var(--stat-value-size, 24px); font-weight: 700; color: #1E3A5F; line-height: 1.2; white-space: nowrap; }
 .stat-value.neg { color: #B91C1C; }
 .master-footnote { font-size: 11px; color: #64748B; line-height: 1.2; flex-shrink: 0; }
-.toc-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.toc-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .agenda-group { background: #FFFFFF; border: 1px solid #C8D9EA; border-radius: 12px; padding: 18px 22px; box-shadow: 0 6px 18px rgba(30,58,95,0.07); display: flex; flex-direction: column; justify-content: center; min-height: 0; }
 .agenda-main { font-size: var(--agenda-main-size, 20px); font-weight: 700; color: #1E3A5F; line-height: 1.2; }
 .agenda-sub { font-size: var(--agenda-sub-size, 14px); color: #475569; margin-top: 7px; line-height: 1.2; }
 .agenda-group.info-card { background: #EBF2F9; border-color: #B8CCE4; }
 .agenda-group.info-card .agenda-main { font-size: var(--info-main-size, 17px); line-height: 1.15; }
 .agenda-group.info-card .agenda-sub { font-size: var(--info-sub-size, 13px); margin-top: var(--info-sub-mt, 4px); line-height: var(--info-sub-lh, 1.2); }
-.s14 .exco-body { gap: 6px; }
 """
 
 # Per-slide typography overrides ported from the user-approved 2026-11 Exco deck.
@@ -217,20 +214,6 @@ SLIDE_STYLE_VARS: dict[int, dict[str, str]] = {
         "td-size": "16.04px",
     },
     13: {"bullet-size": "16.66px", "th-size": "17.32px", "td-size": "17.82px"},
-    14: {
-        "heading-size": "20.44px",
-        "compact-bullet-size": "16.4px",
-        "th-size": "15.55px",
-        "td-size": "16.04px",
-        "stat-label-size": "14px",
-        "stat-value-size": "30px",
-    },
-    15: {
-        "heading-size": "21px",
-        "bullet-size": "16.04px",
-        "th-size": "15.55px",
-        "td-size": "16.04px",
-    },
 }
 
 
@@ -436,8 +419,6 @@ def _slide_toc(ctx: dict) -> str:
             "05 Balance Sheet &amp; Cash Flow",
             "Slide 13 | Capital structure and cash bridge",
         ),
-        ("06 Decisions", "Slide 14 | Actions, owners and deadlines"),
-        ("07 Appendix", "Slide 15 | Reconciliation and definitions"),
     ]
     cards = [
         f'<div class="agenda-group"><div class="agenda-main">{main}</div>'
@@ -989,8 +970,13 @@ def _slide_aging(ctx: dict, kind: str, slide_num: int) -> str:
     top_rows, other, buckets = aging_rows(data, kind)
     total = float(buckets.get("total") or 0.0)
     entity_col = "Customer" if kind == "ar" else "Vendor"
+    chart_heading = (
+        f"3rd-Party AR Aging — Total {fmt_m(total)}"
+        if kind == "ar"
+        else f"AP Aging (excl. Intercompany) — Net Total {fmt_m(total)}"
+    )
     left = _chart_card(
-        f"3rd-Party {kind.upper()} Aging — Total {fmt_m(total)}",
+        chart_heading,
         aging_svg(data, kind),
         heading_size=17.77 if kind == "ap" else None,
     )
@@ -1020,7 +1006,11 @@ def _slide_aging(ctx: dict, kind: str, slide_num: int) -> str:
         )
     rows.append(
         _tr(
-            [_td("Other"), *[_td("-", True) for _ in range(5)], _td(fmt_k(other), True)]
+            [
+                _td("Other"),
+                *[_td("-", True) for _ in range(5)],
+                _td(fmt_k(other), True, "neg" if other < 0 else ""),
+            ]
         )
     )
     rows.append(
@@ -1125,127 +1115,8 @@ def data_cf(ctx: dict) -> dict:
     return ctx["data"].get("cash_flow") or {}
 
 
-def _slide_decisions(ctx: dict) -> str:
-    data = ctx["data"]
-    drivers, issues = drivers_and_issues(data)
-    ar = aging_buckets(data, "ar")
-    overdue = float(ar.get("d61_90") or 0.0) + float(ar.get("over90") or 0.0)
-    _, inv_total = inventory_items(data)
-    ap = aging_buckets(data, "ap")
-    ap_credit = float(ap.get("over90") or 0.0)
-    top_row = (
-        '<div class="two-col" style="flex:0 0 auto">'
-        f'<div class="exco-card"><div class="card-heading">Positive Drivers</div>'
-        f'<ul class="exco-bullets compact">{_render_bullet_items(drivers)}</ul></div>'
-        f'<div class="exco-card"><div class="card-heading">Issues to Resolve</div>'
-        f'<ul class="exco-bullets compact">{_render_bullet_items(issues)}</ul></div>'
-        "</div>"
-    )
-    tiles = (
-        '<div class="stat-row">'
-        f'<div class="exco-card stat-tile"><div class="stat-label">AR 61+ Days Overdue</div><div class="stat-value">{fmt_k(overdue)}</div></div>'
-        f'<div class="exco-card stat-tile"><div class="stat-label">Inventory Balance</div><div class="stat-value">{fmt_m(inv_total)}</div></div>'
-        f'<div class="exco-card stat-tile"><div class="stat-label">AP &gt;90d Balance</div><div class="stat-value{" neg" if ap_credit < 0 else ""}">{fmt_k(ap_credit)}</div></div>'
-        "</div>"
-    )
-    actions = [
-        "Reprice negative-GM SKUs",
-        "Collect 1–30d AR",
-        "Liquidate slow-moving inventory",
-        "Reconcile AP >90d credit balance",
-    ]
-    action_rows = [
-        _tr([_td(esc(action)), _td("To confirm"), _td("To confirm"), _td("To confirm")])
-        for action in actions
-    ]
-    actions_card = (
-        '<div class="exco-card grow"><div class="card-heading">Decisions &amp; Actions</div>'
-        '<div class="table-wrap"><table class="exco-table action-table">'
-        f"{_thead([('Action', False), ('Owner', False), ('Deadline', False), ('$ impact', False)])}"
-        f"<tbody>{''.join(action_rows)}</tbody></table></div></div>"
-    )
-    body = f"{top_row}{tiles}{actions_card}"
-    return _slide(
-        14,
-        "Four actions are required to convert recovery into cash",
-        "Key Takeaways &amp; Decisions | Owners and deadlines require finance confirmation",
-        ctx["logo_uri"],
-        body,
-    )
-
-
-def _slide_appendix(ctx: dict) -> str:
-    data, bs, cf, meta = ctx["data"], ctx["bs"], data_cf(ctx), ctx["meta"]
-    recon_rows = [
-        _tr([_td(item), _td(status)])
-        for item, status in [
-            (
-                "P&amp;L bridge",
-                "Operating + Int &amp; D&amp;A = EBITDA; other gap to confirm",
-            ),
-            ("SKU / customer shares", "Denominator to confirm"),
-            ("AR / AP scope", "3rd-party only (intercompany excluded)"),
-            (
-                "Inventory reconciliation",
-                "Other / WIP / Reserve derived from BS balance",
-            ),
-            ("Cash flow method", "Indirect method; opening + net change = closing"),
-            ("Valuation basis", "Cost basis; NRV not applied"),
-        ]
-    ]
-    recon_table = _table(_thead([("Item", False), ("Status", False)]), recon_rows)
-    left = _table_card("Reconciliation &amp; Definitions", recon_table)
-    notes = [
-        "<strong>Currency:</strong> US Dollar (USD).",
-        f"<strong>Data as of:</strong> {esc(bs.get('as_of') or ctx['latest_month'])}.",
-        f"<strong>Source:</strong> {esc(meta.get('viz_workbook') or 'DOAU_Viz')} → extracted_data.json.",
-        f"<strong>Cash flow:</strong> {esc(cf.get('title') or 'Statement of Cash Flows')}.",
-        "<strong>Status:</strong> Unaudited; figures may not sum due to rounding.",
-        "<strong>Confidential:</strong> For internal Exco use only.",
-    ]
-    notes_card = _analysis_card(notes, "Notes &amp; Source Basis", style="flex:1")
-    sheets = [
-        (
-            "Revenue / COGS / OPEX",
-            (meta.get("monthly_source") or {}).get("sheet"),
-            "monthly_trend",
-        ),
-        (
-            "YTD P&amp;L &amp; KPIs",
-            (meta.get("ytd_source") or {}).get("sheet"),
-            "ytd_summary",
-        ),
-        (
-            "Balance sheet",
-            (meta.get("balance_sheet_source") or {}).get("sheet"),
-            "balance_sheet",
-        ),
-        ("Cash flow", (meta.get("cash_flow_source") or {}).get("sheet"), "cash_flow"),
-        ("AR / AP aging", "AR_AP_BS", "ar_aging / ap_aging"),
-        ("SKU / customers", "Top_Customer_SKU", "top_items / top_customers"),
-    ]
-    src_rows = [
-        _tr([_td(label), _td(esc(sheet or "—")), _td(esc(key))])
-        for label, sheet, key in sheets
-    ]
-    src_table = _table(
-        _thead([("Report area", False), ("Viz sheet", False), ("JSON key", False)]),
-        src_rows,
-    )
-    src_card = _table_card("Source Map", src_table, style="flex:1.25")
-    right = f'<div class="col-stack">{notes_card}{src_card}</div>'
-    body = f'<div class="two-col">{left}{right}</div>'
-    return _slide(
-        15,
-        "Appendix: reconciliations, definitions and source basis",
-        "Internal FA review | Unresolved items remain visibly marked",
-        ctx["logo_uri"],
-        body,
-    )
-
-
 def generate_exco_report(data_file: str, output_html: str) -> str:
-    """Generate the 15-slide 16:9 Exco HTML report from extracted_data.json."""
+    """Generate the 13-slide 16:9 Exco HTML report from extracted_data.json."""
     with open(data_file, "r", encoding="utf-8") as handle:
         data = json.load(handle)
 
@@ -1301,8 +1172,6 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
         _slide_aging(ctx, "ar", 11),
         _slide_aging(ctx, "ap", 12),
         _slide_bs_cash(ctx),
-        _slide_decisions(ctx),
-        _slide_appendix(ctx),
     ]
     if len(slides) != TOTAL_SLIDES:
         raise ValueError(f"Expected {TOTAL_SLIDES} Exco slides, built {len(slides)}")

@@ -12,6 +12,7 @@ from typing import Any
 
 import openpyxl
 
+from src.report.aging_scope import add_row_to_buckets, empty_buckets, is_intercompany_row, with_pcts
 from src.report.diagnostics import MissingDataError
 from src.report.input_resolver import REPO_ROOT
 from src.report.paths import AUDIT_CHECK_DIR
@@ -447,22 +448,20 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         ar_r += 1
 
     ar_rows.sort(key=lambda x: x["total"], reverse=True)
-    ar_3rd = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
-    ar_ico = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
+    ar_3rd = empty_buckets()
+    ar_ico = empty_buckets()
     for row in ar_rows:
-        tgt = ar_ico if "interco" in row["nature"].lower() else ar_3rd
-        for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total"):
-            tgt[k] += row[k]
-    for bd in (ar_3rd, ar_ico):
-        tb = bd["total"] or 1.0
-        for k in ("current", "d1_30", "d31_60", "d61_90", "over90"):
-            bd[f"{k}_pct"] = bd[k] / tb
-    ar_3rd_rows = [row for row in ar_rows if "interco" not in row["nature"].lower()]
+        row["nature"] = "Interco" if is_intercompany_row(row, "ar") else "3rd Party"
+        add_row_to_buckets(ar_ico if row["nature"] == "Interco" else ar_3rd, row)
+    ar_3rd = with_pcts(ar_3rd)
+    ar_ico = with_pcts(ar_ico)
+    ar_3rd_rows = [row for row in ar_rows if row["nature"] != "Interco"]
     ar_3rd_tot = ar_3rd["total"] or 1.0
     data["ar_aging"] = {
         "rows": ar_rows,
         "third_party_buckets": ar_3rd,
         "interco_buckets": ar_ico,
+        "ex_intercompany_buckets": dict(ar_3rd),
         "top_third_party": [
             {
                 "name": row["name"],
@@ -475,6 +474,11 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         ],
         "totals": ar_totals,
     }
+    _require_reconciles(
+        "AR reported total vs third-party + intercompany buckets",
+        ar_3rd["total"] + ar_ico["total"],
+        ar_totals["total"],
+    )
 
     # AP Aging
     ap_sec = _find_section_row(ws_bs, "AP Aging Detail")
@@ -515,28 +519,34 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         ap_r += 1
 
     ap_rows.sort(key=lambda x: x["total"], reverse=True)
-    ap_3rd = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
-    ap_ico = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
-    ap_adv = {k: 0.0 for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")}
+    ap_3rd = empty_buckets()
+    ap_ico = empty_buckets()
+    ap_adv = empty_buckets()
+    ap_ex_interco = empty_buckets()
     for row in ap_rows:
-        kl = row["kind"].lower()
-        tgt = ap_ico if "interco" in kl else (ap_adv if "advance" in kl else ap_3rd)
-        for k in ("current", "d1_30", "d31_60", "d61_90", "over90", "total"):
-            tgt[k] += row[k]
-    for bd in (ap_3rd, ap_ico):
-        tb = bd["total"] or 1.0
-        for k in ("current", "d1_30", "d31_60", "d61_90", "over90"):
-            bd[f"{k}_pct"] = bd[k] / tb
-    ap_3rd_rows = [
-        row for row in ap_rows
-        if "interco" not in row["kind"].lower() and "advance" not in row["kind"].lower() and row["total"] > 0
-    ]
+        raw_kind = row["kind"]
+        if is_intercompany_row(row, "ap"):
+            row["kind"] = "Interco"
+            add_row_to_buckets(ap_ico, row)
+            continue
+        if "advance" in raw_kind.casefold():
+            row["kind"] = "Advance to supplier"
+            add_row_to_buckets(ap_adv, row)
+        else:
+            row["kind"] = "3rd Party"
+            add_row_to_buckets(ap_3rd, row)
+        add_row_to_buckets(ap_ex_interco, row)
+    ap_3rd = with_pcts(ap_3rd)
+    ap_ico = with_pcts(ap_ico)
+    ap_ex_interco = with_pcts(ap_ex_interco)
+    ap_3rd_rows = [row for row in ap_rows if row["kind"] == "3rd Party" and row["total"] > 0]
     ap_3rd_tot = ap_3rd["total"] or 1.0
     data["ap_aging"] = {
         "rows": ap_rows,
         "third_party_buckets": ap_3rd,
         "interco_buckets": ap_ico,
         "advances_buckets": ap_adv,
+        "ex_intercompany_buckets": ap_ex_interco,
         "top_third_party": [
             {
                 "name": row["name"],
@@ -549,6 +559,11 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         ],
         "totals": ap_totals,
     }
+    _require_reconciles(
+        "AP reported total vs third-party + advances + intercompany buckets",
+        ap_3rd["total"] + ap_adv["total"] + ap_ico["total"],
+        ap_totals["total"],
+    )
 
     # ------------------------------------------------------------------
     # 6. Top_Customer_SKU -> inventory_breakdown, hr_payroll, top_customers, top_items, inventory_skus, customers_2025_pivot

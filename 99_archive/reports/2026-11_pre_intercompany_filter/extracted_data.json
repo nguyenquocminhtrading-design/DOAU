@@ -1,0 +1,5478 @@
+{
+  "months": [
+    "Jan 2026",
+    "Feb 2026",
+    "Mar 2026",
+    "Apr 2026",
+    "May 2026",
+    "Jun 2026",
+    "Jul 2026",
+    "Aug 2026",
+    "Sep 2026",
+    "Oct 2026",
+    "Nov 2026"
+  ],
+  "latest_month": "Nov 2026",
+  "prior_month": "Oct 2026",
+  "monthly_trend": [
+    {
+      "month": "Jan 2026",
+      "revenue": 1015172.38,
+      "cogs": 1007561.48,
+      "gross_profit": 7610.9,
+      "gm_pct": 0.007497150385435033,
+      "admin_exp": 97335.57,
+      "sales_exp": 13772.99,
+      "total_opex": 111108.56,
+      "net_operating_income": -129487.56,
+      "interest": 26271.55,
+      "depreciation": 33951.96,
+      "ebitda": -69264.04999999999
+    },
+    {
+      "month": "Feb 2026",
+      "revenue": 701561.49,
+      "cogs": 741373.42468,
+      "gross_profit": -39811.93468,
+      "gm_pct": -0.05674760551637462,
+      "admin_exp": 100387.72,
+      "sales_exp": 32030.72,
+      "total_opex": 132418.44,
+      "net_operating_income": -197335.26468,
+      "interest": 25104.89,
+      "depreciation": 33951.96,
+      "ebitda": -138278.41468000002
+    },
+    {
+      "month": "Mar 2026",
+      "revenue": 685015.17,
+      "cogs": 724003.25743,
+      "gross_profit": -38988.08743,
+      "gm_pct": -0.05691565550292849,
+      "admin_exp": 94656.27,
+      "sales_exp": 23229.75,
+      "total_opex": 117886.02,
+      "net_operating_income": -183145.66743,
+      "interest": 26271.56,
+      "depreciation": 33951.96,
+      "ebitda": -122922.14743000001
+    },
+    {
+      "month": "Apr 2026",
+      "revenue": 972265.26,
+      "cogs": 993008.59,
+      "gross_profit": -20743.33,
+      "gm_pct": -0.021335052123532625,
+      "admin_exp": 129155.55,
+      "sales_exp": 27856.62,
+      "total_opex": 157012.17,
+      "net_operating_income": -203638.16,
+      "interest": 25882.66,
+      "depreciation": 33951.96,
+      "ebitda": -143803.54
+    },
+    {
+      "month": "May 2026",
+      "revenue": 713122.8,
+      "cogs": 901431.87294,
+      "gross_profit": -188309.07294,
+      "gm_pct": -0.2640626171817813,
+      "admin_exp": 82799.26,
+      "sales_exp": 24763.27,
+      "total_opex": 107562.53,
+      "net_operating_income": -322143.16294,
+      "interest": 26271.56,
+      "depreciation": 33951.96,
+      "ebitda": -261919.64294000002
+    },
+    {
+      "month": "Jun 2026",
+      "revenue": 979430.58,
+      "cogs": 971270.54428,
+      "gross_profit": 8160.03572,
+      "gm_pct": 0.0083314079493005,
+      "admin_exp": 97807.0,
+      "sales_exp": 27401.3,
+      "total_opex": 125208.3,
+      "net_operating_income": -142930.92428,
+      "interest": 25882.66,
+      "depreciation": 33951.96,
+      "ebitda": -83096.30428000001
+    },
+    {
+      "month": "Jul 2026",
+      "revenue": 1252822.49,
+      "cogs": 1319006.91604,
+      "gross_profit": -66184.42604,
+      "gm_pct": -0.0528282550547125,
+      "admin_exp": 117770.75,
+      "sales_exp": 24369.2,
+      "total_opex": 142139.95,
+      "net_operating_income": -237928.93604,
+      "interest": 29604.56,
+      "depreciation": 33951.96,
+      "ebitda": -174372.41604
+    },
+    {
+      "month": "Aug 2026",
+      "revenue": 976553.32,
+      "cogs": 1027757.73736,
+      "gross_profit": -51204.41736,
+      "gm_pct": -0.052433816271291775,
+      "admin_exp": 99494.42,
+      "sales_exp": 25293.03,
+      "total_opex": 124787.45,
+      "net_operating_income": -203791.86736,
+      "interest": 27800.0,
+      "depreciation": 33951.96,
+      "ebitda": -142039.90736
+    },
+    {
+      "month": "Sep 2026",
+      "revenue": 1424357.67,
+      "cogs": 1477844.7,
+      "gross_profit": -53487.03,
+      "gm_pct": -0.03755168461303684,
+      "admin_exp": 107537.72,
+      "sales_exp": 24964.02,
+      "total_opex": 132501.74,
+      "net_operating_income": -209087.08,
+      "interest": 28473.61,
+      "depreciation": 33951.96,
+      "ebitda": -146661.50999999998
+    },
+    {
+      "month": "Oct 2026",
+      "revenue": 1358930.08,
+      "cogs": 1447714.98,
+      "gross_profit": -88784.9,
+      "gm_pct": -0.06533441367343933,
+      "admin_exp": 89573.66,
+      "sales_exp": 19099.55,
+      "total_opex": 108673.21,
+      "net_operating_income": -219973.14,
+      "interest": 22550.0,
+      "depreciation": 33951.96,
+      "ebitda": -163471.18000000002
+    },
+    {
+      "month": "Nov 2026",
+      "revenue": 2600806.11,
+      "cogs": 2672384.14,
+      "gross_profit": -71578.03,
+      "gm_pct": -0.027521478715689423,
+      "admin_exp": 77233.7,
+      "sales_exp": 12947.2,
+      "total_opex": 90180.9,
+      "net_operating_income": -199329.65,
+      "interest": 37570.72,
+      "depreciation": 33951.96,
+      "ebitda": -127806.97
+    }
+  ],
+  "sep_vs_oct": {
+    "prior_month": "Oct 2026",
+    "latest_month": "Nov 2026",
+    "revenue": {
+      "sep": 1358930.08,
+      "oct": 2600806.11
+    },
+    "cogs": {
+      "sep": 1447714.98,
+      "oct": 2672384.14
+    },
+    "gross_profit": {
+      "sep": -88784.9,
+      "oct": -71578.03
+    },
+    "admin_exp": {
+      "sep": 89573.66,
+      "oct": 77233.7
+    },
+    "sales_exp": {
+      "sep": 19099.55,
+      "oct": 12947.2
+    },
+    "total_opex": {
+      "sep": 108673.21,
+      "oct": 90180.9
+    },
+    "net_operating_income": {
+      "sep": -219973.14,
+      "oct": -199329.65
+    },
+    "other_income": {
+      "sep": 0.0,
+      "oct": 0.0
+    },
+    "other_expense": {
+      "sep": 0.0,
+      "oct": 0.0
+    },
+    "ebitda": {
+      "sep": -163471.18000000002,
+      "oct": -127806.97
+    }
+  },
+  "quarterly_summary": [
+    {
+      "period": "Q1 2026 (Jan–Mar)",
+      "revenue": 2401749.04,
+      "cogs": 2472938.16211,
+      "gross_profit": -71189.12211,
+      "gm_pct": -0.029640533179936233,
+      "total_opex": 361413.02,
+      "ebitda": -330464.61211
+    },
+    {
+      "period": "Q2 2026 (Apr–Jun)",
+      "revenue": 2664818.64,
+      "cogs": 2865711.00722,
+      "gross_profit": -200892.36722000001,
+      "gm_pct": -0.07538688157029703,
+      "total_opex": 389783.0,
+      "ebitda": -488819.48722
+    },
+    {
+      "period": "Q3 2026 (Jul–Sep)",
+      "revenue": 3653733.48,
+      "cogs": 3824609.3534000004,
+      "gross_profit": -170875.8734,
+      "gm_pct": -0.046767470680428504,
+      "total_opex": 399429.14,
+      "ebitda": -463073.8334
+    },
+    {
+      "period": "Nov 2026 (Month)",
+      "revenue": 2600806.11,
+      "cogs": 2672384.14,
+      "gross_profit": -71578.03,
+      "gm_pct": -0.027521478715689423,
+      "total_opex": 90180.9,
+      "ebitda": -127806.97
+    },
+    {
+      "period": "YTD 11M 2026",
+      "revenue": 12680037.35,
+      "cogs": 13283357.642730001,
+      "gross_profit": -603320.2927300001,
+      "gm_pct": -0.047580324574517135,
+      "total_opex": 1349479.27,
+      "ebitda": -1573636.0827300001
+    }
+  ],
+  "monthly_trend_2025": [
+    {
+      "month": "Jan 2025",
+      "revenue": 1783645.97
+    },
+    {
+      "month": "Feb 2025",
+      "revenue": 1304451.41
+    },
+    {
+      "month": "Mar 2025",
+      "revenue": 1479107.33
+    },
+    {
+      "month": "Apr 2025",
+      "revenue": 1663481.1
+    },
+    {
+      "month": "May 2025",
+      "revenue": 1458575.53
+    },
+    {
+      "month": "Jun 2025",
+      "revenue": 1562664.92
+    },
+    {
+      "month": "Jul 2025",
+      "revenue": 1538637.79
+    },
+    {
+      "month": "Aug 2025",
+      "revenue": 1370509.7
+    },
+    {
+      "month": "Sep 2025",
+      "revenue": 1315517.04
+    },
+    {
+      "month": "Oct 2025",
+      "revenue": 1249341.7
+    },
+    {
+      "month": "Nov 2025",
+      "revenue": 726508.86
+    },
+    {
+      "month": "Dec 2025",
+      "revenue": 1030330.38
+    }
+  ],
+  "ytd_summary": {
+    "revenue_ytd26": 12680037.35,
+    "revenue_ytd25": 15452441.349999998,
+    "revenue_chg": -2772403.999999998,
+    "revenue_chg_pct": -0.1794152740790049,
+    "sales_ytd26": 12463348.969999999,
+    "sales_ytd25": 15101355.82,
+    "custom_proc_ytd26": 92367.43000000001,
+    "custom_proc_ytd25": 161389.63,
+    "discounts_ytd26": -30939.45,
+    "discounts_ytd25": -36419.46,
+    "other_rev_ytd26": 147045.0,
+    "other_rev_ytd25": 216903.06999999998,
+    "materials_cogs_ytd26": 0.0,
+    "materials_cogs_ytd25": 0.0,
+    "cogs_ytd26": 13283357.642730001,
+    "cogs_ytd25": 14397196.828850001,
+    "gross_profit_ytd26": -603320.2927300001,
+    "gross_profit_ytd25": 1055244.52115,
+    "direct_labor_ytd26": 922433.37,
+    "direct_labor_ytd25": 1064044.77,
+    "factory_oh_ytd26": 1802543.3300000003,
+    "factory_oh_ytd25": 1665089.71,
+    "admin_exp_ytd26": 1093751.62,
+    "admin_exp_ytd25": 830223.3700000001,
+    "sales_exp_ytd26": 255727.65,
+    "sales_exp_ytd25": 406417.14999999997,
+    "total_opex_ytd26": 1349479.27,
+    "total_opex_ytd25": 1236640.52,
+    "net_ordinary_income_ytd26": -1952799.5627300001,
+    "net_ordinary_income_ytd25": -181395.99884999997,
+    "interest_exp_ytd26": 301683.77,
+    "interest_exp_ytd25": 298657.11000000004,
+    "net_income_ytd26": -13078506.178865887,
+    "net_income_ytd25": -1941994.427286597
+  },
+  "pl_oct": {
+    "revenue_oct": 2600806.11,
+    "sales_oct": 2594995.68,
+    "custom_proc_oct": 7945.54,
+    "cogs_oct": 2672384.14,
+    "direct_labor_oct": 89350.29,
+    "factory_oh_oct": 149642.1,
+    "gross_profit_oct": -71578.03,
+    "admin_exp_oct": 77233.7,
+    "sales_exp_oct": 12947.2,
+    "total_opex_oct": 90180.9,
+    "net_ordinary_income_oct": -161758.93,
+    "interest_oct": 37570.72,
+    "net_other_income_oct": -37570.72,
+    "net_income_oct": -2248791.811364165
+  },
+  "ebitda_schedule": {
+    "title": "Adjusted EBITDA Management Schedule",
+    "ytd": {
+      "depreciation": 0.0,
+      "interest": 0.0,
+      "ebitda": -220529.61727000028,
+      "consulting_fee": -350.0,
+      "bonus_vinh": 930338.8500000001,
+      "loyalty_victor": 10475.130000000001,
+      "rent_cliveden": 156279.00000000003,
+      "total_addbacks": 11971.130000000005,
+      "adjusted_ebitda": 0.0
+    },
+    "oct": {
+      "depreciation": 0.0,
+      "interest": 0.0,
+      "ebitda": 146795.27000000002,
+      "consulting_fee": 0.0,
+      "bonus_vinh": 0.0,
+      "loyalty_victor": -13184.449999999997,
+      "rent_cliveden": 22550.0,
+      "total_addbacks": 81026.55,
+      "adjusted_ebitda": 0.0
+    },
+    "operational_ebitda": {
+      "oct": -127806.97,
+      "ytd": -1573636.0827300001
+    }
+  },
+  "opex_deep_dive": {
+    "series_2025": [
+      {
+        "month": "Jan 2025",
+        "admin_exp": 79317.62,
+        "sales_exp": 36239.82,
+        "total_opex": 115557.44
+      },
+      {
+        "month": "Feb 2025",
+        "admin_exp": 49700.05,
+        "sales_exp": 18142.19,
+        "total_opex": 67842.24
+      },
+      {
+        "month": "Mar 2025",
+        "admin_exp": 58684.03,
+        "sales_exp": 47928.24,
+        "total_opex": 106612.27
+      },
+      {
+        "month": "Apr 2025",
+        "admin_exp": 106638.56,
+        "sales_exp": 39461.84,
+        "total_opex": 146100.4
+      },
+      {
+        "month": "May 2025",
+        "admin_exp": 77473.89,
+        "sales_exp": 67131.33,
+        "total_opex": 144605.22
+      },
+      {
+        "month": "Jun 2025",
+        "admin_exp": 66385.64,
+        "sales_exp": 17484.94,
+        "total_opex": 83870.58
+      },
+      {
+        "month": "Jul 2025",
+        "admin_exp": 69020.45,
+        "sales_exp": 23354.77,
+        "total_opex": 92375.22
+      },
+      {
+        "month": "Aug 2025",
+        "admin_exp": 68262.47,
+        "sales_exp": 30398.15,
+        "total_opex": 98660.62
+      },
+      {
+        "month": "Sep 2025",
+        "admin_exp": 101645.53,
+        "sales_exp": 52392.99,
+        "total_opex": 154038.52
+      },
+      {
+        "month": "Oct 2025",
+        "admin_exp": 80766.42,
+        "sales_exp": 58232.84,
+        "total_opex": 138999.26
+      },
+      {
+        "month": "Nov 2025",
+        "admin_exp": 72328.71,
+        "sales_exp": 15650.04,
+        "total_opex": 87978.75
+      },
+      {
+        "month": "Dec 2025",
+        "admin_exp": 84900.47,
+        "sales_exp": 32225.0,
+        "total_opex": 117125.47
+      }
+    ],
+    "series_2026": [
+      {
+        "month": "Jan 2026",
+        "admin_exp": 97335.57,
+        "sales_exp": 13772.99,
+        "total_opex": 111108.56
+      },
+      {
+        "month": "Feb 2026",
+        "admin_exp": 100387.72,
+        "sales_exp": 32030.72,
+        "total_opex": 132418.44
+      },
+      {
+        "month": "Mar 2026",
+        "admin_exp": 94656.27,
+        "sales_exp": 23229.75,
+        "total_opex": 117886.02
+      },
+      {
+        "month": "Apr 2026",
+        "admin_exp": 129155.55,
+        "sales_exp": 27856.62,
+        "total_opex": 157012.17
+      },
+      {
+        "month": "May 2026",
+        "admin_exp": 82799.26,
+        "sales_exp": 24763.27,
+        "total_opex": 107562.53
+      },
+      {
+        "month": "Jun 2026",
+        "admin_exp": 97807.0,
+        "sales_exp": 27401.3,
+        "total_opex": 125208.3
+      },
+      {
+        "month": "Jul 2026",
+        "admin_exp": 117770.75,
+        "sales_exp": 24369.2,
+        "total_opex": 142139.95
+      },
+      {
+        "month": "Aug 2026",
+        "admin_exp": 99494.42,
+        "sales_exp": 25293.03,
+        "total_opex": 124787.45
+      },
+      {
+        "month": "Sep 2026",
+        "admin_exp": 107537.72,
+        "sales_exp": 24964.02,
+        "total_opex": 132501.74
+      },
+      {
+        "month": "Oct 2026",
+        "admin_exp": 89573.66,
+        "sales_exp": 19099.55,
+        "total_opex": 108673.21
+      },
+      {
+        "month": "Nov 2026",
+        "admin_exp": 77233.7,
+        "sales_exp": 12947.2,
+        "total_opex": 90180.9
+      }
+    ],
+    "oct_yoy": {
+      "admin_oct25": 72328.71,
+      "admin_oct26": 77233.7,
+      "admin_yoy_pct": 0.06781525621015487,
+      "sales_oct25": 15650.04,
+      "sales_oct26": 12947.2,
+      "sales_yoy_pct": -0.17270498989139965,
+      "total_oct25": 87978.75,
+      "total_oct26": 90180.9,
+      "total_yoy_pct": 0.02503047610928769
+    },
+    "line_items": [
+      {
+        "category": "Admin",
+        "label": "Total Payroll Expenses",
+        "oct25": 36666.81,
+        "oct26": 31740.68,
+        "yoy_pct": -0.13434847481959836,
+        "ytd25": 453341.69,
+        "ytd26": 438192.44999999995
+      },
+      {
+        "category": "Admin",
+        "label": "Storage Expense",
+        "oct25": 7453.6,
+        "oct26": 6342.0,
+        "yoy_pct": -0.1491359879789632,
+        "ytd25": 71877.66,
+        "ytd26": 122311.12
+      },
+      {
+        "category": "Admin",
+        "label": "Bad Debts Expense",
+        "oct25": 11106.4,
+        "oct26": 11106.4,
+        "yoy_pct": 0.0,
+        "ytd25": 44425.6,
+        "ytd26": 122170.39999999997
+      },
+      {
+        "category": "Admin",
+        "label": "Computer and Internet Expenses",
+        "oct25": 2621.31,
+        "oct26": 4263.76,
+        "yoy_pct": 0.6265760249646171,
+        "ytd25": 29761.600000000002,
+        "ytd26": 41956.8
+      },
+      {
+        "category": "Admin",
+        "label": "Total Insurance Expense",
+        "oct25": 6270.73,
+        "oct26": 6504.18,
+        "yoy_pct": 0.03722852044339347,
+        "ytd25": 74101.86,
+        "ytd26": 65336.600000000006
+      },
+      {
+        "category": "Admin",
+        "label": "Business Tax",
+        "oct25": -6600.0,
+        "oct26": 0.0,
+        "yoy_pct": -1.0,
+        "ytd25": 6857.379999999999,
+        "ytd26": 8073.45
+      },
+      {
+        "category": "Admin",
+        "label": "Office Expenses",
+        "oct25": 10068.56999999981,
+        "oct26": 7022.969999999988,
+        "yoy_pct": -0.30248585449571086,
+        "ytd25": 54137.13999999981,
+        "ytd26": 81378.29
+      },
+      {
+        "category": "Sales",
+        "label": "Domestic Shipping & Handling",
+        "oct25": 10431.14000000003,
+        "oct26": 5025.0,
+        "yoy_pct": -0.5182693358539925,
+        "ytd25": 242331.69000000003,
+        "ytd26": 118907.08000000003
+      },
+      {
+        "category": "Sales",
+        "label": "Export Shipping & Handling",
+        "oct25": 0.0,
+        "oct26": 6818.09,
+        "yoy_pct": 0.0,
+        "ytd25": 20379.85,
+        "ytd26": 44336.399999999994
+      },
+      {
+        "category": "Sales",
+        "label": "Postage and Delivery Expense",
+        "oct25": 278.34,
+        "oct26": 745.72,
+        "yoy_pct": 1.6791693612129055,
+        "ytd25": 2829.7299999999996,
+        "ytd26": 6967.3
+      },
+      {
+        "category": "Sales",
+        "label": "Commissions",
+        "oct25": 2870.0,
+        "oct26": 0.0,
+        "yoy_pct": -1.0,
+        "ytd25": 92452.34,
+        "ytd26": 44437.32
+      },
+      {
+        "category": "Sales",
+        "label": "EDI Fees",
+        "oct25": 185.14,
+        "oct26": 194.39,
+        "yoy_pct": 0.04996219077454899,
+        "ytd25": 3023.8700000000003,
+        "ytd26": 2082.7899999999995
+      }
+    ],
+    "top_drivers": [
+      {
+        "group": "Admin",
+        "name": "Total Payroll Expenses",
+        "oct": 36666.81,
+        "nov": 31740.68,
+        "ytd25": 453341.69,
+        "ytd26": 438192.44999999995,
+        "yoy_pct": -0.13434847481959836
+      },
+      {
+        "group": "Admin",
+        "name": "Storage Expense",
+        "oct": 7453.6,
+        "nov": 6342.0,
+        "ytd25": 71877.66,
+        "ytd26": 122311.12,
+        "yoy_pct": -0.1491359879789632
+      },
+      {
+        "group": "Admin",
+        "name": "Bad Debts Expense",
+        "oct": 11106.4,
+        "nov": 11106.4,
+        "ytd25": 44425.6,
+        "ytd26": 122170.39999999997,
+        "yoy_pct": 0.0
+      },
+      {
+        "group": "Sales",
+        "name": "Domestic Shipping & Handling",
+        "oct": 10431.14000000003,
+        "nov": 5025.0,
+        "ytd25": 242331.69000000003,
+        "ytd26": 118907.08000000003,
+        "yoy_pct": -0.5182693358539925
+      },
+      {
+        "group": "Admin",
+        "name": "Office Expenses",
+        "oct": 10068.56999999981,
+        "nov": 7022.969999999988,
+        "ytd25": 54137.13999999981,
+        "ytd26": 81378.29,
+        "yoy_pct": -0.30248585449571086
+      }
+    ]
+  },
+  "cash_flow": {
+    "title": "Statement of Cash Flows - Indirect Method (2026-11)",
+    "cf_available": true,
+    "net_operating_loss": -1919974.202728329,
+    "depreciation_addback": 305567.64,
+    "provision_doubtful_debts": 0.0,
+    "interest_reclassified": 237841.5,
+    "wc_delta_ar": -391571.4600000002,
+    "wc_delta_inventory": -220529.61727000028,
+    "wc_delta_prepaid": 13016.740000000002,
+    "wc_delta_undeposited": -5304.15,
+    "wc_delta_employee_advances": -350.0,
+    "wc_delta_ap": 930338.8500000001,
+    "wc_delta_credit_cards": 10475.130000000001,
+    "wc_delta_accrued_expenses": 156279.00000000003,
+    "wc_delta_payroll_liabilities": 11971.130000000005,
+    "net_cfo": -872239.4399983294,
+    "net_cfi_capex": 41295.7699999997,
+    "wc_delta_security_deposits": 0.0,
+    "net_cfi": 41295.7699999997,
+    "interest_paid": -237841.5,
+    "borrowings_net": 1131197.0499999998,
+    "equity_proceeds": 1111.2799999999697,
+    "net_cff": 894466.8299999997,
+    "net_change_cash": 63523.16000000003,
+    "opening_cash": 212218.12,
+    "closing_cash": 275741.28,
+    "reconciliation_check": 0.0,
+    "wc_delta_other": 173071.11000000004,
+    "months": [
+      "Jan 2026",
+      "Feb 2026",
+      "Mar 2026",
+      "Apr 2026",
+      "May 2026",
+      "Jun 2026",
+      "Jul 2026",
+      "Aug 2026",
+      "Sep 2026",
+      "Oct 2026",
+      "Nov 2026"
+    ],
+    "monthly": {
+      "net_operating_loss": [
+        0.0,
+        -198931.29468468612,
+        -183871.68742526247,
+        -205913.1900000004,
+        -317581.442942202,
+        -144561.72494784894,
+        -240791.42536,
+        -199506.0073683292,
+        -213292.84999999986,
+        -215524.58000000007,
+        -199330.048635836
+      ],
+      "depreciation_addback": [
+        0.0,
+        33951.96,
+        33951.96,
+        33951.96,
+        33951.96,
+        33951.96,
+        33951.96,
+        33951.96,
+        33951.96,
+        33951.96,
+        33951.96
+      ],
+      "provision_doubtful_debts": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "interest_reclassified": [
+        0.0,
+        25104.89,
+        26271.56,
+        25882.66,
+        26271.56,
+        25882.66,
+        29604.56,
+        27800.0,
+        28473.61,
+        22550.0,
+        37570.72
+      ],
+      "wc_delta_ar": [
+        0.0,
+        32259.899999999907,
+        56185.88000000012,
+        -229287.76000000024,
+        295187.2300000002,
+        -16105.420000000158,
+        -185197.44999999995,
+        200907.6200000001,
+        62755.56999999983,
+        -608277.03,
+        -1138848.9899999998
+      ],
+      "wc_delta_inventory": [
+        0.0,
+        -138399.95532000018,
+        98867.63743000012,
+        401762.8300000001,
+        139944.41293999972,
+        -288296.04504999984,
+        267229.25535999984,
+        -826740.4726299997,
+        -21692.55000000028,
+        146795.27000000002,
+        813706.3386300001
+      ],
+      "wc_delta_prepaid": [
+        0.0,
+        2151.4400000000023,
+        2151.4399999999987,
+        2151.4400000000023,
+        2151.4399999999987,
+        2151.4399999999987,
+        -245.22999999999956,
+        -200.3299999999981,
+        1352.5499999999993,
+        1352.5499999999993,
+        1352.5499999999993
+      ],
+      "wc_delta_undeposited": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -5304.15,
+        5304.15
+      ],
+      "wc_delta_employee_advances": [
+        0.0,
+        200.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1050.0,
+        250.0,
+        250.0,
+        0.0
+      ],
+      "wc_delta_ap": [
+        0.0,
+        304422.63000000006,
+        -278441.89,
+        308855.91000000003,
+        -256666.8500000001,
+        636190.6600000001,
+        -1244636.9300000002,
+        580237.3400000001,
+        491180.36,
+        389197.62,
+        881182.5799999998
+      ],
+      "wc_delta_credit_cards": [
+        0.0,
+        -12649.439999999999,
+        5706.260000000001,
+        5568.15,
+        -977.2099999999991,
+        2398.9399999999987,
+        -8687.84,
+        7948.759999999998,
+        24351.96,
+        -13184.449999999997,
+        -8396.66
+      ],
+      "wc_delta_accrued_expenses": [
+        0.0,
+        14216.0,
+        14216.0,
+        14216.0,
+        14216.0,
+        14216.0,
+        17549.0,
+        22550.0,
+        22550.00000000003,
+        22550.0,
+        24633.0
+      ],
+      "wc_delta_payroll_liabilities": [
+        0.0,
+        -2285.4900000000052,
+        17911.490000000005,
+        -11528.940000000002,
+        -12529.529999999999,
+        12523.0,
+        6965.759999999995,
+        -6646.179999999993,
+        -73465.53,
+        81026.55,
+        -9587.300000000003
+      ],
+      "net_cfo": [
+        0.0,
+        60040.63999531364,
+        -207051.34999526222,
+        345659.0599999995,
+        -76032.4300022021,
+        278351.4700021512,
+        -1324258.3400000003,
+        -160747.30999832874,
+        356415.0799999997,
+        -144616.26000000013,
+        441538.2999941642
+      ],
+      "net_cfi_capex": [
+        0.0,
+        -30303.230000000018,
+        -24741.99000000026,
+        150112.1699999999,
+        4.2928149923682213e-10,
+        -9697.790000000074,
+        -24093.99000000026,
+        -41.39999999994325,
+        -795.0000000000364,
+        -19143.000000000036,
+        0.0
+      ],
+      "wc_delta_security_deposits": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "net_cfi": [
+        0.0,
+        -30303.230000000018,
+        -24741.99000000026,
+        150112.1699999999,
+        4.2928149923682213e-10,
+        -9697.790000000074,
+        -24093.99000000026,
+        -41.39999999994325,
+        -795.0000000000364,
+        -19143.000000000036,
+        0.0
+      ],
+      "interest_paid": [
+        0.0,
+        -25104.89,
+        -26271.56,
+        -25882.66,
+        -26271.56,
+        -25882.66,
+        -29604.56,
+        -27800.0,
+        -28473.61,
+        -22550.0,
+        -37570.72
+      ],
+      "borrowings_net": [
+        0.0,
+        0.0,
+        62627.94999999985,
+        -78998.99999999967,
+        0.0,
+        0.0,
+        1000497.27,
+        149402.72999999998,
+        -1384.5400000000373,
+        -947.3600000003353,
+        -16504.93999999948
+      ],
+      "equity_proceeds": [
+        0.0,
+        1238.219999999972,
+        -126.94000000000233,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        20.0,
+        0.0,
+        -20.0,
+        0.0
+      ],
+      "net_cff": [
+        0.0,
+        -23866.670000000027,
+        36229.44999999985,
+        -104881.65999999967,
+        -26271.56,
+        -25882.66,
+        970892.71,
+        121622.72999999998,
+        -29858.150000000038,
+        -23517.360000000335,
+        -54075.65999999948
+      ],
+      "net_change_cash": [
+        0.0,
+        5870.739995313597,
+        -195563.8899952626,
+        390889.5699999997,
+        -102303.99000220167,
+        242771.0200021511,
+        -377459.6200000006,
+        -39165.979998328694,
+        325761.92999999964,
+        -187276.6200000005,
+        387462.6399941647
+      ],
+      "opening_cash": [
+        212218.12,
+        212218.12,
+        218088.86,
+        22524.97,
+        413414.54,
+        311110.55,
+        553881.57,
+        176421.95,
+        137255.97,
+        463017.9,
+        275741.28
+      ],
+      "closing_cash": [
+        212218.12,
+        218088.86,
+        22524.97,
+        413414.54,
+        311110.55,
+        553881.57,
+        176421.95,
+        137255.97,
+        463017.9,
+        275741.28,
+        663203.92
+      ],
+      "reconciliation_check": [
+        0.0,
+        4.686393367592245e-06,
+        -4.737376002594829e-06,
+        0.0,
+        2.201675670221448e-06,
+        -2.1511514205485582e-06,
+        6.402842700481415e-10,
+        -1.6713165678083897e-06,
+        0.0,
+        4.94765117764473e-10,
+        5.8353180065751076e-06
+      ],
+      "wc_delta_other": [
+        0.0,
+        -518.9300000000039,
+        37833.75000000001,
+        8255.209999999997,
+        709.260000000002,
+        29137.94,
+        15826.919999999995,
+        22802.580000000005,
+        -26313.56999999997,
+        85337.95000000001,
+        11953.189999999997
+      ]
+    }
+  },
+  "cf_monthly_2026": [
+    {
+      "month": "Jan 2026",
+      "cfo": 0.0,
+      "cfi": 0.0,
+      "cff": 0.0
+    },
+    {
+      "month": "Feb 2026",
+      "cfo": 60040.63999531364,
+      "cfi": -30303.230000000018,
+      "cff": -23866.670000000027
+    },
+    {
+      "month": "Mar 2026",
+      "cfo": -207051.34999526222,
+      "cfi": -24741.99000000026,
+      "cff": 36229.44999999985
+    },
+    {
+      "month": "Apr 2026",
+      "cfo": 345659.0599999995,
+      "cfi": 150112.1699999999,
+      "cff": -104881.65999999967
+    },
+    {
+      "month": "May 2026",
+      "cfo": -76032.4300022021,
+      "cfi": 4.2928149923682213e-10,
+      "cff": -26271.56
+    },
+    {
+      "month": "Jun 2026",
+      "cfo": 278351.4700021512,
+      "cfi": -9697.790000000074,
+      "cff": -25882.66
+    },
+    {
+      "month": "Jul 2026",
+      "cfo": -1324258.3400000003,
+      "cfi": -24093.99000000026,
+      "cff": 970892.71
+    },
+    {
+      "month": "Aug 2026",
+      "cfo": -160747.30999832874,
+      "cfi": -41.39999999994325,
+      "cff": 121622.72999999998
+    },
+    {
+      "month": "Sep 2026",
+      "cfo": 356415.0799999997,
+      "cfi": -795.0000000000364,
+      "cff": -29858.150000000038
+    },
+    {
+      "month": "Oct 2026",
+      "cfo": -144616.26000000013,
+      "cfi": -19143.000000000036,
+      "cff": -23517.360000000335
+    },
+    {
+      "month": "Nov 2026",
+      "cfo": 441538.2999941642,
+      "cfi": 0.0,
+      "cff": -54075.65999999948
+    }
+  ],
+  "balance_sheet": {
+    "as_of": "Nov 2026",
+    "cash_and_equiv": 663203.92,
+    "ar_gross": 3730931.26,
+    "ar_allowance": -177702.4,
+    "ar_net": 3553228.86,
+    "inventory": 2795415.19864,
+    "inventory_clearing": 5976.56,
+    "inventory_wip": 4650.0,
+    "inventory_other": 2784788.638635836,
+    "prepaid": 22312.4,
+    "undeposited_funds": 337.5,
+    "total_current_assets": 7034497.87864,
+    "fixed_assets_cip": 1920888.35,
+    "fixed_assets_prod_equip": 3882176.62,
+    "fixed_assets_automation": 494022.74,
+    "fixed_assets_building_imp": 767814.9700000001,
+    "fixed_assets_auto": 195389.91,
+    "fixed_assets_furniture_equipment": 63954.16,
+    "fixed_assets_office_computer": 68079.36,
+    "accum_depreciation": -4392288.66,
+    "total_fixed_assets": 3000037.45,
+    "total_assets": 10125846.70864,
+    "accounts_payable": 2259350.34,
+    "credit_cards": 22728.02,
+    "accrued_expenses": 330106.28,
+    "loan_dan_d_pistachio": 1000000.0,
+    "payroll_liabilities": 83199.91,
+    "total_current_liabilities": 3695981.82,
+    "total_lt_liabilities": 5792912.2,
+    "total_liabilities": 9488894.02,
+    "capital_stock": 2000000.0,
+    "members_equity": 425783.6,
+    "retained_earnings": 459960.9,
+    "net_income_bs": -2248791.811364165,
+    "total_equity": 636952.68864,
+    "total_liabilities_and_equity": 10125846.70864,
+    "lt_loans": {
+      "east_west_1": 0.0,
+      "east_west_2": 0.0,
+      "dan_d_foods_ltd": 3819900.0,
+      "danway": 0.0,
+      "ddp_llc": 500000.0,
+      "horseshoe": 0.0
+    }
+  },
+  "bs_2025_oct": {
+    "cash": 1242774.14,
+    "ar": 2355901.76,
+    "inventory": 3413142.64114,
+    "total_current_assets": 7050254.00114
+  },
+  "inv_trend_2025": [
+    {
+      "month": "Jan 2025",
+      "inventory": 3894629.24
+    },
+    {
+      "month": "Feb 2025",
+      "inventory": 4138422.65
+    },
+    {
+      "month": "Mar 2025",
+      "inventory": 3970640.5
+    },
+    {
+      "month": "Apr 2025",
+      "inventory": 3679808.31
+    },
+    {
+      "month": "May 2025",
+      "inventory": 3478263.7
+    },
+    {
+      "month": "Jun 2025",
+      "inventory": 3841419.26
+    },
+    {
+      "month": "Jul 2025",
+      "inventory": 3330701.52195
+    },
+    {
+      "month": "Aug 2025",
+      "inventory": 3433846.57502
+    },
+    {
+      "month": "Sep 2025",
+      "inventory": 3125136.79475
+    },
+    {
+      "month": "Oct 2025",
+      "inventory": 3346793.49986
+    }
+  ],
+  "ar_aging": {
+    "rows": [
+      {
+        "name": "Long An Food Processing Export Joint Stoc",
+        "current": 0.0,
+        "d1_30": 895400.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 895400.0,
+        "nature": "AR"
+      },
+      {
+        "name": "DOF - Vietnam",
+        "current": 190588.25,
+        "d1_30": 250092.8,
+        "d31_60": 13352.3,
+        "d61_90": 1387.5,
+        "over90": -852.78,
+        "total": 454568.07,
+        "nature": "AR"
+      },
+      {
+        "name": "Dan-D-Foods, Ltd-Canada",
+        "current": 28450.75,
+        "d1_30": 0.0,
+        "d31_60": 188077.25,
+        "d61_90": 51875.75,
+        "over90": 148876.45,
+        "total": 417280.2,
+        "nature": "AR"
+      },
+      {
+        "name": "Natural Grocers",
+        "current": 168682.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -280.0,
+        "total": 168402.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Dan D Pak Co., Ltd (Taiwan)",
+        "current": 0.0,
+        "d1_30": 77568.0,
+        "d31_60": 76800.0,
+        "d61_90": 0.0,
+        "over90": 124.92,
+        "total": 154492.92,
+        "nature": "AR"
+      },
+      {
+        "name": "Falcon Trading Co., Inc. & SunRidge Farms",
+        "current": 148115.75,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -65.4,
+        "total": 148050.35,
+        "nature": "AR"
+      },
+      {
+        "name": "AN DIEN FOODS JSC",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 135200.0,
+        "total": 135200.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Dollarama",
+        "current": 135046.5,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -70.0,
+        "total": 134976.5,
+        "nature": "AR"
+      },
+      {
+        "name": "Yanching",
+        "current": 0.0,
+        "d1_30": 134750.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 134750.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Walmart Canada Corp.",
+        "current": 56147.2,
+        "d1_30": 23577.6,
+        "d31_60": 23590.4,
+        "d61_90": 0.0,
+        "over90": 29680.04,
+        "total": 132995.24,
+        "nature": "AR"
+      },
+      {
+        "name": "Tropicon Foods, Inc.",
+        "current": 105513.5,
+        "d1_30": 7314.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 112827.5,
+        "nature": "AR"
+      },
+      {
+        "name": "Wal-Mart Stores, Inc.",
+        "current": 0.0,
+        "d1_30": 75443.72,
+        "d31_60": 19907.04,
+        "d61_90": 0.0,
+        "over90": 7458.87,
+        "total": 102809.63,
+        "nature": "AR"
+      },
+      {
+        "name": "99 Cents Stores",
+        "current": -11106.4,
+        "d1_30": -11106.4,
+        "d31_60": 0.0,
+        "d61_90": -11106.4,
+        "over90": 122170.4,
+        "total": 88851.2,
+        "nature": "AR"
+      },
+      {
+        "name": "East Pacific Foods Ltd Company",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 77869.5,
+        "over90": 0.0,
+        "total": 77869.5,
+        "nature": "AR"
+      },
+      {
+        "name": "Pure Simple Foods, LLC",
+        "current": 39570.0,
+        "d1_30": 24042.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 63612.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Newport Ingredients",
+        "current": 41723.75,
+        "d1_30": 90.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 41813.75,
+        "nature": "AR"
+      },
+      {
+        "name": "Nature's World",
+        "current": 26540.85,
+        "d1_30": 20010.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -4759.64,
+        "total": 41791.21,
+        "nature": "AR"
+      },
+      {
+        "name": "Vacaville Fruit",
+        "current": 0.0,
+        "d1_30": 7284.0,
+        "d31_60": 32312.25,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 39596.25,
+        "nature": "AR"
+      },
+      {
+        "name": "DOF My Phuoc 3",
+        "current": 0.0,
+        "d1_30": 6658.26,
+        "d31_60": 7556.87,
+        "d61_90": 3734.17,
+        "over90": 20688.29,
+        "total": 38637.59,
+        "nature": "AR"
+      },
+      {
+        "name": "Moonlight Mixes",
+        "current": 0.0,
+        "d1_30": 3823.0,
+        "d31_60": 25730.25,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 29553.25,
+        "nature": "AR"
+      },
+      {
+        "name": "DC16",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 16704.0,
+        "total": 16704.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Candies Tolteca",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 13567.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 13567.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Off The Farm Foods, Inc.",
+        "current": 13040.25,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 13040.25,
+        "nature": "AR"
+      },
+      {
+        "name": "Grocery Outlet",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 11495.57,
+        "total": 11495.57,
+        "nature": "AR"
+      },
+      {
+        "name": "DC 03",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 11365.2,
+        "total": 11365.2,
+        "nature": "AR"
+      },
+      {
+        "name": "DC 11",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 9780.48,
+        "total": 9780.48,
+        "nature": "AR"
+      },
+      {
+        "name": "Ariana Sweets",
+        "current": 0.0,
+        "d1_30": 8414.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 8414.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Reliable Products Inc",
+        "current": 6650.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 6650.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Keenan Farms Inc.",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 6436.56,
+        "total": 6436.56,
+        "nature": "AR"
+      },
+      {
+        "name": "Pacific Grain & Foods",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 5753.0,
+        "total": 5753.0,
+        "nature": "AR"
+      },
+      {
+        "name": "DC 04",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 5580.0,
+        "total": 5580.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Trader Joe's Co - Other",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 5000.0,
+        "total": 5000.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Winford Foods Ltd",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 4031.33,
+        "total": 4031.33,
+        "nature": "AR"
+      },
+      {
+        "name": "DC 07",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 3744.0,
+        "total": 3744.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Imlak'esh Organics",
+        "current": 0.0,
+        "d1_30": 3562.35,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 3562.35,
+        "nature": "AR"
+      },
+      {
+        "name": "Dan On Charitable Foundations",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 3405.81,
+        "over90": 0.0,
+        "total": 3405.81,
+        "nature": "AR"
+      },
+      {
+        "name": "Meridian Growers Processing, Inc",
+        "current": 0.0,
+        "d1_30": 1931.04,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 1931.04,
+        "nature": "AR"
+      },
+      {
+        "name": "The Shopee at Bravo Farms",
+        "current": 0.0,
+        "d1_30": 1800.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 1800.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Mylk Labs",
+        "current": 1719.41,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 1719.41,
+        "nature": "AR"
+      },
+      {
+        "name": "DC 14",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 1684.8,
+        "total": 1684.8,
+        "nature": "AR"
+      },
+      {
+        "name": "Arizona Nut Company",
+        "current": 1350.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 1350.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Pacific Nut & Co-Packing",
+        "current": 0.0,
+        "d1_30": 1333.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 1333.0,
+        "nature": "AR"
+      },
+      {
+        "name": "DC 01",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 1152.0,
+        "total": 1152.0,
+        "nature": "AR"
+      },
+      {
+        "name": "DC 02",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 1152.0,
+        "total": 1152.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Dollar Tree Stores - Other",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 1151.3,
+        "total": 1151.3,
+        "nature": "AR"
+      },
+      {
+        "name": "Misc",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 474.0,
+        "total": 474.0,
+        "nature": "AR"
+      },
+      {
+        "name": "WCD Minooka",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 358.5,
+        "total": 358.5,
+        "nature": "AR"
+      },
+      {
+        "name": "DC 09",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 328.32,
+        "total": 328.32,
+        "nature": "AR"
+      },
+      {
+        "name": "Unbound Snacks",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 266.38,
+        "total": 266.38,
+        "nature": "AR"
+      },
+      {
+        "name": "SUPERTIENDAS DETODO",
+        "current": 0.0,
+        "d1_30": 53054.4,
+        "d31_60": -26507.0,
+        "d61_90": -26507.2,
+        "over90": 0.0,
+        "total": 40.2,
+        "nature": "AR"
+      },
+      {
+        "name": "Daily Nuts and Fruits, Inc.",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 28.8,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 28.8,
+        "nature": "AR"
+      },
+      {
+        "name": "Pedrick Produce",
+        "current": 0.0,
+        "d1_30": -0.01,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": -0.01,
+        "nature": "AR"
+      },
+      {
+        "name": "Kloster Company",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -25.0,
+        "total": -25.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Simonian Farms",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": -44.0,
+        "over90": 0.0,
+        "total": -44.0,
+        "nature": "AR"
+      },
+      {
+        "name": "Krishna International",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -605.25,
+        "total": -605.25,
+        "nature": "AR"
+      },
+      {
+        "name": "Wham Frozen Foods",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -1423.68,
+        "total": -1423.68,
+        "nature": "AR"
+      },
+      {
+        "name": "Kobe Bussan",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -1449.66,
+        "total": -1449.66,
+        "nature": "AR"
+      }
+    ],
+    "third_party_buckets": {
+      "current": 952031.8099999999,
+      "d1_30": 1585041.7600000002,
+      "d31_60": 374415.16,
+      "d61_90": 100615.13,
+      "over90": 541124.9999999999,
+      "total": 3553228.86,
+      "current_pct": 0.2679342782327846,
+      "d1_30_pct": 0.4460849054344336,
+      "d31_60_pct": 0.10537321820582082,
+      "d61_90_pct": 0.02831653517527717,
+      "over90_pct": 0.15229106295168388
+    },
+    "interco_buckets": {
+      "current": 0.0,
+      "d1_30": 0.0,
+      "d31_60": 0.0,
+      "d61_90": 0.0,
+      "over90": 0.0,
+      "total": 0.0,
+      "current_pct": 0.0,
+      "d1_30_pct": 0.0,
+      "d31_60_pct": 0.0,
+      "d61_90_pct": 0.0,
+      "over90_pct": 0.0
+    },
+    "top_third_party": [
+      {
+        "name": "Long An Food Processing Export Joint Stoc",
+        "total": 895400.0,
+        "prime": 895400.0,
+        "over90": 0.0,
+        "share_pct": 0.251996152029453
+      },
+      {
+        "name": "DOF - Vietnam",
+        "total": 454568.07,
+        "prime": 440681.05,
+        "over90": -852.78,
+        "share_pct": 0.12793098556561877
+      },
+      {
+        "name": "Dan-D-Foods, Ltd-Canada",
+        "total": 417280.2,
+        "prime": 28450.75,
+        "over90": 148876.45,
+        "share_pct": 0.11743690497887041
+      },
+      {
+        "name": "Natural Grocers",
+        "total": 168402.0,
+        "prime": 168682.0,
+        "over90": -280.0,
+        "share_pct": 0.047394076383810525
+      },
+      {
+        "name": "Dan D Pak Co., Ltd (Taiwan)",
+        "total": 154492.92,
+        "prime": 77568.0,
+        "over90": 124.92,
+        "share_pct": 0.043479586057397955
+      },
+      {
+        "name": "Falcon Trading Co., Inc. & SunRidge Farms",
+        "total": 148050.35,
+        "prime": 148115.75,
+        "over90": -65.4,
+        "share_pct": 0.04166642674404035
+      },
+      {
+        "name": "AN DIEN FOODS JSC",
+        "total": 135200.0,
+        "prime": 0.0,
+        "over90": 135200.0,
+        "share_pct": 0.03804989921195225
+      }
+    ],
+    "totals": {
+      "current": 952031.81,
+      "d1_30": 1585041.76,
+      "d31_60": 374415.16,
+      "d61_90": 100615.13,
+      "over90": 541125.0,
+      "total": 3553228.86,
+      "intercompany": 0.0,
+      "third_party": 2353050.08
+    }
+  },
+  "ap_aging": {
+    "rows": [
+      {
+        "name": "DOF - MP3 branch",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 2410449.88,
+        "total": 2410449.88,
+        "kind": "AP"
+      },
+      {
+        "name": "DOF Vietnam",
+        "current": 782798.64,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 129465.5,
+        "over90": 1363197.98,
+        "total": 2275462.12,
+        "kind": "AP"
+      },
+      {
+        "name": "Patterson Nut",
+        "current": 209437.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 209437.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Minturn Nut Company",
+        "current": 880000.0,
+        "d1_30": 70400.0,
+        "d31_60": 0.0,
+        "d61_90": -211200.0,
+        "over90": -584220.0,
+        "total": 154980.0,
+        "kind": "AP"
+      },
+      {
+        "name": "American Peanut Growers Group",
+        "current": 55440.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 27720.0,
+        "total": 83160.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Dan-D-Pak, LLC",
+        "current": 0.0,
+        "d1_30": 4000.0,
+        "d31_60": 4000.0,
+        "d61_90": 4000.0,
+        "over90": 65000.0,
+        "total": 77000.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Sun Valley",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 46200.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 46200.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Tifton Quality Peanut",
+        "current": 0.0,
+        "d1_30": 30471.84,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 30471.84,
+        "kind": "AP"
+      },
+      {
+        "name": "Packaging Corporation of America",
+        "current": 12799.13,
+        "d1_30": 13788.7,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 26587.83,
+        "kind": "AP"
+      },
+      {
+        "name": "Sessions Company",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 25609.02,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 25609.02,
+        "kind": "AP"
+      },
+      {
+        "name": "Golden Peanut Company, LLC",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 25080.0,
+        "total": 25080.0,
+        "kind": "AP"
+      },
+      {
+        "name": "NexGen Container",
+        "current": 16147.2,
+        "d1_30": 6394.65,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 22541.85,
+        "kind": "AP"
+      },
+      {
+        "name": "Walmart Inc.",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 21369.22,
+        "total": 21369.22,
+        "kind": "AP"
+      },
+      {
+        "name": "JTS-Johanson Transportation Service",
+        "current": 5100.0,
+        "d1_30": 7950.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 3000.0,
+        "total": 16050.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Baugher Ranch Organics",
+        "current": 13512.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 13512.0,
+        "kind": "AP"
+      },
+      {
+        "name": "PG & E",
+        "current": 11205.98,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 979.41,
+        "total": 12185.39,
+        "kind": "AP"
+      },
+      {
+        "name": "Hub Group",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 22.5,
+        "over90": 11274.97,
+        "total": 11297.47,
+        "kind": "AP"
+      },
+      {
+        "name": "Mid Valley Packaging (MVP)",
+        "current": 8662.63,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -647.68,
+        "total": 8014.95,
+        "kind": "AP"
+      },
+      {
+        "name": "MTS Logistics",
+        "current": 0.0,
+        "d1_30": 7308.42,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 7308.42,
+        "kind": "AP"
+      },
+      {
+        "name": "JM Charo, Inc.",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 6860.74,
+        "total": 6860.74,
+        "kind": "AP"
+      },
+      {
+        "name": "Dan-D-Foods Ltd-Canada",
+        "current": 0.0,
+        "d1_30": 1066.33,
+        "d31_60": 1079.14,
+        "d61_90": 0.0,
+        "over90": 4343.58,
+        "total": 6489.05,
+        "kind": "AP"
+      },
+      {
+        "name": "KVC Systems Inc",
+        "current": 0.0,
+        "d1_30": 1541.25,
+        "d31_60": 4223.49,
+        "d61_90": 0.0,
+        "over90": 575.05,
+        "total": 6339.79,
+        "kind": "AP"
+      },
+      {
+        "name": "Nationwide",
+        "current": 0.0,
+        "d1_30": 6333.43,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 6333.43,
+        "kind": "AP"
+      },
+      {
+        "name": "Sunshine USA Produce INC",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 6173.6,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 6173.6,
+        "kind": "AP"
+      },
+      {
+        "name": "Method Insurance Services, LLC",
+        "current": 0.0,
+        "d1_30": 5048.58,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 5048.58,
+        "kind": "AP"
+      },
+      {
+        "name": "Genista Biosciences",
+        "current": 4660.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 4660.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Graphic Packaging International",
+        "current": 0.0,
+        "d1_30": 4652.34,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 4652.34,
+        "kind": "AP"
+      },
+      {
+        "name": "YRC Freight",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 3792.66,
+        "total": 3792.66,
+        "kind": "AP"
+      },
+      {
+        "name": "Transpacific Customs Brokers",
+        "current": 51.81,
+        "d1_30": 55.86,
+        "d31_60": 52.09,
+        "d61_90": 0.0,
+        "over90": 2663.5,
+        "total": 2823.26,
+        "kind": "AP"
+      },
+      {
+        "name": "Going Nuts",
+        "current": 0.0,
+        "d1_30": 2806.74,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 2806.74,
+        "kind": "AP"
+      },
+      {
+        "name": "ExactStaff",
+        "current": 0.0,
+        "d1_30": 2116.11,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 2116.11,
+        "kind": "AP"
+      },
+      {
+        "name": "Ernest Packaging Solutions",
+        "current": 2049.46,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 2049.46,
+        "kind": "AP"
+      },
+      {
+        "name": "PAZCUZZI PASCUZZI & STOKER",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 1862.5,
+        "total": 1862.5,
+        "kind": "AP"
+      },
+      {
+        "name": "Cintas",
+        "current": 0.0,
+        "d1_30": 1636.51,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 1636.51,
+        "kind": "AP"
+      },
+      {
+        "name": "Smart Pay Solution",
+        "current": 1449.78,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 1449.78,
+        "kind": "AP"
+      },
+      {
+        "name": "Hong Kong Ding Ting Trading Co Ltd",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 1400.0,
+        "total": 1400.0,
+        "kind": "AP"
+      },
+      {
+        "name": "USDA",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 1290.69,
+        "total": 1290.69,
+        "kind": "AP"
+      },
+      {
+        "name": "U-PACK Engineering(Shanghai)",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 1120.0,
+        "total": 1120.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Fresno Oxygen",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 999.66,
+        "total": 999.66,
+        "kind": "AP"
+      },
+      {
+        "name": "M&G Industrial Repair Service LLC",
+        "current": 0.0,
+        "d1_30": 945.04,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 945.04,
+        "kind": "AP"
+      },
+      {
+        "name": "UPS Supply Chain Solutions Inc",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 914.47,
+        "total": 914.47,
+        "kind": "AP"
+      },
+      {
+        "name": "National Confectioners Association",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 750.0,
+        "total": 750.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Kosher Check",
+        "current": 572.8,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 572.8,
+        "kind": "AP"
+      },
+      {
+        "name": "Medina Pallets",
+        "current": 522.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 522.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Orkin Pest Control",
+        "current": 515.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 515.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Amerigas",
+        "current": 505.96,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 505.96,
+        "kind": "AP"
+      },
+      {
+        "name": "T-Mobile",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 343.35,
+        "total": 343.35,
+        "kind": "AP"
+      },
+      {
+        "name": "Lee Pack Co. Ltd",
+        "current": 0.0,
+        "d1_30": 318.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 318.0,
+        "kind": "AP"
+      },
+      {
+        "name": "City of Fresno - Utilities Billing",
+        "current": 336.59,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -34.76,
+        "total": 301.83,
+        "kind": "AP"
+      },
+      {
+        "name": "Unwired Broadband, LLC",
+        "current": 0.0,
+        "d1_30": 279.99,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 279.99,
+        "kind": "AP"
+      },
+      {
+        "name": "Michelli Weighing & Measurement",
+        "current": 241.5,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 241.5,
+        "kind": "AP"
+      },
+      {
+        "name": "webstaurantstore.com",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 235.12,
+        "total": 235.12,
+        "kind": "AP"
+      },
+      {
+        "name": "Associated Compressor Equipment",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 170.24,
+        "total": 170.24,
+        "kind": "AP"
+      },
+      {
+        "name": "Rexel",
+        "current": 131.34,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 131.34,
+        "kind": "AP"
+      },
+      {
+        "name": "Official Pest Prevention",
+        "current": 116.68,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 116.68,
+        "kind": "AP"
+      },
+      {
+        "name": "Restaurant Depot Store",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 89.65,
+        "total": 89.65,
+        "kind": "AP"
+      },
+      {
+        "name": "California Industrial Rubber",
+        "current": 60.41,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": 24.35,
+        "total": 84.76,
+        "kind": "AP"
+      },
+      {
+        "name": "Pack Plus Converting",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -0.01,
+        "total": -0.01,
+        "kind": "AP"
+      },
+      {
+        "name": "Asenzya Inc",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -2.4,
+        "total": -2.4,
+        "kind": "AP"
+      },
+      {
+        "name": "Yusen Logistics Inc",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -3.0,
+        "total": -3.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Valley Harvest Nut Co, Inc",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -25.0,
+        "total": -25.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Valley Iron, Inc.",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -106.38,
+        "total": -106.38,
+        "kind": "AP"
+      },
+      {
+        "name": "Frontier Fastener1",
+        "current": 23.4,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -145.73,
+        "total": -122.33,
+        "kind": "AP"
+      },
+      {
+        "name": "Pacific Spice Company",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -203.78,
+        "total": -203.78,
+        "kind": "AP"
+      },
+      {
+        "name": "Specialty Crop Trade Council",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -228.0,
+        "total": -228.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Cablevey Conveyors",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -254.08,
+        "total": -254.08,
+        "kind": "AP"
+      },
+      {
+        "name": "Victor Packing Inc",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -500.0,
+        "total": -500.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Home Depot",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -1017.81,
+        "total": -1017.81,
+        "kind": "AP"
+      },
+      {
+        "name": "An Dien Foods Co., Ltd",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -1570.4,
+        "total": -1570.4,
+        "kind": "AP"
+      },
+      {
+        "name": "Remant Cool Logistics LLC",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -1734.25,
+        "total": -1734.25,
+        "kind": "AP"
+      },
+      {
+        "name": "SNRA Commodities",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -3996.0,
+        "total": -3996.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Gold Coast Ingredients, Inc.",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": -5117.9,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": -5117.9,
+        "kind": "AP"
+      },
+      {
+        "name": "Shanghai Speed Logistics Equipment",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -17073.7,
+        "total": -17073.7,
+        "kind": "AP"
+      },
+      {
+        "name": "Aegis Energy Portfolios LLC",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -26689.0,
+        "total": -26689.0,
+        "kind": "AP"
+      },
+      {
+        "name": "Meduri Farms, Inc",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 87200.0,
+        "d61_90": -150873.6,
+        "over90": -25.0,
+        "total": -63698.6,
+        "kind": "AP"
+      },
+      {
+        "name": "Minerva Global Limited",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 128100.0,
+        "over90": -256200.0,
+        "total": -128100.0,
+        "kind": "AP"
+      },
+      {
+        "name": "El Dorado Almonds LLC",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": -130214.5,
+        "over90": 0.0,
+        "total": -130214.5,
+        "kind": "AP"
+      },
+      {
+        "name": "Valley Pride",
+        "current": 0.0,
+        "d1_30": 384300.0,
+        "d31_60": 128100.0,
+        "d61_90": 384300.0,
+        "over90": -1810012.0,
+        "total": -913312.0,
+        "kind": "AP"
+      },
+      {
+        "name": "AC Horn",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": 0.0,
+        "over90": -2000340.14,
+        "total": -2000340.14,
+        "kind": "AP"
+      }
+    ],
+    "third_party_buckets": {
+      "current": 2006339.3099999998,
+      "d1_30": 551413.7899999999,
+      "d31_60": 297519.44,
+      "d61_90": 153599.9,
+      "over90": -749522.099999998,
+      "total": 2259350.339999998,
+      "current_pct": 0.8880160258811396,
+      "d1_30_pct": 0.2440585597716556,
+      "d31_60_pct": 0.13168362370928285,
+      "d61_90_pct": 0.06798410024361257,
+      "over90_pct": -0.33174230960568896
+    },
+    "interco_buckets": {
+      "current": 0.0,
+      "d1_30": 0.0,
+      "d31_60": 0.0,
+      "d61_90": 0.0,
+      "over90": 0.0,
+      "total": 0.0,
+      "current_pct": 0.0,
+      "d1_30_pct": 0.0,
+      "d31_60_pct": 0.0,
+      "d61_90_pct": 0.0,
+      "over90_pct": 0.0
+    },
+    "advances_buckets": {
+      "current": 0.0,
+      "d1_30": 0.0,
+      "d31_60": 0.0,
+      "d61_90": 0.0,
+      "over90": 0.0,
+      "total": 0.0
+    },
+    "top_third_party": [
+      {
+        "name": "DOF - MP3 branch",
+        "total": 2410449.88,
+        "current": 0.0,
+        "over90": 2410449.88,
+        "share_pct": 1.066877428137153
+      },
+      {
+        "name": "DOF Vietnam",
+        "total": 2275462.12,
+        "current": 782798.64,
+        "over90": 1363197.98,
+        "share_pct": 1.0071311561180911
+      },
+      {
+        "name": "Patterson Nut",
+        "total": 209437.0,
+        "current": 209437.0,
+        "over90": 0.0,
+        "share_pct": 0.09269788588873747
+      },
+      {
+        "name": "Minturn Nut Company",
+        "total": 154980.0,
+        "current": 880000.0,
+        "over90": -584220.0,
+        "share_pct": 0.06859493955240255
+      },
+      {
+        "name": "American Peanut Growers Group",
+        "total": 83160.0,
+        "current": 55440.0,
+        "over90": 27720.0,
+        "share_pct": 0.03680704073543551
+      },
+      {
+        "name": "Dan-D-Pak, LLC",
+        "total": 77000.0,
+        "current": 0.0,
+        "over90": 65000.0,
+        "share_pct": 0.0340805932735514
+      },
+      {
+        "name": "Sun Valley",
+        "total": 46200.0,
+        "current": 0.0,
+        "over90": 0.0,
+        "share_pct": 0.02044835596413084
+      }
+    ],
+    "totals": {
+      "current": 2006339.31,
+      "d1_30": 683853.79,
+      "d31_60": 165079.44,
+      "d61_90": 148099.9,
+      "over90": -744022.1,
+      "total": 2259350.34,
+      "advance_to_supplier": 784258.5699999994,
+      "intercompany": 0.0,
+      "payable_to_3rd": 0.0
+    }
+  },
+  "inventory_breakdown": {
+    "raw_nuts": 1584413.06,
+    "raw_ingredients": 179143.16,
+    "raw_fruits": 102172.28,
+    "packaging": 513935.98000000004,
+    "total_inventory_raw": 2389407.68,
+    "finished_goods_bulk": 201161.55,
+    "finished_goods_pack": 110168.47,
+    "total_assembly": 314005.03,
+    "total_inventory_asset_value": 2703412.71,
+    "bs_total_inventory": 2795415.19864
+  },
+  "hr_payroll": {
+    "monthly_oct": {
+      "direct_labor": 89350.29,
+      "direct_labor_base": 0.0,
+      "direct_labor_taxes": 6461.68,
+      "production_payroll": 31740.68,
+      "admin_payroll": 26784.79,
+      "payroll_processing_fees": 2906.83,
+      "total_labor_oct": 147875.76
+    },
+    "ytd": {
+      "direct_labor": 922433.37,
+      "direct_labor_prior": 1064044.77,
+      "production_payroll": 438192.44999999995,
+      "production_payroll_prior": 453341.69,
+      "admin_payroll": 360254.4099999999,
+      "admin_payroll_prior": 361402.77,
+      "payroll_processing_fees": 33900.55,
+      "payroll_processing_fees_prior": 32990.7,
+      "total_labor_ytd26": 1720880.2299999997,
+      "total_labor_ytd25": 1878789.23
+    }
+  },
+  "top_customers": [
+    {
+      "name": "Wal-Mart Stores, Inc.",
+      "sales": 1072995.4500000002,
+      "cost": 1037827.5599999999,
+      "gp": 35167.89000000025,
+      "gm_pct": 0.032775432551927636,
+      "share_pct": 0.5491128093081005
+    },
+    {
+      "name": "Imlak'esh Organics",
+      "sales": 534763.4,
+      "cost": 471163.1,
+      "gp": 63600.30000000005,
+      "gm_pct": 0.11893166211449782,
+      "share_pct": 0.2736688518941543
+    },
+    {
+      "name": "Krishna International",
+      "sales": 94789.2,
+      "cost": 64568.35,
+      "gp": 30220.85,
+      "gm_pct": 0.31882165900756626,
+      "share_pct": 0.048509025741038686
+    },
+    {
+      "name": "Falcon Trading Co., Inc. & SunRidge Farms",
+      "sales": 82883.75,
+      "cost": 76766.54,
+      "gp": 6117.210000000006,
+      "gm_pct": 0.07380469633673677,
+      "share_pct": 0.04241632973233043
+    },
+    {
+      "name": "Kloster Company",
+      "sales": 72067.5,
+      "cost": 55271.77,
+      "gp": 16795.730000000003,
+      "gm_pct": 0.2330555382107053,
+      "share_pct": 0.03688103932296407
+    },
+    {
+      "name": "Long An Food Processing Export Joint Stoc",
+      "sales": 48051.9,
+      "cost": 32175.16,
+      "gp": 15876.740000000002,
+      "gm_pct": 0.3304081628405953,
+      "share_pct": 0.02459089067115048
+    },
+    {
+      "name": "Dollarama",
+      "sales": 14925.0,
+      "cost": 16954.32,
+      "gp": -2029.3199999999997,
+      "gm_pct": -0.13596783919597988,
+      "share_pct": 0.007637971511364189
+    },
+    {
+      "name": "Beckner Farms",
+      "sales": 8130.0,
+      "cost": 6206.96,
+      "gp": 1923.04,
+      "gm_pct": 0.23653628536285362,
+      "share_pct": 0.004160583476542101
+    },
+    {
+      "name": "DOF My Phuoc 3",
+      "sales": 7400.0,
+      "cost": 6468.11,
+      "gp": 931.8900000000003,
+      "gm_pct": 0.12593108108108111,
+      "share_pct": 0.003787000950358124
+    },
+    {
+      "name": "Concord Wholesale",
+      "sales": 7366.25,
+      "cost": 6204.51,
+      "gp": 1161.7399999999998,
+      "gm_pct": 0.15771118275920581,
+      "share_pct": 0.0037697291554831796
+    },
+    {
+      "name": "The Shopee at Bravo Farms",
+      "sales": 3980.4,
+      "cost": 2698.84,
+      "gp": 1281.56,
+      "gm_pct": 0.32196764144307105,
+      "share_pct": 0.002036997105784524
+    },
+    {
+      "name": "DOF - Vietnam",
+      "sales": 2280.0,
+      "cost": 2466.71,
+      "gp": -186.71000000000004,
+      "gm_pct": -0.081890350877193,
+      "share_pct": 0.001166805698218449
+    },
+    {
+      "name": "Tropicon Foods, Inc.",
+      "sales": 1870.0,
+      "cost": 1409.83,
+      "gp": 460.1700000000001,
+      "gm_pct": 0.24608021390374335,
+      "share_pct": 0.0009569853752932016
+    },
+    {
+      "name": "Arizona Nut Company",
+      "sales": 1350.0,
+      "cost": 177.9,
+      "gp": 1172.1,
+      "gm_pct": 0.8682222222222221,
+      "share_pct": 0.0006908717949977659
+    },
+    {
+      "name": "Vacaville Fruit",
+      "sales": 1200.0,
+      "cost": 853.4300000000001,
+      "gp": 346.56999999999994,
+      "gm_pct": 0.2888083333333333,
+      "share_pct": 0.0006141082622202363
+    }
+  ],
+  "total_sales_cust": 1954052.8499999999,
+  "top_items": [
+    {
+      "name": "Almond, NP EXTRA #1 27/30 Unpasteurized",
+      "sales": 895400.0,
+      "cogs": 880000.0,
+      "gp": 15400.0,
+      "gm_pct": 0.0171990171990172,
+      "share_pct": 0.3450487439732462
+    },
+    {
+      "name": "Walnut, Chandler Inshell J/L 25kg",
+      "sales": 471784.4,
+      "cogs": 418874.0,
+      "gp": 52910.40000000002,
+      "gm_pct": 0.11214953271028041,
+      "share_pct": 0.18180546643530443
+    },
+    {
+      "name": "Almond, Raw Carmel Unpasteurised 25lb",
+      "sales": 134750.0,
+      "cogs": 110420.02,
+      "gp": 24329.979999999996,
+      "gm_pct": 0.1805564378478664,
+      "share_pct": 0.051926868718332506
+    },
+    {
+      "name": "Cashew, Dry Roasted Salted 25 lbs",
+      "sales": 117705.0,
+      "cogs": 105739.47,
+      "gp": 11965.529999999999,
+      "gm_pct": 0.10165693895756339,
+      "share_pct": 0.045358457012922654
+    },
+    {
+      "name": "Raisin, California Organic 12x2.5lb",
+      "sales": 76800.0,
+      "cogs": 72869.75,
+      "gp": 3930.25,
+      "gm_pct": 0.051175130208333336,
+      "share_pct": 0.02959542499122773
+    },
+    {
+      "name": "Almond, Natural Raw 25oz/4 (Great Value)",
+      "sales": 75443.72,
+      "cogs": 60635.82,
+      "gp": 14807.900000000001,
+      "gm_pct": 0.1962774370086735,
+      "share_pct": 0.029072772868739417
+    },
+    {
+      "name": "Peanuts, Butter Stock DR NS Hunter Dark Splits 30 lbs",
+      "sales": 74001.9,
+      "cogs": 49635.79,
+      "gp": 24366.109999999993,
+      "gm_pct": 0.3292633026989847,
+      "share_pct": 0.028517157300238738
+    },
+    {
+      "name": "Almond, Hickory Smoke 30 x 75g",
+      "sales": 72067.5,
+      "cogs": 55271.77,
+      "gp": 16795.730000000003,
+      "gm_pct": 0.2330555382107053,
+      "share_pct": 0.027771722533272192
+    },
+    {
+      "name": "Almond, Raw Natural  30 x 75g",
+      "sales": 62979.0,
+      "cogs": 52289.1,
+      "gp": 10689.900000000001,
+      "gm_pct": 0.16973753155813845,
+      "share_pct": 0.02426940456409546
+    },
+    {
+      "name": "Peanuts, Butter Stock DR Honey Roasted Splits 30 lbs",
+      "sales": 56578.2,
+      "cogs": 36681.28,
+      "gp": 19896.92,
+      "gm_pct": 0.3516711383536415,
+      "share_pct": 0.02180281086248282
+    },
+    {
+      "name": "Cashew, Everything Bagel 12x7oz/200g GV",
+      "sales": 56147.2,
+      "cogs": 28121.03,
+      "gp": 28026.17,
+      "gm_pct": 0.49915525618374557,
+      "share_pct": 0.021636721954003405
+    },
+    {
+      "name": "Cashew, Dry Roasted Unsalted 25 lbs",
+      "sales": 50400.0,
+      "cogs": 46589.41,
+      "gp": 3810.5899999999965,
+      "gm_pct": 0.07560694444444438,
+      "share_pct": 0.019421997650493197
+    },
+    {
+      "name": "Cashew, W240 R/S 25 lbs",
+      "sales": 47603.75,
+      "cogs": 40769.240000000005,
+      "gp": 6834.509999999995,
+      "gm_pct": 0.1435708321298216,
+      "share_pct": 0.018344442870132253
+    },
+    {
+      "name": "Cashew, Dry Roasted Honey 25 lbs",
+      "sales": 43695.0,
+      "cogs": 29006.379999999997,
+      "gp": 14688.620000000003,
+      "gm_pct": 0.3361624899874128,
+      "share_pct": 0.01683817832020437
+    },
+    {
+      "name": "Cashews, Raw Organic W320 Pasteurized",
+      "sales": 42500.0,
+      "cogs": 41248.2,
+      "gp": 1251.800000000003,
+      "gm_pct": 0.02945411764705889,
+      "share_pct": 0.016377676590197638
+    },
+    {
+      "name": "Almond, Dry Roasted Salted 18/20 25 lbs",
+      "sales": 32175.0,
+      "cogs": 27612.94,
+      "gp": 4562.060000000001,
+      "gm_pct": 0.14178896658896664,
+      "share_pct": 0.01239886457152021
+    },
+    {
+      "name": "Cashew, W320 R/S 25lbs",
+      "sales": 30045.0,
+      "cogs": 25324.16,
+      "gp": 4720.84,
+      "gm_pct": 0.15712564486603428,
+      "share_pct": 0.01157805395652913
+    },
+    {
+      "name": "Almond, Raw 24x3oz",
+      "sales": 25200.0,
+      "cogs": 21084.44,
+      "gp": 4115.560000000001,
+      "gm_pct": 0.16331587301587308,
+      "share_pct": 0.009710998825246599
+    },
+    {
+      "name": "Peanut, Oil Roasted Red Skin Unsalted for Sunridge 30 lbs",
+      "sales": 23688.0,
+      "cogs": 14714.94,
+      "gp": 8973.06,
+      "gm_pct": 0.3788019250253293,
+      "share_pct": 0.009128338895731803
+    },
+    {
+      "name": "Cashews, Raw Organic LP Pasteurized",
+      "sales": 21000.0,
+      "cogs": 21887.04,
+      "gp": -887.0400000000009,
+      "gm_pct": -0.04224000000000004,
+      "share_pct": 0.008092499021038832
+    },
+    {
+      "name": "Cashew, W320 RNS 25lbs",
+      "sales": 16355.0,
+      "cogs": 12871.27,
+      "gp": 3483.7299999999996,
+      "gm_pct": 0.21300703148884131,
+      "share_pct": 0.006302515309004291
+    },
+    {
+      "name": "Peanut, Oil Roasted Red Skin Jumbo Salted for Sunridge 30 lbs",
+      "sales": 14523.0,
+      "cogs": 13172.13,
+      "gp": 1350.8700000000008,
+      "gm_pct": 0.09301590580458588,
+      "share_pct": 0.005596541108692712
+    },
+    {
+      "name": "Almond, Organic, Pasteurized",
+      "sales": 13700.0,
+      "cogs": 13512.0,
+      "gp": 188.0,
+      "gm_pct": 0.013722627737226278,
+      "share_pct": 0.005279392218487238
+    },
+    {
+      "name": "Cashew,  Raw W320 Past 25 lbs",
+      "sales": 12780.0,
+      "cogs": 14045.98,
+      "gp": -1265.9799999999996,
+      "gm_pct": -0.09905946791862281,
+      "share_pct": 0.0049248636899464895
+    },
+    {
+      "name": "Raisin, California Natural 48x5.3oz/150g",
+      "sales": 10920.0,
+      "cogs": 8878.73,
+      "gp": 2041.2700000000004,
+      "gm_pct": 0.1869294871794872,
+      "share_pct": 0.004208099490940193
+    },
+    {
+      "name": "Peanut, Oil Roasted Salted  48x7oz",
+      "sales": 10584.0,
+      "cogs": 5833.91,
+      "gp": 4750.09,
+      "gm_pct": 0.4487991307634165,
+      "share_pct": 0.004078619506603571
+    },
+    {
+      "name": "Cashew, Dry roasted Organic Salted W320",
+      "sales": 9881.25,
+      "cogs": 8283.3,
+      "gp": 1597.9500000000007,
+      "gm_pct": 0.1617153700189754,
+      "share_pct": 0.0038078098072209503
+    },
+    {
+      "name": "Peanut, Honey Roasted 25lbs",
+      "sales": 9723.75,
+      "cogs": 6478.110000000001,
+      "gp": 3245.6399999999994,
+      "gm_pct": 0.33378480524489,
+      "share_pct": 0.003747116064563159
+    },
+    {
+      "name": "Cashew, Honey Habanero 25 lbs",
+      "sales": 8230.0,
+      "cogs": 7039.249999999999,
+      "gp": 1190.750000000001,
+      "gm_pct": 0.14468408262454446,
+      "share_pct": 0.003171488902054742
+    },
+    {
+      "name": "Italian Mixed Nuts 25 lbs",
+      "sales": 7525.0,
+      "cogs": 11076.48,
+      "gp": -3551.4799999999996,
+      "gm_pct": -0.4719574750830564,
+      "share_pct": 0.0028998121492055814
+    },
+    {
+      "name": "Cashew, Jalapeno 25 lbs",
+      "sales": 7400.0,
+      "cogs": 5877.84,
+      "gp": 1522.1599999999999,
+      "gm_pct": 0.20569729729729727,
+      "share_pct": 0.0028516425121755886
+    },
+    {
+      "name": "Pumpkin Seed, Roasted Salted 25 lbs",
+      "sales": 7366.25,
+      "cogs": 6204.51,
+      "gp": 1161.7399999999998,
+      "gm_pct": 0.15771118275920581,
+      "share_pct": 0.0028386367101774904
+    },
+    {
+      "name": "Cashew,  Raw W320 25 lbs",
+      "sales": 6900.0,
+      "cogs": 6517.57,
+      "gp": 382.4300000000003,
+      "gm_pct": 0.05542463768115946,
+      "share_pct": 0.0026589639640556165
+    },
+    {
+      "name": "Peanut, Chili Lime 48x7oz",
+      "sales": 6350.4,
+      "cogs": 3465.63,
+      "gp": 2884.7699999999995,
+      "gm_pct": 0.45426587301587296,
+      "share_pct": 0.0024471717039621426
+    },
+    {
+      "name": "Dry Roasting, Pumpkin Seeds Conventional No Salt vacuum 25 Lbs",
+      "sales": 6163.5,
+      "cogs": 654.72,
+      "gp": 5508.78,
+      "gm_pct": 0.8937746410318812,
+      "share_pct": 0.002375148462674897
+    },
+    {
+      "name": "Almond, Raw Pasteurized 25lb",
+      "sales": 5482.5,
+      "cogs": 3903.78,
+      "gp": 1578.7199999999998,
+      "gm_pct": 0.2879562243502052,
+      "share_pct": 0.0021127202801354953
+    },
+    {
+      "name": "Almond, Hickory Smoked 25 lbs",
+      "sales": 3545.0,
+      "cogs": 2743.7200000000003,
+      "gp": 801.2799999999997,
+      "gm_pct": 0.22603102961918187,
+      "share_pct": 0.0013660909061706029
+    },
+    {
+      "name": "Almond, Honey Roasted 25lbs",
+      "sales": 3506.25,
+      "cogs": 2506.83,
+      "gp": 999.4200000000001,
+      "gm_pct": 0.2850395721925134,
+      "share_pct": 0.001351158318691305
+    },
+    {
+      "name": "Mango, Dried 48 x 3oz",
+      "sales": 2280.0,
+      "cogs": 2466.71,
+      "gp": -186.71000000000004,
+      "gm_pct": -0.081890350877193,
+      "share_pct": 0.0008786141794270732
+    },
+    {
+      "name": "Cashew, OR/H&P Salted 30 lbs",
+      "sales": 1350.0,
+      "cogs": 1421.64,
+      "gp": -71.6400000000001,
+      "gm_pct": -0.05306666666666674,
+      "share_pct": 0.0005202320799239249
+    },
+    {
+      "name": "Cashew, Chili lime 25 lbs",
+      "sales": 1260.0,
+      "cogs": 838.57,
+      "gp": 421.42999999999995,
+      "gm_pct": 0.3344682539682539,
+      "share_pct": 0.00048554994126232996
+    },
+    {
+      "name": "Dry roasting - Almonds Sliced Honey 80/20",
+      "sales": 1236.41,
+      "cogs": 416.73,
+      "gp": 819.6800000000001,
+      "gm_pct": 0.662951609902864,
+      "share_pct": 0.00047645936736202967
+    },
+    {
+      "name": "Dry roasting - Almonds Whole & Broken NS",
+      "sales": 1194.2,
+      "cogs": 54.0,
+      "gp": 1140.2,
+      "gm_pct": 0.9547814436442806,
+      "share_pct": 0.0004601934443297416
+    },
+    {
+      "name": "Almond, Dry Roasted Salted 25 lbs",
+      "sales": 1182.5,
+      "cogs": 876.6,
+      "gp": 305.9,
+      "gm_pct": 0.2586892177589852,
+      "share_pct": 0.00045568476630373426
+    },
+    {
+      "name": "Almond, Salt & Pepper 25 lbs",
+      "sales": 1155.0,
+      "cogs": 975.9200000000001,
+      "gp": 179.07999999999993,
+      "gm_pct": 0.155047619047619,
+      "share_pct": 0.00044508744615713575
+    },
+    {
+      "name": "Almond, Jalapeno Garlic 25lb",
+      "sales": 1050.0,
+      "cogs": 816.09,
+      "gp": 233.90999999999997,
+      "gm_pct": 0.22277142857142854,
+      "share_pct": 0.0004046249510519416
+    },
+    {
+      "name": "Almond, Oil Roasted Salted 27/30 25 lbs",
+      "sales": 1050.0,
+      "cogs": 799.33,
+      "gp": 250.66999999999996,
+      "gm_pct": 0.2387333333333333,
+      "share_pct": 0.0004046249510519416
+    },
+    {
+      "name": "Almond, BBQ 25lb",
+      "sales": 1050.0,
+      "cogs": 774.7,
+      "gp": 275.29999999999995,
+      "gm_pct": 0.26219047619047614,
+      "share_pct": 0.0004046249510519416
+    },
+    {
+      "name": "Cashew, Hickory Smoke 25 lbs",
+      "sales": 1050.0,
+      "cogs": 720.98,
+      "gp": 329.02,
+      "gm_pct": 0.31335238095238094,
+      "share_pct": 0.0004046249510519416
+    },
+    {
+      "name": "Cashew, BBQ 25 lbs",
+      "sales": 1035.0,
+      "cogs": 730.6,
+      "gp": 304.4,
+      "gm_pct": 0.2941062801932367,
+      "share_pct": 0.00039884459460834247
+    },
+    {
+      "name": "Almond, Chili lime 25lb",
+      "sales": 945.0,
+      "cogs": 766.0,
+      "gp": 179.0,
+      "gm_pct": 0.18941798941798943,
+      "share_pct": 0.00036416245594674744
+    },
+    {
+      "name": "Cashew, Garlic 25lbs",
+      "sales": 945.0,
+      "cogs": 705.21,
+      "gp": 239.78999999999996,
+      "gm_pct": 0.2537460317460317,
+      "share_pct": 0.00036416245594674744
+    },
+    {
+      "name": "Cashew, Chili lemon 25 lbs",
+      "sales": 700.0,
+      "cogs": 496.45,
+      "gp": 203.55,
+      "gm_pct": 0.2907857142857143,
+      "share_pct": 0.0002697499673679611
+    },
+    {
+      "name": "Almond, Oil Roasted Unsalted 27/30 25 lbs",
+      "sales": 630.0,
+      "cogs": 476.96,
+      "gp": 153.04000000000002,
+      "gm_pct": 0.24292063492063495,
+      "share_pct": 0.00024277497063116498
+    },
+    {
+      "name": "Almond, Chili lemon 25lb",
+      "sales": 630.0,
+      "cogs": 510.67,
+      "gp": 119.32999999999998,
+      "gm_pct": 0.1894126984126984,
+      "share_pct": 0.00024277497063116498
+    },
+    {
+      "name": "Almond, Honey Habanero 25lb",
+      "sales": 630.0,
+      "cogs": 484.98,
+      "gp": 145.01999999999998,
+      "gm_pct": 0.23019047619047617,
+      "share_pct": 0.00024277497063116498
+    },
+    {
+      "name": "Almond, Jalapeno 25lb",
+      "sales": 630.0,
+      "cogs": 498.66,
+      "gp": 131.33999999999997,
+      "gm_pct": 0.20847619047619043,
+      "share_pct": 0.00024277497063116498
+    },
+    {
+      "name": "Cashew, Salt & Pepper 25lbs",
+      "sales": 630.0,
+      "cogs": 449.98,
+      "gp": 180.01999999999998,
+      "gm_pct": 0.2857460317460317,
+      "share_pct": 0.00024277497063116498
+    },
+    {
+      "name": "Banana chips 13lb",
+      "sales": 546.0,
+      "cogs": 468.9,
+      "gp": 77.10000000000002,
+      "gm_pct": 0.14120879120879126,
+      "share_pct": 0.00021040497454700963
+    },
+    {
+      "name": "Dry roasting - Almonds Sliced Unsalted",
+      "sales": 455.0,
+      "cogs": 50.56,
+      "gp": 404.44,
+      "gm_pct": 0.8888791208791209,
+      "share_pct": 0.0001753374787891747
+    },
+    {
+      "name": "Peanut, Chili Lemon 30 lbs",
+      "sales": 405.0,
+      "cogs": 768.94,
+      "gp": -363.94000000000005,
+      "gm_pct": -0.8986172839506175,
+      "share_pct": 0.0001560696239771775
+    },
+    {
+      "name": "Cashew, Raw W320",
+      "sales": 400.0,
+      "cogs": 363.38,
+      "gp": 36.620000000000005,
+      "gm_pct": 0.09155,
+      "share_pct": 0.00015414283849597774
+    },
+    {
+      "name": "Peanut, Dry Roasted Blanched Unsalted 30 lbs",
+      "sales": 390.0,
+      "cogs": 229.53,
+      "gp": 160.47,
+      "gm_pct": 0.41146153846153843,
+      "share_pct": 0.0001502892675335783
+    },
+    {
+      "name": "Peanut, Dry Roasted Blanched Salted  30lbs",
+      "sales": 390.0,
+      "cogs": 248.09,
+      "gp": 141.91,
+      "gm_pct": 0.3638717948717949,
+      "share_pct": 0.0001502892675335783
+    },
+    {
+      "name": "Peanut, Oil Roasted Blanched Salted 30lbs",
+      "sales": 252.0,
+      "cogs": 154.33,
+      "gp": 97.66999999999999,
+      "gm_pct": 0.387579365079365,
+      "share_pct": 9.710998825246598e-05
+    },
+    {
+      "name": "Almond, Dry roasted NS 25 lbs",
+      "sales": 215.0,
+      "cogs": 160.71,
+      "gp": 54.28999999999999,
+      "gm_pct": 0.25251162790697673,
+      "share_pct": 8.285177569158804e-05
+    },
+    {
+      "name": "Almond, Garlic & Onion 25lb",
+      "sales": 210.0,
+      "cogs": 176.99,
+      "gp": 33.00999999999999,
+      "gm_pct": 0.15719047619047616,
+      "share_pct": 8.092499021038832e-05
+    },
+    {
+      "name": "Cashew, Picante 25 lbs",
+      "sales": 200.0,
+      "cogs": 92.07,
+      "gp": 107.93,
+      "gm_pct": 0.5396500000000001,
+      "share_pct": 7.707141924798887e-05
+    },
+    {
+      "name": "Packing - RS Pistachios 16oz(bag) x24",
+      "sales": 0.0,
+      "cogs": 432.37,
+      "gp": -432.37,
+      "gm_pct": 0.0,
+      "share_pct": 0.0
+    },
+    {
+      "name": "Packing - Sacha Inchi (pouch) 6/6oz",
+      "sales": 0.0,
+      "cogs": 0.0,
+      "gp": 0.0,
+      "gm_pct": 0.0,
+      "share_pct": 0.0
+    },
+    {
+      "name": "Packing - Sacha Inchi (pouch) 8/2.25oz",
+      "sales": 0.0,
+      "cogs": 0.0,
+      "gp": 0.0,
+      "gm_pct": 0.0,
+      "share_pct": 0.0
+    },
+    {
+      "name": "Packing - Macambo Imlak'esh (pouch)1.75oz",
+      "sales": 0.0,
+      "cogs": 0.91,
+      "gp": -0.91,
+      "gm_pct": 0.0,
+      "share_pct": 0.0
+    },
+    {
+      "name": "Packing - Banana 15oz (bag) Nature World",
+      "sales": 0.0,
+      "cogs": 0.0,
+      "gp": 0.0,
+      "gm_pct": 0.0,
+      "share_pct": 0.0
+    }
+  ],
+  "total_item_sales": 2594995.68,
+  "inventory_skus": [
+    {
+      "name": "K100003 (Bag, Almond, No Salt 1b/454g)",
+      "asset_value": 4099.33
+    },
+    {
+      "name": "K100004 (Bag, Almond, Salted 1b/454g)",
+      "asset_value": 4340.74
+    },
+    {
+      "name": "K100005 (Bag, Almond, No Salt 16oz/454g Harvest Day)",
+      "asset_value": 2220.89
+    },
+    {
+      "name": "K100008 (Bag, Almond, Whole Natural 10oz)",
+      "asset_value": 1743.22
+    },
+    {
+      "name": "K100009 (Bag, Almond, Slice Natural 10oz)",
+      "asset_value": 2133.75
+    },
+    {
+      "name": "K100010 (Bag, Almond, Blanched Slivered 10oz)",
+      "asset_value": 2490.29
+    },
+    {
+      "name": "K100011 (Bag, Cluster Almond, 60g)",
+      "asset_value": 776.69
+    },
+    {
+      "name": "K100012 (Bag, Cluster Cashew Almond & Cranberry, 60g)",
+      "asset_value": 803.28
+    },
+    {
+      "name": "K100013 (Bags, Mt Trail Mix 14oz)",
+      "asset_value": 73.07
+    },
+    {
+      "name": "K100014 (Bags, Rainbow Trail Mix 14oz)",
+      "asset_value": 55.41
+    },
+    {
+      "name": "K100015 (Bags, Sierra Mt Mix 14oz)",
+      "asset_value": 37.71
+    },
+    {
+      "name": "K100016 (Bags, Theatre Trail Mix 14oz)",
+      "asset_value": 47.56
+    },
+    {
+      "name": "K100017 (Bag, Mixed Nut, No Salt 16oz/454g Harvest Day)",
+      "asset_value": 251.86
+    },
+    {
+      "name": "K100018 (Bag, Mixed Nut, Salted 16oz/454g Harvest Day)",
+      "asset_value": 106.33
+    },
+    {
+      "name": "K100019 (Bag, Clear Cashews/ Almonds 16oz/454g)",
+      "asset_value": 4758.21
+    },
+    {
+      "name": "K100020 (Bag, Almond, Raw 14oz (Great Value))",
+      "asset_value": 5383.31
+    },
+    {
+      "name": "K100021 (Bag, Almond, Raw 25oz (Great Value))",
+      "asset_value": 616.05
+    },
+    {
+      "name": "K100022 (Bag, Almond, Wasabi Soy 14oz (Great Value))",
+      "asset_value": 4146.83
+    },
+    {
+      "name": "K100023 (Bag, Almond, Smoke 14oz (Great Value))",
+      "asset_value": 4690.54
+    },
+    {
+      "name": "K100024 (Bag, Almond, Roasted Salted 14oz (Great Value))",
+      "asset_value": 8106.81
+    },
+    {
+      "name": "K100099 (Bags, Peanuts, Salted1.13 kg  )",
+      "asset_value": 2520.0
+    },
+    {
+      "name": "K100101 (Bag, Peanut Blanched Salted with Peanut Man, 294x225mm 2.5lbs/1.13 kg)",
+      "asset_value": 2058.25
+    },
+    {
+      "name": "K100103 (Bag, Crispy Crunchy Coated Peanuts TJ 8oz)",
+      "asset_value": 1319.48
+    },
+    {
+      "name": "K100199 (Bag, Pistachios-Salted1.36kg (3lb) E/C  )",
+      "asset_value": 2016.33
+    },
+    {
+      "name": "K100300 (Bag, Generic Medium Blue  )",
+      "asset_value": 2209.06
+    },
+    {
+      "name": "K100303 (Bag, Generic Medium Green  )",
+      "asset_value": 797.96
+    },
+    {
+      "name": "K100401 (Bag, Prunes 4oz)",
+      "asset_value": 423.98
+    },
+    {
+      "name": "K100427 (Bag, Raisin California Natural 14oz/397g  English)",
+      "asset_value": 77.7
+    },
+    {
+      "name": "K100428 (Bag, Raisin California Natural 5.3oz  DDPK006494)",
+      "asset_value": 2829.06
+    },
+    {
+      "name": "K100429 (Bag, Raisin California Natural 400g Kobe)",
+      "asset_value": 859.53
+    },
+    {
+      "name": "K100430 (Bag, Banana chips, Sweetened 454g/ 1lb)",
+      "asset_value": 529.3
+    },
+    {
+      "name": "K100431 (Bag, Organic Raisin 1.13kg DDTaiwan)",
+      "asset_value": 2059.37
+    },
+    {
+      "name": "K100451 (Bag, Apricot 4oz)",
+      "asset_value": 763.12
+    },
+    {
+      "name": "K100452 (Bag, Mango 3oz)",
+      "asset_value": 4295.65
+    },
+    {
+      "name": "K100551 (Bag, Cranberries 150g)",
+      "asset_value": 149.61
+    },
+    {
+      "name": "K100552 (Bag, Granola Fruity Berry 350g)",
+      "asset_value": 272.48
+    },
+    {
+      "name": "K100553 (Bag, Granola Cashew Cranberry 350g)",
+      "asset_value": 272.48
+    },
+    {
+      "name": "K100601 (Bag, Popcorn Kernel, W190xH242xB70 1kg)",
+      "asset_value": 3712.97
+    },
+    {
+      "name": "K100626 (Bag, Oat Goji Omega 2.2lbs/1kg)",
+      "asset_value": 38.16
+    },
+    {
+      "name": "K100630 (Bag, Quick Oat 454g)",
+      "asset_value": 351.32
+    },
+    {
+      "name": "K100631 (Bag, Rolled Oat 454g)",
+      "asset_value": 689.77
+    },
+    {
+      "name": "K100726 (Bag, Rice Cracker 6oz/170g)",
+      "asset_value": 2396.33
+    },
+    {
+      "name": "K100727 (Bag, Rice Cracker Oriental, Peach color 17.6oz/499g 353x216mm)",
+      "asset_value": 326.95
+    },
+    {
+      "name": "K100729 (Bag, Zip Rice Cracker Wasabi 6oz/170g)",
+      "asset_value": 2924.52
+    },
+    {
+      "name": "K100801 (Bag, Edamame Salted 100g/3.5oz)",
+      "asset_value": 1814.43
+    },
+    {
+      "name": "K100802 (Bag, Edamame Wasabi 85g/3oz)",
+      "asset_value": 3.67
+    },
+    {
+      "name": "K100903 (Bag, Spice Mustard Seeds 3.5oz/100g)",
+      "asset_value": 590.77
+    },
+    {
+      "name": "K100904 (Bag, Spice Parsley Flakes 0.5oz/15g)",
+      "asset_value": 565.15
+    },
+    {
+      "name": "K100905 (Bag, Spice Sage 0.9oz /5g 140x185mm)",
+      "asset_value": 1170.12
+    },
+    {
+      "name": "K100906 (Bag, Spice Tarragon 0.9oz/25g 140x185mm)",
+      "asset_value": 1415.65
+    },
+    {
+      "name": "K100907 (Bag, vacuum zipper small 2.27kg)",
+      "asset_value": 400.0
+    },
+    {
+      "name": "K100910 (Bag, Vacuum Clear Wide 30 lbs import)",
+      "asset_value": 17808.89
+    },
+    {
+      "name": "K200907 (Bag, Maple vanilla coconut organic 3oz (Made in Nature)  )",
+      "asset_value": 0.0
+    },
+    {
+      "name": "K200909 (Bag, Golden Berries 2oz Imlak'esh)",
+      "asset_value": 0.0
+    },
+    {
+      "name": "K200914 (Bag, Plaintain chip 10oz (Nature World))",
+      "asset_value": 0.0
+    },
+    {
+      "name": "K200917 (Bag, Greek yogurt & Dark chocolate coated almonds 30/0.7oz (Pocket Choco...",
+      "asset_value": 0.0
+    },
+    {
+      "name": "K101002 (Box, Almond Raw 1.13kg/2.5lb 212mm x 340mm x 393mm)",
+      "asset_value": 115.0
+    },
+    {
+      "name": "K101004 (Box, Plain 278x278x350mm)",
+      "asset_value": 3200.0
+    },
+    {
+      "name": "K101007 (Box, Almond Raw 6/14oz (Great Value))",
+      "asset_value": 910.59
+    },
+    {
+      "name": "K101008 (Box, Almond Raw 4/25oz (Great Value))",
+      "asset_value": 6584.3
+    },
+    {
+      "name": "K101013 (Box, Almond Lightly Salted (Inner) 8/1oz)",
+      "asset_value": 4652.34
+    },
+    {
+      "name": "K101056 (Box, Almond Natural  9.875x9.8125x5.5)",
+      "asset_value": 15730.39
+    },
+    {
+      "name": "K101057 (Box, Almond Hickory Smoke 9.875x9.8125x5.5)",
+      "asset_value": 8898.71
+    },
+    {
+      "name": "K101059 (Box, Cluster Cashews Almond & Cranberry 24x60g)",
+      "asset_value": 65.21
+    },
+    {
+      "name": "K101060 (Box, Almond 9.875x9.8125x5.5 Plain)",
+      "asset_value": 4945.41
+    },
+    {
+      "name": "K101099 (Box, Cashew Sesame 3oz)",
+      "asset_value": 1710.0
+    },
+    {
+      "name": "K101106 (Box, Peanut Composite Cans 16+3/4 x 12+3/4 x 6+3/4)",
+      "asset_value": 439.11
+    },
+    {
+      "name": "K101107 (Box, TJ coated peanuts box)",
+      "asset_value": 1075.3
+    },
+    {
+      "name": "K101111 (Box, Peanut 7oz x24, 325x230x215 (Plain))",
+      "asset_value": 2630.89
+    },
+    {
+      "name": "K101401 (Box, Prune  - Japan EJ 220x440x300mm)",
+      "asset_value": 451.52
+    },
+    {
+      "name": "K101402 (Box, Banana 1lb  - 18.25 L x 14 W x 12.25 H)",
+      "asset_value": 1622.88
+    },
+    {
+      "name": "K101428 (Box, Kobe 17+3/16 x 11+3/4 x8+5/8)",
+      "asset_value": 960.55
+    },
+    {
+      "name": "K101430 (Box, Raisin (30lbs)  17+1/8x11+1/2x7+7/8)",
+      "asset_value": 970.73
+    },
+    {
+      "name": "K101727 (Box, Rice Cracker 5kg/11lbs 10 x 500g/17.6oz)",
+      "asset_value": 202.5
+    },
+    {
+      "name": "K101728 (Box, Banana Chip 6oz 17+1/8x12+3/4x7+3/4)",
+      "asset_value": 205.57
+    },
+    {
+      "name": "K101729 (Box, Banana Chip 17+1/8x12+3/4x7+3/4 Plain  )",
+      "asset_value": 3386.11
+    },
+    {
+      "name": "K101906 (Box, Kraft Moore \"A\" 17x14X9 32ECT)",
+      "asset_value": 222.79
+    },
+    {
+      "name": "K101907 (Box, Plain 255x235x150  )",
+      "asset_value": 587.6
+    },
+    {
+      "name": "K101909H (Box, Plain 25 lbs Wide Heavy 15x11x7)",
+      "asset_value": 4643.57
+    },
+    {
+      "name": "K101910 (Box, Cashew DDP logo white 310x125x170 12x100g)",
+      "asset_value": 1356.0
+    },
+    {
+      "name": "K101911 (Box, white 390x310x290 Goji Omega 12x40g)",
+      "asset_value": 1356.0
+    },
+    {
+      "name": "K101912 (Box, Plain 12-15/16x9x7-1/4)",
+      "asset_value": 678.35
+    },
+    {
+      "name": "K101917 (Box, 30lb Tall 11.75x8.75x16 Peanut (Dan D Bulk))",
+      "asset_value": 376.61
+    },
+    {
+      "name": "K101918 (Box, 30lb Wide Plain)",
+      "asset_value": 38861.51
+    },
+    {
+      "name": "K101920 (Box, Almond, Pink salt & garlic 10oz/6 (Bettergood))",
+      "asset_value": 2424.9
+    },
+    {
+      "name": "K101921 (Box, Olive & Herb mixed nuts 10oz/6 (Bettergood))",
+      "asset_value": 1746.57
+    },
+    {
+      "name": "K101922 (Box, Cashew, Everything Bagel 10oz/6 (Bettergood))",
+      "asset_value": 2024.15
+    },
+    {
+      "name": "K201001 (Box, Imlakesh 8 pack pouches)",
+      "asset_value": 0.0
+    },
+    {
+      "name": "K201004 (Box, Generic 6PK Made In Nature    )",
+      "asset_value": 0.0
+    },
+    {
+      "name": "K201101 (Box, 16 oz for Holland Nut)",
+      "asset_value": 0.0
+    },
+    {
+      "name": "K102001 (Film, Almond Butter Toffee EF 3.5oz /100g 275x195mm 1000M)",
+      "asset_value": 166.63
+    },
+    {
+      "name": "K102002 (Film, Almond Butter Toffee EF 1.8oz/50g 225x187mm 1000M)",
+      "asset_value": 750.0
+    },
+    {
+      "name": "K102005 (Film, Almond Hickory PES 3.25oz/92g 275x195mm x 800m  Foil)",
+      "asset_value": 2185.21
+    },
+    {
+      "name": "K102006 (Film, Almond Hickory 3.5oz/100g  275x195mm 1000M)",
+      "asset_value": 14.82
+    },
+    {
+      "name": "K102007 (Film, Almond Hot & Spicy FEF 1.8oz/50g 225x187mm)",
+      "asset_value": 600.0
+    },
+    {
+      "name": "K102008 (Film, Almond Lightly Salted EF 1.80Z/50g 225X187mm)",
+      "asset_value": 282.4
+    },
+    {
+      "name": "K102009 (Film, Almond Raw 3.25oz/92g  800M)",
+      "asset_value": 375.0
+    },
+    {
+      "name": "K102011 (Film, Almond Salt and Pepper 3.25oz/92g)",
+      "asset_value": 975.0
+    },
+    {
+      "name": "K102013 (Film, Almond Salted 3.5oz/100g)",
+      "asset_value": 1350.0
+    },
+    {
+      "name": "K102014 (Film, Almond Salted  3.25oz/92g)",
+      "asset_value": 1650.0
+    },
+    {
+      "name": "K102015 (Film, Almond Sesame Glaze 3.25oz/92g 275x195x1000M)",
+      "asset_value": 487.5
+    },
+    {
+      "name": "K102016 (Film, Almond Sesame Glazed 50g/1.8oz 225x187x900M)",
+      "asset_value": 706.0
+    },
+    {
+      "name": "K102017 (Film, Almond Sesame Glazed ELF 3.5oz/100g)",
+      "asset_value": 300.0
+    },
+    {
+      "name": "K102018 (Film, Almond Salted 3oz/85g 225Wx187Lx1000M)",
+      "asset_value": 2758.25
+    },
+    {
+      "name": "K102019 (Film, Almond Toffee Caramel 3.25oz/92g  1000M)",
+      "asset_value": 600.0
+    },
+    {
+      "name": "K102020 (Film, Almond Toffee Caramel 3.5oz/100g)",
+      "asset_value": 1500.0
+    },
+    {
+      "name": "K102023 (Film, Almond Unsalted 3oz/85g  225Wx187Lx1000M)",
+      "asset_value": 3166.86
+    },
+    {
+      "name": "K102024 (Film, Almond Raw  3.5oz/100g)",
+      "asset_value": 300.0
+    },
+    {
+      "name": "K102025 (Film, Almond Honey Roasted  3.25oz/92g)",
+      "asset_value": 600.0
+    },
+    {
+      "name": "K102026 (Film, Almond Unsalted with Window 3.25oz/92g)",
+      "asset_value": 300.0
+    },
+    {
+      "name": "K102027 (Film, Almond Hickory Smoke 50g)",
+      "asset_value": 600.0
+    },
+    {
+      "name": "K102030 (Film, Almond Hickory Smoked 75g  225x187mmx800M)",
+      "asset_value": 1476.0
+    },
+    {
+      "name": "K102032 (Film, Almond Raw 3oz  225Wx187Lx1000M)",
+      "asset_value": 1156.58
+    },
+    {
+      "name": "K102033 (Film, Almond Salted 3.5oz/100g E/F)",
+      "asset_value": 300.0
+    },
+    {
+      "name": "K102034 (Film, Almond Hickory 3oz 225x187mmx1000M)",
+      "asset_value": 1873.73
+    },
+    {
+      "name": "K102037 (Film, Almond Natural Pasteurized 3oz  270Wx210Lx800M)",
+      "asset_value": 442.4
+    },
+    {
+      "name": "K102038 (Film, Almond Butter Toffee 3oz/85g 225x187mmx1000M      )",
+      "asset_value": 4667.2
+    },
+    {
+      "name": "K102039 (Film, Almond BBQ 3oz/85g 225x187mmx1000M      )",
+      "asset_value": 4116.69
+    },
+    {
+      "name": "K102040 (Film, Almond Chili & Lemon 3oz/85g 225x187mmx1000M      )",
+      "asset_value": 4197.43
+    },
+    {
+      "name": "K102041 (Film, Almond Natural 1oz 170x160mmx800M (Great Value)  )",
+      "asset_value": 3362.83
+    },
+    {
+      "name": "K102042 (Film, Almond Lightly salted 1oz 170x160mmx800M (Great Value)  )",
+      "asset_value": 6028.65
+    },
+    {
+      "name": "K102100 (Film, Cashew 50% Salted Pieces TJ 16oz/454g)",
+      "asset_value": 750.0
+    },
+    {
+      "name": "K102101 (Film, Cashew Garlic & Onion 3oz/85g 270mm x 1000m)",
+      "asset_value": 300.0
+    },
+    {
+      "name": "K102102 (Film, Cashew Honey Roasted Brown 3.5oz/100g 275mm x 195mm x 1000M)",
+      "asset_value": 150.0
+    },
+    {
+      "name": "K102103 (Film, Cashew Honey Roasted Yellow 100g/3.5oz 275mm x 195mm x 1000M)",
+      "asset_value": 418.8
+    },
+    {
+      "name": "K102104 (Film, Cashew Pieces Salted TAJ 16oz/454g)",
+      "asset_value": 900.0
+    },
+    {
+      "name": "K102105 (Film, Cashew Salt and Pepper ELF 0.7oz/20g 225x125mmx1000M)",
+      "asset_value": 450.0
+    },
+    {
+      "name": "K102106 (Film, Cashew Salt and Pepper ELF 3.5oz/100g)",
+      "asset_value": 450.0
+    },
+    {
+      "name": "K102109 (Film, Cashew Salted 3oz/85g 270x195x1000M)",
+      "asset_value": 375.0
+    },
+    {
+      "name": "K102110 (Film, Cashew Salted EF 0.7oz/20g 225x125mmx1000M)",
+      "asset_value": 720.0
+    },
+    {
+      "name": "K102111 (Film, Cashew Salted 225Wx157Lx800M (no weight print))",
+      "asset_value": 2790.96
+    },
+    {
+      "name": "K102112 (Film, Cashews Salted 3.5oz/100g 275mm x 195mm x 1000M)",
+      "asset_value": 433.5
+    },
+    {
+      "name": "K102113 (Film, Cashew Sweet Sesame 1.8oz/51g  225x187)",
+      "asset_value": 3618.16
+    },
+    {
+      "name": "K102114 (Film, Cashew Unsalted 3.5oz/100g 275x195mm)",
+      "asset_value": 282.4
+    },
+    {
+      "name": "K102115 (Film, Cashew Unsalted 3oz/85g)",
+      "asset_value": 309.0
+    },
+    {
+      "name": "K102116 (Film, Cashew Unsalted Pieces TJ 16oz/454g)",
+      "asset_value": 772.5
+    },
+    {
+      "name": "K102117 (Film, Cashew Wasabi 3.5oz/100g  275x1000M)",
+      "asset_value": 150.0
+    },
+    {
+      "name": "K102118 (Film, Cashew Unsalted 225Wx157Lx800M (no weight print))",
+      "asset_value": 4695.15
+    },
+    {
+      "name": "K102124 (Film, Cashew Salted 2.5 oz Island Choice 225mmx170x800M)",
+      "asset_value": 6943.32
+    },
+    {
+      "name": "K102201 (Film, Peanut Archides Hot & Spicy 6oz/170g)",
+      "asset_value": 170.0
+    },
+    {
+      "name": "K102204 (Film, Peanut Roasted Salted (old design) 8oz/227g 275x235x800M)",
+      "asset_value": 798.11
+    },
+    {
+      "name": "K102205 (Film, Peanut Honey Roasted 7oz/198g 275mm x 235mm x 800M)",
+      "asset_value": 7422.8
+    },
+    {
+      "name": "K102208 (Film, Peanut Honey Roasted 8oz/227g 275x235x800M)",
+      "asset_value": 778.62
+    },
+    {
+      "name": "K102209 (Film, Peanut Honey Roasted Peanut Man 7oz/198g 275x235x800M)",
+      "asset_value": 115.29
+    },
+    {
+      "name": "K102211 (Film, Peanut Raw Blanched 230x335H 800M 11oz/300g)",
+      "asset_value": 23.45
+    },
+    {
+      "name": "K102212 (Film, Peanut Raw Red Skin 230x335H 800M 11oz/300g)",
+      "asset_value": 116.45
+    },
+    {
+      "name": "K102213 (Film, Peanut Roasted Hot & Spicy 8oz/220g  275mmx800M)",
+      "asset_value": 506.66
+    },
+    {
+      "name": "K102215 (Film, Peanut Salted 7oz/198g 275x235x800M)",
+      "asset_value": 1164.16
+    },
+    {
+      "name": "K102216 (Film, Peanut Salted Peanut Man 3.5oz/100g 275x195x800M)",
+      "asset_value": 1467.9
+    },
+    {
+      "name": "K102218 (Film, Peanut Salted Peanut Man 8oz/227g 275x235x800M)",
+      "asset_value": 147.5
+    },
+    {
+      "name": "K102219 (Film, Peanut Unsalted 7oz198g 275x235mmx800M)",
+      "asset_value": 3937.77
+    },
+    {
+      "name": "K102220 (Film, Peanut Chili Lemon 7oz W275xL235mm 800M)",
+      "asset_value": 731.14
+    },
+    {
+      "name": "K102221 (Film, Peanut Seasoned 7 oz 275x235 x800M)",
+      "asset_value": 3611.02
+    },
+    {
+      "name": "K102222 (Film, Peanut Hot & Spicy 7oz 275x235x800M)",
+      "asset_value": 4240.02
+    },
+    {
+      "name": "K102223 (Film, Peanut BBQ 7oz 275x235x800M)",
+      "asset_value": 2305.76
+    },
+    {
+      "name": "K102224 (Film, Peanut Japanese Style BBQ 3.5oz 275x235x800M)",
+      "asset_value": 2909.88
+    },
+    {
+      "name": "K102225 (Film, Peanut Japanese Style Picante 3.5oz 275x235x800M)",
+      "asset_value": 2909.88
+    },
+    {
+      "name": "K102300 (Film, Fancy Mix Nuts Lightly Salted EF 3oz/85g 275mmx800M)",
+      "asset_value": 840.0
+    },
+    {
+      "name": "K102301 (Film, Fancy Mix Nuts Lightly Salted FEF 3oz/85g 275mmx800M)",
+      "asset_value": 120.0
+    },
+    {
+      "name": "K102302 (Film, Mix Rainbow 6oz/170g)",
+      "asset_value": 1260.0
+    },
+    {
+      "name": "K102303 (Film, Mix Traveller's 6oz/170g)",
+      "asset_value": 1140.0
+    },
+    {
+      "name": "K102304 (Film, Nut Mix Up 6oz/170g)",
+      "asset_value": 1170.0
+    },
+    {
+      "name": "K102306 (Film, Glazed honey nuts 100g (3.5oz)  )",
+      "asset_value": 150.0
+    },
+    {
+      "name": "K102307 (Film, Mixed Nuts Honey 3oz W225*L187*800M  )",
+      "asset_value": 1256.04
+    },
+    {
+      "name": "K102308 (Film, Premium Mix Nut Salted 3oz W225*L187*800M  )",
+      "asset_value": 1736.38
+    },
+    {
+      "name": "K102400 (Film, Pistachio Salted 225x187x1000M 2oz/57g)",
+      "asset_value": 1151.8
+    },
+    {
+      "name": "K102401 (Film, Pistachios 160g  (220mm, 4,545 pcs/rl))",
+      "asset_value": 294.52
+    },
+    {
+      "name": "K102402 (Film, Pistachios Salted 150g 800M (Kobe Logo))",
+      "asset_value": 2098.37
+    },
+    {
+      "name": "K102403 (Film, Pistachios Salted 300g/11oz)",
+      "asset_value": 226.5
+    },
+    {
+      "name": "K102404 (Film, Pistachios Salted 150g 800M (No Kobe Logo))",
+      "asset_value": 3955.62
+    },
+    {
+      "name": "K102500 (Film, Walnut Raw 3oz 210h*270w*800M)",
+      "asset_value": 907.22
+    },
+    {
+      "name": "K102501 (Film, Walnut Halves and Pieces EF 3.5oz/100g)",
+      "asset_value": 148.52
+    },
+    {
+      "name": "K102700 (Film, Prune 250g Japan 335x1000M)",
+      "asset_value": 3174.78
+    },
+    {
+      "name": "K102701 (Film, Pitted Prunes 250g)",
+      "asset_value": 75.59
+    },
+    {
+      "name": "K102750 (Film, Raisin Thompson 5.3oz/150g 285x210x800M)",
+      "asset_value": 3070.8
+    },
+    {
+      "name": "K102751 (Film, Raisin Thompson  (CRT Mart) 14oz/400g 335x245)",
+      "asset_value": 790.05
+    },
+    {
+      "name": "K102800 (Film, Banana Chips 6oz/170g  335x240mm)",
+      "asset_value": 4684.12
+    },
+    {
+      "name": "K102802 (Film, Banana Chips 5oz Island Choice 335mmx245x800M)",
+      "asset_value": 47.46
+    },
+    {
+      "name": "K102803 (Film, Banana Chips 3oz Island Choice 335mmx230x800M)",
+      "asset_value": 246.51
+    },
+    {
+      "name": "K103251 (Film, Rice Cracker Wasabi 7oz/200g  1000M)",
+      "asset_value": 200.0
+    },
+    {
+      "name": "K103252 (Film, Rice Cracker Wasabi 6oz)",
+      "asset_value": 306.98
+    },
+    {
+      "name": "K103253 (Film, Rice Cracker 6oz Island Choice 245x337mmx800M)",
+      "asset_value": 2382.5
+    },
+    {
+      "name": "K103550 (Film, Sunflower Seeds Salted 6 oz W290xL223mm 800M  )",
+      "asset_value": 1166.11
+    },
+    {
+      "name": "K103551 (Film, Sunflower Seeds Honey 6 oz  W290xL223mm 800M  )",
+      "asset_value": 2382.83
+    },
+    {
+      "name": "K103552 (Film, Wasabi Peas 3oz 290mm x 210mm x 800M  )",
+      "asset_value": 2807.45
+    },
+    {
+      "name": "K103553 (Film, Green peas salted 3.5 oz 290mm x 210mm x 800M  )",
+      "asset_value": 4694.0
+    },
+    {
+      "name": "K103603 (Film, Clear 265mm)",
+      "asset_value": 30.0
+    },
+    {
+      "name": "K103605 (Film, Clear 280mm)",
+      "asset_value": 60.0
+    },
+    {
+      "name": "K103607 (Film, Clear 305mm)",
+      "asset_value": 30.0
+    },
+    {
+      "name": "K103609 (Film, Clear 385mm)",
+      "asset_value": 120.0
+    },
+    {
+      "name": "K103610 (Film, Clear 400mm)",
+      "asset_value": 240.0
+    },
+    {
+      "name": "K103611 (Film, Clear 450mm)",
+      "asset_value": 240.0
+    },
+    {
+      "name": "K103612 (Film, Clear 560mm)",
+      "asset_value": 240.0
+    },
+    {
+      "name": "K103614 (Film, Chiffon Cake)",
+      "asset_value": 60.0
+    },
+    {
+      "name": "K103617 (Film, Clear 100g 275Wx1000M)",
+      "asset_value": 202.1
+    },
+    {
+      "name": "K103618 (Film, Clear Trader Joe 225Wx1100M)",
+      "asset_value": 122.39
+    },
+    {
+      "name": "K103619 (Film, Clear Trader Joe 336Wx1100M)",
+      "asset_value": 133.93
+    },
+    {
+      "name": "K105102 (Jar, Round 90mmdia  400ml)",
+      "asset_value": 1074.66
+    },
+    {
+      "name": "K105103 (Jar, Round 115mm dia  908g/1kg)",
+      "asset_value": 977.97
+    },
+    {
+      "name": "K105201 (Jar, Square 67mm dia 72x72x265H 1.3L)",
+      "asset_value": 582.4
+    },
+    {
+      "name": "K105202 (Jar, Square 67mmx67x120)",
+      "asset_value": 570.0
+    },
+    {
+      "name": "K105203 (Jar, Square 97mm dia 102x102x115H .875L)",
+      "asset_value": 655.2
+    },
+    {
+      "name": "K104002 (Label, Almond Raw  32oz/908g)",
+      "asset_value": 30.0
+    },
+    {
+      "name": "K104003 (Label, Almond Milk Chocolate 350g)",
+      "asset_value": 40.0
+    },
+    {
+      "name": "K104004 (Label, Almond Soft Inshell 250g)",
+      "asset_value": 100.0
+    },
+    {
+      "name": "K104005 (Label, Almond Soft Inshell EC 250g)",
+      "asset_value": 80.0
+    },
+    {
+      "name": "K104006 (Label, Almond Soft Inshell Dry roasted EF 250g)",
+      "asset_value": 360.0
+    },
+    {
+      "name": "K104008 (Label, Almond Salted 580g (2,000pcs/roll))",
+      "asset_value": 7.2
+    },
+    {
+      "name": "K104010 (Label, Soft Inshell Almond EF)",
+      "asset_value": 360.99
+    },
+    {
+      "name": "K104013 (Label, Almond Pink salt & garlic 10oz)",
+      "asset_value": 1886.01
+    },
+    {
+      "name": "K104051 (Label, Cashews and Almonds Raw EF 32oz/1kg)",
+      "asset_value": 200.0
+    },
+    {
+      "name": "K104052 (Label, Cashews Salted EF)",
+      "asset_value": 310.15
+    },
+    {
+      "name": "K104053 (Label, Cashews NS EF)",
+      "asset_value": 128.95
+    },
+    {
+      "name": "K104055 (Label, Cashew & Almond EF)",
+      "asset_value": 200.0
+    },
+    {
+      "name": "K104059 (Label, Cashew Salted 16oz/453g)",
+      "asset_value": 810.6
+    },
+    {
+      "name": "K104060 (Label, Cashew Unsalted 16oz/453g)",
+      "asset_value": 963.62
+    },
+    {
+      "name": "K104065 (Label, Cashew Wasabi 18oz)",
+      "asset_value": 720.01
+    },
+    {
+      "name": "K104067 (Label, Cashew, Everything Bagel 10oz)",
+      "asset_value": 461.88
+    },
+    {
+      "name": "K104101 (Label, Peanuts Seasoned D/R 14oz/400g)",
+      "asset_value": 330.0
+    },
+    {
+      "name": "K104102 (Label, Honey Peanut 40 oz/1.13kg)",
+      "asset_value": 360.0
+    },
+    {
+      "name": "K104103 (Label, Peanut blanched Salted 40 oz/1.13kg  )",
+      "asset_value": 360.0
+    },
+    {
+      "name": "K104104 (Label, Peanut Seasoned EC  )",
+      "asset_value": 80.0
+    },
+    {
+      "name": "K104105 (Label, Peanut Seasoned EF  )",
+      "asset_value": 80.0
+    },
+    {
+      "name": "K104106 (Label, Honey Peanut EC  )",
+      "asset_value": 90.0
+    },
+    {
+      "name": "K104108 (Label, Japanese style Garlic 6oz  )",
+      "asset_value": 0.69
+    },
+    {
+      "name": "K104151 (Label, Cajun Snack Mix 300g Chinese)",
+      "asset_value": 80.0
+    },
+    {
+      "name": "K104152 (Label, Cajun Snack Mix 10.6oz/300g -English)",
+      "asset_value": 220.0
+    },
+    {
+      "name": "K104153 (Label, Cranergy Mix 400g-English)",
+      "asset_value": 520.0
+    },
+    {
+      "name": "K104154 (Label, Lounge Mix 200g-English)",
+      "asset_value": 200.0
+    },
+    {
+      "name": "K104155 (Label, Over the Rainbow Mix 400g-English    1000/rl)",
+      "asset_value": 180.0
+    },
+    {
+      "name": "K104156 (Label, Yosemite Mt. Mix 400g-English)",
+      "asset_value": 290.0
+    },
+    {
+      "name": "K104158 (Label, Cranergy Mix EC)",
+      "asset_value": 90.0
+    },
+    {
+      "name": "K104159 (Label, Lounge Mix 200g EC)",
+      "asset_value": 90.0
+    },
+    {
+      "name": "K104160 (Label, Over the Rainbow Mix EC)",
+      "asset_value": 240.0
+    },
+    {
+      "name": "K104162 (Label, Olive & Herb mixed nuts 10oz)",
+      "asset_value": 488.94
+    },
+    {
+      "name": "K104176 (Label, Pistachio 17.6oz/500g)",
+      "asset_value": 200.0
+    },
+    {
+      "name": "K104177 (Label, Pistachio  28oz/800g 2000ea/Rl)",
+      "asset_value": 536.45
+    },
+    {
+      "name": "K104178 (Label, Pistachio 32oz/908g)",
+      "asset_value": 160.0
+    },
+    {
+      "name": "K104180 (Label, Pistachio 28oz)",
+      "asset_value": -256.67
+    },
+    {
+      "name": "K104601 (Label, Popcorn Carmel 75x120mm 330g E)",
+      "asset_value": 440.0
+    },
+    {
+      "name": "K104602 (Label, Popcorn Carmel 75x120mm 330g EF)",
+      "asset_value": 200.0
+    },
+    {
+      "name": "K104850 (Label, Apricots 350g-English)",
+      "asset_value": 410.0
+    },
+    {
+      "name": "K104851 (Label, Chocolate Desire Pretzels/7oz/200g)",
+      "asset_value": 100.0
+    },
+    {
+      "name": "K104852 (Label, Fruit Loop Medley 350g-English)",
+      "asset_value": 180.0
+    },
+    {
+      "name": "K104853 (Label, Madamia Natural EF 7oz/200g)",
+      "asset_value": 80.0
+    },
+    {
+      "name": "K104854 (Label, Nacho Ranger 400g-English)",
+      "asset_value": 270.0
+    },
+    {
+      "name": "K104855 (Label, Vegetable Crisp 6oz/175g)",
+      "asset_value": 680.0
+    },
+    {
+      "name": "K104856 (Label, Vegetable Chips E)",
+      "asset_value": 240.0
+    },
+    {
+      "name": "K104857 (Label, Wasabi Peas 300g Chinese)",
+      "asset_value": 280.0
+    },
+    {
+      "name": "K104858 (Label, Wasabi Peas 300g-EnglisH)",
+      "asset_value": 476.0
+    },
+    {
+      "name": "K104859 (Label, Wasabi peas 10.6oz/300g)",
+      "asset_value": 360.0
+    },
+    {
+      "name": "K104860 (Label, Yogurt delight Pretzels C 7.9oz/225g)",
+      "asset_value": 130.0
+    },
+    {
+      "name": "K104862 (Labels, Perforated Thermal Transfer 4x3  4Rl/Box  1900/Rl)",
+      "asset_value": 1430.6
+    },
+    {
+      "name": "K104863 (Label, Hot and Spicy)",
+      "asset_value": 90.0
+    },
+    {
+      "name": "K104865 (Label, Nacho Ranger 400g EC)",
+      "asset_value": 80.0
+    },
+    {
+      "name": "K104866 (Label, Vegetable Crisps EC)",
+      "asset_value": 760.0
+    },
+    {
+      "name": "K104868 (Label, Fruit Loop Medley 350g-EC)",
+      "asset_value": 80.0
+    },
+    {
+      "name": "K106001 (Lid, Round  4\")",
+      "asset_value": 244.35
+    },
+    {
+      "name": "K106002 (Lid, Round (for Can) 103mm)",
+      "asset_value": 1050.0
+    },
+    {
+      "name": "K106003 (Lid, Round Chrome 128mm dia)",
+      "asset_value": 2220.0
+    },
+    {
+      "name": "K106004 (Lid, Round Gold 75mm dia)",
+      "asset_value": 8.4
+    },
+    {
+      "name": "K106005 (Lid, Round Green 124mm dia 908g)",
+      "asset_value": 604.95
+    },
+    {
+      "name": "K106006 (Lid, Round Green 128mm dia 1.75L)",
+      "asset_value": 2334.2
+    },
+    {
+      "name": "K106008 (Lid, Round Dark Green 90mm dia 16oz-21oz/454-600g)",
+      "asset_value": 0.96
+    },
+    {
+      "name": "K106010 (Lid, Round White 401 109mm dia)",
+      "asset_value": 897.6
+    },
+    {
+      "name": "K106011 (Lid, Round White 70mm dia)",
+      "asset_value": 100.0
+    },
+    {
+      "name": "K106012 (Lid, Round Yellow 90mm dia 454/600g)",
+      "asset_value": 23.44
+    },
+    {
+      "name": "K106013 (Lid, Round Yellow 125mm dia 1kg)",
+      "asset_value": 2408.7
+    },
+    {
+      "name": "K106014 (Lid, Round Blue 120dia 1kg)",
+      "asset_value": 191.85
+    },
+    {
+      "name": "K106015 (Lid, Round Light Green 454/600gg)",
+      "asset_value": 445.78
+    },
+    {
+      "name": "K106017 (Lid, Round Light Green (For Can) #401)",
+      "asset_value": 2456.96
+    },
+    {
+      "name": "K106018 (Lid, Iron cover (For Can) #401)",
+      "asset_value": 2993.29
+    },
+    {
+      "name": "K106098 (Lid, Round Green 600g)",
+      "asset_value": 2871.96
+    },
+    {
+      "name": "K106101 (Lid, Square 165mm x 101mm 16oz)",
+      "asset_value": 220.0
+    },
+    {
+      "name": "K106102 (Lid, Square Black 70x70x123mm 500g)",
+      "asset_value": 240.0
+    },
+    {
+      "name": "K106103 (Lid, Square Black 73x73x45mm 1.3L)",
+      "asset_value": 426.3
+    },
+    {
+      "name": "K106107 (Lid, Square Gummier Worms 4.5 250g/8.8oz)",
+      "asset_value": 420.0
+    },
+    {
+      "name": "K106108 (Lid, Square Red 103x103x30mm 1.75L)",
+      "asset_value": 13.0
+    },
+    {
+      "name": "K106109 (Lid, Square Tub Popcorn 170mmx170mmx18mm)",
+      "asset_value": 1965.0
+    },
+    {
+      "name": "K106201 (Lid, Plastic Party Tray 7 compartment)",
+      "asset_value": 15.2
+    },
+    {
+      "name": "K106202 (Lid, Pail 2 Gal)",
+      "asset_value": 49.0
+    },
+    {
+      "name": "K106203 (Lid, Pail 5 Gal)",
+      "asset_value": 38.0
+    },
+    {
+      "name": "K106299 (Lid, Round Yellow 125mm dia 1kg  )",
+      "asset_value": 3101.0
+    },
+    {
+      "name": "K106399 (Lid, Square Green 103x103x30mm  1.75L    )",
+      "asset_value": 3646.5
+    },
+    {
+      "name": "K109001 (Shrink Band, Square Tub (250/16))",
+      "asset_value": 250.0
+    },
+    {
+      "name": "K109002 (Shrink Band, Round clear 4\", 23mmT x 12mm dia 5M/case)",
+      "asset_value": 100.0
+    },
+    {
+      "name": "K109003 (Seal, tray shrink wrap 600g)",
+      "asset_value": 2188.38
+    },
+    {
+      "name": "K109004 (Shrink wrap, Quick 8\" 60 gau  )",
+      "asset_value": 0.24
+    },
+    {
+      "name": "K109012 (Foil, Jar seal 430mmx400M)",
+      "asset_value": 1709.8
+    },
+    {
+      "name": "K109013 (Foil, Jar seal with Logo 130mm x 400m)",
+      "asset_value": 882.0
+    },
+    {
+      "name": "K109014 (Foil Film, plain 336mmx500M)",
+      "asset_value": 2750.0
+    },
+    {
+      "name": "K109102 (Liner, clear, 24 x 36 2 Mil (250/case))",
+      "asset_value": 8.25
+    },
+    {
+      "name": "K109103 (Foil, Bag vacuum seal 378x520mm  10 lbs  (800ea/box))",
+      "asset_value": 531.45
+    },
+    {
+      "name": "K109105 (Liner, Tote  54\" x  50\" x 125\" 2.2mil 40/R)",
+      "asset_value": 307.1
+    },
+    {
+      "name": "K109106 (Liner, Bin 3mil 52\"x48\"x73\" 50ea/Roll)",
+      "asset_value": 7786.92
+    },
+    {
+      "name": "K109107 (Poly bag, 10x8x24, .0015  5 lbs 500/Cs)",
+      "asset_value": 9.0
+    },
+    {
+      "name": "K109109 (Liner, Clear  12x18  1000/cs)",
+      "asset_value": 1217.92
+    },
+    {
+      "name": "K109113 (Foil, Jar seal with Logo 170mm)",
+      "asset_value": 180.0
+    },
+    {
+      "name": "K109115 (Foil, Jar seal 265MM)",
+      "asset_value": 90.0
+    },
+    {
+      "name": "K109117 (Foil, Jar seal 300mm)",
+      "asset_value": 90.0
+    },
+    {
+      "name": "K109118 (Foil, Jar seal 335mm)",
+      "asset_value": 90.0
+    },
+    {
+      "name": "K109119 (Liner, blue 650X720mm 30lbs)",
+      "asset_value": 9169.79
+    },
+    {
+      "name": "K109202 (Lid, Fiber Tote 2000 lb)",
+      "asset_value": 362.47
+    },
+    {
+      "name": "K109203 (Bin, Fiber Tote 2000 lb)",
+      "asset_value": 992.27
+    },
+    {
+      "name": "K109204 (Can, Island Paradise 225g     280/case)",
+      "asset_value": 2819.25
+    },
+    {
+      "name": "K109205 (Canister body, 227g)",
+      "asset_value": 6512.15
+    },
+    {
+      "name": "K109206 (Cap, Canister 227g)",
+      "asset_value": 1011.45
+    },
+    {
+      "name": "K109208 (Tape, Packaging Clear, 2” x 110yds 36 Rolls/Case)",
+      "asset_value": 5810.42
+    },
+    {
+      "name": "K109209 (Stretch Film, Hand, 55ga 17.7\"x1476' 4 rolls/case)",
+      "asset_value": 3425.44
+    },
+    {
+      "name": "K109210 (Stretch Film, Machine, 63ga, 20\"x5000')",
+      "asset_value": 8789.18
+    },
+    {
+      "name": "K109211 (Tape, 3M Machine, 2” x 1000yds 6 Roll/Case  )",
+      "asset_value": 5660.11
+    },
+    {
+      "name": "K109215 (Tape, Yellow 2\" 36 Rolls/Case)",
+      "asset_value": 113.4
+    },
+    {
+      "name": "K109216 (Tape, Blue 2\" 36 Rolls/Case)",
+      "asset_value": 113.4
+    },
+    {
+      "name": "K109218 (Tape, Red  2\" 36 Rolls/Cs)",
+      "asset_value": 67.41
+    },
+    {
+      "name": "K109219 (Canister bottom 227g)",
+      "asset_value": 1136.25
+    },
+    {
+      "name": "K109220 (Canister, Cashews Bagel 200g)",
+      "asset_value": 12288.41
+    },
+    {
+      "name": "K109222 (Supersack)",
+      "asset_value": 9824.81
+    },
+    {
+      "name": "K209109 (Pouch - Cacao Wafers (Keto) Imlakesh)",
+      "asset_value": 0.0
+    },
+    {
+      "name": "K107002 (Tray, Cardboard 10 Compartments Insert)",
+      "asset_value": 1261.0
+    },
+    {
+      "name": "K107003 (Tray, Cardboard 12 compartment for Oval Jar 600g 337x290x40mm @350 PCS)",
+      "asset_value": 28.25
+    },
+    {
+      "name": "K107006 (Tray, Cardboard 250x580x51mm)",
+      "asset_value": 277.65
+    },
+    {
+      "name": "K107009 (Tray, Cardboard 485x255x65mm)",
+      "asset_value": 114.2
+    },
+    {
+      "name": "K107010 (Tray, Cardboard 430x210x40mm 8/400g  )",
+      "asset_value": 17.21
+    },
+    {
+      "name": "K107012 (Tray, Cardboard 540x260x65mm 8/1kg  )",
+      "asset_value": 381.66
+    },
+    {
+      "name": "K107013 (Shelf, Black DDP Display  )",
+      "asset_value": 2414.05
+    },
+    {
+      "name": "K107017 (Tray, Cardboard DDP Logo 215x350x42mm)",
+      "asset_value": 50.4
+    },
+    {
+      "name": "K107018 (Tray, Cardboard DDP Logo 240x331x42mm)",
+      "asset_value": 3.06
+    },
+    {
+      "name": "K107019 (Tray, Cardboard DDP Logo 279x380x50mm)",
+      "asset_value": 25.56
+    },
+    {
+      "name": "K107023 (Tray, White DDP Logo 10 Compartment Cashew S 10/600g  )",
+      "asset_value": 410.16
+    },
+    {
+      "name": "K107026 (Tray, Cardboard 12 compartment for Bagel cashews 12/200g)",
+      "asset_value": 767.09
+    },
+    {
+      "name": "K108001 (Tub, Round 4\" 16oz  500/case)",
+      "asset_value": 619.35
+    },
+    {
+      "name": "K108100 (Tub, Square 165x165x101mm 16oz)",
+      "asset_value": 2325.0
+    },
+    {
+      "name": "K108101 (Tub, Square 106x106x75mm Deep Dome)",
+      "asset_value": 540.0
+    },
+    {
+      "name": "K108102 (Tub, Square 4.75'' 16oz (WM USA))",
+      "asset_value": 1190.75
+    },
+    {
+      "name": "K108200 (Tub TS-16 Gummi Bears 143x120mm)",
+      "asset_value": 65.18
+    },
+    {
+      "name": "K108201 (Tub, TS-24,  46mmX177mmX148mm 7.9 oz/225g)",
+      "asset_value": 330.0
+    },
+    {
+      "name": "K208001 (Tub, Round Small (DSD))",
+      "asset_value": 0.0
+    },
+    {
+      "name": "R103211 (Oats, #5 Quick)",
+      "asset_value": 986.72
+    },
+    {
+      "name": "R103212 (Oats, #5 Rolled)",
+      "asset_value": 3314.62
+    },
+    {
+      "name": "R101401 (Prunes, Ashlock Pitted 50/60ct   )",
+      "asset_value": 11712.77
+    },
+    {
+      "name": "R102213 (Raisin, Jumbo Flames 30 lbs  )",
+      "asset_value": 2876.29
+    },
+    {
+      "name": "R102214 (Raisin, Jumbo Golden 30 lbs  )",
+      "asset_value": 256.46
+    },
+    {
+      "name": "R102215 (Raisin, Medium Flames 30 lbs  )",
+      "asset_value": 402.9
+    },
+    {
+      "name": "R102216 (Raisin, Organic Natural Seedless 30lb  )",
+      "asset_value": 54205.8
+    },
+    {
+      "name": "R102310 (Banana Chips, Sweetened)",
+      "asset_value": 15140.01
+    },
+    {
+      "name": "R102411 (Papaya Dice - Dehydrated    44lbs/case)",
+      "asset_value": 170.63
+    },
+    {
+      "name": "R102511 (Mango Slice, unsulphured)",
+      "asset_value": 15447.74
+    },
+    {
+      "name": "R102611 (Pineapple, Core Dice 44 lbs)",
+      "asset_value": 102.14
+    },
+    {
+      "name": "R102714 (Cranberry, Dried Regular Moisture Sweetened  25 lb)",
+      "asset_value": 1857.54
+    },
+    {
+      "name": "R106110 (Powder, Honey (qwik flo))",
+      "asset_value": 29407.48
+    },
+    {
+      "name": "R106112 (Powder, Garlic)",
+      "asset_value": 1459.43
+    },
+    {
+      "name": "R106114 (Vanilla Extract)",
+      "asset_value": 375.37
+    },
+    {
+      "name": "R106116 (Onion Minced)",
+      "asset_value": 563.2
+    },
+    {
+      "name": "R106118 (Powder, Onion)",
+      "asset_value": 1208.51
+    },
+    {
+      "name": "R106128 (Salted caramel flavor powder  )",
+      "asset_value": 375.0
+    },
+    {
+      "name": "R106129 (Marjoram Ground  )",
+      "asset_value": 399.95
+    },
+    {
+      "name": "R106130 (Oregano Ground  )",
+      "asset_value": 822.15
+    },
+    {
+      "name": "R106131 (Thyme Ground  )",
+      "asset_value": 435.19
+    },
+    {
+      "name": "R106132 (Rosemary Ground  )",
+      "asset_value": 198.35
+    },
+    {
+      "name": "R106133 (Sage Ground  )",
+      "asset_value": 302.89
+    },
+    {
+      "name": "R106134 (Garlic minced  )",
+      "asset_value": 2391.0
+    },
+    {
+      "name": "R106135 (Basil leave Ground  )",
+      "asset_value": 2269.67
+    },
+    {
+      "name": "R106308 (Distilled White Vinegar Powder)",
+      "asset_value": 25.44
+    },
+    {
+      "name": "R106309 (Sugar, Powder)",
+      "asset_value": 2459.87
+    },
+    {
+      "name": "R106310 (Salt, Purified Sea Fine  )",
+      "asset_value": 62.96
+    },
+    {
+      "name": "R106311 (Salt Sea Purified Powder)",
+      "asset_value": 40.96
+    },
+    {
+      "name": "R106312 (Sugar, Brown)",
+      "asset_value": 5216.34
+    },
+    {
+      "name": "R106313 (Pepper, Black  Finely Ground 50 lb)",
+      "asset_value": 313.44
+    },
+    {
+      "name": "R106314 (Chili Pepper Ground Arbol 50 lb)",
+      "asset_value": 1145.03
+    },
+    {
+      "name": "R106315 (Yeast Extract)",
+      "asset_value": 27.27
+    },
+    {
+      "name": "R106316 (Citric Acid 50 lbs)",
+      "asset_value": 778.92
+    },
+    {
+      "name": "R106317 (Paprika, Ground 50 lb)",
+      "asset_value": 1209.37
+    },
+    {
+      "name": "R106321 (Chili Lime Intense)",
+      "asset_value": 1948.43
+    },
+    {
+      "name": "R106323 (Generic Hickory Almond Seasoning)",
+      "asset_value": 7772.2
+    },
+    {
+      "name": "R106324 (BBQ Seasoning 50 lbs/bag)",
+      "asset_value": 1399.26
+    },
+    {
+      "name": "R106326 (Instant Clear jet modified starch  )",
+      "asset_value": 268.03
+    },
+    {
+      "name": "R106328 (Salt, Sea Fine Grain (for mixing)    )",
+      "asset_value": 4039.16
+    },
+    {
+      "name": "R106330 (Wasabi flavor, powder    )",
+      "asset_value": 254.25
+    },
+    {
+      "name": "R106331 (Himalayan pink salt, powder    )",
+      "asset_value": 1938.5
+    },
+    {
+      "name": "R106332 (Black Olive    )",
+      "asset_value": 315.91
+    },
+    {
+      "name": "R106333 (Nutritional Yeast    )",
+      "asset_value": 2998.48
+    },
+    {
+      "name": "R106334 (Jalapeno, powder    )",
+      "asset_value": 251.21
+    },
+    {
+      "name": "R106335 (Habanero, powder    )",
+      "asset_value": 548.86
+    },
+    {
+      "name": "R106336 (Wasabi Soy Seasoning)",
+      "asset_value": 6376.57
+    },
+    {
+      "name": "R106500 (Oil, Canola NGMO)",
+      "asset_value": 6086.51
+    },
+    {
+      "name": "R106502 (Oil, Extra Virgin Olive)",
+      "asset_value": 878.83
+    },
+    {
+      "name": "R106504 (Oil, Canola NGMO Organic)",
+      "asset_value": 3735.09
+    },
+    {
+      "name": "R106510 (Gum, Tic (Arabic) 50 lbs)",
+      "asset_value": 10336.96
+    },
+    {
+      "name": "R106513 (Dill Weed   )",
+      "asset_value": 665.36
+    },
+    {
+      "name": "R106515 (SALSA PICANTE SEASONING)",
+      "asset_value": 273.14
+    },
+    {
+      "name": "R106517 (Ginger powder)",
+      "asset_value": 148.1
+    },
+    {
+      "name": "R106518 (Cinnamon powder)",
+      "asset_value": 168.76
+    },
+    {
+      "name": "R106599 (Oil, High Oleic (Canola Oil)        )",
+      "asset_value": 77249.08
+    },
+    {
+      "name": "WIP106112 (Italian seasoning)",
+      "asset_value": 2.68
+    },
+    {
+      "name": "R100116 (Almond, Carmel SSR 25/27, Pasteurized)",
+      "asset_value": 75266.71
+    },
+    {
+      "name": "R100119 (Almond, Carmel Supreme 18/20 - 20/22 Unpasteurized)",
+      "asset_value": 5040.0
+    },
+    {
+      "name": "R100121 (Almond, California Supreme 23/25 Unpasteurized)",
+      "asset_value": 30759.75
+    },
+    {
+      "name": "R100122 (Almonds, NPS /25 Pasteurized)",
+      "asset_value": 130200.0
+    },
+    {
+      "name": "R100123 (Almond, Mission SSR 27/30-25/27)",
+      "asset_value": 117578.45
+    },
+    {
+      "name": "R100125 (Almond, NPS 27/30 Unpasteurized  )",
+      "asset_value": 345131.04
+    },
+    {
+      "name": "R100126 (Almond, CTS 34/36, Unpasteurized)",
+      "asset_value": 3412.12
+    },
+    {
+      "name": "R100129 (Almond, Carmel No. 1 25/27 Unpasteurized)",
+      "asset_value": 101299.63
+    },
+    {
+      "name": "R100129S (Almond, Carmel No. 1 25/27 Unpasteurized (Sorted))",
+      "asset_value": 40454.38
+    },
+    {
+      "name": "R100133 (Almond, Blanched Sliver)",
+      "asset_value": 4676.96
+    },
+    {
+      "name": "R100136 (Almond, Cluster)",
+      "asset_value": 692.65
+    },
+    {
+      "name": "R100311 (Cashew, Raw WS)",
+      "asset_value": 6814.17
+    },
+    {
+      "name": "R100311T (Cashew, Raw WS in tote)",
+      "asset_value": 20531.59
+    },
+    {
+      "name": "R100313 (Cashew, Raw W320)",
+      "asset_value": 44956.64
+    },
+    {
+      "name": "R100313D (Cashew, Raw DW320)",
+      "asset_value": 63009.12
+    },
+    {
+      "name": "R100317 (Cashew, DW360 Pasteurised)",
+      "asset_value": 2435.13
+    },
+    {
+      "name": "R100319 (Cashew, Raw DW360)",
+      "asset_value": 7262.84
+    },
+    {
+      "name": "R100320 (Cashews, Raw Organic W320)",
+      "asset_value": 6563.66
+    },
+    {
+      "name": "R100320T (Cashews, Raw Organic W320 (tote))",
+      "asset_value": 70497.66
+    },
+    {
+      "name": "R100325 (Cashews, Raw Organic W320 Pasteurized)",
+      "asset_value": 15880.62
+    },
+    {
+      "name": "R100326 (Cashews, Raw Organic LP Pasteurized)",
+      "asset_value": 50704.93
+    },
+    {
+      "name": "R100327 (Cashews, Raw DW240 Pasteurized)",
+      "asset_value": 6987.54
+    },
+    {
+      "name": "R100410 (Hazel Nuts Raw)",
+      "asset_value": 8560.0
+    },
+    {
+      "name": "R100510 (Almond, Cashew, Cranberry Cluster 5kg/11lb)",
+      "asset_value": 550.61
+    },
+    {
+      "name": "R100610 (Peanut, Raw Jumbo Blanched)",
+      "asset_value": 35253.41
+    },
+    {
+      "name": "R100611 (Peanut, Raw Red Skin SW Runner Medium 40/50)",
+      "asset_value": 932.77
+    },
+    {
+      "name": "R100614 (Peanut, Blanched  Extra Large (Virginia)  )",
+      "asset_value": 17496.1
+    },
+    {
+      "name": "R100616 (Peanut, Raw split Blanched)",
+      "asset_value": 52788.25
+    },
+    {
+      "name": "R100617 (Crunchy biscuits (Japanese coated peanut) plain  )",
+      "asset_value": 7671.06
+    },
+    {
+      "name": "R100619 (Shoyu Crunchy biscuits   )",
+      "asset_value": 270320.46
+    },
+    {
+      "name": "R100710 (Pecan, Fancy Jr Mammoth Halves 30 LBS  )",
+      "asset_value": 39591.63
+    },
+    {
+      "name": "R100856 (Pistachio, RS 21/26 25 lbs)",
+      "asset_value": 1093.18
+    },
+    {
+      "name": "R105110 (Chocolate Gems  )",
+      "asset_value": 4557.88
+    },
+    {
+      "name": "R104310 (Sesame, White Hulled 50 lbs)",
+      "asset_value": 389.18
+    },
+    {
+      "name": "R104311 (Poppy seeds 50 lbs)",
+      "asset_value": 305.17
+    },
+    {
+      "name": "R104312 (Sesame, Black 50 lbs)",
+      "asset_value": 189.63
+    },
+    {
+      "name": "PR910291S (Oil roasting - Cashews WS NS (Sorted))",
+      "asset_value": 2674.68
+    },
+    {
+      "name": "PR910511 (Packing - RS Pistachios 16oz(bag) x24)",
+      "asset_value": 0.33
+    },
+    {
+      "name": "PR910802 (Dry Roasting, Pistachios Kernel Honey (supersack))",
+      "asset_value": 0.0
+    },
+    {
+      "name": "DB610165 (Almond, Italian Herbs 25lb)",
+      "asset_value": 140.71
+    },
+    {
+      "name": "DB610312 (Cashew, W320 R/S 25lbs)",
+      "asset_value": 6556.41
+    },
+    {
+      "name": "DB610326 (Cashew, OR/H&P Salted 30 lbs)",
+      "asset_value": 3068.57
+    },
+    {
+      "name": "DB610344 (Cashew, Dry Roasted Honey 25 lbs)",
+      "asset_value": 356.45
+    },
+    {
+      "name": "DB610414 (Hazelnut, Raw 25 lbs)",
+      "asset_value": 16.39
+    },
+    {
+      "name": "DB610613T (Peanut, Oil Roasted Blanched Unsalted 2000 lbs)",
+      "asset_value": 53.03
+    },
+    {
+      "name": "DB610637 (Peanuts, Butter Stock DR NS Hunter Dark Splits 30 lbs)",
+      "asset_value": 193.94
+    },
+    {
+      "name": "DB610911 (Walnut, Light halves 100% 22lbs  )",
+      "asset_value": 3794.71
+    },
+    {
+      "name": "WIP610111 (Almond, Oil Roasted Salted)",
+      "asset_value": 0.53
+    },
+    {
+      "name": "WIP610132 (Almond, Dry Roasted Unsalted)",
+      "asset_value": 39238.28
+    },
+    {
+      "name": "WIP610135 (Almond, Oil Roasted Salted (HO oil))",
+      "asset_value": 20995.07
+    },
+    {
+      "name": "WIP610152 (Almond, Hickory)",
+      "asset_value": 5521.9
+    },
+    {
+      "name": "WIP610157 (Almond, Pink salt & garlic WIP)",
+      "asset_value": 5021.75
+    },
+    {
+      "name": "WIP610158 (Almond, Natural Smoke (WM USA))",
+      "asset_value": 24708.94
+    },
+    {
+      "name": "WIP610315 (Cashew, Salted)",
+      "asset_value": 1754.08
+    },
+    {
+      "name": "WIP610317 (Cashew, Bagel)",
+      "asset_value": 85.57
+    },
+    {
+      "name": "WIP610317C (Cashew, Bagel (Canada version))",
+      "asset_value": 18283.77
+    },
+    {
+      "name": "WIP610323 (Cashew, Chili lime)",
+      "asset_value": 436.5
+    },
+    {
+      "name": "WIP610513A (Olive & Herbs Almonds WIP)",
+      "asset_value": 3935.34
+    },
+    {
+      "name": "WIP610513C (Olive & Herbs Cashews WIP)",
+      "asset_value": 4738.2
+    },
+    {
+      "name": "WIP610513P (Olive & Herbs Pecan WIP)",
+      "asset_value": 566.32
+    },
+    {
+      "name": "WIP610615 (Peanut, Oil Roasted Blanched Salted)",
+      "asset_value": 4656.16
+    },
+    {
+      "name": "WIP910142 (Almond, Oil Roasted Unsalted   )",
+      "asset_value": 42892.01
+    },
+    {
+      "name": "WIP910143 (Almond, Oil Roasted Unsalted (mission type)  )",
+      "asset_value": 13881.55
+    },
+    {
+      "name": "DB644211 (Pumpkin Seed, Roasted Salted 25 lbs  )",
+      "asset_value": 265.37
+    },
+    {
+      "name": "DP733204 (Rolled Oats, PeaceRiver 24x16oz)",
+      "asset_value": 2854.67
+    },
+    {
+      "name": "DP733205 (Quick Oats, PeaceRiver 24x16oz)",
+      "asset_value": 2979.49
+    },
+    {
+      "name": "DP722310 (Banana Chip 24 x 6oz)",
+      "asset_value": 323.85
+    },
+    {
+      "name": "DP722713 (Cranberries, 48 x 4oz)",
+      "asset_value": 496.41
+    },
+    {
+      "name": "DP710104 (Almond, Pink salt & garlic 10oz/6 (Bettergood)  )",
+      "asset_value": 6168.73
+    },
+    {
+      "name": "DP710106 (Almond, Natural Raw 25oz/4 (Great Value)  )",
+      "asset_value": 50120.46
+    },
+    {
+      "name": "DP710112 (Almond, Unsalted 24x3oz)",
+      "asset_value": 1527.51
+    },
+    {
+      "name": "DP710113 (Almond, Salted 24x3oz)",
+      "asset_value": 740.24
+    },
+    {
+      "name": "DP710115 (Almond, Hickory Smoke 24x3oz)",
+      "asset_value": 0.0
+    },
+    {
+      "name": "DP710127 (Almond, Raw 14oz/6 (Great Value)  )",
+      "asset_value": 27328.35
+    },
+    {
+      "name": "DP710427 (Cashew, Everything Bagel 10oz/6 (Bettergood)  )",
+      "asset_value": 12731.33
+    },
+    {
+      "name": "DP711010 (Peanut, Japanese Style BBQ  48x3.5 oz)",
+      "asset_value": 891.34
+    },
+    {
+      "name": "DP711013 (Peanut, Japanese Style Picante 48x3.5oz)",
+      "asset_value": 725.82
+    },
+    {
+      "name": "DP711018 (Peanut, Chili Lime 48x7oz)",
+      "asset_value": 2310.42
+    },
+    {
+      "name": "DP711302 (Walnut 48x3oz)",
+      "asset_value": 969.85
+    }
+  ],
+  "inventory_sku_total": 2703412.709999999,
+  "customers_2025_pivot": [],
+  "report_metadata": {
+    "reporting_period": "Nov 2026",
+    "viz_workbook": "DOAU_Viz_2026-11.xlsx",
+    "monthly_source": {
+      "workbook": "DOAU_Viz_2026-11.xlsx",
+      "sheet": "Monthly_PnL"
+    },
+    "ytd_source": {
+      "workbook": "DOAU_Viz_2026-11.xlsx",
+      "sheet": "KPI_Summary"
+    },
+    "balance_sheet_source": {
+      "workbook": "DOAU_Viz_2026-11.xlsx",
+      "sheet": "AR_AP_BS"
+    },
+    "cash_flow_source": {
+      "workbook": "DOAU_Viz_2026-11.xlsx",
+      "sheet": "Cash_Flow"
+    }
+  },
+  "data_quality": {
+    "monthly_revenue_total": 12680037.35,
+    "monthly_revenue_ytd_difference": 0.0,
+    "monthly_gross_profit_total": -603320.29273,
+    "ytd_gross_profit": -603320.2927300001,
+    "monthly_ytd_gross_profit_difference": 1.1641532182693481e-10,
+    "balance_sheet_difference": 0.0,
+    "ar_aging_bs_net_difference": 0.0,
+    "ap_aging_bs_difference": 0.0,
+    "inventory_bs_difference": 92002.48864000104,
+    "prior_year_monthly_comparison_available": true,
+    "cf_available": true,
+    "headcount_data_available": false
+  }
+}

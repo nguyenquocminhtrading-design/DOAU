@@ -1,0 +1,400 @@
+{
+  "period": "2026-11",
+  "generated": "2026-12-24 17:51",
+  "gate": "PASS",
+  "expected_slides": 13,
+  "thresholds": {
+    "min_content_fill_pct": 75.0,
+    "warn_content_fill_pct": 65.0,
+    "min_visual_share_pct": 55.0,
+    "warn_visual_share_pct": 45.0,
+    "max_bottom_gap_pct": 8.0,
+    "warn_bottom_gap_pct": 15.0,
+    "max_takeaway_share_pct": 22.0,
+    "warn_takeaway_share_pct": 30.0,
+    "min_chart_height_px": 300.0,
+    "warn_chart_height_px": 240.0
+  },
+  "slides": [
+    {
+      "slide": 1,
+      "title": "",
+      "kind": "cover",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": true,
+        "title": "",
+        "cover_svg_count": 0
+      }
+    },
+    {
+      "slide": 2,
+      "title": "Table of Contents",
+      "kind": "control",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Table of Contents",
+        "content_fill_pct": 85.5,
+        "visual_share_pct": 0,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 0,
+        "chart_count": 0,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": null,
+        "min_bullet_font_px": null,
+        "takeaway_texts": []
+      }
+    },
+    {
+      "slide": 3,
+      "title": "Nov revenue +91.4% MoM; GM -2.8%, YTD EBITDA ($1.57M)",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Nov revenue +91.4% MoM; GM -2.8%, YTD EBITDA ($1.57M)",
+        "content_fill_pct": 77.7,
+        "visual_share_pct": 62,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 405,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 18.21,
+        "min_bullet_font_px": 15.77,
+        "takeaway_texts": [
+          "Top-line: Nov 2026 revenue hit $2.60M (+91.4% MoM vs Oct), but YTD sales remain -17.9% YoY.",
+          "Margin: Nov 2026 GM at -2.8% vs YTD -4.8%; reprice negative-GM SKUs and defend COGS.",
+          "Liquidity: Cash $663K, NWC $3.34M, Current Ratio 1.90x (above 1.50x target)."
+        ]
+      }
+    },
+    {
+      "slide": 4,
+      "title": "Revenue scaled since Q1, but EBITDA stayed negative in every quarter",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Revenue scaled since Q1, but EBITDA stayed negative in every quarter",
+        "content_fill_pct": 78.6,
+        "visual_share_pct": 60.1,
+        "bottom_gap_pct": 3.7,
+        "takeaway_share_pct": 12.2,
+        "chart_max_height_px": 419,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": null,
+        "min_bullet_font_px": 17.93,
+        "takeaway_texts": [
+          "Quarterly trend: Revenue $2.40M (Q1) to $3.96M (Q4 QTD); peak $3.96M.",
+          "EBITDA gap: Negative in 4 of 4 periods; worst ($489K) in Q2.",
+          "YTD check: Revenue $12.68M with EBITDA ($1.57M); pricing is the swing factor."
+        ]
+      }
+    },
+    {
+      "slide": 5,
+      "title": "Nov rebounded +91.4% MoM, yet YTD sales remain 17.9% below 2025",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Nov rebounded +91.4% MoM, yet YTD sales remain 17.9% below 2025",
+        "content_fill_pct": 79,
+        "visual_share_pct": 64.6,
+        "bottom_gap_pct": 3.7,
+        "takeaway_share_pct": 8.8,
+        "chart_max_height_px": 450,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": null,
+        "min_bullet_font_px": 17.04,
+        "takeaway_texts": [
+          "Rebound: Nov revenue $2.60M (+91.4% MoM) vs Oct $1.36M.",
+          "YTD gap: YTD sales $12.68M trail prior year by 17.9% (change ($2.77M)).",
+          "Run-rate: Q4 QTD $3.96M vs Q3 total $3.65M."
+        ]
+      }
+    },
+    {
+      "slide": 6,
+      "title": "Top SKU = 34.5% of tracked sales at only 1.7% GM",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Top SKU = 34.5% of tracked sales at only 1.7% GM",
+        "content_fill_pct": 79.9,
+        "visual_share_pct": 63.7,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 369,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 15.55,
+        "min_bullet_font_px": 17.55,
+        "takeaway_texts": [
+          "SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.5% of tracked sales at 1.7% GM.",
+          "Margin mix: 2 of top 8 SKUs sit below 10% GM (0 negative) — reprice or de-prioritise.",
+          "Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines."
+        ]
+      }
+    },
+    {
+      "slide": 7,
+      "title": "Top 2 accounts = 82.3% of wholesale revenue; Wal-Mart Stores earns only 3.3% GM",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Top 2 accounts = 82.3% of wholesale revenue; Wal-Mart Stores earns only 3.3% GM",
+        "content_fill_pct": 79.9,
+        "visual_share_pct": 66.3,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 403,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 15.55,
+        "min_bullet_font_px": 15.77,
+        "takeaway_texts": [
+          "Buyer concentration: top 2 accounts = 82.3% of wholesale revenue; Wal-Mart Stores alone 54.9%.",
+          "Margin alert: negative GM at Dollarama — renegotiate rebates and freight terms.",
+          "Action: cap single-buyer dependency and reprice accounts below the 15% GM threshold."
+        ]
+      }
+    },
+    {
+      "slide": 8,
+      "title": "SG&A is under control; the gap is COGS exceeding revenue",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "SG&A is under control; the gap is COGS exceeding revenue",
+        "content_fill_pct": 79.9,
+        "visual_share_pct": 69.4,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 444,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 19.1,
+        "min_bullet_font_px": 15.77,
+        "takeaway_texts": [
+          "SG&A control: Nov OPEX $90K fell $18K MoM vs Oct $109K.",
+          "Cost structure: YTD COGS $13.28M vs revenue $12.68M leaves gross profit ($603K); margin recovery needs COGS/pricing action."
+        ]
+      }
+    },
+    {
+      "slide": 9,
+      "title": "Payroll is 35% of OPEX and fell 13.4% YoY; bad debt is flat at $11K",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Payroll is 35% of OPEX and fell 13.4% YoY; bad debt is flat at $11K",
+        "content_fill_pct": 76,
+        "visual_share_pct": 60.4,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 11.4,
+        "chart_max_height_px": 424,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 12.88,
+        "min_bullet_font_px": 15.26,
+        "takeaway_texts": [
+          "Cost driver: Total Payroll Expenses is 35.2% of Nov OPEX ($32K).",
+          "Watch item: Bad Debts Expense at $11K (12.3% of OPEX); keep OPEX discipline while collecting $642K AR aged 61+ days.",
+          "COGS mix: YTD Factory OH $1.80M is 2.0x Direct Labor ($0.92M) — overhead absorption is the key margin lever."
+        ]
+      }
+    },
+    {
+      "slide": 10,
+      "title": "$2.80M inventory, 57% raw nuts: reorder discipline & slow-mover action",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "$2.80M inventory, 57% raw nuts: reorder discipline & slow-mover action",
+        "content_fill_pct": 79.9,
+        "visual_share_pct": 65.8,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 399,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 17.32,
+        "min_bullet_font_px": 14.88,
+        "takeaway_texts": [
+          "Total inventory: $2.80M tied up; Raw Nuts = 56.7% of the balance.",
+          "Concentration: Raw Nuts + Packaging = 75.1% of inventory — reorder discipline matters most here.",
+          "Action: liquidate slow movers and align reorder points to demand; aging report to be confirmed."
+        ]
+      }
+    },
+    {
+      "slide": 11,
+      "title": "71% of AR is current/1–30d; $642K is 61+ days overdue",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "71% of AR is current/1–30d; $642K is 61+ days overdue",
+        "content_fill_pct": 82,
+        "visual_share_pct": 74.9,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 570,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 14.66,
+        "min_bullet_font_px": 13,
+        "takeaway_texts": [
+          "Concentration: Current + 1–30d = 71.4% of net 3rd-party AR ($3.55M).",
+          "Overdue risk: $642K (18.1%) sits in 61–90d and >90d buckets — enforce credit holds.",
+          "Action: accelerate 1–30d collections ($1.59M) to release working capital."
+        ]
+      }
+    },
+    {
+      "slide": 12,
+      "title": "89% of AP is current; $750K >90d needs reconciliation",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "89% of AP is current; $750K >90d needs reconciliation",
+        "content_fill_pct": 82,
+        "visual_share_pct": 73.8,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 568,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 15.55,
+        "min_bullet_font_px": 15.65,
+        "takeaway_texts": [
+          "Current payables: $2.01M (88.8% of net 3rd-party AP) sits within vendor terms.",
+          ">90d balance: ($750K) credit balance needs reconciliation with key suppliers.",
+          "Liquidity sync: align AP payment runs with 1–30d AR collections."
+        ]
+      }
+    },
+    {
+      "slide": 13,
+      "title": "Cash bridge is positive, but operating cash remains negative",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Cash bridge is positive, but operating cash remains negative",
+        "content_fill_pct": 78.6,
+        "visual_share_pct": 65.7,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 415,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 17.32,
+        "min_bullet_font_px": 16.66,
+        "takeaway_texts": [
+          "Cash bridge: Net CFO ($872K) is negative; CFF $894K and CFI $41K offset the operating outflow.",
+          "Reconciliation: opening cash $212K + net change $64K = closing cash $276K."
+        ]
+      }
+    }
+  ],
+  "pptx_check": {
+    "ok": true,
+    "issues": [],
+    "slide_count": 13,
+    "cover_pictures": 1,
+    "cover_text_shapes": 7,
+    "cover_shapes": 11,
+    "embedded_fonts": [
+      "ppt/fonts/font1.fntdata",
+      "ppt/fonts/font2.fntdata"
+    ],
+    "checked_at": "2026-12-24 17:52"
+  }
+}

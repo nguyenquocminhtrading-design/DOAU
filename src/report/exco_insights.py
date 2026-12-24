@@ -5,13 +5,13 @@ Every sentence is computed from extracted_data.json; no month-specific literals.
 
 from __future__ import annotations
 
+from src.report.aging_scope import is_intercompany_row, resolve_ex_intercompany_buckets
 from src.report.exco_charts import month_year, quarter_rows, short_month
 from src.report.exco_format import esc, fmt_k, fmt_m, pct, pct_change
 
 GM_TARGET = 0.15
 LOW_GM = 0.10
 CR_TARGET = 1.50
-INTERCOMPANY_TOKENS = ("dof", "dan-d", "dan d", "ddp")
 
 
 def _cur_pri(data: dict) -> tuple[dict, dict]:
@@ -71,16 +71,14 @@ def inventory_items(data: dict) -> tuple[list[tuple[str, float]], float]:
 
 
 def aging_buckets(data: dict, kind: str) -> dict:
-    return (data.get(f"{kind}_aging") or {}).get("third_party_buckets") or {}
+    return resolve_ex_intercompany_buckets(data.get(f"{kind}_aging") or {}, kind)
 
 
 def aging_rows(data: dict, kind: str) -> tuple[list[dict], float, dict]:
     rows = [
         row
         for row in ((data.get(f"{kind}_aging") or {}).get("rows") or [])
-        if not any(
-            token in str(row.get("name", "")).lower() for token in INTERCOMPANY_TOKENS
-        )
+        if not is_intercompany_row(row, kind)
     ]
     if kind == "ar":
         rows.sort(
@@ -407,7 +405,8 @@ def inventory_bullets(data: dict) -> list[str]:
 # ---------------------------------------------------------------------------
 def title_aging(data: dict, kind: str) -> str:
     buckets = aging_buckets(data, kind)
-    total = float(buckets.get("total") or 0.0) or 1.0
+    raw_total = float(buckets.get("total") or 0.0)
+    total = raw_total or 1.0
     if kind == "ar":
         current_30 = (
             float(buckets.get("current") or 0.0) + float(buckets.get("d1_30") or 0.0)
@@ -416,16 +415,20 @@ def title_aging(data: dict, kind: str) -> str:
             buckets.get("over90") or 0.0
         )
         return f"{current_30 * 100:.0f}% of AR is current/1–30d; {fmt_k(overdue)} is 61+ days overdue"
+    current = float(buckets.get("current") or 0.0)
+    over90 = float(buckets.get("over90") or 0.0)
+    if raw_total <= 0 or current > raw_total:
+        return f"AP ex-interco net {fmt_m(raw_total)}: {fmt_m(over90)} >90d credits vs {fmt_m(current)} current"
     current_pct = buckets.get("current_pct")
     if current_pct is None:
-        current_pct = float(buckets.get("current") or 0.0) / total
-    over90 = abs(float(buckets.get("over90") or 0.0))
-    return f"{float(current_pct) * 100:.0f}% of AP is current; {fmt_k(over90)} >90d needs reconciliation"
+        current_pct = current / total
+    return f"{float(current_pct) * 100:.0f}% of AP is current; {fmt_k(abs(over90))} >90d needs reconciliation"
 
 
 def aging_bullets(data: dict, kind: str) -> list[str]:
     buckets = aging_buckets(data, kind)
-    total = float(buckets.get("total") or 0.0) or 1.0
+    raw_total = float(buckets.get("total") or 0.0)
+    total = raw_total or 1.0
     if kind == "ar":
         current_30 = float(buckets.get("current") or 0.0) + float(
             buckets.get("d1_30") or 0.0
@@ -439,10 +442,20 @@ def aging_bullets(data: dict, kind: str) -> list[str]:
             f"<strong>Action:</strong> accelerate 1–30d collections ({fmt_k(buckets.get('d1_30'))}) to release working capital.",
         ]
     current = float(buckets.get("current") or 0.0)
+    over90 = float(buckets.get("over90") or 0.0)
+    if raw_total <= 0 or current > raw_total:
+        near_term = sum(
+            float(buckets.get(key) or 0.0)
+            for key in ("current", "d1_30", "d31_60", "d61_90")
+        )
+        return [
+            f"<strong>Net AP position:</strong> ex-intercompany AP nets {fmt_m(raw_total)} — {fmt_m(near_term)} near-term payables (current {fmt_m(current)}) offset by {fmt_m(over90)} of &gt;90d supplier credits/advances.",
+            f"<strong>&gt;90d credits:</strong> {fmt_m(over90)} balance needs supplier-level reconciliation; advance classifications stay in scope per FA view.",
+            "<strong>Action:</strong> net supplier advances against open payables and align current AP runs with 1–30d AR collections.",
+        ]
     current_pct = buckets.get("current_pct")
     if current_pct is None:
         current_pct = current / total
-    over90 = float(buckets.get("over90") or 0.0)
     return [
         f"<strong>Current payables:</strong> {fmt_m(current)} ({float(current_pct) * 100:.1f}% of net 3rd-party AP) sits within vendor terms.",
         f"<strong>&gt;90d balance:</strong> ({fmt_k(abs(over90))}) credit balance needs reconciliation with key suppliers.",

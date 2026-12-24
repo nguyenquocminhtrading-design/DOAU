@@ -1259,7 +1259,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 895400.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DOF - Vietnam",
@@ -1269,7 +1269,7 @@
         "d61_90": 1387.5,
         "over90": -852.78,
         "total": 454568.07,
-        "nature": "AR"
+        "nature": "Interco"
       },
       {
         "name": "Dan-D-Foods, Ltd-Canada",
@@ -1279,7 +1279,7 @@
         "d61_90": 51875.75,
         "over90": 148876.45,
         "total": 417280.2,
-        "nature": "AR"
+        "nature": "Interco"
       },
       {
         "name": "Natural Grocers",
@@ -1289,7 +1289,7 @@
         "d61_90": 0.0,
         "over90": -280.0,
         "total": 168402.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Dan D Pak Co., Ltd (Taiwan)",
@@ -1299,7 +1299,7 @@
         "d61_90": 0.0,
         "over90": 124.92,
         "total": 154492.92,
-        "nature": "AR"
+        "nature": "Interco"
       },
       {
         "name": "Falcon Trading Co., Inc. & SunRidge Farms",
@@ -1309,7 +1309,7 @@
         "d61_90": 0.0,
         "over90": -65.4,
         "total": 148050.35,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "AN DIEN FOODS JSC",
@@ -1319,7 +1319,7 @@
         "d61_90": 0.0,
         "over90": 135200.0,
         "total": 135200.0,
-        "nature": "AR"
+        "nature": "Interco"
       },
       {
         "name": "Dollarama",
@@ -1329,7 +1329,7 @@
         "d61_90": 0.0,
         "over90": -70.0,
         "total": 134976.5,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Yanching",
@@ -1339,7 +1339,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 134750.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Walmart Canada Corp.",
@@ -1349,7 +1349,7 @@
         "d61_90": 0.0,
         "over90": 29680.04,
         "total": 132995.24,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Tropicon Foods, Inc.",
@@ -1359,7 +1359,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 112827.5,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Wal-Mart Stores, Inc.",
@@ -1369,7 +1369,7 @@
         "d61_90": 0.0,
         "over90": 7458.87,
         "total": 102809.63,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "99 Cents Stores",
@@ -1379,7 +1379,7 @@
         "d61_90": -11106.4,
         "over90": 122170.4,
         "total": 88851.2,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "East Pacific Foods Ltd Company",
@@ -1389,7 +1389,7 @@
         "d61_90": 77869.5,
         "over90": 0.0,
         "total": 77869.5,
-        "nature": "AR"
+        "nature": "Interco"
       },
       {
         "name": "Pure Simple Foods, LLC",
@@ -1399,7 +1399,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 63612.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Newport Ingredients",
@@ -1409,7 +1409,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 41813.75,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Nature's World",
@@ -1419,7 +1419,7 @@
         "d61_90": 0.0,
         "over90": -4759.64,
         "total": 41791.21,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Vacaville Fruit",
@@ -1429,7 +1429,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 39596.25,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DOF My Phuoc 3",
@@ -1439,7 +1439,7 @@
         "d61_90": 3734.17,
         "over90": 20688.29,
         "total": 38637.59,
-        "nature": "AR"
+        "nature": "Interco"
       },
       {
         "name": "Moonlight Mixes",
@@ -1449,7 +1449,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 29553.25,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC16",
@@ -1459,7 +1459,7 @@
         "d61_90": 0.0,
         "over90": 16704.0,
         "total": 16704.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Candies Tolteca",
@@ -1469,7 +1469,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 13567.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Off The Farm Foods, Inc.",
@@ -1479,7 +1479,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 13040.25,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Grocery Outlet",
@@ -1489,7 +1489,7 @@
         "d61_90": 0.0,
         "over90": 11495.57,
         "total": 11495.57,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC 03",
@@ -1499,7 +1499,7 @@
         "d61_90": 0.0,
         "over90": 11365.2,
         "total": 11365.2,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC 11",
@@ -1509,7 +1509,7 @@
         "d61_90": 0.0,
         "over90": 9780.48,
         "total": 9780.48,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Ariana Sweets",
@@ -1519,7 +1519,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 8414.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Reliable Products Inc",
@@ -1529,7 +1529,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 6650.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Keenan Farms Inc.",
@@ -1539,7 +1539,7 @@
         "d61_90": 0.0,
         "over90": 6436.56,
         "total": 6436.56,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Pacific Grain & Foods",
@@ -1549,7 +1549,7 @@
         "d61_90": 0.0,
         "over90": 5753.0,
         "total": 5753.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC 04",
@@ -1559,7 +1559,7 @@
         "d61_90": 0.0,
         "over90": 5580.0,
         "total": 5580.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Trader Joe's Co - Other",
@@ -1569,7 +1569,7 @@
         "d61_90": 0.0,
         "over90": 5000.0,
         "total": 5000.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Winford Foods Ltd",
@@ -1579,7 +1579,7 @@
         "d61_90": 0.0,
         "over90": 4031.33,
         "total": 4031.33,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC 07",
@@ -1589,7 +1589,7 @@
         "d61_90": 0.0,
         "over90": 3744.0,
         "total": 3744.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Imlak'esh Organics",
@@ -1599,7 +1599,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 3562.35,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Dan On Charitable Foundations",
@@ -1609,7 +1609,7 @@
         "d61_90": 3405.81,
         "over90": 0.0,
         "total": 3405.81,
-        "nature": "AR"
+        "nature": "Interco"
       },
       {
         "name": "Meridian Growers Processing, Inc",
@@ -1619,7 +1619,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 1931.04,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "The Shopee at Bravo Farms",
@@ -1629,7 +1629,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 1800.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Mylk Labs",
@@ -1639,7 +1639,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 1719.41,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC 14",
@@ -1649,7 +1649,7 @@
         "d61_90": 0.0,
         "over90": 1684.8,
         "total": 1684.8,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Arizona Nut Company",
@@ -1659,7 +1659,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 1350.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Pacific Nut & Co-Packing",
@@ -1669,7 +1669,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 1333.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC 01",
@@ -1679,7 +1679,7 @@
         "d61_90": 0.0,
         "over90": 1152.0,
         "total": 1152.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC 02",
@@ -1689,7 +1689,7 @@
         "d61_90": 0.0,
         "over90": 1152.0,
         "total": 1152.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Dollar Tree Stores - Other",
@@ -1699,7 +1699,7 @@
         "d61_90": 0.0,
         "over90": 1151.3,
         "total": 1151.3,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Misc",
@@ -1709,7 +1709,7 @@
         "d61_90": 0.0,
         "over90": 474.0,
         "total": 474.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "WCD Minooka",
@@ -1719,7 +1719,7 @@
         "d61_90": 0.0,
         "over90": 358.5,
         "total": 358.5,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "DC 09",
@@ -1729,7 +1729,7 @@
         "d61_90": 0.0,
         "over90": 328.32,
         "total": 328.32,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Unbound Snacks",
@@ -1739,7 +1739,7 @@
         "d61_90": 0.0,
         "over90": 266.38,
         "total": 266.38,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "SUPERTIENDAS DETODO",
@@ -1749,7 +1749,7 @@
         "d61_90": -26507.2,
         "over90": 0.0,
         "total": 40.2,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Daily Nuts and Fruits, Inc.",
@@ -1759,7 +1759,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 28.8,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Pedrick Produce",
@@ -1769,7 +1769,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": -0.01,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Kloster Company",
@@ -1779,7 +1779,7 @@
         "d61_90": 0.0,
         "over90": -25.0,
         "total": -25.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Simonian Farms",
@@ -1789,7 +1789,7 @@
         "d61_90": -44.0,
         "over90": 0.0,
         "total": -44.0,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Krishna International",
@@ -1799,7 +1799,7 @@
         "d61_90": 0.0,
         "over90": -605.25,
         "total": -605.25,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Wham Frozen Foods",
@@ -1809,7 +1809,7 @@
         "d61_90": 0.0,
         "over90": -1423.68,
         "total": -1423.68,
-        "nature": "AR"
+        "nature": "3rd Party"
       },
       {
         "name": "Kobe Bussan",
@@ -1819,34 +1819,47 @@
         "d61_90": 0.0,
         "over90": -1449.66,
         "total": -1449.66,
-        "nature": "AR"
+        "nature": "3rd Party"
       }
     ],
     "third_party_buckets": {
-      "current": 952031.8099999999,
-      "d1_30": 1585041.7600000002,
-      "d31_60": 374415.16,
-      "d61_90": 100615.13,
-      "over90": 541124.9999999999,
-      "total": 3553228.86,
-      "current_pct": 0.2679342782327846,
-      "d1_30_pct": 0.4460849054344336,
-      "d31_60_pct": 0.10537321820582082,
-      "d61_90_pct": 0.02831653517527717,
-      "over90_pct": 0.15229106295168388
+      "current": 732992.8099999999,
+      "d1_30": 1250722.7000000002,
+      "d31_60": 88628.74,
+      "d61_90": -37657.6,
+      "over90": 237088.12,
+      "total": 2271774.7699999996,
+      "current_pct": 0.32265206026563986,
+      "d1_30_pct": 0.5505487236307323,
+      "d31_60_pct": 0.03901299599343645,
+      "d61_90_pct": -0.016576291143509798,
+      "over90_pct": 0.10436251125370145
     },
     "interco_buckets": {
-      "current": 0.0,
-      "d1_30": 0.0,
-      "d31_60": 0.0,
-      "d61_90": 0.0,
-      "over90": 0.0,
-      "total": 0.0,
-      "current_pct": 0.0,
-      "d1_30_pct": 0.0,
-      "d31_60_pct": 0.0,
-      "d61_90_pct": 0.0,
-      "over90_pct": 0.0
+      "current": 219039.0,
+      "d1_30": 334319.06,
+      "d31_60": 285786.42,
+      "d61_90": 138272.73,
+      "over90": 304036.88,
+      "total": 1281454.09,
+      "current_pct": 0.1709300408881601,
+      "d1_30_pct": 0.26089039210136666,
+      "d31_60_pct": 0.22301729123982894,
+      "d61_90_pct": 0.10790299167096966,
+      "over90_pct": 0.2372592840996746
+    },
+    "ex_intercompany_buckets": {
+      "current": 732992.8099999999,
+      "d1_30": 1250722.7000000002,
+      "d31_60": 88628.74,
+      "d61_90": -37657.6,
+      "over90": 237088.12,
+      "total": 2271774.7699999996,
+      "current_pct": 0.32265206026563986,
+      "d1_30_pct": 0.5505487236307323,
+      "d31_60_pct": 0.03901299599343645,
+      "d61_90_pct": -0.016576291143509798,
+      "over90_pct": 0.10436251125370145
     },
     "top_third_party": [
       {
@@ -1854,49 +1867,49 @@
         "total": 895400.0,
         "prime": 895400.0,
         "over90": 0.0,
-        "share_pct": 0.251996152029453
-      },
-      {
-        "name": "DOF - Vietnam",
-        "total": 454568.07,
-        "prime": 440681.05,
-        "over90": -852.78,
-        "share_pct": 0.12793098556561877
-      },
-      {
-        "name": "Dan-D-Foods, Ltd-Canada",
-        "total": 417280.2,
-        "prime": 28450.75,
-        "over90": 148876.45,
-        "share_pct": 0.11743690497887041
+        "share_pct": 0.3941411850436213
       },
       {
         "name": "Natural Grocers",
         "total": 168402.0,
         "prime": 168682.0,
         "over90": -280.0,
-        "share_pct": 0.047394076383810525
-      },
-      {
-        "name": "Dan D Pak Co., Ltd (Taiwan)",
-        "total": 154492.92,
-        "prime": 77568.0,
-        "over90": 124.92,
-        "share_pct": 0.043479586057397955
+        "share_pct": 0.07412794711158802
       },
       {
         "name": "Falcon Trading Co., Inc. & SunRidge Farms",
         "total": 148050.35,
         "prime": 148115.75,
         "over90": -65.4,
-        "share_pct": 0.04166642674404035
+        "share_pct": 0.06516946660165612
       },
       {
-        "name": "AN DIEN FOODS JSC",
-        "total": 135200.0,
-        "prime": 0.0,
-        "over90": 135200.0,
-        "share_pct": 0.03804989921195225
+        "name": "Dollarama",
+        "total": 134976.5,
+        "prime": 135046.5,
+        "over90": -70.0,
+        "share_pct": 0.059414560713692596
+      },
+      {
+        "name": "Yanching",
+        "total": 134750.0,
+        "prime": 134750.0,
+        "over90": 0.0,
+        "share_pct": 0.0593148589285548
+      },
+      {
+        "name": "Walmart Canada Corp.",
+        "total": 132995.24,
+        "prime": 79724.79999999999,
+        "over90": 29680.04,
+        "share_pct": 0.05854244080719323
+      },
+      {
+        "name": "Tropicon Foods, Inc.",
+        "total": 112827.5,
+        "prime": 112827.5,
+        "over90": 0.0,
+        "share_pct": 0.04966491462531738
       }
     ],
     "totals": {
@@ -1906,7 +1919,7 @@
       "d61_90": 100615.13,
       "over90": 541125.0,
       "total": 3553228.86,
-      "intercompany": 0.0,
+      "intercompany": 1200178.78,
       "third_party": 2353050.08
     }
   },
@@ -1920,7 +1933,7 @@
         "d61_90": 0.0,
         "over90": 2410449.88,
         "total": 2410449.88,
-        "kind": "AP"
+        "kind": "Interco"
       },
       {
         "name": "DOF Vietnam",
@@ -1930,7 +1943,7 @@
         "d61_90": 129465.5,
         "over90": 1363197.98,
         "total": 2275462.12,
-        "kind": "AP"
+        "kind": "Interco"
       },
       {
         "name": "Patterson Nut",
@@ -1940,7 +1953,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 209437.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Minturn Nut Company",
@@ -1950,7 +1963,7 @@
         "d61_90": -211200.0,
         "over90": -584220.0,
         "total": 154980.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "American Peanut Growers Group",
@@ -1960,7 +1973,7 @@
         "d61_90": 0.0,
         "over90": 27720.0,
         "total": 83160.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Dan-D-Pak, LLC",
@@ -1970,7 +1983,7 @@
         "d61_90": 4000.0,
         "over90": 65000.0,
         "total": 77000.0,
-        "kind": "AP"
+        "kind": "Interco"
       },
       {
         "name": "Sun Valley",
@@ -1980,7 +1993,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 46200.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Tifton Quality Peanut",
@@ -1990,7 +2003,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 30471.84,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Packaging Corporation of America",
@@ -2000,7 +2013,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 26587.83,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Sessions Company",
@@ -2010,7 +2023,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 25609.02,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Golden Peanut Company, LLC",
@@ -2020,7 +2033,7 @@
         "d61_90": 0.0,
         "over90": 25080.0,
         "total": 25080.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "NexGen Container",
@@ -2030,7 +2043,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 22541.85,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Walmart Inc.",
@@ -2040,7 +2053,7 @@
         "d61_90": 0.0,
         "over90": 21369.22,
         "total": 21369.22,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "JTS-Johanson Transportation Service",
@@ -2050,7 +2063,7 @@
         "d61_90": 0.0,
         "over90": 3000.0,
         "total": 16050.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Baugher Ranch Organics",
@@ -2060,7 +2073,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 13512.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "PG & E",
@@ -2070,7 +2083,7 @@
         "d61_90": 0.0,
         "over90": 979.41,
         "total": 12185.39,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Hub Group",
@@ -2080,7 +2093,7 @@
         "d61_90": 22.5,
         "over90": 11274.97,
         "total": 11297.47,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Mid Valley Packaging (MVP)",
@@ -2090,7 +2103,7 @@
         "d61_90": 0.0,
         "over90": -647.68,
         "total": 8014.95,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "MTS Logistics",
@@ -2100,7 +2113,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 7308.42,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "JM Charo, Inc.",
@@ -2110,7 +2123,7 @@
         "d61_90": 0.0,
         "over90": 6860.74,
         "total": 6860.74,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Dan-D-Foods Ltd-Canada",
@@ -2120,7 +2133,7 @@
         "d61_90": 0.0,
         "over90": 4343.58,
         "total": 6489.05,
-        "kind": "AP"
+        "kind": "Interco"
       },
       {
         "name": "KVC Systems Inc",
@@ -2130,7 +2143,7 @@
         "d61_90": 0.0,
         "over90": 575.05,
         "total": 6339.79,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Nationwide",
@@ -2140,7 +2153,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 6333.43,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Sunshine USA Produce INC",
@@ -2150,7 +2163,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 6173.6,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Method Insurance Services, LLC",
@@ -2160,7 +2173,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 5048.58,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Genista Biosciences",
@@ -2170,7 +2183,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 4660.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Graphic Packaging International",
@@ -2180,7 +2193,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 4652.34,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "YRC Freight",
@@ -2190,7 +2203,7 @@
         "d61_90": 0.0,
         "over90": 3792.66,
         "total": 3792.66,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Transpacific Customs Brokers",
@@ -2200,7 +2213,7 @@
         "d61_90": 0.0,
         "over90": 2663.5,
         "total": 2823.26,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Going Nuts",
@@ -2210,7 +2223,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 2806.74,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "ExactStaff",
@@ -2220,7 +2233,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 2116.11,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Ernest Packaging Solutions",
@@ -2230,7 +2243,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 2049.46,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "PAZCUZZI PASCUZZI & STOKER",
@@ -2240,7 +2253,7 @@
         "d61_90": 0.0,
         "over90": 1862.5,
         "total": 1862.5,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Cintas",
@@ -2250,7 +2263,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 1636.51,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Smart Pay Solution",
@@ -2260,7 +2273,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 1449.78,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Hong Kong Ding Ting Trading Co Ltd",
@@ -2270,7 +2283,7 @@
         "d61_90": 0.0,
         "over90": 1400.0,
         "total": 1400.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "USDA",
@@ -2280,7 +2293,7 @@
         "d61_90": 0.0,
         "over90": 1290.69,
         "total": 1290.69,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "U-PACK Engineering(Shanghai)",
@@ -2290,7 +2303,7 @@
         "d61_90": 0.0,
         "over90": 1120.0,
         "total": 1120.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Fresno Oxygen",
@@ -2300,7 +2313,7 @@
         "d61_90": 0.0,
         "over90": 999.66,
         "total": 999.66,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "M&G Industrial Repair Service LLC",
@@ -2310,7 +2323,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 945.04,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "UPS Supply Chain Solutions Inc",
@@ -2320,7 +2333,7 @@
         "d61_90": 0.0,
         "over90": 914.47,
         "total": 914.47,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "National Confectioners Association",
@@ -2330,7 +2343,7 @@
         "d61_90": 0.0,
         "over90": 750.0,
         "total": 750.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Kosher Check",
@@ -2340,7 +2353,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 572.8,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Medina Pallets",
@@ -2350,7 +2363,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 522.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Orkin Pest Control",
@@ -2360,7 +2373,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 515.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Amerigas",
@@ -2370,7 +2383,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 505.96,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "T-Mobile",
@@ -2380,7 +2393,7 @@
         "d61_90": 0.0,
         "over90": 343.35,
         "total": 343.35,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Lee Pack Co. Ltd",
@@ -2390,7 +2403,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 318.0,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "City of Fresno - Utilities Billing",
@@ -2400,7 +2413,7 @@
         "d61_90": 0.0,
         "over90": -34.76,
         "total": 301.83,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Unwired Broadband, LLC",
@@ -2410,7 +2423,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 279.99,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Michelli Weighing & Measurement",
@@ -2420,7 +2433,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 241.5,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "webstaurantstore.com",
@@ -2430,7 +2443,7 @@
         "d61_90": 0.0,
         "over90": 235.12,
         "total": 235.12,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Associated Compressor Equipment",
@@ -2440,7 +2453,7 @@
         "d61_90": 0.0,
         "over90": 170.24,
         "total": 170.24,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Rexel",
@@ -2450,7 +2463,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 131.34,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Official Pest Prevention",
@@ -2460,7 +2473,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": 116.68,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "Restaurant Depot Store",
@@ -2470,7 +2483,7 @@
         "d61_90": 0.0,
         "over90": 89.65,
         "total": 89.65,
-        "kind": "AP"
+        "kind": "3rd Party"
       },
       {
         "name": "California Industrial Rubber",
@@ -2480,7 +2493,27 @@
         "d61_90": 0.0,
         "over90": 24.35,
         "total": 84.76,
-        "kind": "AP"
+        "kind": "3rd Party"
+      },
+      {
+        "name": "Cal Nut",
+        "current": 0.0,
+        "d1_30": 132440.0,
+        "d31_60": -132440.0,
+        "d61_90": 0.0,
+        "over90": 0.0,
+        "total": 0.0,
+        "kind": "3rd Party"
+      },
+      {
+        "name": "MYSPICESAGE",
+        "current": 0.0,
+        "d1_30": 0.0,
+        "d31_60": 0.0,
+        "d61_90": -5500.0,
+        "over90": 5500.0,
+        "total": 0.0,
+        "kind": "3rd Party"
       },
       {
         "name": "Pack Plus Converting",
@@ -2490,7 +2523,7 @@
         "d61_90": 0.0,
         "over90": -0.01,
         "total": -0.01,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Asenzya Inc",
@@ -2500,7 +2533,7 @@
         "d61_90": 0.0,
         "over90": -2.4,
         "total": -2.4,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Yusen Logistics Inc",
@@ -2510,7 +2543,7 @@
         "d61_90": 0.0,
         "over90": -3.0,
         "total": -3.0,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Valley Harvest Nut Co, Inc",
@@ -2520,7 +2553,7 @@
         "d61_90": 0.0,
         "over90": -25.0,
         "total": -25.0,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Valley Iron, Inc.",
@@ -2530,7 +2563,7 @@
         "d61_90": 0.0,
         "over90": -106.38,
         "total": -106.38,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Frontier Fastener1",
@@ -2540,7 +2573,7 @@
         "d61_90": 0.0,
         "over90": -145.73,
         "total": -122.33,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Pacific Spice Company",
@@ -2550,7 +2583,7 @@
         "d61_90": 0.0,
         "over90": -203.78,
         "total": -203.78,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Specialty Crop Trade Council",
@@ -2560,7 +2593,7 @@
         "d61_90": 0.0,
         "over90": -228.0,
         "total": -228.0,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Cablevey Conveyors",
@@ -2570,7 +2603,7 @@
         "d61_90": 0.0,
         "over90": -254.08,
         "total": -254.08,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Victor Packing Inc",
@@ -2580,7 +2613,7 @@
         "d61_90": 0.0,
         "over90": -500.0,
         "total": -500.0,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Home Depot",
@@ -2590,7 +2623,7 @@
         "d61_90": 0.0,
         "over90": -1017.81,
         "total": -1017.81,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "An Dien Foods Co., Ltd",
@@ -2600,7 +2633,7 @@
         "d61_90": 0.0,
         "over90": -1570.4,
         "total": -1570.4,
-        "kind": "AP"
+        "kind": "Interco"
       },
       {
         "name": "Remant Cool Logistics LLC",
@@ -2610,7 +2643,7 @@
         "d61_90": 0.0,
         "over90": -1734.25,
         "total": -1734.25,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "SNRA Commodities",
@@ -2620,7 +2653,7 @@
         "d61_90": 0.0,
         "over90": -3996.0,
         "total": -3996.0,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Gold Coast Ingredients, Inc.",
@@ -2630,7 +2663,7 @@
         "d61_90": 0.0,
         "over90": 0.0,
         "total": -5117.9,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Shanghai Speed Logistics Equipment",
@@ -2640,7 +2673,7 @@
         "d61_90": 0.0,
         "over90": -17073.7,
         "total": -17073.7,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Aegis Energy Portfolios LLC",
@@ -2650,7 +2683,7 @@
         "d61_90": 0.0,
         "over90": -26689.0,
         "total": -26689.0,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Meduri Farms, Inc",
@@ -2660,7 +2693,7 @@
         "d61_90": -150873.6,
         "over90": -25.0,
         "total": -63698.6,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Minerva Global Limited",
@@ -2670,7 +2703,7 @@
         "d61_90": 128100.0,
         "over90": -256200.0,
         "total": -128100.0,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "El Dorado Almonds LLC",
@@ -2680,7 +2713,7 @@
         "d61_90": -130214.5,
         "over90": 0.0,
         "total": -130214.5,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "Valley Pride",
@@ -2690,7 +2723,7 @@
         "d61_90": 384300.0,
         "over90": -1810012.0,
         "total": -913312.0,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       },
       {
         "name": "AC Horn",
@@ -2700,92 +2733,100 @@
         "d61_90": 0.0,
         "over90": -2000340.14,
         "total": -2000340.14,
-        "kind": "AP"
+        "kind": "Advance to supplier"
       }
     ],
     "third_party_buckets": {
-      "current": 2006339.3099999998,
-      "d1_30": 551413.7899999999,
-      "d31_60": 297519.44,
-      "d61_90": 153599.9,
-      "over90": -749522.099999998,
-      "total": 2259350.339999998,
-      "current_pct": 0.8880160258811396,
-      "d1_30_pct": 0.2440585597716556,
-      "d31_60_pct": 0.13168362370928285,
-      "d61_90_pct": 0.06798410024361257,
-      "over90_pct": -0.33174230960568896
+      "current": 1223517.2699999998,
+      "d1_30": 294487.45999999996,
+      "d31_60": -50181.79999999999,
+      "d61_90": -216677.5,
+      "over90": -466886.8600000002,
+      "total": 784258.57,
+      "current_pct": 1.56009423014657,
+      "d1_30_pct": 0.37549791773394325,
+      "d31_60_pct": -0.06398629472420045,
+      "d61_90_pct": -0.27628324163547235,
+      "over90_pct": -0.595322611520841
     },
     "interco_buckets": {
-      "current": 0.0,
-      "d1_30": 0.0,
-      "d31_60": 0.0,
-      "d61_90": 0.0,
-      "over90": 0.0,
-      "total": 0.0,
-      "current_pct": 0.0,
-      "d1_30_pct": 0.0,
-      "d31_60_pct": 0.0,
-      "d61_90_pct": 0.0,
-      "over90_pct": 0.0
+      "current": 782798.64,
+      "d1_30": 5066.33,
+      "d31_60": 5079.14,
+      "d61_90": 133465.5,
+      "over90": 3841421.04,
+      "total": 4767830.649999999,
+      "current_pct": 0.16418339858610542,
+      "d1_30_pct": 0.0010626069531223807,
+      "d31_60_pct": 0.0010652937096245231,
+      "d61_90_pct": 0.027992919589121736,
+      "over90_pct": 0.8056957811620261
     },
     "advances_buckets": {
-      "current": 0.0,
-      "d1_30": 0.0,
-      "d31_60": 0.0,
-      "d61_90": 0.0,
-      "over90": 0.0,
-      "total": 0.0
+      "current": 23.4,
+      "d1_30": 384300.0,
+      "d31_60": 210182.1,
+      "d61_90": 231311.9,
+      "over90": -4118556.2800000003,
+      "total": -3292738.88
+    },
+    "ex_intercompany_buckets": {
+      "current": 1223540.6699999997,
+      "d1_30": 678787.46,
+      "d31_60": 160000.30000000002,
+      "d61_90": 14634.400000000023,
+      "over90": -4585443.14,
+      "total": -2508480.31
     },
     "top_third_party": [
-      {
-        "name": "DOF - MP3 branch",
-        "total": 2410449.88,
-        "current": 0.0,
-        "over90": 2410449.88,
-        "share_pct": 1.066877428137153
-      },
-      {
-        "name": "DOF Vietnam",
-        "total": 2275462.12,
-        "current": 782798.64,
-        "over90": 1363197.98,
-        "share_pct": 1.0071311561180911
-      },
       {
         "name": "Patterson Nut",
         "total": 209437.0,
         "current": 209437.0,
         "over90": 0.0,
-        "share_pct": 0.09269788588873747
+        "share_pct": 0.26705095489106356
       },
       {
         "name": "Minturn Nut Company",
         "total": 154980.0,
         "current": 880000.0,
         "over90": -584220.0,
-        "share_pct": 0.06859493955240255
+        "share_pct": 0.19761339681630768
       },
       {
         "name": "American Peanut Growers Group",
         "total": 83160.0,
         "current": 55440.0,
         "over90": 27720.0,
-        "share_pct": 0.03680704073543551
-      },
-      {
-        "name": "Dan-D-Pak, LLC",
-        "total": 77000.0,
-        "current": 0.0,
-        "over90": 65000.0,
-        "share_pct": 0.0340805932735514
+        "share_pct": 0.10603645682826265
       },
       {
         "name": "Sun Valley",
         "total": 46200.0,
         "current": 0.0,
         "over90": 0.0,
-        "share_pct": 0.02044835596413084
+        "share_pct": 0.05890914268236814
+      },
+      {
+        "name": "Tifton Quality Peanut",
+        "total": 30471.84,
+        "current": 0.0,
+        "over90": 0.0,
+        "share_pct": 0.03885432836264703
+      },
+      {
+        "name": "Packaging Corporation of America",
+        "total": 26587.83,
+        "current": 12799.13,
+        "over90": 0.0,
+        "share_pct": 0.03390186733949239
+      },
+      {
+        "name": "Sessions Company",
+        "total": 25609.02,
+        "current": 0.0,
+        "over90": 0.0,
+        "share_pct": 0.032653796821117305
       }
     ],
     "totals": {
@@ -2795,9 +2836,9 @@
       "d61_90": 148099.9,
       "over90": -744022.1,
       "total": 2259350.34,
-      "advance_to_supplier": 784258.5699999994,
-      "intercompany": 0.0,
-      "payable_to_3rd": 0.0
+      "advance_to_supplier": -3292738.88,
+      "intercompany": 4767830.65,
+      "payable_to_3rd": 784258.5699999994
     }
   },
   "inventory_breakdown": {

@@ -395,3 +395,23 @@ Sau khi implement xong: ghi handoff theo `evals/templates/handoff.md` gồm: fil
 - `04_reports/2026-11/DOAU_Exco_Report_2026-11.pptx`: 2,858,844 bytes; `embedded_fonts = [ppt/fonts/font1.fntdata, ppt/fonts/font2.fntdata]`; `check_pptx_structure` ok.
 - LibreOffice render (dùng font embedded) cho PDF dùng font `Aptos` thật; đã đối chiếu ảnh slide 3/6/8/9/10/11/12/13/14/15 khớp style file user (bảng full-width, font lớn, line-height 1.2, slide 9 takeaway dưới chart).
 - `python -m pytest src\report\tests -q`: 17 passed (14 cảnh báo Kaleido).
+
+---
+
+## 15. Revision 3 — User chốt deck chuẩn 13 slide (2026-12-24)
+
+**Quyết định:** bỏ hẳn slide 14 (Decisions & Actions) và slide 15 (Appendix) khỏi deck Exco; deck chuẩn còn **13 slide** khớp độ dài file người dùng đã chỉnh. TOC còn 5 nhóm + thẻ Report Basis (6 card, grid 3 hàng); footer `X / 13`; không còn style vars cho slide 14–15.
+
+**Thay đổi code:**
+- `src/report/generate_exco_report.py`: `TOTAL_SLIDES = 13`; xóa `_slide_decisions`, `_slide_appendix`, style vars & CSS `.s14`; TOC bỏ 2 mục 06/07; `.toc-grid` còn 3 hàng; danh sách `slides` còn 13.
+- `src/report/exco_visual_review.py`: `CONTROL_SLIDES = {2}`; default `expected_slides=13`; `review_exco_visuals` dùng thẳng `CONTROL_SLIDES`/`CHART_HEIGHT_SLIDES` (4–13); `check_pptx_structure` default 13.
+- `run.py`: expected_slides 13, thông báo 13 slide/PNG/PPTX.
+- Tests: cập nhật 15 → 13 ở `test_exco_chart_assets.py`, `test_exco_html_cleanup.py`, `test_exco_visual_review.py`, `test_exco_pptx_export.py`; assert không còn Decisions/Appendix.
+- Docs: `README.md`, `src/report/README.md`, `FULL_AUTOMATION_AND_AI_SUMMARY_PLAN.md` (Rev 3), plan này.
+
+**Bằng chứng verify 2026-11 sau regenerate (13 slide):**
+- Xóa `rendered_pages/exco_slide_14.png`, `exco_slide_15.png`; regenerate còn đúng 13 PNG `exco_slide_01..13.png`.
+- `04_reports/2026-11/exco_visual_review.md/.json`: Gate **PASS**, **13/13 PASS**, 0 WARN/FAIL; fill 76.0–85.5%, clip/overlap/overflow = 0.
+- `04_reports/2026-11/DOAU_Exco_Report_2026-11.pptx`: 2,828,194 bytes, 13 slide, `embedded_fonts = [ppt/fonts/font1.fntdata, font2.fntdata]`; `check_pptx_structure ok=True`, `cover_pictures=1`, `cover_text_shapes=7`, `cover_shapes=11`.
+- `python -m pytest src\report\tests -q`: **17 passed, 14 warnings**.
+- Ảnh render slide 2 (TOC 6 card) và slide 13 (Balance Sheet & Cash Flow, footer 13/13) đã kiểm tra thị giác: bố cục cân, không cắt chữ.

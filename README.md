@@ -1,6 +1,6 @@
 # DOAU / Dan On Foods Group – Monthly Financial & Exco Report Suite
 
-Automated, traceable reporting pipeline for **DOAU (Dan On Foods / Dan-D-Pak)**. Every figure is traced from monthly Excel inputs through an auditable intermediate workbook (`DOAU_Viz_YYYY-MM.xlsx`) and JSON (`extracted_data.json`) into **CFA-style Management Reports** (EN/VI HTML & PDF) and **16:9 Exco Presentations** (15-slide HTML, slide PNGs, and native-object PowerPoint `.pptx` with Plotly chart images).
+Automated, traceable reporting pipeline for **DOAU (Dan On Foods / Dan-D-Pak)**. Every figure is traced from monthly Excel inputs through an auditable intermediate workbook (`DOAU_Viz_YYYY-MM.xlsx`) and JSON (`extracted_data.json`) into **CFA-style Management Reports** (EN/VI HTML & PDF) and **16:9 Exco Presentations** (13-slide HTML, slide PNGs, and native-object PowerPoint `.pptx` with Plotly chart images).
 
 ---
 
@@ -23,7 +23,7 @@ python run.py --period YYYY-MM --format all
 | Command | Outputs Generated in `04_reports/YYYY-MM/` |
 | :--- | :--- |
 | `python run.py --period YYYY-MM --format cfa` | English & Vietnamese CFA HTML, vector PDFs, page PNGs, and `chart_assets/*.svg` (default) |
-| `python run.py --period YYYY-MM --format exco` | 15-slide 16:9 Exco HTML, slide PNGs (`rendered_pages/`), editable chart SVGs, `exco_visual_review.md/.json`, and native-object `.pptx` (20 × 11.25 in). PDF is not exported for Exco. |
+| `python run.py --period YYYY-MM --format exco` | 13-slide 16:9 Exco HTML, slide PNGs (`rendered_pages/`), editable chart SVGs, `exco_visual_review.md/.json`, and native-object `.pptx` (20 × 11.25 in). PDF is not exported for Exco. |
 | `python run.py --period YYYY-MM --format all` | Both CFA (EN/VI HTML/PDF) and Exco (HTML/PNG/PPTX/review) |
 
 Useful flags:
@@ -35,12 +35,11 @@ Useful flags:
 
 ## 2. Exco PowerPoint Architecture (Chart/Table-First Layout & Monthly Visual Review)
 
-- **Canvas**: 20 × 11.25 in (16:9 widescreen), 15 slides:
+- **Canvas**: 20 × 11.25 in (16:9 widescreen), 13 slides:
   1. Cover · 2. Table of Contents · 3. Executive Summary · 4. Quarterly Run-Rate
   5. Sales: Monthly Trajectory · 6. Sales by SKU · 7. Sales by Customer
   8. Monthly & YTD P&L · 9. COGS & OPEX Deep-Dive · 10. Inventory
   11. AR Aging · 12. AP Aging · 13. Balance Sheet & Cash Flow
-  14. Key Takeaways & Decisions · 15. Appendix
 - **Monthly-generic content**: every headline, KPI strip and 2–3 bullet FA takeaway is computed from `extracted_data.json` by `src/report/exco_insights.py` (no month-specific literals). Chart SVGs + Plotly specs live in `src/report/exco_charts.py`.
 - **Native PPTX Primitives** (`src/report/generate_exco_report.py` → `export_exco_pptx`):
   - Text boxes, rounded cards, headers, KPI strips, stat tiles, and tables are generated as native editable PowerPoint shapes/tables from Chromium DOM geometry.
@@ -55,7 +54,7 @@ Useful flags:
 - **2026-11 regenerated artifacts**:
   - `04_reports/2026-11/DOAU_Exco_Report_2026-11.html` · `.pptx`
   - `04_reports/2026-11/exco_visual_review.md` · `.json`
-  - `04_reports/2026-11/rendered_pages/exco_slide_01..15.png`
+  - `04_reports/2026-11/rendered_pages/exco_slide_01..13.png`
   - Rebuild: `python run.py --period 2026-11 --format exco` (full pipeline) or stage-by-stage via `generate_exco_report` → `render_multi_page_report(..., export_pdf=False)` → `review_exco_visuals` → `export_exco_pptx` → `check_pptx_structure`.
 
 ---

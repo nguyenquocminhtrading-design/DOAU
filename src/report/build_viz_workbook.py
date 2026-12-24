@@ -48,6 +48,86 @@ def normalize_label(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value).replace("\u2013", "-").replace("\u2014", "-")).strip().casefold()
 
 
+AGING_BUCKET_HEADERS: dict[str, str] = {
+    "current": "current",
+    "130": "d1_30",
+    "3160": "d31_60",
+    "6190": "d61_90",
+    ">90": "over90",
+    "total": "total",
+}
+
+
+def _compact_header(value: Any) -> str:
+    text = str(value or "").replace("\u2013", "-").replace("\u2014", "-").casefold()
+    return re.sub(r"[^a-z0-9>]+", "", text)
+
+
+def inspect_aging_layout(ws) -> dict[str, int]:
+    """Locate AR/AP aging columns by header text (supports shifted layouts)."""
+    columns: dict[str, list[int]] = defaultdict(list)
+    for col in range(1, ws.max_column + 1):
+        key = _compact_header(ws.cell(1, col).value)
+        if key:
+            columns[key].append(col)
+
+    def _single(key: str, label: str) -> int:
+        matches = columns.get(key, [])
+        if len(matches) != 1:
+            raise ValueError(f"Expected exactly one {label!r} column in sheet {ws.title!r}, got {matches}")
+        return matches[0]
+
+    layout = {"name": _single("name", "Name"), "class": 0}
+    for header_key, bucket_key in AGING_BUCKET_HEADERS.items():
+        layout[bucket_key] = _single(header_key, header_key)
+
+    class_cols = columns.get("nature") or columns.get("kind") or []
+    if not class_cols:
+        raise ValueError(f"No Kind/Nature classification column found in sheet {ws.title!r}")
+    # AR carries Nature on the right; AP repeats "Kind" as a leading row-type
+    # column, so the classification column is the right-most Kind column.
+    layout["class"] = class_cols[-1]
+    return layout
+
+
+def find_aging_total_row(ws, name_col: int) -> int:
+    for r in range(2, ws.max_row + 1):
+        if str(ws.cell(r, name_col).value or "").strip().casefold() == "total":
+            return r
+    raise ValueError(f"TOTAL row not found in column {name_col} of sheet {ws.title!r}")
+
+
+def find_aging_summary_rows(ws, total_row: int, kind: str) -> dict[str, int]:
+    """Locate Interco / 3rd / Advance summary label rows below TOTAL."""
+    found: dict[str, int] = {}
+    for r in range(total_row + 1, min(ws.max_row, total_row + 20) + 1):
+        for c in range(1, ws.max_column + 1):
+            label = normalize_label(ws.cell(r, c).value)
+            if not label:
+                continue
+            key: str | None = None
+            if kind == "ar":
+                if "interco" in label:
+                    key = "intercompany"
+                elif label.startswith("3rd"):
+                    key = "third_party"
+            else:
+                if "advance" in label:
+                    key = "advances"
+                elif "payable" in label and "3rd" in label:
+                    key = "payable_3rd"
+                elif "interco" in label:
+                    key = "intercompany"
+            if key and key not in found:
+                found[key] = r
+                break
+    expected = {"intercompany", "third_party"} if kind == "ar" else {"advances", "intercompany", "payable_3rd"}
+    missing = expected - set(found)
+    if missing:
+        raise ValueError(f"Missing aging summary rows {sorted(missing)} below TOTAL in sheet {ws.title!r}")
+    return found
+
+
 def build_sheet_row_map(ws, max_cols: int = 6) -> dict[str, int]:
     row_map: dict[str, int] = {}
     for r in range(1, ws.max_row + 1):
@@ -786,36 +866,31 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
 
     # AR Aging Detail (each customer row linked to FS 'AR' sheet!)
     ws_ar = wb_fs["AR"]
+    ar_layout = inspect_aging_layout(ws_ar)
+    ar_src_cols = [ar_layout[key] for key in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")]
+    tot_row_ar = find_aging_total_row(ws_ar, ar_layout["name"])
+    ar_summary_rows = find_aging_summary_rows(ws_ar, tot_row_ar, "ar")
     r += 1
     ws_bs_viz.cell(r, 1, "AR Aging Detail (Linked to FS 'AR')").font = SECTION_FONT
     r += 1
     r = _write_table_header(ws_bs_viz, r, ["Customer", "Current", "1-30d", "31-60d", "61-90d", ">90d", "Total", "Nature"])
-    ar_offset = 1 if str(ws_ar.cell(1, 3).value or "").strip().lower() == "current" else 0
-    ar_name_col = 1 + ar_offset
-    ar_src_cols = (3, 4, 5, 6, 7, 8) if ar_offset == 1 else (2, 3, 4, 5, 7, 8)
     ar_detail_start = r
-    tot_row_ar = 60
-    for sr in range(2, ws_ar.max_row + 1):
-        name = ws_ar.cell(sr, ar_name_col).value
+    for sr in range(2, tot_row_ar):
+        name = ws_ar.cell(sr, ar_layout["name"]).value
         if not name:
             continue
         name_str = str(name).strip()
-        if name_str.upper() == "TOTAL":
-            tot_row_ar = sr
-            break
         if "total" in name_str.lower():
             continue
-        curr_v = float(ws_ar.cell(sr, ar_src_cols[0]).value or 0)
-        over90_v = float(ws_ar.cell(sr, ar_src_cols[4]).value or 0)
-        tot_v = float(ws_ar.cell(sr, ar_src_cols[5]).value or 0)
-        if tot_v == 0 and curr_v == 0 and over90_v == 0:
+        if all(float(ws_ar.cell(sr, ar_layout[key]).value or 0) == 0 for key in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")):
             continue
-        nature = ws_ar.cell(sr, 14 + ar_offset).value or ws_ar.cell(sr, 1).value or ("Interco" if "DOF" in name_str or "Dan" in name_str else "3rd Party")
+        raw_nature = ws_ar.cell(sr, ar_layout["class"]).value
+        nature = str(raw_nature).strip() if raw_nature else "3rd Party"
         ws_bs_viz.cell(r, 1, name_str)
         for idx_c, src_c in enumerate(ar_src_cols, start=2):
             f_ar = ext_formula(period_inputs.fs_path, "AR", sr, src_c)
             ws_bs_viz.cell(r, idx_c, f_ar).number_format = CURRENCY_FMT
-        ws_bs_viz.cell(r, 8, str(nature))
+        ws_bs_viz.cell(r, 8, nature)
         r += 1
     ar_detail_end = r - 1
 
@@ -826,45 +901,38 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ws_bs_viz.cell(r, idx_c, f_art).number_format = CURRENCY_FMT
     ar_tot_row_viz = r
     r += 1
-    ws_bs_viz.cell(r, 1, "AR_INTERCOMPANY").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AR", tot_row_ar + 2, 8 + ar_offset)).number_format = CURRENCY_FMT
-    r += 1
-    ws_bs_viz.cell(r, 1, "AR_THIRD_PARTY").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AR", tot_row_ar + 3, 8)).number_format = CURRENCY_FMT
-    r += 1
+    for summary_key, viz_label in (("intercompany", "AR_INTERCOMPANY"), ("third_party", "AR_THIRD_PARTY")):
+        ws_bs_viz.cell(r, 1, viz_label).font = REGULAR_FONT
+        ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AR", ar_summary_rows[summary_key], ar_layout["total"])).number_format = CURRENCY_FMT
+        r += 1
 
     # AP Aging Detail (each vendor row linked to FS 'AP' sheet!)
     ws_ap = wb_fs["AP"]
+    ap_layout = inspect_aging_layout(ws_ap)
+    ap_src_cols = [ap_layout[key] for key in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")]
+    tot_row_ap = find_aging_total_row(ws_ap, ap_layout["name"])
+    ap_summary_rows = find_aging_summary_rows(ws_ap, tot_row_ap, "ap")
     r += 1
     ws_bs_viz.cell(r, 1, "AP Aging Detail (Linked to FS 'AP')").font = SECTION_FONT
     r += 1
     r = _write_table_header(ws_bs_viz, r, ["Vendor", "Current", "1-30d", "31-60d", "61-90d", ">90d", "Total", "Kind"])
-    ap_offset = 1 if str(ws_ap.cell(1, 3).value or "").strip().lower() == "current" else 0
-    ap_name_col = 1 + ap_offset
-    ap_src_cols = [3, 4, 5, 6, 7, 8] if ap_offset == 1 else [2, 4, 6, 8, 10, 12]
-    ap_tot_col = ap_src_cols[-1]
     ap_detail_start = r
-    tot_row_ap = 89
-    for sr in range(2, ws_ap.max_row + 1):
-        name = ws_ap.cell(sr, ap_name_col).value
+    for sr in range(2, tot_row_ap):
+        name = ws_ap.cell(sr, ap_layout["name"]).value
         if not name:
             continue
         name_str = str(name).strip()
-        if name_str.upper() == "TOTAL":
-            tot_row_ap = sr
-            break
         if "total" in name_str.lower():
             continue
-        curr_v = float(ws_ap.cell(sr, ap_src_cols[0]).value or 0)
-        tot_v = float(ws_ap.cell(sr, ap_tot_col).value or 0)
-        if tot_v == 0 and curr_v == 0:
+        if all(float(ws_ap.cell(sr, ap_layout[key]).value or 0) == 0 for key in ("current", "d1_30", "d31_60", "d61_90", "over90", "total")):
             continue
-        kind = ws_ap.cell(sr, 13 + ap_offset).value or ws_ap.cell(sr, 1).value or ("Advance to supplier" if tot_v < 0 else "3rd Party")
+        raw_kind = ws_ap.cell(sr, ap_layout["class"]).value
+        kind = str(raw_kind).strip() if raw_kind else "3rd Party"
         ws_bs_viz.cell(r, 1, name_str)
         for idx_c, src_c in enumerate(ap_src_cols, start=2):
             f_ap = ext_formula(period_inputs.fs_path, "AP", sr, src_c)
             ws_bs_viz.cell(r, idx_c, f_ap).number_format = CURRENCY_FMT
-        ws_bs_viz.cell(r, 8, str(kind))
+        ws_bs_viz.cell(r, 8, kind)
         r += 1
     ap_detail_end = r - 1
 
@@ -874,14 +942,10 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ws_bs_viz.cell(r, idx_c, f_apt).number_format = CURRENCY_FMT
     ap_tot_row_viz = r
     r += 1
-    ws_bs_viz.cell(r, 1, "AP_ADVANCE_SUPPLIER").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 4, ap_tot_col)).number_format = CURRENCY_FMT
-    r += 1
-    ws_bs_viz.cell(r, 1, "AP_INTERCOMPANY").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 5, ap_tot_col)).number_format = CURRENCY_FMT
-    r += 1
-    ws_bs_viz.cell(r, 1, "AP_PAYABLE_3RD").font = REGULAR_FONT
-    ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", tot_row_ap + 6, ap_tot_col)).number_format = CURRENCY_FMT
+    for summary_key, viz_label in (("advances", "AP_ADVANCE_SUPPLIER"), ("intercompany", "AP_INTERCOMPANY"), ("payable_3rd", "AP_PAYABLE_3RD")):
+        ws_bs_viz.cell(r, 1, viz_label).font = REGULAR_FONT
+        ws_bs_viz.cell(r, 7, ext_formula(period_inputs.fs_path, "AP", ap_summary_rows[summary_key], ap_layout["total"])).number_format = CURRENCY_FMT
+        r += 1
 
     # ==================================================================
     # SHEET 6: Top_Customer_SKU (Customers, Items, Inventory, HR Payroll)
