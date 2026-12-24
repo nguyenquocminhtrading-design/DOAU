@@ -77,9 +77,7 @@ def audit_vietnamese_report(page, expected_pages=9):
         text = containers.nth(page_num).inner_text()
         matches = sorted(set(FORBIDDEN_ENGLISH_WORDS.findall(text)))
         if matches:
-            violations.append(
-                f"page {page_num + 1}: {', '.join(matches[:20])}"
-            )
+            violations.append(f"page {page_num + 1}: {', '.join(matches[:20])}")
 
     if violations:
         raise RuntimeError(
@@ -96,6 +94,7 @@ def render_multi_page_report(
     pdf_name="DOAU_Comprehensive_Management_Report.pdf",
     audit_vietnamese=False,
     exco_mode=False,
+    export_pdf=True,
 ):
     if not os.path.isabs(html_path):
         html_path = os.path.abspath(html_path)
@@ -112,9 +111,13 @@ def render_multi_page_report(
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        viewport = {"width": 1280, "height": 720} if exco_mode else {"width": 1200, "height": 1700}
+        viewport = (
+            {"width": 1280, "height": 720}
+            if exco_mode
+            else {"width": 1200, "height": 1700}
+        )
         page = browser.new_page(viewport=viewport, device_scale_factor=2)
-        
+
         print(f"Loading URL: {file_url}")
         page.goto(file_url, wait_until="networkidle")
 
@@ -141,7 +144,7 @@ def render_multi_page_report(
                             rect.right > box.right + 2 || rect.left < box.left - 2;
                     });
                     const textOverflow = [...el.querySelectorAll(
-                        ".exco-header-title,.exco-header-sub,.exco-slide-num,.card-heading,.exco-bullets li,th,td,.cover-brand,.cover-tagline,.cover-title,.cover-period"
+                        ".exco-header-title,.exco-header-sub,.exco-slide-num,.card-heading,.exco-bullets li,th,td,.cover-brand,.cover-tagline,.cover-title,.cover-period,.cover-chip,.stat-value,.stat-label,.takeaway-label"
                     )].filter(child =>
                         child.scrollWidth > child.clientWidth + 2 ||
                         (!child.matches(".cover-title") && child.scrollHeight > child.clientHeight + 2)
@@ -205,30 +208,50 @@ def render_multi_page_report(
                     f"({overflow['overflowingElements']} elements outside page bounds)"
                 )
             page_num_str = f"{i + 1:02d}"
-            png_name = f"exco_slide_{page_num_str}.png" if exco_mode else f"page_{page_num_str}.png"
+            png_name = (
+                f"exco_slide_{page_num_str}.png"
+                if exco_mode
+                else f"page_{page_num_str}.png"
+            )
             png_path = os.path.join(pages_dir, png_name)
             container.screenshot(path=png_path)
-            print(f"Rendered {'Slide' if exco_mode else 'Page'} {i + 1}: {png_path} ({os.path.getsize(png_path):,} bytes)")
+            print(
+                f"Rendered {'Slide' if exco_mode else 'Page'} {i + 1}: {png_path} ({os.path.getsize(png_path):,} bytes)"
+            )
 
         # 2. Export vector PDF (all pages)
-        if exco_mode:
-            page.pdf(
-                path=pdf_path,
-                width="20in",
-                height="11.25in",
-                print_background=True,
-                margin={"top": "0mm", "bottom": "0mm", "left": "0mm", "right": "0mm"}
+        if export_pdf:
+            if exco_mode:
+                page.pdf(
+                    path=pdf_path,
+                    width="20in",
+                    height="11.25in",
+                    print_background=True,
+                    margin={
+                        "top": "0mm",
+                        "bottom": "0mm",
+                        "left": "0mm",
+                        "right": "0mm",
+                    },
+                )
+            else:
+                page.pdf(
+                    path=pdf_path,
+                    format="A4",
+                    print_background=True,
+                    margin={
+                        "top": "0mm",
+                        "bottom": "0mm",
+                        "left": "0mm",
+                        "right": "0mm",
+                    },
+                )
+            print(
+                f"Exported Vector PDF: {pdf_path} ({os.path.getsize(pdf_path):,} bytes)"
             )
-        else:
-            page.pdf(
-                path=pdf_path,
-                format="A4",
-                print_background=True,
-                margin={"top": "0mm", "bottom": "0mm", "left": "0mm", "right": "0mm"}
-            )
-        print(f"Exported Vector PDF: {pdf_path} ({os.path.getsize(pdf_path):,} bytes)")
 
         browser.close()
+
 
 if __name__ == "__main__":
     current_dir = os.path.dirname(os.path.abspath(__file__))

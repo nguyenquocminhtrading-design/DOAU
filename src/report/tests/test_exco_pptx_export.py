@@ -1,0 +1,107 @@
+import json
+from pathlib import Path
+
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
+
+from src.report.exco_visual_review import check_pptx_structure, record_pptx_check
+from src.report.generate_exco_report import (
+    _EXTRACT_JS,
+    export_exco_pptx,
+    generate_exco_report,
+)
+
+from exco_fixture import make_exco_data
+
+
+def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
+    data_path = tmp_path / "extracted_data.json"
+    data_path.write_text(json.dumps(make_exco_data()), encoding="utf-8")
+    html_path = tmp_path / "DOAU_Exco_Report_2027-02.html"
+    generate_exco_report(str(data_path), str(html_path))
+    pages_dir = tmp_path / "rendered_pages"
+    pages_dir.mkdir()
+    pptx_path = tmp_path / "DOAU_Exco_Report_2027-02.pptx"
+
+    export_exco_pptx(
+        str(pages_dir),
+        str(pptx_path),
+        str(html_path),
+        slide_width_inches=20,
+        slide_height_inches=11.25,
+        use_css_typography=True,
+    )
+    assert pptx_path.is_file() and pptx_path.stat().st_size > 100_000
+
+    check = check_pptx_structure(pptx_path, expected_slides=15)
+    assert check["ok"], check["issues"]
+    assert check["slide_count"] == 15
+    assert check["cover_pictures"] == 1
+    assert check["cover_text_shapes"] == 7
+    # 1 background picture + 3 chip shapes + 7 text shapes
+    assert check["cover_shapes"] == 11
+    # Aptos regular + bold are embedded (deck renders identically without local install).
+    assert len(check["embedded_fonts"]) == 2
+    assert all(name.endswith(".fntdata") for name in check["embedded_fonts"])
+
+    import zipfile
+
+    with zipfile.ZipFile(pptx_path) as zf:
+        presentation = zf.read("ppt/presentation.xml").decode("utf-8")
+        rels = zf.read("ppt/_rels/presentation.xml.rels").decode("utf-8")
+        content_types = zf.read("[Content_Types].xml").decode("utf-8")
+    assert 'embedTrueTypeFonts="true"' in presentation
+    assert "embeddedFontLst" in presentation
+    assert (
+        'typeface="Aptos Bold"' in presentation and 'typeface="Aptos"' in presentation
+    )
+    assert "fonts/font1.fntdata" in rels and "fonts/font2.fntdata" in rels
+    assert 'Extension="fntdata"' in content_types
+
+    prs = Presentation(str(pptx_path))
+    slide_one = prs.slides[0]
+    pictures = [s for s in slide_one.shapes if s.shape_type == MSO_SHAPE_TYPE.PICTURE]
+    assert len(pictures) == 1
+    assert (
+        pictures[0].width == prs.slide_width and pictures[0].height == prs.slide_height
+    )
+    cover_texts = [
+        s.text_frame.text
+        for s in slide_one.shapes
+        if s.has_text_frame and s.text_frame.text.strip()
+    ]
+    assert sum(1 for t in cover_texts if "DAN-D FOODS / DOAU" in t) == 1
+    assert sum(1 for t in cover_texts if "Monthly Exco Report" in t) == 1
+    assert sum(1 for t in cover_texts if "Revenue" in t and "MoM" in t) == 1
+
+    # Charts are embedded as Plotly PNG pictures; tables are native PPTX tables.
+    for idx, slide in enumerate(prs.slides, start=1):
+        pics = [s for s in slide.shapes if s.shape_type == MSO_SHAPE_TYPE.PICTURE]
+        tables = [s for s in slide.shapes if getattr(s, "has_table", False)]
+        if 4 <= idx <= 13:
+            assert len(pics) == 2, f"slide {idx}: expected logo + chart picture"
+        if idx in (3, 6, 7, 8, 9, 10, 11, 12, 13):
+            assert tables, f"slide {idx}: expected a native table"
+
+    # The exporter JS must not collect the cover background as a generic svg screenshot.
+    assert "cover-content" in _EXTRACT_JS
+    assert "'.exco-card'" in _EXTRACT_JS
+
+
+def test_record_pptx_check_appends_to_review_artifacts(tmp_path: Path):
+    md_path = tmp_path / "review.md"
+    json_path = tmp_path / "review.json"
+    md_path.write_text("# Review\n", encoding="utf-8")
+    json_path.write_text(json.dumps({"gate": "PASS"}), encoding="utf-8")
+    result = {
+        "ok": True,
+        "issues": [],
+        "slide_count": 15,
+        "cover_pictures": 1,
+        "cover_text_shapes": 7,
+        "cover_shapes": 11,
+    }
+    record_pptx_check(md_path, json_path, result)
+    md = md_path.read_text(encoding="utf-8")
+    assert "## PPTX structural check — PASS" in md
+    assert json.loads(json_path.read_text(encoding="utf-8"))["pptx_check"]["ok"] is True

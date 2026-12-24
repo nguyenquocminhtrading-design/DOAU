@@ -1,3 +1,5 @@
+"""Render Exco chart specs to high-DPI Plotly PNGs for the PowerPoint export."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -5,20 +7,52 @@ from typing import Any
 
 import plotly.graph_objects as go
 
+from src.report.exco_charts import nice_axis, waterfall_bounds
 
-def _hex(color: str, default: str = "2B5B84") -> str:
+NAVY = "#1E3A5F"
+BLUE = "#2B5B84"
+GREEN = "#15803D"
+RED = "#B91C1C"
+GRID = "#E2E8F0"
+AXIS = "#CBD5E1"
+SLATE = "#94A3B8"
+FONT_FAMILY = "Aptos, Segoe UI, Arial, sans-serif"
+
+
+def _hex(color: str | None, default: str = "2B5B84") -> str:
     c = (color or default).strip().lstrip("#")
     return f"#{c}"
+
+
+def _font_scale(width_px: int) -> float:
+    return max(1.0, min(1.45, width_px / 720.0))
 
 
 def _tick_prefix_suffix(value_format: str | None) -> tuple[str, str]:
     fmt = value_format or ""
     prefix = "$" if "$" in fmt else ""
-    if '"M"' in fmt or "M" in fmt:
+    if '"M"' in fmt:
         return prefix, "M"
-    if '"K"' in fmt or "K" in fmt:
+    if '"K"' in fmt:
         return prefix, "K"
     return prefix, ""
+
+
+def _wrap_category(label: object, width: int = 30) -> str:
+    words = str(label).split()
+    if not words:
+        return ""
+    first = words[0]
+    idx = 1
+    while idx < len(words) and len(first) + 1 + len(words[idx]) <= width:
+        first += " " + words[idx]
+        idx += 1
+    if idx >= len(words):
+        return first
+    rest = " ".join(words[idx:])
+    if len(rest) > width:
+        rest = rest[: width - 1].rstrip() + "…"
+    return first + "<br>" + rest
 
 
 def render_plotly_chart(
@@ -31,17 +65,32 @@ def render_plotly_chart(
     """Render a chart spec to a high-DPI PNG with explicit X and Y axes."""
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
+    width_px = max(320, int(width_px))
+    height_px = max(180, int(height_px))
+    k = _font_scale(width_px)
     kind = spec.get("kind", "column")
     fig = go.Figure()
-
     prefix, suffix = _tick_prefix_suffix(spec.get("value_format"))
 
     if kind == "waterfall":
         steps = spec.get("steps", [])
+        if not steps:
+            raise ValueError("Waterfall chart spec has no steps.")
         x_labels = [str(s.get("label", "")) for s in steps]
-        measures = ["absolute" if i == 0 else ("total" if s.get("type") == "total" else "relative") for i, s in enumerate(steps)]
+        measures = [
+            "absolute"
+            if i == 0
+            else ("total" if s.get("type") == "total" else "relative")
+            for i, s in enumerate(steps)
+        ]
         y_vals = [float(s.get("value", 0.0)) / 1000.0 for s in steps]
         texts = [str(s.get("display", "")) for s in steps]
+        points = (
+            [0.0]
+            + [float(s.get("start", 0.0)) / 1000.0 for s in steps]
+            + [float(s.get("end", 0.0)) / 1000.0 for s in steps]
+        )
+        lo, hi, step = waterfall_bounds(points)
         fig.add_trace(
             go.Waterfall(
                 x=x_labels,
@@ -49,107 +98,133 @@ def render_plotly_chart(
                 measure=measures,
                 text=texts,
                 textposition="outside",
-                textfont=dict(size=11, color="#1E3A5F", family="Aptos, Segoe UI, sans-serif"),
-                connector=dict(line=dict(color="#94A3B8", width=1, dash="dot")),
-                increasing=dict(marker=dict(color="#15803D")),
-                decreasing=dict(marker=dict(color="#B91C1C")),
-                totals=dict(marker=dict(color="#1E3A5F")),
+                textfont=dict(size=10 * k, color=NAVY, family=FONT_FAMILY),
+                connector=dict(line=dict(color=SLATE, width=1, dash="dot")),
+                increasing=dict(marker=dict(color=GREEN)),
+                decreasing=dict(marker=dict(color=RED)),
+                totals=dict(marker=dict(color=NAVY)),
                 cliponaxis=False,
             )
         )
         fig.update_yaxes(
-            range=[-650, 2950],
+            range=[lo, hi],
+            dtick=step,
             tickprefix="$",
             ticksuffix="K",
             showline=True,
-            linecolor="#CBD5E1",
-            linewidth=1.5,
+            linecolor=AXIS,
+            linewidth=1.2,
             showgrid=True,
-            gridcolor="#E2E8F0",
+            gridcolor=GRID,
             zeroline=True,
-            zerolinecolor="#94A3B8",
-            zerolinewidth=1.2,
-            tickfont=dict(size=10, color="#64748B"),
+            zerolinecolor=SLATE,
+            zerolinewidth=1.1,
+            tickfont=dict(size=9.5 * k, color="#64748B"),
         )
         fig.update_xaxes(
             showline=True,
-            linecolor="#CBD5E1",
-            linewidth=1.5,
+            linecolor=AXIS,
+            linewidth=1.2,
             showgrid=False,
-            tickfont=dict(size=10.5, color="#334155"),
+            tickfont=dict(size=9.5 * k, color="#334155"),
         )
-        margin_b = 46 if spec.get("footnote") else 34
-        if spec.get("footnote"):
+        footnote = spec.get("footnote")
+        if footnote:
             fig.add_annotation(
-                text=str(spec["footnote"]),
+                text=str(footnote),
                 xref="paper",
                 yref="paper",
                 x=0,
-                y=-0.20,
+                y=-0.165,
+                xanchor="left",
                 showarrow=False,
-                font=dict(size=9.5, color="#64748B"),
+                font=dict(size=8.5 * k, color="#64748B", family=FONT_FAMILY),
             )
-        fig.update_layout(margin=dict(l=52, r=18, t=28, b=margin_b))
+        fig.update_layout(
+            margin=dict(l=int(56 * k), r=16, t=28, b=int(84 if footnote else 44))
+        )
 
     elif kind == "bar":
-        categories = [str(c) for c in spec.get("categories", [])]
-        short_cats = [c if len(c) <= 28 else c[:27] + "…" for c in categories]
+        categories = [_wrap_category(c) for c in spec.get("categories", [])]
         series_list = spec.get("series", [])
-        point_labels = spec.get("point_labels")
-        for s in series_list:
+        show_labels = bool(spec.get("show_data_labels", True))
+        top_labels = spec.get("point_labels")
+        all_vals: list[float] = []
+        for s_idx, s in enumerate(series_list):
             vals = [float(v) for v in s.get("values", [])]
-            texts = point_labels if point_labels else [f"{prefix}{v:,.0f}{suffix}" for v in vals]
+            all_vals.extend(vals)
+            labels = s.get("point_labels") or (
+                top_labels
+                if (len(series_list) == 1 or s_idx == len(series_list) - 1)
+                else None
+            )
+            texts = (
+                [str(label) for label in labels] if (show_labels and labels) else None
+            )
             fig.add_trace(
                 go.Bar(
                     x=vals,
-                    y=short_cats,
+                    y=categories,
                     orientation="h",
                     name=str(s.get("name", "Series")),
                     marker_color=_hex(s.get("color", "2B5B84")),
                     text=texts,
-                    textposition="outside",
-                    textfont=dict(size=10.5, color="#1E3A5F", family="Aptos, Segoe UI, sans-serif"),
+                    textposition="outside" if texts else "none",
+                    textfont=dict(size=10 * k, color=NAVY, family=FONT_FAMILY),
                     cliponaxis=False,
                 )
             )
-        max_x = max((float(v) for s in series_list for v in s.get("values", [0])), default=1.0)
+        max_v = max(all_vals + [0.0]) or 1.0
+        min_v = min(all_vals + [0.0])
+        if min_v < 0:
+            lo, hi, step = nice_axis(min_v * 1.25, max_v * 1.3, 4)
+        else:
+            lo, hi, step = nice_axis(0.0, max_v * 1.30, 4)
         fig.update_xaxes(
-            range=[0, max_x * 1.28],
+            range=[lo, hi],
+            dtick=step,
             tickprefix=prefix,
             ticksuffix=suffix,
             showline=True,
-            linecolor="#CBD5E1",
-            linewidth=1.5,
+            linecolor=AXIS,
+            linewidth=1.2,
             showgrid=True,
-            gridcolor="#E2E8F0",
-            tickfont=dict(size=10, color="#64748B"),
+            gridcolor=GRID,
+            tickfont=dict(size=10 * k, color="#64748B"),
         )
         fig.update_yaxes(
             autorange="reversed" if spec.get("reverse_categories", True) else True,
             showline=True,
-            linecolor="#CBD5E1",
-            linewidth=1.5,
+            linecolor=AXIS,
+            linewidth=1.2,
             showgrid=False,
             automargin=True,
-            tickfont=dict(size=10.5, color="#334155"),
+            tickfont=dict(size=10.5 * k, color="#334155"),
         )
-        fig.update_layout(margin=dict(l=16, r=70, t=16, b=34), bargap=0.28)
+        fig.update_layout(margin=dict(l=8, r=16, t=14, b=int(38)), bargap=0.30)
 
     else:
-        categories = [str(c).replace("\n", "<br>") for c in spec.get("categories", [])]
+        categories = [str(c) for c in spec.get("categories", [])]
         series_list = spec.get("series", [])
-        cat_colors = spec.get("category_colors")
-        point_labels = spec.get("point_labels")
         show_labels = bool(spec.get("show_data_labels", True))
+        cat_colors = spec.get("category_colors")
+        top_labels = spec.get("point_labels")
+        all_vals = []
         for s_idx, s in enumerate(series_list):
             vals = [float(v) for v in s.get("values", [])]
+            all_vals.extend(vals)
             if cat_colors and len(series_list) == 1:
-                colors = [_hex(c) for c in cat_colors]
+                colors: Any = [_hex(c, "2B5B84") for c in cat_colors]
             else:
                 colors = _hex(s.get("color", "2B5B84"))
-            texts = None
-            if show_labels and (len(series_list) == 1 or s_idx == len(series_list) - 1):
-                texts = point_labels if point_labels else [f"{prefix}{v:,.2f}{suffix}" if suffix == "M" else f"{prefix}{v:,.0f}{suffix}" for v in vals]
+            labels = s.get("point_labels") or (
+                top_labels
+                if (len(series_list) == 1 or s_idx == len(series_list) - 1)
+                else None
+            )
+            texts = (
+                [str(label) for label in labels] if (show_labels and labels) else None
+            )
             fig.add_trace(
                 go.Bar(
                     x=categories,
@@ -158,47 +233,61 @@ def render_plotly_chart(
                     marker_color=colors,
                     text=texts,
                     textposition="outside" if texts else "none",
-                    textfont=dict(size=10, color="#1E3A5F", family="Aptos, Segoe UI, sans-serif"),
+                    textfont=dict(size=10 * k, color=NAVY, family=FONT_FAMILY),
                     cliponaxis=False,
                 )
             )
-        all_vals = [float(v) for s in series_list for v in s.get("values", [])]
         y_max = max(all_vals + [0.0])
         y_min = min(all_vals + [0.0])
+        span = (y_max - y_min) or 1.0
+        raw_hi = y_max + span * 0.14 if y_max > 0 else span * 0.1
+        raw_lo = y_min - span * 0.10 if y_min < 0 else 0.0
+        lo, hi, step = nice_axis(raw_lo, raw_hi, 4)
+        if y_min >= 0:
+            lo = min(lo, 0.0)
         fig.update_yaxes(
-            range=[y_min * 1.25 if y_min < 0 else 0, y_max * 1.20 if y_max > 0 else 1],
+            range=[lo, hi],
+            dtick=step,
             tickprefix=prefix,
             ticksuffix=suffix,
             showline=True,
-            linecolor="#CBD5E1",
-            linewidth=1.5,
+            linecolor=AXIS,
+            linewidth=1.2,
             showgrid=True,
-            gridcolor="#E2E8F0",
+            gridcolor=GRID,
             zeroline=True,
-            zerolinecolor="#94A3B8",
-            zerolinewidth=1.2,
-            tickfont=dict(size=10, color="#64748B"),
+            zerolinecolor=SLATE,
+            zerolinewidth=1.1,
+            tickfont=dict(size=10 * k, color="#64748B"),
         )
         fig.update_xaxes(
             showline=True,
-            linecolor="#CBD5E1",
-            linewidth=1.5,
+            linecolor=AXIS,
+            linewidth=1.2,
             showgrid=False,
-            tickfont=dict(size=10.5, color="#334155"),
+            tickfont=dict(size=10.5 * k, color="#334155"),
         )
+        multi = bool(spec.get("legend", len(series_list) > 1))
         fig.update_layout(
             barmode="group",
-            bargap=0.28,
+            bargap=0.30,
             bargroupgap=0.12,
-            showlegend=len(series_list) > 1,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0, font=dict(size=10.5, color="#334155")),
-            margin=dict(l=48, r=18, t=34 if len(series_list) > 1 else 24, b=38),
+            showlegend=multi,
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=1.02,
+                xanchor="right",
+                x=1.0,
+                font=dict(size=10 * k, color="#334155"),
+            ),
+            margin=dict(l=int(56 * k), r=16, t=int(42 if multi else 28), b=int(40)),
         )
 
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Aptos, Segoe UI, Arial, sans-serif"),
+        font=dict(family=FONT_FAMILY),
     )
-    fig.write_image(str(out), width=max(320, int(width_px)), height=max(180, int(height_px)), scale=scale)
+    fig.write_image(str(out), width=width_px, height=height_px, scale=scale)
     return out

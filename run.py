@@ -20,9 +20,17 @@ CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 if CURRENT_DIR not in sys.path:
     sys.path.insert(0, CURRENT_DIR)
 
-from src.report.build_viz_workbook import build_viz_workbook, recalculate_workbook_via_excel
+from src.report.build_viz_workbook import (
+    build_viz_workbook,
+    recalculate_workbook_via_excel,
+)
 from src.report.chart_assets import export_inline_chart_svgs
 from src.report.diagnostics import DiagnosticReport, MissingDataError, setup_logger
+from src.report.exco_visual_review import (
+    check_pptx_structure,
+    record_pptx_check,
+    review_exco_visuals,
+)
 from src.report.extract_from_viz import extract_from_viz
 from src.report.generate_cfa_agenda_report import generate_report
 from src.report.generate_exco_report import export_exco_pptx, generate_exco_report
@@ -42,7 +50,9 @@ def run_pipeline(
     chosen_period = prompt_or_resolve_period(period)
     pdirs = get_period_dirs(chosen_period, create=True)
     log_path = pdirs.logs / f"{chosen_period}_pipeline.log"
-    logger = setup_logger(f"doau.pipeline.{chosen_period}", log_path=log_path, debug=debug)
+    logger = setup_logger(
+        f"doau.pipeline.{chosen_period}", log_path=log_path, debug=debug
+    )
     diag = DiagnosticReport(period=chosen_period, step="run_pipeline")
 
     logger.info("=" * 70)
@@ -58,7 +68,10 @@ def run_pipeline(
         )
         logger.info("[Step 1/4] Resolved Period: %s", chosen_period)
         logger.info("  * FS Input   : %s", period_inputs.fs_path)
-        logger.info("  * CF Input   : %s", period_inputs.cf_path or "MISSING (Allowed via --allow-missing-cf)")
+        logger.info(
+            "  * CF Input   : %s",
+            period_inputs.cf_path or "MISSING (Allowed via --allow-missing-cf)",
+        )
         logger.info("  * 2025 Ref   : %s", period_inputs.y2025_path)
 
         # 2. Build Traceable Viz Workbook & Recalculate
@@ -69,7 +82,9 @@ def run_pipeline(
         if not skip_recalc:
             logger.info("  [...] Recalculating external formulas via Excel COM...")
             recalculate_workbook_via_excel(viz_path)
-            diag.ok("Pipeline", viz_path, "Excel COM recalculation & cache save complete")
+            diag.ok(
+                "Pipeline", viz_path, "Excel COM recalculation & cache save complete"
+            )
             logger.info("  [OK] Excel COM recalculation complete")
         else:
             diag.warn(
@@ -84,8 +99,16 @@ def run_pipeline(
         logger.info("[Step 3/4] Extracting & Reconciling Data from Viz Workbook...")
         data = extract_from_viz(viz_path, output_json_path=str(pdirs.extracted_json))
         latest_month = data.get("latest_month", "N/A")
-        diag.ok("Pipeline", str(pdirs.extracted_json), f"Extracted & reconciled JSON for {latest_month}")
-        logger.info("  [OK] Data extracted & reconciled for period: %s (%d active months)", latest_month, len(data.get("months", [])))
+        diag.ok(
+            "Pipeline",
+            str(pdirs.extracted_json),
+            f"Extracted & reconciled JSON for {latest_month}",
+        )
+        logger.info(
+            "  [OK] Data extracted & reconciled for period: %s (%d active months)",
+            latest_month,
+            len(data.get("months", [])),
+        )
 
         # 4. Generate HTML Reports & Render PDFs/PNGs
         output_dir = str(pdirs.reports)
@@ -97,8 +120,16 @@ def run_pipeline(
             )
             logger.info("  [OK] HTML Report generated: %s", html_path)
             chart_assets = export_inline_chart_svgs(html_path, pdirs.chart_assets)
-            diag.ok("Pipeline", str(pdirs.chart_assets), f"Saved {len(chart_assets)} editable chart SVGs")
-            logger.info("  [OK] Editable chart SVGs saved: %s (%d files)", pdirs.chart_assets, len(chart_assets))
+            diag.ok(
+                "Pipeline",
+                str(pdirs.chart_assets),
+                f"Saved {len(chart_assets)} editable chart SVGs",
+            )
+            logger.info(
+                "  [OK] Editable chart SVGs saved: %s (%d files)",
+                pdirs.chart_assets,
+                len(chart_assets),
+            )
 
             vi_html_path = generate_report(
                 data_file=str(pdirs.extracted_json),
@@ -107,18 +138,34 @@ def run_pipeline(
             )
             logger.info("  [OK] Vietnamese HTML Report generated: %s", vi_html_path)
             chart_assets = export_inline_chart_svgs(vi_html_path, pdirs.chart_assets)
-            diag.ok("Pipeline", str(pdirs.chart_assets), f"Saved {len(chart_assets)} editable Vietnamese chart SVGs")
-            logger.info("  [OK] Editable Vietnamese chart SVGs saved: %s (%d files)", pdirs.chart_assets, len(chart_assets))
+            diag.ok(
+                "Pipeline",
+                str(pdirs.chart_assets),
+                f"Saved {len(chart_assets)} editable Vietnamese chart SVGs",
+            )
+            logger.info(
+                "  [OK] Editable Vietnamese chart SVGs saved: %s (%d files)",
+                pdirs.chart_assets,
+                len(chart_assets),
+            )
 
-            render_multi_page_report(html_path, output_dir, pdf_name=pdirs.report_pdf.name)
+            render_multi_page_report(
+                html_path, output_dir, pdf_name=pdirs.report_pdf.name
+            )
             render_multi_page_report(
                 vi_html_path,
                 output_dir,
                 pdf_name=pdirs.report_vi_pdf.name,
                 audit_vietnamese=True,
             )
-            diag.ok("Pipeline", str(pdirs.report_pdf), "Rendered English vector PDF and page PNGs")
-            diag.ok("Pipeline", str(pdirs.report_vi_pdf), "Rendered Vietnamese vector PDF")
+            diag.ok(
+                "Pipeline",
+                str(pdirs.report_pdf),
+                "Rendered English vector PDF and page PNGs",
+            )
+            diag.ok(
+                "Pipeline", str(pdirs.report_vi_pdf), "Rendered Vietnamese vector PDF"
+            )
 
         if report_format in ("exco", "all"):
             logger.info("[Step 4/4] Generating 16:9 Exco Report...")
@@ -128,14 +175,40 @@ def run_pipeline(
             )
             logger.info("  [OK] Exco HTML Report generated: %s", exco_html_path)
             chart_assets = export_inline_chart_svgs(exco_html_path, pdirs.chart_assets)
-            diag.ok("Pipeline", str(pdirs.chart_assets), f"Saved {len(chart_assets)} editable Exco chart SVGs")
-            logger.info("  [OK] Editable Exco chart SVGs saved: %s (%d files)", pdirs.chart_assets, len(chart_assets))
+            diag.ok(
+                "Pipeline",
+                str(pdirs.chart_assets),
+                f"Saved {len(chart_assets)} editable Exco chart SVGs",
+            )
+            logger.info(
+                "  [OK] Editable Exco chart SVGs saved: %s (%d files)",
+                pdirs.chart_assets,
+                len(chart_assets),
+            )
             render_multi_page_report(
                 exco_html_path,
                 output_dir,
                 pdf_name=pdirs.exco_pdf.name,
                 exco_mode=True,
+                export_pdf=False,
             )
+            diag.ok(
+                "Pipeline",
+                str(pdirs.rendered_pages),
+                "Rendered 15 Exco slide PNGs",
+            )
+            reviews = review_exco_visuals(
+                exco_html_path,
+                str(pdirs.exco_review_md),
+                str(pdirs.exco_review_json),
+                expected_slides=15,
+            )
+            diag.ok(
+                "Pipeline",
+                str(pdirs.exco_review_md),
+                f"Exco visual review PASS ({len(reviews)} slides)",
+            )
+            logger.info("  [OK] Exco visual review PASS: %s", pdirs.exco_review_md)
             exco_pptx_path = export_exco_pptx(
                 str(pdirs.rendered_pages),
                 str(pdirs.exco_pptx),
@@ -144,8 +217,17 @@ def run_pipeline(
                 slide_height_inches=11.25,
                 use_css_typography=True,
             )
-            diag.ok("Pipeline", str(pdirs.exco_pdf), "Rendered 16:9 Exco vector PDF and slide PNGs")
-            diag.ok("Pipeline", exco_pptx_path, "Exported 16:9 Exco PowerPoint (.pptx)")
+            pptx_check = check_pptx_structure(exco_pptx_path, expected_slides=15)
+            record_pptx_check(pdirs.exco_review_md, pdirs.exco_review_json, pptx_check)
+            if not pptx_check["ok"]:
+                raise RuntimeError(
+                    "PPTX structural check failed: " + "; ".join(pptx_check["issues"])
+                )
+            diag.ok(
+                "Pipeline",
+                exco_pptx_path,
+                "Exported 15-slide 16:9 Exco PowerPoint (.pptx)",
+            )
 
         elapsed = time.time() - start_time
         logger.info("=" * 70)
@@ -159,9 +241,9 @@ def run_pipeline(
             logger.info("  [Final] Vietnamese PDF  : %s", pdirs.report_vi_pdf)
             logger.info("  [Final] Vietnamese HTML : %s", vi_html_path)
         if report_format in ("exco", "all"):
-            logger.info("  [Final] Exco PDF    : %s", pdirs.exco_pdf)
             logger.info("  [Final] Exco PPTX   : %s", pdirs.exco_pptx)
             logger.info("  [Final] Exco HTML   : %s", exco_html_path)
+            logger.info("  [Final] Visual review : %s", pdirs.exco_review_md)
         logger.info("  [Final] Screenshots : %s", pdirs.rendered_pages)
         logger.info("  [Final] Chart SVGs  : %s", pdirs.chart_assets)
         logger.info("  [Debug] Log File    : %s", log_path)
@@ -173,7 +255,12 @@ def run_pipeline(
             logger.debug(traceback.format_exc())
         raise
     except Exception as exc:
-        diag.error("Pipeline", chosen_period, str(exc), fix_hint=f"Inspect {log_path} or re-run with --debug.")
+        diag.error(
+            "Pipeline",
+            chosen_period,
+            str(exc),
+            fix_hint=f"Inspect {log_path} or re-run with --debug.",
+        )
         logger.error("Pipeline failed with error: %s", exc)
         if debug:
             logger.debug(traceback.format_exc())
@@ -184,11 +271,29 @@ def run_pipeline(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run DOAU Traceable Financial Report Pipeline")
-    parser.add_argument("--period", "-p", type=str, default=None, help="Reporting period in YYYY-MM format (e.g. 2026-11)")
-    parser.add_argument("--skip-recalc", action="store_true", help="Skip Excel COM recalculation step")
-    parser.add_argument("--allow-missing-cf", action="store_true", help="Continue even if YYYY-MM_CF.xlsm is not yet available")
-    parser.add_argument("--debug", action="store_true", help="Enable verbose debug logging and full tracebacks")
+    parser = argparse.ArgumentParser(
+        description="Run DOAU Traceable Financial Report Pipeline"
+    )
+    parser.add_argument(
+        "--period",
+        "-p",
+        type=str,
+        default=None,
+        help="Reporting period in YYYY-MM format (e.g. 2026-11)",
+    )
+    parser.add_argument(
+        "--skip-recalc", action="store_true", help="Skip Excel COM recalculation step"
+    )
+    parser.add_argument(
+        "--allow-missing-cf",
+        action="store_true",
+        help="Continue even if YYYY-MM_CF.xlsm is not yet available",
+    )
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Enable verbose debug logging and full tracebacks",
+    )
     parser.add_argument(
         "--format",
         choices=["cfa", "exco", "all"],

@@ -1,6 +1,6 @@
 # DOAU / Dan On Foods Group – Monthly Financial & Exco Report Suite
 
-Automated, traceable reporting pipeline for **DOAU (Dan On Foods / Dan-D-Pak)**. Every figure is traced from monthly Excel inputs through an auditable intermediate workbook (`DOAU_Viz_YYYY-MM.xlsx`) and JSON (`extracted_data.json`) into **CFA-style Management Reports** (EN/VI HTML & PDF) and **16:9 Exco Presentations** (HTML, PDF, and editable native-chart PowerPoint `.pptx`).
+Automated, traceable reporting pipeline for **DOAU (Dan On Foods / Dan-D-Pak)**. Every figure is traced from monthly Excel inputs through an auditable intermediate workbook (`DOAU_Viz_YYYY-MM.xlsx`) and JSON (`extracted_data.json`) into **CFA-style Management Reports** (EN/VI HTML & PDF) and **16:9 Exco Presentations** (15-slide HTML, slide PNGs, and native-object PowerPoint `.pptx` with Plotly chart images).
 
 ---
 
@@ -23,8 +23,8 @@ python run.py --period YYYY-MM --format all
 | Command | Outputs Generated in `04_reports/YYYY-MM/` |
 | :--- | :--- |
 | `python run.py --period YYYY-MM --format cfa` | English & Vietnamese CFA HTML, vector PDFs, page PNGs, and `chart_assets/*.svg` (default) |
-| `python run.py --period YYYY-MM --format exco` | 16:9 Exco HTML, vector PDF, slide PNGs, and native-object PowerPoint `.pptx` (20 × 11.25 in) |
-| `python run.py --period YYYY-MM --format all` | Both CFA (EN/VI) and Exco (HTML/PDF/PPTX) |
+| `python run.py --period YYYY-MM --format exco` | 15-slide 16:9 Exco HTML, slide PNGs (`rendered_pages/`), editable chart SVGs, `exco_visual_review.md/.json`, and native-object `.pptx` (20 × 11.25 in). PDF is not exported for Exco. |
+| `python run.py --period YYYY-MM --format all` | Both CFA (EN/VI HTML/PDF) and Exco (HTML/PNG/PPTX/review) |
 
 Useful flags:
 - `--skip-recalc`: Skip Excel COM recalculation (fast iteration; run without it for final numbers).
@@ -33,21 +33,30 @@ Useful flags:
 
 ---
 
-## 2. Exco PowerPoint Architecture (Native Charts & Layout)
+## 2. Exco PowerPoint Architecture (Chart/Table-First Layout & Monthly Visual Review)
 
-- **Canvas**: 20 × 11.25 in (16:9 widescreen).
+- **Canvas**: 20 × 11.25 in (16:9 widescreen), 15 slides:
+  1. Cover · 2. Table of Contents · 3. Executive Summary · 4. Quarterly Run-Rate
+  5. Sales: Monthly Trajectory · 6. Sales by SKU · 7. Sales by Customer
+  8. Monthly & YTD P&L · 9. COGS & OPEX Deep-Dive · 10. Inventory
+  11. AR Aging · 12. AP Aging · 13. Balance Sheet & Cash Flow
+  14. Key Takeaways & Decisions · 15. Appendix
+- **Monthly-generic content**: every headline, KPI strip and 2–3 bullet FA takeaway is computed from `extracted_data.json` by `src/report/exco_insights.py` (no month-specific literals). Chart SVGs + Plotly specs live in `src/report/exco_charts.py`.
 - **Native PPTX Primitives** (`src/report/generate_exco_report.py` → `export_exco_pptx`):
-  - Text boxes, rounded cards, headers, and tables are generated as native editable PowerPoint shapes/tables from Chromium DOM geometry.
-  - Charts tagged with `data-chart-spec` are built as **native PowerPoint charts** (`ppt/charts/chart*.xml`: `COLUMN_CLUSTERED` / `BAR_CLUSTERED`) or **native vector waterfall shapes** (e.g., P&L bridge), rather than full-slide or chart screenshots.
-  - Only small brand logos (`exco-logo`) and cover background artwork use PNG assets.
-- **2026-11 Canonical Master Candidate**:
-  - `04_reports/2026-11/DOAU_Exco_Report_2026-11_master_candidate.html`
-  - `04_reports/2026-11/DOAU_Exco_Report_2026-11_master_candidate.pptx`
-  - Rebuild command (2026-11 16-slide master candidate):
-    ```powershell
-    python -m src.report.build_exco_master_candidate
-    python -c "from src.report.generate_exco_report import export_exco_pptx; from src.report.build_exco_master_candidate import OUTPUT_HTML, OUTPUT_PPTX; export_exco_pptx(str(OUTPUT_HTML.parent), str(OUTPUT_PPTX), html_path=str(OUTPUT_HTML))"
-    ```
+  - Text boxes, rounded cards, headers, KPI strips, stat tiles, and tables are generated as native editable PowerPoint shapes/tables from Chromium DOM geometry.
+  - Charts tagged with `data-chart-spec` are rendered by Plotly to high-DPI PNGs (`plotly_charts/slide_NN_<kind>_<n>.png`, `scale=3`) with explicit X/Y axes and embedded as pictures at the exact DOM size.
+  - Only the brand logo and the cover background (captured with `.cover-content` hidden) are raster images; all cover text/chips are native shapes (no ghost/double text).
+- **Chart/Table-First typography** (matched to the user-approved 2026-11 deck): per-slide font sizes live in `SLIDE_STYLE_VARS` in `generate_exco_report.py`, line-height 1.2, tables full card width with header nowrap, slide 9 FA takeaway sits under the chart in the right column.
+- **Embedded fonts**: `export_exco_pptx` embeds `Aptos` + `Aptos Bold` (`src/report/assets/fonts/*.fntdata`, `embedTrueTypeFonts="true"`) so text wraps/renders the same on machines without Aptos installed; runs use run-level `rPr` fonts and exact point line spacing.
+- **Monthly visual review gate** (`src/report/exco_visual_review.py`):
+  - Renders/screenshots every slide, measures content fill, chart/table visual share, bottom gap, takeaway share, text clipping, overlaps, overflow, chart height and minimum fonts.
+  - Writes `04_reports/YYYY-MM/exco_visual_review.md` (summary table + per-slide bullets + FA takeaway + PPTX structural check) and `.json` (machine-readable metrics). Gate thresholds live at the top of the module. FAIL raises and stops the pipeline.
+  - Thresholds: content fill ≥ 75%, visual share ≥ 55% on data slides, bottom gap ≤ 8%, takeaway ≤ 22%, clip/overlap/overflow = 0, main chart ≥ 300 px, table font ≥ 11.5 px, bullet font ≥ 13 px.
+- **2026-11 regenerated artifacts**:
+  - `04_reports/2026-11/DOAU_Exco_Report_2026-11.html` · `.pptx`
+  - `04_reports/2026-11/exco_visual_review.md` · `.json`
+  - `04_reports/2026-11/rendered_pages/exco_slide_01..15.png`
+  - Rebuild: `python run.py --period 2026-11 --format exco` (full pipeline) or stage-by-stage via `generate_exco_report` → `render_multi_page_report(..., export_pdf=False)` → `review_exco_visuals` → `export_exco_pptx` → `check_pptx_structure`.
 
 ---
 
@@ -60,7 +69,7 @@ DOAU/
 ├── 01_raw_drop/YYYY-MM/                       # Drop raw monthly Excel files here
 ├── 02_inputs/YYYY/                            # Standardized monthly inputs (YYYY-MM_FS.xlsx, CF.xlsm)
 ├── 03_audit_check/YYYY-MM/                    # DOAU_Viz_YYYY-MM.xlsx, extracted_data.json, preflight_check
-├── 04_reports/YYYY-MM/                        # Final HTML, PDF, PPTX, rendered_pages/, chart_assets/
+├── 04_reports/YYYY-MM/                        # Exco HTML, PPTX, rendered_pages/, chart_assets/, plotly_charts/, exco_visual_review.md/.json (+ CFA HTML/PDF)
 ├── logs/                                      # Per-period pipeline logs (<YYYY-MM>_pipeline.log)
 ├── templates/                                 # Master Excel input template & design assets
 ├── docs/                                      # Technical standards & data mapping docs (01 -> 04)

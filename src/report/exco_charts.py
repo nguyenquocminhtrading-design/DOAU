@@ -1,0 +1,791 @@
+"""Exco chart builders: inline HTML SVG + matching Plotly chart spec.
+
+Every chart returns an ``<svg data-chart-spec="...">`` node. The SVG is rendered in
+the HTML deck while the embedded JSON spec is rendered by Plotly for the PPTX.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import math
+import re
+
+from src.report.exco_format import esc, fmt_k, fmt_m
+
+NAVY = "#1E3A5F"
+BLUE = "#2B5B84"
+AMBER = "#D97706"
+GREEN = "#15803D"
+RED = "#B91C1C"
+DARK_RED = "#991B1B"
+GRID = "#E2E8F0"
+AXIS = "#CBD5E1"
+SLATE = "#94A3B8"
+MONTHS = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+]
+
+
+def chart_spec_attr(spec: dict) -> str:
+    payload = html.escape(
+        json.dumps(spec, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
+        quote=True,
+    )
+    return f'data-chart-spec="{payload}"'
+
+
+def short_month(label: object) -> str:
+    parts = str(label).strip().split()
+    return parts[0][:3] if parts else str(label)
+
+
+def month_parts(label: object) -> tuple[int, int] | None:
+    match = re.match(r"^\s*([A-Za-z]{3})[A-Za-z]*\s+(\d{4})", str(label))
+    if not match:
+        return None
+    mon = match.group(1).title()
+    if mon not in MONTHS:
+        return None
+    return int(match.group(2)), MONTHS.index(mon) + 1
+
+
+def month_year(label: object) -> int | None:
+    parts = month_parts(label)
+    return parts[0] if parts else None
+
+
+def nice_axis(lo: float, hi: float, target: int = 4) -> tuple[float, float, float]:
+    """Return a clean (start, end, step) axis covering [lo, hi] with 4-6 ticks."""
+    if hi <= lo:
+        hi = lo + 1.0
+    span = hi - lo
+    raw = span / max(1, target)
+    magnitude = 10 ** math.floor(math.log10(raw)) if raw > 0 else 1.0
+    fallback: tuple[float, float, float] | None = None
+    for mult in (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 20):
+        step = mult * magnitude
+        start = math.floor(lo / step + 1e-9) * step
+        end = math.ceil(hi / step - 1e-9) * step
+        count = int(round((end - start) / step))
+        if target <= count <= target + 2:
+            return float(start), float(end), float(step)
+        if fallback is None or abs(count - target) < abs(
+            int(round((fallback[1] - fallback[0]) / fallback[2])) - target
+        ):
+            fallback = (float(start), float(end), float(step))
+    assert fallback is not None
+    return fallback
+
+
+def _money_axis_label(value: float, unit: str, decimals: int = 1) -> str:
+    sign = "-" if value < 0 else ""
+    if abs(value) < (0.5 * 10 ** (-decimals)):
+        return "$0"
+    return f"{sign}${abs(value):,.{decimals}f}{unit}"
+
+
+def quarter_rows(data: dict) -> list[dict]:
+    """Return comparable quarter rows (completed quarters + latest quarter QTD)."""
+    rows: list[dict] = []
+    for item in data.get("quarterly_summary") or []:
+        period = str(item.get("period", "")).strip()
+        if re.match(r"^Q[1-4]\b", period, re.IGNORECASE):
+            rows.append(
+                {
+                    "label": period[:2].upper(),
+                    "revenue": float(item.get("revenue") or 0.0),
+                    "ebitda": float(item.get("ebitda") or 0.0),
+                }
+            )
+    trend = data.get("monthly_trend") or []
+    if not trend:
+        return rows
+    parts = month_parts(trend[-1].get("month"))
+    if not parts:
+        return rows
+    year, month = parts
+    q_num = (month - 1) // 3 + 1
+    q_months = [
+        m
+        for m in trend
+        if (mp := month_parts(m.get("month")))
+        and mp[0] == year
+        and (mp[1] - 1) // 3 + 1 == q_num
+    ]
+    if (
+        not q_months
+        or any(r["label"] == f"Q{q_num}" for r in rows)
+        or len(q_months) >= 3
+    ):
+        return rows
+    rows.append(
+        {
+            "label": f"Q{q_num} QTD",
+            "revenue": sum(float(m.get("revenue") or 0.0) for m in q_months),
+            "ebitda": sum(float(m.get("ebitda") or 0.0) for m in q_months),
+        }
+    )
+    return rows
+
+
+def _empty_svg(message: str) -> str:
+    return (
+        '<svg viewBox="0 0 400 200" class="exco-svg-chart" role="img" preserveAspectRatio="xMidYMid meet">'
+        f'<text x="200" y="104" text-anchor="middle" font-size="14" fill="#64748B">{esc(message)}</text></svg>'
+    )
+
+
+def _wrap_two(text: str, width: int = 30) -> tuple[str, str | None]:
+    words = str(text).split()
+    if not words:
+        return "", None
+    first = words[0]
+    idx = 1
+    while idx < len(words) and len(first) + 1 + len(words[idx]) <= width:
+        first += " " + words[idx]
+        idx += 1
+    if idx >= len(words):
+        return first, None
+    rest = " ".join(words[idx:])
+    if len(rest) > width:
+        rest = rest[: width - 1].rstrip() + "…"
+    return first, rest
+
+
+def _column_svg(
+    categories: list[str],
+    series: list[dict],
+    spec: dict,
+    *,
+    width: int = 760,
+    height: int = 380,
+    tick_fmt,
+    title: str = "",
+) -> str:
+    n = max(1, len(categories))
+    fs = max(1.0, min(1.5, width / 760.0))
+    values = [float(v) for s in series for v in s["values"]]
+    y_max = max(values + [0.0])
+    y_min = min(values + [0.0])
+    span = (y_max - y_min) or 1.0
+    raw_hi = y_max + span * 0.14
+    raw_lo = y_min - span * 0.10 if y_min < 0 else 0.0
+    lo, hi, step = nice_axis(raw_lo, raw_hi, 4)
+    if y_min >= 0:
+        lo = min(lo, 0.0)
+    left, right = 66.0 * fs, 18.0
+    top = (38.0 if len(series) > 1 else 26.0) * fs
+    bottom = 42.0 * fs
+    plot_w = width - left - right
+    plot_h = height - top - bottom
+
+    def y_px(val: float) -> float:
+        return top + (hi - val) / (hi - lo) * plot_h
+
+    zero_y = y_px(0.0)
+    parts: list[str] = []
+    tick_value = lo
+    while tick_value <= hi + step * 0.001:
+        yy = y_px(tick_value)
+        parts.append(
+            f'<line x1="{left:.1f}" y1="{yy:.1f}" x2="{width - right:.1f}" y2="{yy:.1f}" stroke="{GRID}" stroke-width="1"/>'
+        )
+        parts.append(
+            f'<text x="{left - 8:.1f}" y="{yy + 3.5 * fs:.1f}" text-anchor="end" font-size="{10 * fs:.1f}" fill="#64748B">{esc(tick_fmt(tick_value))}</text>'
+        )
+        tick_value += step
+    if lo < 0 < hi:
+        parts.append(
+            f'<line x1="{left:.1f}" y1="{zero_y:.1f}" x2="{width - right:.1f}" y2="{zero_y:.1f}" stroke="{SLATE}" stroke-width="1.3"/>'
+        )
+    group_w = plot_w / n
+    ns = max(1, len(series))
+    bar_w = min(46.0 * fs, group_w * 0.62 / ns)
+    inner = bar_w * ns + 6.0 * fs * (ns - 1)
+    for idx, cat in enumerate(categories):
+        gx = left + idx * group_w + (group_w - inner) / 2.0
+        for s_idx, s in enumerate(series):
+            val = float(s["values"][idx])
+            bx = gx + s_idx * (bar_w + 6.0 * fs)
+            vy = y_px(val)
+            bar_top = min(vy, zero_y)
+            bar_h = max(2.0, abs(vy - zero_y))
+            color = s["colors"][idx] if s.get("colors") else s.get("color", BLUE)
+            parts.append(
+                f'<rect x="{bx:.1f}" y="{bar_top:.1f}" width="{bar_w:.1f}" height="{bar_h:.1f}" rx="3" fill="{color}"/>'
+            )
+            labels = s.get("labels")
+            if labels and labels[idx]:
+                label_y = bar_top - 6 * fs if val >= 0 else bar_top + bar_h + 12 * fs
+                label_color = DARK_RED if val < 0 else NAVY
+                parts.append(
+                    f'<text x="{bx + bar_w / 2:.1f}" y="{label_y:.1f}" text-anchor="middle" '
+                    f'font-size="{10 * fs:.1f}" font-weight="700" fill="{label_color}">{esc(labels[idx])}</text>'
+                )
+        parts.append(
+            f'<text x="{left + idx * group_w + group_w / 2:.1f}" y="{height - 14 * fs:.1f}" '
+            f'text-anchor="middle" font-size="{11 * fs:.1f}" fill="#334155">{esc(cat)}</text>'
+        )
+    if len(series) > 1:
+        lx = width - right - 6.0 * fs
+        for s in reversed(series):
+            label = str(s.get("name", ""))
+            text_w = len(label) * 6.0 * fs + 22.0 * fs
+            lx -= text_w
+            parts.append(
+                f'<rect x="{lx:.1f}" y="{10 * fs:.1f}" width="{11 * fs:.1f}" height="{11 * fs:.1f}" rx="2" fill="{s.get("color", BLUE)}"/>'
+            )
+            parts.append(
+                f'<text x="{lx + 16 * fs:.1f}" y="{20 * fs:.1f}" font-size="{11 * fs:.1f}" fill="#475569">{esc(label)}</text>'
+            )
+    body = "".join(parts)
+    return (
+        f'<svg viewBox="0 0 {width} {height}" class="exco-svg-chart" role="img" '
+        f'preserveAspectRatio="xMidYMid meet" {chart_spec_attr(spec)}>'
+        f"<title>{esc(title)}</title>{body}</svg>"
+    )
+
+
+def quarterly_svg(data: dict) -> str:
+    rows = quarter_rows(data)
+    if not rows:
+        return _empty_svg("Quarterly data unavailable")
+    cats = [r["label"] for r in rows]
+    series = [
+        {
+            "name": "Revenue ($M)",
+            "values": [round(r["revenue"] / 1_000_000.0, 2) for r in rows],
+            "labels": [fmt_m(r["revenue"]) for r in rows],
+            "color": BLUE,
+        },
+        {
+            "name": "EBITDA ($M)",
+            "values": [round(r["ebitda"] / 1_000_000.0, 2) for r in rows],
+            "labels": [fmt_k(r["ebitda"]) for r in rows],
+            "color": RED,
+        },
+    ]
+    spec = {
+        "kind": "column",
+        "title": "Quarterly Revenue & EBITDA ($M)",
+        "categories": cats,
+        "series": [
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
+            for s in series
+        ],
+        "show_data_labels": True,
+        "value_format": '$#,##0.00"M"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=1160,
+        height=420,
+        tick_fmt=lambda v: _money_axis_label(v, "M", 1),
+        title="Quarterly revenue and EBITDA",
+    )
+
+
+def recent_trend_svg(data: dict, months: int = 6) -> str:
+    trend = (data.get("monthly_trend") or [])[-months:]
+    if not trend:
+        return _empty_svg("Monthly data unavailable")
+    cats = [short_month(m.get("month")) for m in trend]
+    series = [
+        {
+            "name": "Revenue ($M)",
+            "values": [round(float(m.get("revenue") or 0) / 1e6, 2) for m in trend],
+            "color": BLUE,
+        },
+        {
+            "name": "EBITDA ($M)",
+            "values": [round(float(m.get("ebitda") or 0) / 1e6, 2) for m in trend],
+            "color": RED,
+        },
+    ]
+    spec = {
+        "kind": "column",
+        "title": "Recent monthly revenue and EBITDA ($M)",
+        "categories": cats,
+        "series": [
+            {"name": s["name"], "values": s["values"], "color": s["color"].lstrip("#")}
+            for s in series
+        ],
+        "show_data_labels": False,
+        "value_format": '$#,##0.0"M"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=620,
+        height=270,
+        tick_fmt=lambda v: _money_axis_label(v, "M", 1),
+        title="Recent monthly revenue and EBITDA",
+    )
+
+
+def monthly_sales_svg(data: dict) -> str:
+    trend = data.get("monthly_trend") or []
+    if not trend:
+        return _empty_svg("Monthly sales unavailable")
+    prior_by_month = {
+        short_month(m.get("month")): float(m.get("revenue") or 0)
+        for m in data.get("monthly_trend_2025") or []
+    }
+    cats = [short_month(m.get("month")) for m in trend]
+    has_prior = bool(prior_by_month) and all(cat in prior_by_month for cat in cats)
+    cur_vals = [round(float(m.get("revenue") or 0) / 1e6, 2) for m in trend]
+    cur_labels = [
+        fmt_m(m.get("revenue"))
+        if abs(float(m.get("revenue") or 0)) >= 1_000_000
+        else fmt_k(m.get("revenue"))
+        for m in trend
+    ]
+    series: list[dict] = []
+    spec_series: list[dict] = []
+    if has_prior:
+        prior_vals = [round(prior_by_month[cat] / 1e6, 2) for cat in cats]
+        series.append({"name": "2025", "values": prior_vals, "color": SLATE})
+        spec_series.append(
+            {
+                "name": "2025 Revenue ($M)",
+                "values": prior_vals,
+                "color": SLATE.lstrip("#"),
+            }
+        )
+    series.append(
+        {"name": "2026", "values": cur_vals, "labels": cur_labels, "color": RED}
+    )
+    spec_series.append(
+        {
+            "name": "2026 Revenue ($M)",
+            "values": cur_vals,
+            "color": RED.lstrip("#"),
+            "point_labels": cur_labels,
+        }
+    )
+    spec = {
+        "kind": "column",
+        "title": "Monthly revenue trajectory ($M)",
+        "categories": cats,
+        "series": spec_series,
+        "show_data_labels": True,
+        "value_format": '$#,##0.00"M"',
+        "legend": len(spec_series) > 1,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=1160,
+        height=420,
+        tick_fmt=lambda v: _money_axis_label(v, "M", 1),
+        title="Monthly revenue trajectory",
+    )
+
+
+def opex_monthly_svg(data: dict) -> str:
+    series26 = (data.get("opex_deep_dive") or {}).get("series_2026") or []
+    if not series26:
+        return _empty_svg("OPEX monthly data unavailable")
+    cats = [short_month(m.get("month")) for m in series26]
+    admin = [round(float(m.get("admin_exp") or 0) / 1000.0, 1) for m in series26]
+    sales = [round(float(m.get("sales_exp") or 0) / 1000.0, 1) for m in series26]
+    series = [
+        {"name": "Admin OPEX ($K)", "values": admin, "color": BLUE},
+        {"name": "Sales OPEX ($K)", "values": sales, "color": AMBER},
+    ]
+    spec = {
+        "kind": "column",
+        "title": "Admin vs Sales OPEX by month ($K)",
+        "categories": cats,
+        "series": [
+            {"name": s["name"], "values": s["values"], "color": s["color"].lstrip("#")}
+            for s in series
+        ],
+        "show_data_labels": False,
+        "value_format": '$#,##0"K"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=700,
+        height=340,
+        tick_fmt=lambda v: f"${v:,.0f}K",
+        title="Admin and sales OPEX by month",
+    )
+
+
+def hbar_svg(items: list[dict], title: str) -> str:
+    """Horizontal bar chart. items: {label, value (USD), display, color?}."""
+    if not items:
+        return _empty_svg("Chart data unavailable")
+    n = len(items)
+    width, height = 620, 320
+    top = 10.0
+    row_h = (height - 2 * top) / n
+    bar_h = min(24.0, row_h * 0.60)
+    label_x = 244.0
+    bar_x = 254.0
+    bar_max = 232.0
+    maximum = max(abs(float(it["value"])) for it in items) or 1.0
+    parts: list[str] = []
+    for idx, item in enumerate(items):
+        cy = top + idx * row_h + row_h / 2.0
+        line1, line2 = _wrap_two(str(item["label"]), 32)
+        if line2:
+            parts.append(
+                f'<text x="{label_x:.1f}" y="{cy - 1:.1f}" text-anchor="end" font-size="10.5" fill="#334155">{esc(line1)}</text>'
+            )
+            parts.append(
+                f'<text x="{label_x:.1f}" y="{cy + 11:.1f}" text-anchor="end" font-size="10.5" fill="#334155">{esc(line2)}</text>'
+            )
+        else:
+            parts.append(
+                f'<text x="{label_x:.1f}" y="{cy + 3.5:.1f}" text-anchor="end" font-size="10.5" fill="#334155">{esc(line1)}</text>'
+            )
+        width_px = max(2.0, abs(float(item["value"])) / maximum * bar_max)
+        color = item.get("color", BLUE)
+        parts.append(
+            f'<rect x="{bar_x:.1f}" y="{cy - bar_h / 2:.1f}" width="{width_px:.1f}" height="{bar_h:.1f}" rx="4" fill="{color}"/>'
+        )
+        parts.append(
+            f'<text x="{width - 4:.1f}" y="{cy + 3.5:.1f}" text-anchor="end" font-size="10.5" font-weight="700" fill="{NAVY}">{esc(item["display"])}</text>'
+        )
+    spec = {
+        "kind": "bar",
+        "title": title,
+        "categories": [str(it["label"]) for it in items],
+        "series": [
+            {
+                "name": "Value ($K)",
+                "values": [round(float(it["value"]) / 1000.0, 1) for it in items],
+                "color": BLUE.lstrip("#"),
+                "point_labels": [str(it["display"]) for it in items],
+            }
+        ],
+        "value_format": '$#,##0"K"',
+        "show_data_labels": True,
+        "reverse_categories": True,
+    }
+    return (
+        f'<svg viewBox="0 0 {width} {height}" class="exco-svg-chart" role="img" '
+        f'preserveAspectRatio="xMidYMid meet" {chart_spec_attr(spec)}>'
+        f"<title>{esc(title)}</title>{''.join(parts)}</svg>"
+    )
+
+
+def waterfall_bounds(points: list[float]) -> tuple[float, float, float]:
+    high, low = max(points), min(points)
+    pad = (high - low or 1.0) * 0.14
+    return nice_axis(low - pad, high + pad, 4)
+
+
+def waterfall_svg(steps: list[dict], title: str, footnote: str = "") -> str:
+    if not steps:
+        return _empty_svg("Waterfall data unavailable")
+    width, height = 700, 336 if footnote else 304
+    points = (
+        [0.0]
+        + [float(s.get("start", 0.0)) for s in steps]
+        + [float(s.get("end", 0.0)) for s in steps]
+    )
+    lo, hi, step = waterfall_bounds(points)
+    use_m = max(abs(hi), abs(lo)) >= 1_000_000
+    scale = 1_000_000.0 if use_m else 1000.0
+    suffix = "M" if use_m else "K"
+    left, right = 64.0, 14.0
+    top = 26.0
+    bottom = height - (58.0 if footnote else 36.0)
+    plot_w = width - left - right
+    plot_h = bottom - top
+
+    def y_px(val: float) -> float:
+        return top + (hi - val) / (hi - lo) * plot_h
+
+    zero_y = y_px(0.0)
+    parts: list[str] = []
+    tick_value = lo
+    while tick_value <= hi + step * 0.001:
+        yy = y_px(tick_value)
+        parts.append(
+            f'<line x1="{left:.1f}" y1="{yy:.1f}" x2="{width - right:.1f}" y2="{yy:.1f}" stroke="{GRID}" stroke-width="1"/>'
+        )
+        sign = "-" if tick_value < 0 else ""
+        label = (
+            "$0"
+            if abs(tick_value) < step * 0.001
+            else f"{sign}${abs(tick_value) / scale:,.1f}{suffix}"
+        )
+        parts.append(
+            f'<text x="{left - 8:.1f}" y="{yy + 3.5:.1f}" text-anchor="end" font-size="10" fill="#64748B">{label}</text>'
+        )
+        tick_value += step
+    parts.append(
+        f'<line x1="{left:.1f}" y1="{zero_y:.1f}" x2="{width - right:.1f}" y2="{zero_y:.1f}" stroke="{SLATE}" stroke-width="1.3"/>'
+    )
+    n = len(steps)
+    step_w = plot_w / n
+    bar_w = min(54.0, step_w * 0.60)
+    for idx, item in enumerate(steps):
+        val = float(item.get("value") or 0.0)
+        y1, y2 = (
+            y_px(float(item.get("start") or 0.0)),
+            y_px(float(item.get("end") or 0.0)),
+        )
+        bar_top = min(y1, y2)
+        bar_h = max(3.0, abs(y2 - y1))
+        bx = left + idx * step_w + (step_w - bar_w) / 2.0
+        if item.get("type") == "total":
+            color = NAVY if val >= 0 else DARK_RED
+        else:
+            color = GREEN if val >= 0 else RED
+        parts.append(
+            f'<rect x="{bx:.1f}" y="{bar_top:.1f}" width="{bar_w:.1f}" height="{bar_h:.1f}" rx="3" fill="{color}"/>'
+        )
+        if idx < n - 1:
+            connector_y = y_px(float(item.get("end") or 0.0))
+            next_x = left + (idx + 1) * step_w + (step_w - bar_w) / 2.0
+            parts.append(
+                f'<line x1="{bx + bar_w:.1f}" y1="{connector_y:.1f}" x2="{next_x:.1f}" y2="{connector_y:.1f}" stroke="{SLATE}" stroke-width="1" stroke-dasharray="2 2"/>'
+            )
+        label_y = bar_top - 6 if val >= 0 else bar_top + bar_h + 12
+        parts.append(
+            f'<text x="{bx + bar_w / 2:.1f}" y="{label_y:.1f}" text-anchor="middle" font-size="9.5" '
+            f'font-weight="700" fill="{DARK_RED if val < 0 else NAVY}">{esc(item.get("display", ""))}</text>'
+        )
+        parts.append(
+            f'<text x="{bx + bar_w / 2:.1f}" y="{bottom + 16:.1f}" text-anchor="middle" font-size="9.5" '
+            f'fill="#334155">{esc(item.get("label", ""))}</text>'
+        )
+    if footnote:
+        parts.append(
+            f'<text x="{left:.1f}" y="{height - 8:.1f}" font-size="9" fill="#64748B">{esc(footnote)}</text>'
+        )
+    spec = {"kind": "waterfall", "title": title, "steps": steps, "footnote": footnote}
+    return (
+        f'<svg viewBox="0 0 {width} {height}" class="exco-svg-chart" role="img" '
+        f'preserveAspectRatio="xMidYMid meet" {chart_spec_attr(spec)}>'
+        f"<title>{esc(title)}</title>{''.join(parts)}</svg>"
+    )
+
+
+def pnl_waterfall_svg(data: dict) -> str:
+    cur = (data.get("monthly_trend") or [{}])[-1]
+    revenue = float(cur.get("revenue") or 0.0)
+    cogs = float(cur.get("cogs") or 0.0)
+    gp = float(cur.get("gross_profit") or 0.0)
+    sga = float(cur.get("total_opex") or 0.0)
+    interest = float(cur.get("interest") or 0.0)
+    net = float(cur.get("net_operating_income") or 0.0)
+    ebitda = float(cur.get("ebitda") or 0.0)
+    da_int = ebitda - net
+    steps = [
+        {
+            "label": "Revenue",
+            "value": revenue,
+            "type": "total",
+            "start": 0.0,
+            "end": revenue,
+            "display": fmt_m(revenue),
+        },
+        {
+            "label": "COGS",
+            "value": -cogs,
+            "type": "delta",
+            "start": revenue,
+            "end": gp,
+            "display": fmt_m(-cogs),
+        },
+        {
+            "label": "Gross Profit",
+            "value": gp,
+            "type": "total",
+            "start": 0.0,
+            "end": gp,
+            "display": fmt_k(gp),
+        },
+        {
+            "label": "SG&A",
+            "value": -sga,
+            "type": "delta",
+            "start": gp,
+            "end": gp - sga,
+            "display": fmt_k(-sga),
+        },
+        {
+            "label": "Interest",
+            "value": -interest,
+            "type": "delta",
+            "start": gp - sga,
+            "end": net,
+            "display": fmt_k(-interest),
+        },
+        {
+            "label": "Operating",
+            "value": net,
+            "type": "total",
+            "start": 0.0,
+            "end": net,
+            "display": fmt_k(net),
+        },
+        {
+            "label": "Int & D&A",
+            "value": da_int,
+            "type": "delta",
+            "start": net,
+            "end": ebitda,
+            "display": fmt_k(da_int),
+        },
+        {
+            "label": "EBITDA",
+            "value": ebitda,
+            "type": "total",
+            "start": 0.0,
+            "end": ebitda,
+            "display": fmt_k(ebitda),
+        },
+    ]
+    return waterfall_svg(steps, f"{cur.get('month', 'Latest month')} P&L Waterfall")
+
+
+def cash_bridge_svg(data: dict) -> str:
+    cf = data.get("cash_flow") or {}
+    opening = float(cf.get("opening_cash") or 0.0)
+    cfo = float(cf.get("net_cfo") or 0.0)
+    cfi = float(cf.get("net_cfi") or 0.0)
+    cff = float(cf.get("net_cff") or 0.0)
+    closing = float(cf.get("closing_cash") or 0.0) or opening + cfo + cfi + cff
+    after_cfo = opening + cfo
+    after_cfi = after_cfo + cfi
+    after_cff = after_cfi + cff
+    steps = [
+        {
+            "label": "Opening Cash",
+            "value": opening,
+            "type": "total",
+            "start": 0.0,
+            "end": opening,
+            "display": fmt_k(opening),
+        },
+        {
+            "label": "Net CFO",
+            "value": cfo,
+            "type": "delta",
+            "start": opening,
+            "end": after_cfo,
+            "display": fmt_k(cfo),
+        },
+        {
+            "label": "Net CFI",
+            "value": cfi,
+            "type": "delta",
+            "start": after_cfo,
+            "end": after_cfi,
+            "display": fmt_k(cfi),
+        },
+        {
+            "label": "Net CFF",
+            "value": cff,
+            "type": "delta",
+            "start": after_cfi,
+            "end": after_cff,
+            "display": fmt_k(cff),
+        },
+        {
+            "label": "Closing Cash",
+            "value": closing,
+            "type": "total",
+            "start": 0.0,
+            "end": closing,
+            "display": fmt_k(closing),
+        },
+    ]
+    return waterfall_svg(
+        steps,
+        "Cash Flow Bridge (YTD)",
+        "Indirect method: opening + CFO + CFI + CFF = closing cash.",
+    )
+
+
+def aging_svg(data: dict, kind: str) -> str:
+    buckets = (data.get(f"{kind}_aging") or {}).get("third_party_buckets") or {}
+    items = [
+        ("Current", "current", "current_pct"),
+        ("1–30d", "d1_30", "d1_30_pct"),
+        ("31–60d", "d31_60", "d31_60_pct"),
+        ("61–90d", "d61_90", "d61_90_pct"),
+        (">90d", "over90", "over90_pct"),
+    ]
+    total = float(buckets.get("total") or 0.0)
+    cats: list[str] = []
+    values: list[float] = []
+    labels: list[str] = []
+    colors: list[str] = []
+    for label, key, pct_key in items:
+        val = float(buckets.get(key) or 0.0)
+        share = buckets.get(pct_key)
+        share = float(share) if share is not None else (val / total if total else 0.0)
+        cats.append(label)
+        values.append(round(val / 1000.0, 1))
+        labels.append(f"{fmt_k(val)} ({share * 100:.1f}%)")
+        colors.append(
+            RED if (val < 0 or (kind == "ar" and label in ("61–90d", ">90d"))) else BLUE
+        )
+    series = [
+        {
+            "name": f"3rd-party {kind.upper()} ($K)",
+            "values": values,
+            "labels": labels,
+            "colors": colors,
+        }
+    ]
+    spec = {
+        "kind": "column",
+        "title": f"3rd-Party {kind.upper()} Aging ($K)",
+        "categories": cats,
+        "series": [
+            {
+                "name": f"3rd-party {kind.upper()} ($K)",
+                "values": values,
+                "color": BLUE.lstrip("#"),
+                "point_labels": labels,
+            }
+        ],
+        "category_colors": [c.lstrip("#") for c in colors],
+        "value_format": '$#,##0"K"',
+        "show_data_labels": True,
+        "legend": False,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=600,
+        height=540,
+        tick_fmt=lambda v: _money_axis_label(v, "K", 0),
+        title=f"3rd-party {kind.upper()} aging",
+    )

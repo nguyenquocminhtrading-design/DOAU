@@ -78,6 +78,14 @@ class PeriodDirs:
         return self.reports / f"DOAU_Exco_Report_{self.period}.pptx"
 
     @property
+    def exco_review_md(self) -> Path:
+        return self.reports / "exco_visual_review.md"
+
+    @property
+    def exco_review_json(self) -> Path:
+        return self.reports / "exco_visual_review.json"
+
+    @property
     def rendered_pages(self) -> Path:
         return self.reports / "rendered_pages"
 
@@ -99,6 +107,12 @@ def get_period_dirs(period: str, create: bool = False) -> PeriodDirs:
         logs=LOGS_DIR,
     )
     if create:
-        for d in (dirs.raw_drop, dirs.inputs_year, dirs.audit_check, dirs.reports, dirs.logs):
+        for d in (
+            dirs.raw_drop,
+            dirs.inputs_year,
+            dirs.audit_check,
+            dirs.reports,
+            dirs.logs,
+        ):
             d.mkdir(parents=True, exist_ok=True)
     return dirs
