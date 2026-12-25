@@ -67,8 +67,9 @@ python -m src.report.convert_raw_fs \
   --template 02_inputs/2026/2026-11_FS.xlsx \
   --period 2026-11 \
   --out tmp/raw_fs_conversion_2026-11/2026-11_FS.xlsx \
-  [--to-inputs] [--archive-dir 99_archive/inputs] [--skip-recalc] [--dry-run] [--debug]
+  [--to-inputs] [--archive-dir 99_archive/inputs] [--golden <path>] [--dry-run] [--debug]
 ```
+*Lưu ý:* `--skip-recalc` bị reject có chủ đích (cần COM recalc để có cached values cho gates); dùng `--dry-run` nếu chỉ muốn validate raw mà không ghi file. `--to-inputs` cho phép `--template` trùng đích `02_inputs/<YYYY>/<P>_FS.xlsx`; temp/failed workbook nằm ở `tmp/raw_fs_conversion_<P>/`, report ở `logs/`.
 
 Luồng:
 1. **Validate args/period/paths**: raw & template tồn tại; period `YYYY-MM`; out không trùng raw/template; nếu `--to-inputs` thì out = `02_inputs/<YYYY>/<P>_FS.xlsx`.
@@ -165,6 +166,28 @@ Luồng:
 
 ---
 
-## 8. Execution Log (cập nhật sau khi chạy)
+## 8. Execution Log — 2026-12-25 (status: DONE)
 
-*(Sẽ điền kết quả thực tế: commands, numbers, audit verdict, artifact paths.)*
+**Commits trên branch `feature/raw-fs-converter`:**
+- `a04a6fb` feat(convert): add Python converter replacing raw FS VBA preprocessing
+- `de96e25` fix(convert): address audit findings (promote guard, protected paths, gates, COM timeout)
+- `e502cfc` fix(convert): preserve source provenance hash and refine total-row handling
+- *(commit cuối)* fix(audit): header-aware GP Debit/Credit check + handoff/plan cập nhật
+
+**Verification commands & kết quả:**
+- `python -m pytest src\report\tests -q` → **45 passed, 3 warnings in 25.64s** (19 test converter + 26 test cũ; warnings chỉ Kaleido deprecation).
+- `python -m ruff check --select E4,E7,E9,F src/report/convert_raw_fs.py src/report/tests/test_convert_raw_fs.py` → **All checks passed**.
+- `python -m src.report.convert_raw_fs --raw "01_raw_drop\2026-11\FS DOAU Nov 26 Adjusted.xlsx" --period 2026-11 --dry-run` → PASS: gp_rows 406, cogs_lines 126, cogs_total 2,290,268.10, sales_rows 252, amount_total 2,614,644.12, cogs_total 2,290,268.10, summary totals khớp raw.
+- Staged conversion + golden diff (`--out tmp\raw_fs_conversion_2026-11\2026-11_FS.xlsx --golden 02_inputs\2026\2026-11_FS.xlsx`) → **PASS 29/29 gates**, recalc 7.76s; report `tmp/.../2026-11_FS.conversion_report.md`; diff vs golden: PL/BS/INV/Inventory adjust/PL YTD/DOAU 2025/004-DOAU-2025/004-DOAU/AR/AP = 0; intentional diffs: DOAU 2026 Q (12 cells: header-zero normalization + 6 LT detail rows align labels), CF (title/YTD/closing refresh), Summary (labels/new layout), GP (406 vs 381 rows), Sales (A=customer, COGS lookup & GP fix).
+- Pipeline smoke staging (`build_viz_workbook → COM recalc → extract_from_viz`) → PASS; 6 reconcile OK, `12M_Check` sales checks all PASS; top customer Long An sửa từ cost 46,200/GM 94.8% → cost 880,000/GM 1.72%; top_sales = top_items = 2,022,233.97.
+- Exco staging test → visual review PASS 15/15, PPTX check ok.
+- **Independent audit:** R1 (commit a04a6fb) → `NEEDS_REVISION` (H1 + M1–M5 + Low); fixed in `de96e25`; **R2 delta audit → APPROVED** (residuals non-blocking R2-M1/M2-L1/L2 đã fix thêm ở `e502cfc`). Same-model limitation: chỉ có cùng model DeepSeek khả dụng; user pre-authorized chạy plan.
+- **Promote:** `python -m src.report.convert_raw_fs --raw ... --template 02_inputs\2026\2026-11_FS.xlsx --period 2026-11 --to-inputs` → PASS 29 gates, recalc 7.36s; output `02_inputs/2026/2026-11_FS.xlsx` (533,570 bytes, sha256 `fdcf02db...b6230c7`); backup gốc `99_archive/inputs/2026-11_FS_pre_raw_conversion_20261225T233441.xlsx` (744,378 bytes, sha256 `2d6154c8...973c85`); report `logs/2026-11_FS.conversion_report.md/.json`; `02_inputs/2026` chỉ chứa 2 file FS.
+- **Archive trước regenerate:** `99_archive/pre_raw_conversion_2026-11_20261225T233454/{audit_check,reports,archive_manifest.json}` (chứa `03_audit_check/2026-11` & `04_reports/2026-11` cũ).
+- **Pipeline chính thức:** `python run.py --period 2026-11 --format exco` → **PIPELINE COMPLETED SUCCESSFULLY in 15.57s**; preflight PASS (OK=10, WARN=0, ERROR=0); Exco HTML/PPTX 15 slide; visual review Gate **PASS 15/15** (1 WARN pre-existing: slide 10 COGS Structure content_fill 72.3% < 75%); PPTX structure ok=True (15 slide, 1 cover picture, embedded Aptos fonts); artifacts `04_reports/2026-11/DOAU_Exco_Report_2026-11.{html,pptx}`, `exco_visual_review.{md,json}`, `rendered_pages/exco_slide_01..15.png`, `chart_assets/` (12 SVG), `plotly_charts/`.
+- **Sheet audit:** `python -m src.report.audit_workbook_integrity --period 2026-11` → PASS (OK=25, WARN=0, ERROR=0); report `03_audit_check/2026-11/sheet_audit_2026-11.md`. Đã sửa check GP Debit/Credit của audit tool sang header-aware (layout GP hiện tại: Debit=I, Credit=J; Split=H không phải numeric).
+
+**Residual / ngoài scope:**
+- `build_viz_workbook` KPI_Summary EBITDA schedule vẫn đọc CF rows 10/12/14/17..23 theo layout CF cũ (pre-existing; không ảnh hưởng operational EBITDA trong Exco; đề xuất task riêng).
+- `--skip-recalc` bị reject; `01_raw_drop/Copy of FS...` bị Excel (process của user) sửa ngoài phạm vi converter, không đụng bởi converter.
+- Dữ liệu/artifacts đã promote nằm ngoài commit (không commit raw/financial data theo guardrail); chỉ commit code/tests/docs/plan/handoff.

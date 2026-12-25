@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import openpyxl
+from openpyxl.utils import get_column_letter
 
 from src.report.diagnostics import DiagnosticReport, setup_logger
 from src.report.input_resolver import resolve_period_files
@@ -25,7 +26,9 @@ def _safe_float(val: Any) -> float | None:
     return None
 
 
-def _find_row_val(ws, label_substr: str, val_col: int, label_cols=(1, 2, 3, 4, 5)) -> tuple[int, float] | None:
+def _find_row_val(
+    ws, label_substr: str, val_col: int, label_cols=(1, 2, 3, 4, 5)
+) -> tuple[int, float] | None:
     target = label_substr.lower()
     for r in range(1, ws.max_row + 1):
         for c in label_cols:
@@ -60,24 +63,51 @@ def audit_period(period: str, debug: bool = False) -> Path:
             if len(errs) >= 5:
                 break
         if errs:
-            diag.error("Formula", sname, f"Excel errors found: {', '.join(errs)}", fix_hint=f"Fix formula errors in sheet '{sname}'.")
+            diag.error(
+                "Formula",
+                sname,
+                f"Excel errors found: {', '.join(errs)}",
+                fix_hint=f"Fix formula errors in sheet '{sname}'.",
+            )
         else:
             diag.ok("Formula", sname, "Zero Excel formula errors")
 
     # 2. BS Balance Check (After col = 11 or col 7)
     if "BS" in wb.sheetnames:
         ws_bs = wb["BS"]
-        after_col = next((c for c in range(1, 15) if str(ws_bs.cell(1, c).value or "").strip().lower() == "after"), 7)
+        after_col = next(
+            (
+                c
+                for c in range(1, 15)
+                if str(ws_bs.cell(1, c).value or "").strip().lower() == "after"
+            ),
+            7,
+        )
         tot_a = _find_row_val(ws_bs, "total assets", after_col, label_cols=(1,))
-        tot_le = _find_row_val(ws_bs, "total liabilities & equity", after_col, label_cols=(1,))
+        tot_le = _find_row_val(
+            ws_bs, "total liabilities & equity", after_col, label_cols=(1,)
+        )
         if tot_a and tot_le:
             diff = tot_le[1] - tot_a[1]
             if abs(diff) <= 0.05:
-                diag.ok("Reconciliation", f"BS (Col {after_col})", f"TOTAL ASSETS ({tot_a[1]:,.2f}) == TOTAL L&E ({tot_le[1]:,.2f}), diff={diff:.2f}")
+                diag.ok(
+                    "Reconciliation",
+                    f"BS (Col {after_col})",
+                    f"TOTAL ASSETS ({tot_a[1]:,.2f}) == TOTAL L&E ({tot_le[1]:,.2f}), diff={diff:.2f}",
+                )
             else:
-                diag.error("Reconciliation", f"BS (Col {after_col})", f"BS out of balance: Assets={tot_a[1]:,.2f}, L&E={tot_le[1]:,.2f}, diff={diff:,.2f}", fix_hint="Check BS formulas.")
+                diag.error(
+                    "Reconciliation",
+                    f"BS (Col {after_col})",
+                    f"BS out of balance: Assets={tot_a[1]:,.2f}, L&E={tot_le[1]:,.2f}, diff={diff:,.2f}",
+                    fix_hint="Check BS formulas.",
+                )
         else:
-            diag.missing("Reconciliation", "BS", "Could not locate TOTAL ASSETS or TOTAL LIABILITIES & EQUITY.")
+            diag.missing(
+                "Reconciliation",
+                "BS",
+                "Could not locate TOTAL ASSETS or TOTAL LIABILITIES & EQUITY.",
+            )
 
     # 3. AR & AP Header & Non-numeric check
     for sname in ("AR", "AP"):
@@ -85,31 +115,59 @@ def audit_period(period: str, debug: bool = False) -> Path:
             ws = wb[sname]
             hdrs = [str(ws.cell(1, c).value or "").strip() for c in range(1, 15)]
             offset = 1 if len(hdrs) >= 3 and hdrs[2].lower() == "current" else 0
-            diag.ok("Column", sname, f"Detected offset={offset} (Name=Col {1+offset}, Current=Col {2+offset}); Headers={hdrs[:8]}")
+            diag.ok(
+                "Column",
+                sname,
+                f"Detected offset={offset} (Name=Col {1 + offset}, Current=Col {2 + offset}); Headers={hdrs[:8]}",
+            )
 
-    # 4. GP Column E, F, H, I audit (detect non-numeric rows in H/I)
+    # 4. GP Debit/Credit numeric audit (header-aware: layout columns may shift)
     if "GP" in wb.sheetnames:
         ws_gp = wb["GP"]
-        hdrs_gp = [str(ws_gp.cell(1, c).value or "").strip() for c in range(1, 12)]
-        bad_rows = []
-        for r_idx, row in enumerate(ws_gp.iter_rows(min_row=2, max_col=9, values_only=True), start=2):
-            v_h = row[7] if len(row) > 7 else None
-            v_i = row[8] if len(row) > 8 else None
-            if isinstance(v_h, str) and v_h.strip():
-                bad_rows.append(f"R{r_idx} Col H='{v_h.strip()}'")
-            elif isinstance(v_i, str) and v_i.strip():
-                bad_rows.append(f"R{r_idx} Col I='{v_i.strip()}'")
-            if len(bad_rows) >= 8:
-                break
-        if bad_rows:
+        hdrs_gp = [
+            str(ws_gp.cell(1, c).value or "").strip()
+            for c in range(1, ws_gp.max_column + 1)
+        ]
+        debit_col = next(
+            (i + 1 for i, h in enumerate(hdrs_gp) if h.casefold() == "debit"), None
+        )
+        credit_col = next(
+            (i + 1 for i, h in enumerate(hdrs_gp) if h.casefold() == "credit"), None
+        )
+        if debit_col is None or credit_col is None:
             diag.error(
                 "Column",
-                "GP (Cols H/I)",
-                f"Non-numeric text in Debit/Credit columns (Cols H/I): {'; '.join(bad_rows)}. Headers={hdrs_gp}",
-                fix_hint="Filter out non-numeric/section header rows in build_viz_workbook.py or fix GP columns.",
+                "GP (Debit/Credit)",
+                f"Could not find Debit/Credit headers in GP. Headers={hdrs_gp}",
+                fix_hint="Ensure GP header row contains 'Debit' and 'Credit' columns.",
             )
         else:
-            diag.ok("Column", "GP (Cols E/F/H/I)", f"All Debit/Credit values numeric. Headers={hdrs_gp}")
+            bad_rows = []
+            max_c = max(debit_col, credit_col)
+            for r_idx, row in enumerate(
+                ws_gp.iter_rows(min_row=2, max_col=max_c, values_only=True), start=2
+            ):
+                for col_idx, label in ((debit_col, "Debit"), (credit_col, "Credit")):
+                    val = row[col_idx - 1] if len(row) >= col_idx else None
+                    if isinstance(val, str) and val.strip():
+                        bad_rows.append(
+                            f"R{r_idx} Col {get_column_letter(col_idx)}({label})='{val.strip()}'"
+                        )
+                if len(bad_rows) >= 8:
+                    break
+            if bad_rows:
+                diag.error(
+                    "Column",
+                    "GP (Debit/Credit)",
+                    f"Non-numeric text in Debit/Credit columns: {'; '.join(bad_rows)}. Headers={hdrs_gp}",
+                    fix_hint="Inspect GP Debit/Credit columns and remove text/section header rows.",
+                )
+            else:
+                diag.ok(
+                    "Column",
+                    "GP (Debit/Credit)",
+                    f"All Debit/Credit values numeric (cols {get_column_letter(debit_col)}/{get_column_letter(credit_col)}). Headers={hdrs_gp}",
+                )
 
     # 5. Sales by cust & INV header check
     for sname, expected in [("Sales by cust", "A/K/M"), ("INV", "E/I")]:
@@ -120,17 +178,32 @@ def audit_period(period: str, debug: bool = False) -> Path:
 
     # 6. CF Reconciliation check
     if period_inputs.cf_path:
-        wb_cf = openpyxl.load_workbook(period_inputs.cf_path, data_only=True, read_only=True)
+        wb_cf = openpyxl.load_workbook(
+            period_inputs.cf_path, data_only=True, read_only=True
+        )
         if "CF" in wb_cf.sheetnames:
             ws_cf = wb_cf["CF"]
             chk = _find_row_val(ws_cf, "reconciliation check", 3, label_cols=(1,))
             if chk:
                 if abs(chk[1]) <= 0.05:
-                    diag.ok("Reconciliation", "CF (YTD Col C)", f"Cash Flow reconciliation check = {chk[1]:.2f}")
+                    diag.ok(
+                        "Reconciliation",
+                        "CF (YTD Col C)",
+                        f"Cash Flow reconciliation check = {chk[1]:.2f}",
+                    )
                 else:
-                    diag.error("Reconciliation", "CF (YTD Col C)", f"Cash Flow reconciliation check = {chk[1]:,.2f} != 0", fix_hint="Check CF sheet formulas.")
+                    diag.error(
+                        "Reconciliation",
+                        "CF (YTD Col C)",
+                        f"Cash Flow reconciliation check = {chk[1]:,.2f} != 0",
+                        fix_hint="Check CF sheet formulas.",
+                    )
             else:
-                diag.warn("Reconciliation", "CF", "Could not find 'Reconciliation Check' row in CF.")
+                diag.warn(
+                    "Reconciliation",
+                    "CF",
+                    "Could not find 'Reconciliation Check' row in CF.",
+                )
         wb_cf.close()
 
     wb.close()
@@ -142,9 +215,15 @@ def audit_period(period: str, debug: bool = False) -> Path:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DOAU Sheet & Financial Integrity Audit")
-    parser.add_argument("--period", "-p", required=True, help="Reporting period YYYY-MM (e.g. 2026-11)")
-    parser.add_argument("--debug", action="store_true", help="Enable verbose debug logging")
+    parser = argparse.ArgumentParser(
+        description="DOAU Sheet & Financial Integrity Audit"
+    )
+    parser.add_argument(
+        "--period", "-p", required=True, help="Reporting period YYYY-MM (e.g. 2026-11)"
+    )
+    parser.add_argument(
+        "--debug", action="store_true", help="Enable verbose debug logging"
+    )
     args = parser.parse_args()
     audit_period(args.period, debug=args.debug)
 
