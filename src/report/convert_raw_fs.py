@@ -382,7 +382,52 @@ def _append_bs_pl_helpers(ws: Worksheet) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _extract_gp(raw_ws: Worksheet) -> dict[str, Any]:
+def _parse_occurrence(value: Any, where: str) -> int | None:
+    """Parse an Occurrence cell into a positive int (or None when blank)."""
+    if value is None or (isinstance(value, str) and value.strip() == ""):
+        return None
+    if isinstance(value, bool):
+        raise MissingDataError(
+            what="Invalid Occurrence value",
+            where=where,
+            why=f"Expected a positive integer, got {value!r}.",
+            fix_hint="Re-run the raw annotation script or fix the Occurrence cell.",
+        )
+    if isinstance(value, (int, float, Decimal)):
+        if isinstance(value, float) and not value.is_integer():
+            raise MissingDataError(
+                what="Invalid Occurrence value",
+                where=where,
+                why=f"Expected a positive integer, got {value!r}.",
+                fix_hint="Re-run the raw annotation script or fix the Occurrence cell.",
+            )
+        parsed = int(value)
+    else:
+        text = str(value).strip()
+        if not re.fullmatch(r"\d+", text):
+            raise MissingDataError(
+                what="Invalid Occurrence value",
+                where=where,
+                why=f"Expected a positive integer, got {value!r}.",
+                fix_hint="Re-run the raw annotation script or fix the Occurrence cell.",
+            )
+        parsed = int(text)
+    if parsed < 1:
+        raise MissingDataError(
+            what="Invalid Occurrence value",
+            where=where,
+            why=f"Occurrence must be >= 1, got {parsed}.",
+            fix_hint="Re-run the raw annotation script or fix the Occurrence cell.",
+        )
+    return parsed
+
+
+def _extract_gp(
+    raw_ws: Worksheet,
+    *,
+    require_occurrence: bool = False,
+    ignore_occurrence: bool = False,
+) -> dict[str, Any]:
     """Parse raw QuickBooks GP sheet into clean detail rows + COGS lookup."""
     header_cols: dict[str, int] = {}
     for col in range(1, raw_ws.max_column + 1):
@@ -407,6 +452,14 @@ def _extract_gp(raw_ws: Worksheet) -> dict[str, Any]:
             where=f"sheet '{raw_ws.title}' row 1",
             why="Raw GP export layout is not the expected QuickBooks journal layout.",
             fix_hint="Verify GP header row contains Type, Date, Num, Memo, Account, Split, Debit, Credit, Balance.",
+        )
+    occ_col = None if ignore_occurrence else header_cols.get("occurrence")
+    if require_occurrence and occ_col is None:
+        raise MissingDataError(
+            what="Missing GP Occurrence column",
+            where=f"sheet '{raw_ws.title}' row 1",
+            why="The raw workbook must contain the Occurrence verification column for duplicate rows.",
+            fix_hint="Run tools/annotate_raw_duplicate_columns.py on the raw workbook first.",
         )
     name_col = 2
     detail_rows: list[dict[str, Any]] = []
@@ -463,26 +516,67 @@ def _extract_gp(raw_ws: Worksheet) -> dict[str, Any]:
             "credit": _to_float(values.get("credit")),
             "balance": _to_float(values.get("balance")),
         }
-        row["key"] = f"{row['type']}|{row['date'] or ''}|{row['num']}|{row['memo']}"
+        base_key = f"{row['type']}|{row['date'] or ''}|{row['num']}|{row['memo']}"
+        row["base_key"] = base_key
+        row["source_row"] = r
+        if occ_col is not None:
+            row["raw_occ"] = _parse_occurrence(
+                raw_ws.cell(r, occ_col).value,
+                f"sheet '{raw_ws.title}'!{get_column_letter(occ_col)}{r}",
+            )
         detail_rows.append(row)
 
+    occurrence: dict[tuple[str, str], int] = defaultdict(int)
     cogs_by_key: dict[str, Decimal] = defaultdict(Decimal)
+    cogs_by_base_key: dict[str, list[tuple[str, Decimal]]] = defaultdict(list)
     cogs_lines = 0
     for row in detail_rows:
-        if _norm_text(row["account"]) == "cost of goods sold":
+        is_cogs = _norm_text(row["account"]) == "cost of goods sold"
+        account_label = (
+            "Cost of Goods Sold" if is_cogs else (row["account"] or "No Account")
+        )
+        signature = (row["base_key"], _norm_text(account_label))
+        occurrence[signature] += 1
+        row["occ"] = occurrence[signature]
+        row["key"] = f"{row['base_key']}|{account_label}|#{row['occ']}"
+        raw_occ = row.pop("raw_occ", None) if occ_col is not None else None
+        if occ_col is not None:
+            if require_occurrence and raw_occ is None:
+                raise MissingDataError(
+                    what="Blank GP Occurrence value",
+                    where=f"sheet '{raw_ws.title}'!{get_column_letter(occ_col)}{row['source_row']}",
+                    why=f"Detail row is missing an Occurrence value (computed #{row['occ']}).",
+                    fix_hint="Re-run tools/annotate_raw_duplicate_columns.py on the raw workbook.",
+                )
+            if raw_occ is not None and raw_occ != row["occ"]:
+                raise MissingDataError(
+                    what="GP Occurrence does not match computed row order",
+                    where=f"sheet '{raw_ws.title}'!{get_column_letter(occ_col)}{row['source_row']}",
+                    why=f"Raw Occurrence={raw_occ} but computed Occurrence={row['occ']}.",
+                    fix_hint="Re-run tools/annotate_raw_duplicate_columns.py on the raw workbook.",
+                )
+        if is_cogs:
             cogs_lines += 1
             debit = _to_decimal(row["debit"])
             credit = _to_decimal(row["credit"])
-            cogs_by_key[row["key"]] += debit - credit
+            amount = debit - credit
+            cogs_by_key[row["key"]] += amount
+            cogs_by_base_key[row["base_key"]].append((row["key"], amount))
     return {
         "rows": detail_rows,
         "cogs_by_key": dict(cogs_by_key),
+        "cogs_by_base_key": dict(cogs_by_base_key),
         "cogs_lines": cogs_lines,
         "cogs_total": sum(cogs_by_key.values(), Decimal("0")),
     }
 
 
-def _extract_sales(raw_ws: Worksheet) -> dict[str, Any]:
+def _extract_sales(
+    raw_ws: Worksheet,
+    *,
+    require_occurrence: bool = False,
+    ignore_occurrence: bool = False,
+) -> dict[str, Any]:
     """Parse raw QuickBooks Sales by cust sheet into clean detail rows."""
     header_cols: dict[str, int] = {}
     for col in range(1, raw_ws.max_column + 1):
@@ -509,6 +603,14 @@ def _extract_sales(raw_ws: Worksheet) -> dict[str, Any]:
             where=f"sheet '{raw_ws.title}' row 1",
             why="Raw Sales by cust export layout is not the expected QuickBooks sales layout.",
             fix_hint="Verify header row contains Type, Date, Num, Memo, Name, Item, Qty, U/M, Sales Price, Amount, Balance.",
+        )
+    occ_col = None if ignore_occurrence else header_cols.get("occurrence")
+    if require_occurrence and occ_col is None:
+        raise MissingDataError(
+            what="Missing Sales by cust Occurrence column",
+            where=f"sheet '{raw_ws.title}' row 1",
+            why="The raw workbook must contain the Occurrence verification column for duplicate rows.",
+            fix_hint="Run tools/annotate_raw_duplicate_columns.py on the raw workbook first.",
         )
     customer_col = header_cols["name"]
     detail_rows: list[dict[str, Any]] = []
@@ -542,63 +644,134 @@ def _extract_sales(raw_ws: Worksheet) -> dict[str, Any]:
             "amount": _to_float(raw_ws.cell(r, header_cols["amount"]).value),
             "balance": _to_float(raw_ws.cell(r, header_cols["balance"]).value),
         }
-        row["key"] = f"{row['type']}|{row['date'] or ''}|{row['num']}|{row['memo']}"
+        base_key = f"{row['type']}|{row['date'] or ''}|{row['num']}|{row['memo']}"
+        row["base_key"] = base_key
+        row["source_row"] = r
+        if occ_col is not None:
+            row["raw_occ"] = _parse_occurrence(
+                raw_ws.cell(r, occ_col).value,
+                f"sheet '{raw_ws.title}'!{get_column_letter(occ_col)}{r}",
+            )
         detail_rows.append(row)
+    sales_occurrence: dict[str, int] = defaultdict(int)
+    for row in detail_rows:
+        sales_occurrence[row["base_key"]] += 1
+        row["occ"] = sales_occurrence[row["base_key"]]
+        row["key"] = f"{row['base_key']}|Cost of Goods Sold|#{row['occ']}"
+        raw_occ = row.pop("raw_occ", None) if occ_col is not None else None
+        if occ_col is not None:
+            if require_occurrence and raw_occ is None:
+                raise MissingDataError(
+                    what="Blank Sales by cust Occurrence value",
+                    where=f"sheet '{raw_ws.title}'!{get_column_letter(occ_col)}{row['source_row']}",
+                    why=f"Detail row is missing an Occurrence value (computed #{row['occ']}).",
+                    fix_hint="Re-run tools/annotate_raw_duplicate_columns.py on the raw workbook.",
+                )
+            if raw_occ is not None and raw_occ != row["occ"]:
+                raise MissingDataError(
+                    what="Sales by cust Occurrence does not match computed row order",
+                    where=f"sheet '{raw_ws.title}'!{get_column_letter(occ_col)}{row['source_row']}",
+                    why=f"Raw Occurrence={raw_occ} but computed Occurrence={row['occ']}.",
+                    fix_hint="Re-run tools/annotate_raw_duplicate_columns.py on the raw workbook.",
+                )
     return {"rows": detail_rows}
 
 
-def _allocate_cogs(
-    sales_rows: list[dict[str, Any]], cogs_by_key: dict[str, Decimal]
+def _resolve_cogs(
+    sales_rows: list[dict[str, Any]],
+    gp_cogs_by_base_key: dict[str, list[tuple[str, Decimal]]],
 ) -> dict[str, Any]:
-    """Allocate key-level COGS across duplicate Sales keys proportionally to Amount."""
-    groups: dict[str, list[int]] = defaultdict(list)
-    for idx, row in enumerate(sales_rows):
-        groups[row["key"]].append(idx)
+    """Match Sales rows to GP COGS lines 1:1 by unique key ``base|Account|#occ``.
 
-    allocated: list[Decimal] = [Decimal("0")] * len(sales_rows)
-    duplicate_keys: list[dict[str, Any]] = []
-    for key, indexes in groups.items():
-        total = cogs_by_key.get(key, Decimal("0"))
-        if len(indexes) == 1:
-            allocated[indexes[0]] = total.quantize(MONEY_TOL, rounding=ROUND_HALF_UP)
+    Duplicate base keys are disambiguated by occurrence order on both sides.
+    No proportional allocation: if the occurrence counts do not match, the row
+    mapping is ambiguous and surfaced as MissingDataError.
+    """
+    sales_by_base: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in sales_rows:
+        sales_by_base[row["base_key"]].append(row)
+
+    duplicate_groups: list[dict[str, Any]] = []
+    for base_key, rows in sales_by_base.items():
+        gp_lines = gp_cogs_by_base_key.get(base_key, [])
+        if not gp_lines:
+            for row in rows:
+                row["total_cost"] = Decimal("0.00")
+                row["gross_profit"] = _to_decimal(row["amount"])
             continue
-        amounts = [Decimal(str(sales_rows[i]["amount"] or 0)) for i in indexes]
-        amount_sum = sum(amounts, Decimal("0"))
-        if amount_sum == 0:
-            shares = [Decimal("0")] * len(indexes)
-            shares[0] = total
-        else:
-            shares = [
-                (total * amount / amount_sum).quantize(
-                    MONEY_TOL, rounding=ROUND_HALF_UP
+        if len(rows) == len(gp_lines):
+            for pair_idx, (row, (gp_key, amount)) in enumerate(
+                zip(rows, gp_lines), start=1
+            ):
+                if row["key"] != gp_key:
+                    raise MissingDataError(
+                        what="Unique COGS key mismatch between Sales and GP",
+                        where="Sales by cust / GP",
+                        why=(
+                            f"Sales row {row.get('source_row', '?')} key does not match "
+                            f"GP COGS occurrence #{pair_idx} key."
+                        ),
+                        fix_hint="Verify Type/Date/Num/Memo/Account ordering in both exports.",
+                    )
+                cost = amount.quantize(MONEY_TOL, rounding=ROUND_HALF_UP)
+                row["total_cost"] = cost
+                row["gross_profit"] = _to_decimal(row["amount"]) - cost
+            if len(rows) > 1:
+                duplicate_groups.append(
+                    {
+                        "match_type": "occurrence_1to1",
+                        "rows": len(rows),
+                        "cogs_lines": len(gp_lines),
+                        "cogs_total": str(
+                            sum((amt for _, amt in gp_lines), Decimal("0"))
+                        ),
+                    }
                 )
-                for amount in amounts
-            ]
-            remainder = total - sum(shares, Decimal("0"))
-            shares[-1] += remainder
-        for idx, share in zip(indexes, shares):
-            allocated[idx] = share
-        duplicate_keys.append(
-            {
-                "key": key,
-                "rows": len(indexes),
-                "amounts": [str(a) for a in amounts],
-                "cogs_total": str(total),
-                "allocated": [str(s) for s in shares],
-            }
-        )
-    for row, cost in zip(sales_rows, allocated):
-        row["total_cost"] = cost
-        row["gross_profit"] = _to_decimal(row["amount"]) - cost
+        elif len(rows) == 1 and len(gp_lines) > 1:
+            row = rows[0]
+            if row["key"] != gp_lines[0][0]:
+                raise MissingDataError(
+                    what="Unique COGS key mismatch between Sales and GP",
+                    where="Sales by cust / GP",
+                    why=(
+                        f"Sales row {row.get('source_row', '?')} key does not match "
+                        "first GP COGS key (#1)."
+                    ),
+                    fix_hint="Verify Type/Date/Num/Memo/Account ordering in both exports.",
+                )
+            total = sum((amt for _, amt in gp_lines), Decimal("0"))
+            row["total_cost"] = total.quantize(MONEY_TOL, rounding=ROUND_HALF_UP)
+            row["gross_profit"] = _to_decimal(row["amount"]) - row["total_cost"]
+            duplicate_groups.append(
+                {
+                    "match_type": "one_sales_multi_cogs",
+                    "rows": 1,
+                    "cogs_lines": len(gp_lines),
+                    "cogs_total": str(total),
+                }
+            )
+        else:
+            raise MissingDataError(
+                what="Ambiguous duplicate key between Sales and GP",
+                where="Sales by cust / GP",
+                why=(
+                    f"Base key has {len(rows)} Sales row(s) but {len(gp_lines)} GP COGS line(s); "
+                    "occurrence-based unique key cannot be mapped 1:1."
+                ),
+                fix_hint="Reconcile duplicate lines manually or export a line-level identifier for both reports.",
+            )
+
     unmatched_cogs = sorted(
-        set(k for k, v in cogs_by_key.items() if v != 0 and k not in groups)
+        base_key
+        for base_key, lines in gp_cogs_by_base_key.items()
+        if base_key not in sales_by_base and any(amt != 0 for _, amt in lines)
     )
     return {
-        "duplicate_keys": duplicate_keys,
+        "duplicate_keys": duplicate_groups,
         "sales_amount_total": sum(
             (_to_decimal(r["amount"]) for r in sales_rows), Decimal("0")
         ),
-        "sales_cogs_total": sum(allocated, Decimal("0")),
+        "sales_cogs_total": sum((r["total_cost"] for r in sales_rows), Decimal("0")),
         "unmatched_cogs_keys": unmatched_cogs,
     }
 
@@ -618,6 +791,7 @@ def _write_gp_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Worksh
         "Credit",
         "Balance",
         "Key",
+        "Occurrence",
     ]
     for c, header in enumerate(headers, start=1):
         cell = ws.cell(1, c, header)
@@ -634,15 +808,79 @@ def _write_gp_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Worksh
         ws.cell(idx, 9, row["debit"])
         ws.cell(idx, 10, row["credit"])
         ws.cell(idx, 11, row["balance"])
-        ws.cell(idx, 12, f'=B{idx}&"|"&C{idx}&"|"&D{idx}&"|"&E{idx}')
+        ws.cell(idx, 12, row["key"])
+        ws.cell(idx, 13, row["occ"])
     for col, width in zip(
-        "ABCDEFGHIJKL", [30, 16, 12, 12, 42, 26, 14, 24, 12, 12, 14, 42]
+        "ABCDEFGHIJKLM", [30, 16, 12, 12, 42, 26, 14, 24, 12, 12, 14, 60, 12]
     ):
         ws.column_dimensions[col].width = width
     return ws
 
 
-def _write_sales_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Worksheet:
+def _rebase_trailing_formula(
+    formula: str, old_last_detail_row: int, new_last_detail_row: int
+) -> str:
+    """Rewrite references to the old last detail row so copied totals cover new rows."""
+    if not isinstance(formula, str) or not formula.startswith("="):
+        return formula
+    if old_last_detail_row == new_last_detail_row:
+        return formula
+
+    old_row = str(old_last_detail_row)
+    # First rebase range endpoints (e.g. SUM(K2:K253) -> SUM(K2:K3)), preserving start row.
+    range_pattern = re.compile(
+        r"(?<![A-Za-z0-9_])(\$?[A-Z]{1,3}\$?\d+:\$?[A-Z]{1,3}\$?)"
+        + re.escape(old_row)
+        + r"(?![0-9])"
+    )
+    rebased = range_pattern.sub(lambda m: f"{m.group(1)}{new_last_detail_row}", formula)
+    # Then rebase standalone cell references to the old last detail row.
+    standalone_pattern = re.compile(
+        r"(?<!:)(?<![A-Za-z0-9_])(\$?)([A-Z]{1,3})(\$?)"
+        + re.escape(old_row)
+        + r"(?![0-9:])"
+    )
+    return standalone_pattern.sub(
+        lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}{new_last_detail_row}",
+        rebased,
+    )
+
+
+def _capture_trailing_rows(
+    ws: Worksheet,
+) -> list[tuple[int, dict[int, dict[str, Any]]]]:
+    """Capture non-detail trailing rows (e.g. user total row) relative to last detail row."""
+    last_detail_row = 1
+    for r in range(2, ws.max_row + 1):
+        if ws.cell(r, 6).value not in (None, ""):
+            last_detail_row = r
+    trailing: list[tuple[int, dict[int, dict[str, Any]]]] = []
+    for r in range(last_detail_row + 1, ws.max_row + 1):
+        cells: dict[int, dict[str, Any]] = {}
+        for c in range(1, ws.max_column + 1):
+            cell = ws.cell(r, c)
+            if cell.value is None:
+                continue
+            cells[c] = {
+                "value": cell.value,
+                "template_last_detail_row": last_detail_row,
+                "font": copy.copy(cell.font),
+                "fill": copy.copy(cell.fill),
+                "border": copy.copy(cell.border),
+                "alignment": copy.copy(cell.alignment),
+                "protection": copy.copy(cell.protection),
+                "number_format": cell.number_format,
+            }
+        if cells:
+            trailing.append((r - last_detail_row, cells))
+    return trailing
+
+
+def _write_sales_sheet(
+    wb: openpyxl.Workbook,
+    rows: list[dict[str, Any]],
+    extra_rows: list[tuple[int, dict[int, dict[str, Any]]]] | None = None,
+) -> Worksheet:
     ws = _ensure_sheet(wb, "Sales by cust")
     headers = [
         "Name",
@@ -662,6 +900,7 @@ def _write_sales_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Wor
         None,
         " ",
         "key",
+        "Occurrence",
     ]
     for c, header in enumerate(headers, start=1):
         cell = ws.cell(1, c, header)
@@ -681,9 +920,29 @@ def _write_sales_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Wor
         ws.cell(idx, 12, row["balance"])
         ws.cell(idx, 13, float(row["total_cost"]))
         ws.cell(idx, 14, f"=K{idx}-M{idx}")
-        ws.cell(idx, 17, f'=B{idx}&"|"&C{idx}&"|"&D{idx}&"|"&E{idx}')
+        ws.cell(idx, 17, row["key"])
+        ws.cell(idx, 18, row["occ"])
+    last_detail_row = 1 + len(rows)
+    for offset, cells in extra_rows or []:
+        target_row = last_detail_row + offset
+        for col, info in cells.items():
+            value = info["value"]
+            if isinstance(value, str) and value.startswith("="):
+                value = _rebase_trailing_formula(
+                    value,
+                    int(info.get("template_last_detail_row", last_detail_row)),
+                    last_detail_row,
+                )
+            cell = ws.cell(target_row, col, value)
+            cell.font = copy.copy(info["font"])
+            cell.fill = copy.copy(info["fill"])
+            cell.border = copy.copy(info["border"])
+            cell.alignment = copy.copy(info["alignment"])
+            cell.protection = copy.copy(info["protection"])
+            cell.number_format = info["number_format"]
     for col, width in zip(
-        "ABCDEFGHIJKLMNQ", [22, 16, 12, 12, 40, 30, 40, 8, 8, 12, 12, 12, 12, 12, 42]
+        "ABCDEFGHIJKLMNQR",
+        [22, 16, 12, 12, 40, 30, 40, 8, 8, 12, 12, 12, 12, 12, 62, 12],
     ):
         ws.column_dimensions[col].width = width
     return ws
@@ -1175,6 +1434,459 @@ def recalculate_with_excel(path: Path, timeout_s: int = 180) -> float:
 
 
 # ---------------------------------------------------------------------------
+# Raw Occurrence annotation (Excel COM preserves formulas + cached values)
+# ---------------------------------------------------------------------------
+
+
+def _raw_sheet_last_used_col(ws: Worksheet) -> int:
+    last = 1
+    for row in ws.iter_rows():
+        for cell in row:
+            if cell.value not in (None, ""):
+                last = max(last, cell.column)
+    return last
+
+
+def _build_raw_occurrence_plan(raw_path: Path) -> dict[str, Any]:
+    """Compute Occurrence values from raw row order and inspect existing columns."""
+    wb_v = openpyxl.load_workbook(raw_path, data_only=True, read_only=False)
+    wb_f = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
+    try:
+        sheets: list[dict[str, Any]] = []
+        specs = (
+            ("GP", ["GP"], _extract_gp),
+            ("Sales by cust", ["Sales by cust"], _extract_sales),
+        )
+        for label, names, extractor in specs:
+            ws = _find_sheet(wb_v, names, required=True)
+            ws_f = _find_sheet(wb_f, names, required=True)
+            data = extractor(ws, ignore_occurrence=True)
+            detail_occ = {
+                int(row["source_row"]): int(row["occ"]) for row in data["rows"]
+            }
+            max_col = max(ws.max_column, ws_f.max_column)
+            occ_headers = sorted(
+                {
+                    c
+                    for c in range(1, max_col + 1)
+                    if _norm_text(ws.cell(1, c).value) == "occurrence"
+                    or _norm_text(ws_f.cell(1, c).value) == "occurrence"
+                }
+            )
+            if len(occ_headers) > 1:
+                raise MissingDataError(
+                    what=f"Multiple Occurrence columns in raw {label}",
+                    where=f"sheet '{ws.title}' row 1",
+                    why=f"Found columns: {occ_headers}.",
+                    fix_hint="Keep exactly one Occurrence column in the raw sheet.",
+                )
+            existing_col = occ_headers[0] if occ_headers else None
+            last_used = max(
+                _raw_sheet_last_used_col(ws), _raw_sheet_last_used_col(ws_f)
+            )
+            target_col = existing_col if existing_col else last_used + 1
+            max_row = max(ws.max_row, ws_f.max_row)
+            if existing_col is None and any(
+                ws_f.cell(r, target_col).value not in (None, "")
+                or ws.cell(r, target_col).value not in (None, "")
+                for r in range(1, max_row + 1)
+            ):
+                raise MissingDataError(
+                    what=f"Target Occurrence column is not empty in raw {label}",
+                    where=f"sheet '{ws.title}' column {get_column_letter(target_col)}",
+                    why="Refusing to overwrite a non-empty/formula column.",
+                    fix_hint="Clear the target column or move existing data before annotating.",
+                )
+            mismatches: list[tuple[int, Any, Any]] = []
+            if existing_col is not None:
+                for r in range(2, max_row + 1):
+                    expected = detail_occ.get(r)
+                    cell_val = ws.cell(r, existing_col).value
+                    try:
+                        actual = _parse_occurrence(
+                            cell_val,
+                            f"sheet '{ws.title}'!{get_column_letter(existing_col)}{r}",
+                        )
+                    except MissingDataError:
+                        actual = "INVALID"
+                    if actual != expected:
+                        mismatches.append((r, actual, expected))
+            sheets.append(
+                {
+                    "sheet": label,
+                    "target_col": target_col,
+                    "header_letter": get_column_letter(target_col),
+                    "existing_col": existing_col,
+                    "max_row": max_row,
+                    "detail_rows": len(detail_occ),
+                    "max_occurrence": max(detail_occ.values(), default=0),
+                    "duplicate_rows": sum(1 for v in detail_occ.values() if v > 1),
+                    "occurrence_counts": {
+                        str(k): sum(1 for v in detail_occ.values() if v == k)
+                        for k in range(1, max(detail_occ.values(), default=0) + 1)
+                    },
+                    "rows": sorted(detail_occ.items()),
+                    "existing_mismatches": mismatches[:10],
+                    "existing_mismatch_count": len(mismatches),
+                    "already_annotated": existing_col is not None and not mismatches,
+                }
+            )
+        return {
+            "raw_path": str(raw_path),
+            "sheets": sheets,
+            "all_already_annotated": all(s["already_annotated"] for s in sheets),
+        }
+    finally:
+        wb_v.close()
+        wb_f.close()
+
+
+def _backup_raw(raw_path: Path, backup_dir: Path) -> Path:
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+    dest = backup_dir / f"{raw_path.stem}_pre_annotation_{stamp}{raw_path.suffix}"
+    counter = 1
+    while dest.exists():
+        dest = (
+            backup_dir
+            / f"{raw_path.stem}_pre_annotation_{stamp}_{counter}{raw_path.suffix}"
+        )
+        counter += 1
+    shutil.copy2(raw_path, dest)
+    return dest
+
+
+def _com_annotate_worker(
+    path: str, sheets: list[dict[str, Any]], result: dict[str, Any]
+) -> None:
+    try:
+        import pythoncom
+        import win32com.client
+
+        pythoncom.CoInitialize()
+        app = None
+        wb = None
+        try:
+            app = win32com.client.DispatchEx("Excel.Application")
+            try:
+                import win32process
+
+                result["excel_pid"] = int(
+                    win32process.GetWindowThreadProcessId(app.Hwnd)[1]
+                )
+            except Exception:
+                result["excel_pid"] = None
+            app.Visible = False
+            app.DisplayAlerts = False
+            app.AskToUpdateLinks = False
+            app.EnableEvents = False
+            wb = app.Workbooks.Open(
+                os.path.abspath(path), UpdateLinks=0, ReadOnly=False, Notify=False
+            )
+            for plan in sheets:
+                ws = wb.Worksheets(plan["sheet"])
+                col = int(plan["target_col"])
+                occ_by_row = {int(r): int(v) for r, v in plan["rows"]}
+                ws.Cells(1, col).Value = "Occurrence"
+                ws.Cells(1, col).Font.Bold = True
+                for r in range(2, int(plan["max_row"]) + 1):
+                    val = occ_by_row.get(r)
+                    if val is None:
+                        if plan.get("existing_col") is not None:
+                            ws.Cells(r, col).ClearContents()
+                    else:
+                        ws.Cells(r, col).Value = val
+            app.CalculateFullRebuild()
+            wb.Save()
+            wb.Close(False)
+            wb = None
+        finally:
+            if wb is not None:
+                try:
+                    wb.Close(False)
+                except Exception:
+                    pass
+            if app is not None:
+                try:
+                    app.Quit()
+                except Exception:
+                    pass
+            try:
+                pythoncom.CoUninitialize()
+            except Exception:
+                pass
+        result["ok"] = True
+    except Exception as exc:  # noqa: BLE001 - propagate through result box
+        result["error"] = f"{type(exc).__name__}: {exc}"
+
+
+def _annotate_with_excel(
+    path: Path, sheets: list[dict[str, Any]], timeout_s: int = 180
+) -> float:
+    started = time.time()
+    result: dict[str, Any] = {}
+    worker = threading.Thread(
+        target=_com_annotate_worker, args=(str(path), sheets, result), daemon=True
+    )
+    worker.start()
+    worker.join(timeout_s)
+    if worker.is_alive():
+        _kill_process_tree(result.get("excel_pid"))
+        raise MissingDataError(
+            what="Excel COM annotation timed out",
+            where=str(path),
+            why=f"Excel did not finish within {timeout_s}s; worker Excel process was terminated.",
+            fix_hint="Close any Excel dialog, verify the workbook is not locked, then re-run.",
+        )
+    if not result.get("ok"):
+        raise MissingDataError(
+            what="Excel COM annotation failed",
+            where=str(path),
+            why=result.get("error", "Unknown COM error"),
+            fix_hint="Ensure Excel is installed and the raw workbook is not open/locked, then re-run.",
+        )
+    return time.time() - started
+
+
+def _same_raw_cell(left: Any, right: Any, tol: float = 0.01) -> bool:
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left == right
+    if isinstance(left, (int, float, Decimal)) and isinstance(
+        right, (int, float, Decimal)
+    ):
+        return abs(float(left) - float(right)) <= tol
+    return left == right
+
+
+def _compare_raw_backup(
+    backup_path: Path,
+    raw_path: Path,
+    target_cols: dict[str, int],
+) -> list[str]:
+    """Compare original raw cells (formula + cached) against backup, skipping new Occurrence columns."""
+    wb_b_f = openpyxl.load_workbook(backup_path, data_only=False, read_only=False)
+    wb_b_v = openpyxl.load_workbook(backup_path, data_only=True, read_only=False)
+    wb_r_f = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
+    wb_r_v = openpyxl.load_workbook(raw_path, data_only=True, read_only=False)
+    diffs: list[str] = []
+    try:
+        if wb_b_f.sheetnames != wb_r_f.sheetnames:
+            return [f"sheetnames backup={wb_b_f.sheetnames} raw={wb_r_f.sheetnames}"]
+        for sheet in wb_b_f.sheetnames:
+            bws_f, bws_v = wb_b_f[sheet], wb_b_v[sheet]
+            rws_f, rws_v = wb_r_f[sheet], wb_r_v[sheet]
+            skip_col = target_cols.get(sheet)
+            max_row, max_col = bws_f.max_row, bws_f.max_column
+            for r in range(1, max_row + 1):
+                for c in range(1, max_col + 1):
+                    if skip_col is not None and c == skip_col:
+                        continue
+                    bf = bws_f.cell(r, c).value
+                    rf = rws_f.cell(r, c).value
+                    if not _same_raw_cell(bf, rf, tol=0.005):
+                        diffs.append(f"{sheet}!{get_column_letter(c)}{r}:formula")
+                        if len(diffs) >= 20:
+                            return diffs
+                    bv = bws_v.cell(r, c).value
+                    rv = rws_v.cell(r, c).value
+                    if not _same_raw_cell(bv, rv, tol=0.01):
+                        diffs.append(f"{sheet}!{get_column_letter(c)}{r}:cached")
+                        if len(diffs) >= 20:
+                            return diffs
+            for r in range(1, rws_f.max_row + 1):
+                for c in range(1, rws_f.max_column + 1):
+                    if r <= max_row and c <= max_col:
+                        continue
+                    if skip_col is not None and c == skip_col:
+                        continue
+                    value = rws_f.cell(r, c).value
+                    if value not in (None, ""):
+                        diffs.append(
+                            f"{sheet}!{get_column_letter(c)}{r}:unexpected_extra"
+                        )
+                        if len(diffs) >= 20:
+                            return diffs
+        return diffs
+    finally:
+        wb_b_f.close()
+        wb_b_v.close()
+        wb_r_f.close()
+        wb_r_v.close()
+
+
+def _verify_raw_annotation(
+    backup_path: Path, raw_path: Path, sheets: list[dict[str, Any]]
+) -> dict[str, Any]:
+    target_cols = {str(s["sheet"]): int(s["target_col"]) for s in sheets}
+    diffs = _compare_raw_backup(backup_path, raw_path, target_cols)
+    if diffs:
+        raise MissingDataError(
+            what="Raw workbook changed outside the Occurrence column",
+            where=f"{raw_path} vs backup {backup_path}",
+            why=f"Unexpected differences: {diffs[:8]}",
+            fix_hint="Restore the raw backup and investigate the annotation script.",
+        )
+    wb_f = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
+    wb_v = openpyxl.load_workbook(raw_path, data_only=True, read_only=False)
+    try:
+        checks: dict[str, Any] = {}
+        for plan in sheets:
+            sheet = str(plan["sheet"])
+            col = int(plan["target_col"])
+            ws_f = wb_f[sheet]
+            ws_v = wb_v[sheet]
+            header = ws_f.cell(1, col).value
+            if header != "Occurrence":
+                raise MissingDataError(
+                    what=f"Occurrence header missing in raw {sheet}",
+                    where=f"sheet '{sheet}'!{get_column_letter(col)}1",
+                    why=f"Header={header!r}.",
+                    fix_hint="Re-run the raw annotation script.",
+                )
+            occ_by_row = {int(r): int(v) for r, v in plan["rows"]}
+            bad: list[tuple[int, Any, Any]] = []
+            for r in range(2, int(plan["max_row"]) + 1):
+                expected = occ_by_row.get(r)
+                try:
+                    actual = _parse_occurrence(
+                        ws_v.cell(r, col).value,
+                        f"sheet '{sheet}'!{get_column_letter(col)}{r}",
+                    )
+                except MissingDataError:
+                    actual = f"INVALID:{ws_v.cell(r, col).value!r}"
+                if actual != expected:
+                    bad.append((r, actual, expected))
+            if bad:
+                raise MissingDataError(
+                    what=f"Occurrence verification failed in raw {sheet}",
+                    where=f"sheet '{sheet}' column {get_column_letter(col)}",
+                    why=f"Mismatches: {bad[:8]}",
+                    fix_hint="Re-run the raw annotation script and verify raw values.",
+                )
+            if sheet == "GP":
+                _extract_gp(ws_v, require_occurrence=True)
+            else:
+                _extract_sales(ws_v, require_occurrence=True)
+            checks[sheet] = {
+                "column": get_column_letter(col),
+                "detail_rows": int(plan["detail_rows"]),
+                "max_occurrence": int(plan["max_occurrence"]),
+                "duplicate_rows": int(plan["duplicate_rows"]),
+            }
+        return checks
+    finally:
+        wb_f.close()
+        wb_v.close()
+
+
+def _raw_lock_candidates(raw_path: Path) -> list[Path]:
+    """Return Excel owner/lock files that may exist for this raw workbook name."""
+    name = raw_path.name
+    candidates: list[str] = ["~$" + name]
+    if len(name) > 8:
+        candidates.append("~$" + name[2:])
+    found: list[Path] = []
+    parent = raw_path.parent
+    try:
+        entries = list(parent.iterdir())
+    except OSError:
+        entries = []
+    for entry in entries:
+        if not entry.name.startswith("~$"):
+            continue
+        low = entry.name.casefold()
+        if any(low == cand.casefold() for cand in candidates):
+            found.append(entry)
+    for cand in candidates:
+        path = parent / cand
+        if path.exists() and path not in found:
+            found.append(path)
+    return found
+
+
+def annotate_raw_occurrence_columns(
+    raw_path: Path,
+    backup_dir: Path,
+    *,
+    dry_run: bool = False,
+    force: bool = False,
+    timeout_s: int = 180,
+) -> dict[str, Any]:
+    """Add/verify the Occurrence verification columns (GP + Sales by cust) in the raw workbook."""
+    raw_path = Path(raw_path).resolve()
+    backup_dir = Path(backup_dir).resolve()
+    if not raw_path.is_file():
+        raise MissingDataError(
+            what=f"Raw workbook not found: {raw_path}",
+            where=str(raw_path),
+            why="Cannot annotate a missing raw workbook.",
+            fix_hint="Verify --raw path.",
+        )
+    lock_paths = _raw_lock_candidates(raw_path)
+    if lock_paths:
+        raise MissingDataError(
+            what="Raw workbook appears to be open in Excel",
+            where=str(lock_paths[0]),
+            why="Excel lock file exists next to the raw workbook.",
+            fix_hint="Close the raw workbook in Excel, then re-run.",
+        )
+    plan = _build_raw_occurrence_plan(raw_path)
+    for sheet_plan in plan["sheets"]:
+        if (
+            sheet_plan["existing_col"] is not None
+            and not sheet_plan["already_annotated"]
+            and not force
+        ):
+            raise MissingDataError(
+                what=f"Raw {sheet_plan['sheet']} Occurrence column does not match computed values",
+                where=(
+                    f"sheet '{sheet_plan['sheet']}' column "
+                    f"{sheet_plan['header_letter']}"
+                ),
+                why=f"Existing mismatches: {sheet_plan['existing_mismatches'][:5]}",
+                fix_hint="Inspect the raw column manually or re-run with --force to overwrite it.",
+            )
+    summary = {
+        "status": "PLANNED",
+        "raw_path": str(raw_path),
+        "raw_sha256_before": _sha256(raw_path),
+        "backup_path": None,
+        "recalc_seconds": None,
+        "sheets": [
+            {
+                "sheet": s["sheet"],
+                "column": s["header_letter"],
+                "target_col": s["target_col"],
+                "existing_col": s["existing_col"],
+                "detail_rows": s["detail_rows"],
+                "max_occurrence": s["max_occurrence"],
+                "duplicate_rows": s["duplicate_rows"],
+                "occurrence_counts": s["occurrence_counts"],
+                "already_annotated": s["already_annotated"],
+                "existing_mismatch_count": s["existing_mismatch_count"],
+            }
+            for s in plan["sheets"]
+        ],
+    }
+    if dry_run:
+        summary["status"] = "DRY_RUN"
+        return summary
+    if plan["all_already_annotated"]:
+        summary["status"] = "ALREADY_ANNOTATED"
+        summary["raw_sha256_after"] = summary["raw_sha256_before"]
+        return summary
+    backup_path = _backup_raw(raw_path, backup_dir)
+    elapsed = _annotate_with_excel(raw_path, plan["sheets"], timeout_s=timeout_s)
+    checks = _verify_raw_annotation(backup_path, raw_path, plan["sheets"])
+    summary["status"] = "ANNOTATED"
+    summary["backup_path"] = str(backup_path)
+    summary["recalc_seconds"] = round(elapsed, 2)
+    summary["raw_sha256_after"] = _sha256(raw_path)
+    summary["verification"] = checks
+    return summary
+
+
+# ---------------------------------------------------------------------------
 # Validation
 # ---------------------------------------------------------------------------
 
@@ -1362,6 +2074,153 @@ def _validate_aging_against_raw(
     return diffs
 
 
+def _occurrence_int(value: Any) -> int | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        return value if value >= 1 else None
+    if isinstance(value, float) and value.is_integer():
+        return int(value) if value >= 1 else None
+    return None
+
+
+def _occurrence_column_errors(
+    rows: list[tuple[Any, ...]],
+    expected_rows: list[dict[str, Any]],
+    *,
+    occ_index: int,
+    key_index: int,
+    header: Any,
+) -> list[tuple[int, Any, Any]]:
+    errors: list[tuple[int, Any, Any]] = []
+    if header != "Occurrence":
+        errors.append((1, header, "Occurrence"))
+    if len(rows) != len(expected_rows):
+        errors.append((0, len(rows), len(expected_rows)))
+    for i, r in enumerate(rows):
+        occ_val = _occurrence_int(r[occ_index]) if len(r) > occ_index else None
+        exp = expected_rows[i] if i < len(expected_rows) else {}
+        if (
+            occ_val is None
+            or occ_val != exp.get("occ")
+            or _cell_str(r[key_index]) != _cell_str(exp.get("key"))
+        ):
+            errors.append((i + 2, occ_val, exp.get("occ")))
+    return errors
+
+
+def _gp_occurrence_sequence_errors(
+    gp_rows: list[tuple[Any, ...]],
+) -> tuple[int, int, int]:
+    groups: dict[tuple[str, str], list[int]] = defaultdict(list)
+    key_bad = 0
+    for r in gp_rows:
+        occ_val = _occurrence_int(r[12]) if len(r) > 12 else None
+        base = "|".join(_cell_str(r[c]) for c in (1, 2, 3, 4))
+        account = _cell_str(r[5])
+        label = (
+            "Cost of Goods Sold"
+            if _norm_text(account) == "cost of goods sold"
+            else (account or "No Account")
+        )
+        groups[(base, _norm_text(label))].append(occ_val or 0)
+        if _cell_str(r[11]) != f"{base}|{label}|#{occ_val}":
+            key_bad += 1
+    seq_bad = sum(
+        1 for values in groups.values() if values != list(range(1, len(values) + 1))
+    )
+    return len(groups), seq_bad, key_bad
+
+
+def _sales_occurrence_sequence_errors(
+    sales_rows: list[tuple[Any, ...]],
+) -> tuple[int, int, int]:
+    groups: dict[str, list[int]] = defaultdict(list)
+    key_bad = 0
+    for r in sales_rows:
+        occ_val = _occurrence_int(r[17]) if len(r) > 17 else None
+        base = "|".join(_cell_str(r[c]) for c in (1, 2, 3, 4))
+        groups[base].append(occ_val or 0)
+        if _cell_str(r[16]) != f"{base}|Cost of Goods Sold|#{occ_val}":
+            key_bad += 1
+    seq_bad = sum(
+        1 for values in groups.values() if values != list(range(1, len(values) + 1))
+    )
+    return len(groups), seq_bad, key_bad
+
+
+def _sales_cogs_mismatches(
+    gp_rows: list[tuple[Any, ...]], sales_rows: list[tuple[Any, ...]]
+) -> list[str]:
+    """Compare Sales costs to GP COGS using the same occurrence rules as _resolve_cogs."""
+    gp_groups: dict[str, list[tuple[str, Decimal]]] = defaultdict(list)
+    for r in gp_rows:
+        if _norm_text(r[5]) != "cost of goods sold":
+            continue
+        base = "|".join(_cell_str(r[c]) for c in (1, 2, 3, 4))
+        debit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
+        credit = _to_decimal(r[9]) if r[9] not in (None, "") else Decimal("0")
+        gp_groups[base].append((_cell_str(r[11]), debit - credit))
+    sales_groups: dict[str, list[tuple[str, Decimal]]] = defaultdict(list)
+    for r in sales_rows:
+        base = "|".join(_cell_str(r[c]) for c in (1, 2, 3, 4))
+        sales_groups[base].append((_cell_str(r[16]), _to_decimal(r[12])))
+    mismatches: list[str] = []
+    for base in sorted(set(gp_groups) | set(sales_groups)):
+        sales = sales_groups.get(base, [])
+        gp = gp_groups.get(base, [])
+        if not gp:
+            ok = all(abs(cost) <= MONEY_TOL for _, cost in sales)
+        elif not sales:
+            ok = all(abs(amount) <= MONEY_TOL for _, amount in gp)
+        elif len(sales) == len(gp):
+            ok = all(
+                skey == gkey and abs(scost - gamount) <= MONEY_TOL
+                for (skey, scost), (gkey, gamount) in zip(sales, gp)
+            )
+        elif len(sales) == 1 and len(gp) > 1:
+            gp_total = sum((amount for _, amount in gp), Decimal("0"))
+            ok = sales[0][0] == gp[0][0] and abs(sales[0][1] - gp_total) <= MONEY_TOL
+        else:
+            ok = False
+        if not ok:
+            mismatches.append(base)
+    return mismatches
+
+
+def _trailing_total_mismatches(
+    ws_f: Worksheet,
+    ws_v: Worksheet,
+    sales_rows: list[tuple[Any, ...]],
+) -> list[str]:
+    """Verify optional trailing total rows equal sums of the current detail rows."""
+    last_detail_row = 1 + len(sales_rows)
+    sums = {
+        11: sum((_to_decimal(r[10]) for r in sales_rows), Decimal("0")),
+        13: sum((_to_decimal(r[12]) for r in sales_rows), Decimal("0")),
+        14: sum((_to_decimal(r[13]) for r in sales_rows), Decimal("0")),
+    }
+    bad: list[str] = []
+    for r in range(last_detail_row + 1, ws_v.max_row + 1):
+        has_any = any(
+            ws_f.cell(r, c).value not in (None, "")
+            for c in range(1, ws_f.max_column + 1)
+        )
+        if not has_any:
+            continue
+        for c, expected in sums.items():
+            fval = ws_f.cell(r, c).value
+            if fval in (None, ""):
+                continue
+            vval = ws_v.cell(r, c).value
+            if not isinstance(vval, (int, float)) or isinstance(vval, bool):
+                bad.append(f"R{r}C{c}:non_numeric")
+                continue
+            if abs(Decimal(str(vval)) - expected) > MONEY_TOL:
+                bad.append(f"R{r}C{c}:mismatch")
+    return bad
+
+
 def validate_output(
     out_path: Path,
     period: str,
@@ -1461,7 +2320,7 @@ def validate_output(
 
         # GP
         gp_ws = wb_v["GP"]
-        gp_rows = [r for r in _rows_of(gp_ws, 12)[1:] if r[0] not in (None, "")]
+        gp_rows = [r for r in _rows_of(gp_ws, 13)[1:] if r[0] not in (None, "")]
         expected_gp = len(raw_stats["gp"]["rows"])
         _add(
             "gp.row_count",
@@ -1495,7 +2354,7 @@ def validate_output(
 
         # Sales by cust
         sales_ws = wb_v["Sales by cust"]
-        sales_rows = [r for r in _rows_of(sales_ws, 17)[1:] if r[5] not in (None, "")]
+        sales_rows = [r for r in _rows_of(sales_ws, 18)[1:] if r[5] not in (None, "")]
         expected_sales = raw_stats["sales"]["rows"]
         _add(
             "sales.row_count",
@@ -1529,25 +2388,76 @@ def validate_output(
             not missing_keys,
             f"missing keys rows={missing_keys[:5]}",
         )
-        gp_lookup: dict[str, Decimal] = defaultdict(Decimal)
-        for r in gp_rows:
-            if _norm_text(r[5]) == "cost of goods sold":
-                debit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
-                credit = _to_decimal(r[9]) if r[9] not in (None, "") else Decimal("0")
-                key = f"{r[1]}|{r[2]}|{r[3]}|{r[4]}"
-                gp_lookup[key] += debit - credit
-        sales_by_key: dict[str, Decimal] = defaultdict(Decimal)
-        for r in sales_rows:
-            sales_by_key[r[16]] += _to_decimal(r[12])
-        key_mismatch = [
-            key
-            for key, total in gp_lookup.items()
-            if abs(sales_by_key.get(key, Decimal("0")) - total) > MONEY_TOL
-        ]
+        gp_keys = [r[11] for r in gp_rows]
+        _add(
+            "gp.keys_unique",
+            all(gp_keys) and len(set(gp_keys)) == len(gp_keys),
+            f"rows={len(gp_keys)} unique={len(set(gp_keys))}",
+        )
+        sales_keys = [r[16] for r in sales_rows]
+        _add(
+            "sales.keys_unique",
+            all(sales_keys) and len(set(sales_keys)) == len(sales_keys),
+            f"rows={len(sales_keys)} unique={len(set(sales_keys))}",
+        )
+        cogs_mismatch = _sales_cogs_mismatches(gp_rows, sales_rows)
         _add(
             "sales.cogs_by_key",
-            not key_mismatch,
-            f"mismatched keys={len(key_mismatch)}",
+            not cogs_mismatch,
+            f"mismatched bases={len(cogs_mismatch)}",
+        )
+
+        # Occurrence verification column: GP (col M) + Sales by cust (col R)
+        gp_expected = raw_stats["gp"]["rows"]
+        gp_occ_bad = _occurrence_column_errors(
+            gp_rows,
+            gp_expected,
+            occ_index=12,
+            key_index=11,
+            header=gp_ws.cell(1, 13).value,
+        )
+        _add(
+            "gp.occurrence_column",
+            not gp_occ_bad,
+            f"mismatches={gp_occ_bad[:5]}",
+        )
+        gp_groups_n, gp_seq_bad, gp_occ_key_bad = _gp_occurrence_sequence_errors(
+            gp_rows
+        )
+        _add(
+            "gp.occurrence_sequence",
+            gp_seq_bad == 0 and gp_occ_key_bad == 0,
+            f"groups={gp_groups_n} bad_groups={gp_seq_bad} key_mismatch={gp_occ_key_bad}",
+        )
+
+        sales_expected = raw_stats["sales"]["rows_data"]
+        sales_occ_bad = _occurrence_column_errors(
+            sales_rows,
+            sales_expected,
+            occ_index=17,
+            key_index=16,
+            header=sales_ws.cell(1, 18).value,
+        )
+        _add(
+            "sales.occurrence_column",
+            not sales_occ_bad,
+            f"mismatches={sales_occ_bad[:5]}",
+        )
+        sales_groups_n, sales_seq_bad, sales_occ_key_bad = (
+            _sales_occurrence_sequence_errors(sales_rows)
+        )
+        _add(
+            "sales.occurrence_sequence",
+            sales_seq_bad == 0 and sales_occ_key_bad == 0,
+            f"groups={sales_groups_n} bad_groups={sales_seq_bad} key_mismatch={sales_occ_key_bad}",
+        )
+        trailing_bad = _trailing_total_mismatches(
+            wb_f["Sales by cust"], sales_ws, sales_rows
+        )
+        _add(
+            "sales.trailing_totals",
+            not trailing_bad,
+            f"mismatches={trailing_bad[:5]}",
         )
 
         # Summary + DOAU month column
@@ -1759,7 +2669,7 @@ def compare_with_golden(
             continue
         rows_a = list(wb_out[sheet].iter_rows(values_only=True))
         rows_b = list(wb_gold[sheet].iter_rows(values_only=True))
-        diffs = []
+        diff_cells: list[str] = []
         for i in range(max(len(rows_a), len(rows_b))):
             ra = rows_a[i] if i < len(rows_a) else ()
             rb = rows_b[i] if i < len(rows_b) else ()
@@ -1770,16 +2680,11 @@ def compare_with_golden(
                     if abs(float(va) - float(vb)) <= 0.01:
                         continue
                 if va != vb:
-                    diffs.append(
-                        {
-                            "cell": f"{get_column_letter(j + 1)}{i + 1}",
-                            "out": va,
-                            "golden": vb,
-                        }
-                    )
+                    diff_cells.append(f"{get_column_letter(j + 1)}{i + 1}")
+        # Redacted: only counts/cell references; never persist raw-derived values.
         report[sheet] = {
-            "diff_count": len(diffs),
-            "sample": diffs[:8],
+            "diff_count": len(diff_cells),
+            "sample_cells": diff_cells[:8],
         }
     wb_out.close()
     wb_gold.close()
@@ -1861,9 +2766,9 @@ def analyze_raw(raw_path: Path, period: str) -> dict[str, Any]:
                 fix_hint="Review the Summary VBA row map / overrides against the raw BS/PL names.",
             )
 
-        gp_data = _extract_gp(gp_ws)
-        sales_data = _extract_sales(sales_ws)
-        alloc = _allocate_cogs(sales_data["rows"], gp_data["cogs_by_key"])
+        gp_data = _extract_gp(gp_ws, require_occurrence=True)
+        sales_data = _extract_sales(sales_ws, require_occurrence=True)
+        alloc = _resolve_cogs(sales_data["rows"], gp_data["cogs_by_base_key"])
         if alloc["unmatched_cogs_keys"]:
             raise MissingDataError(
                 what="GP COGS keys without matching Sales by cust rows",
@@ -1924,6 +2829,13 @@ def analyze_raw(raw_path: Path, period: str) -> dict[str, Any]:
         wb_v.close()
 
 
+def _clear_workbook_defined_names(wb: openpyxl.Workbook) -> None:
+    """Remove global + worksheet-scoped QuickBooks defined names from a workbook."""
+    wb.defined_names.clear()
+    for ws in wb.worksheets:
+        ws.defined_names.clear()
+
+
 def build_workbook(
     raw_path: Path,
     template_path: Path,
@@ -1933,10 +2845,13 @@ def build_workbook(
     """Build the standardized workbook in memory (formulas not yet recalculated)."""
     _year, _month = parse_period(period)
     wb_raw_f = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
-    wb_out = openpyxl.load_workbook(template_path, data_only=False, read_only=False)
+    # keep_links=False + clearing worksheet-scoped names avoids writing corrupt
+    # QuickBooks external-link/defined-name baggage that Excel refuses to open.
+    wb_out = openpyxl.load_workbook(
+        template_path, data_only=False, read_only=False, keep_links=False
+    )
     try:
-        # Remove stale QuickBooks defined names/external links baggage from template.
-        wb_out.defined_names.clear()
+        _clear_workbook_defined_names(wb_out)
 
         # Replace raw-derived sheets
         for raw_names, out_name in (
@@ -1974,9 +2889,12 @@ def build_workbook(
         _build_aging_sheet(raw_ar, wb_out, "AR")
         _build_aging_sheet(raw_ap, wb_out, "AP")
 
-        # GP / Sales cleaned
+        # GP / Sales cleaned; preserve trailing non-detail rows (e.g. user total row)
         _write_gp_sheet(wb_out, stats["gp"]["rows"])
-        _write_sales_sheet(wb_out, stats["sales"]["rows_data"])
+        extra_sales_rows: list[tuple[int, dict[int, dict[str, Any]]]] = []
+        if "Sales by cust" in wb_out.sheetnames:
+            extra_sales_rows = _capture_trailing_rows(wb_out["Sales by cust"])
+        _write_sales_sheet(wb_out, stats["sales"]["rows_data"], extra_sales_rows)
 
         # Summary + DOAU month column
         summary_index = (
@@ -2055,9 +2973,15 @@ def _write_report(
             f"| {idx} | `{check['name']}` | **{check['status']}** | {detail} |"
         )
     if report.get("golden_compare"):
-        lines.extend(["", "## Diff vs golden (values)", ""])
+        lines.extend(["", "## Diff vs golden (redacted)", ""])
         for sheet, info in report["golden_compare"].items():
-            lines.append(f"- `{sheet}`: {info}")
+            if "status" in info:
+                lines.append(f"- `{sheet}`: {info['status']}")
+            else:
+                lines.append(
+                    f"- `{sheet}`: diff_count={info.get('diff_count', 0)} "
+                    f"sample_cells={info.get('sample_cells', [])}"
+                )
     if report.get("warnings"):
         lines.extend(["", "## Warnings", ""])
         lines.extend(f"- {w}" for w in report["warnings"])
@@ -2209,21 +3133,19 @@ def _duplicate_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "count": len(items),
         "total_rows": sum(int(item.get("rows", 0)) for item in items),
+        "total_cogs_lines": sum(int(item.get("cogs_lines", 0)) for item in items),
         "cogs_total": str(
             sum(
                 (Decimal(str(item.get("cogs_total", "0"))) for item in items),
                 Decimal("0"),
             )
         ),
-        "allocated_total": str(
-            sum(
-                (
-                    Decimal(str(value))
-                    for item in items
-                    for value in item.get("allocated", [])
-                ),
-                Decimal("0"),
-            )
+        "match_types": sorted(
+            {
+                str(item.get("match_type", ""))
+                for item in items
+                if item.get("match_type")
+            }
         ),
     }
 
