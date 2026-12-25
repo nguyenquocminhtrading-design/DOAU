@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-25 16:27 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
+> Generated: 2026-12-25 17:01 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
 
 ## Summary
 
@@ -15,7 +15,7 @@
 | 07 | Sales by Customer | data | 78.6 | 61.6 | 2.2 | 0.0 | 361 | 0 | 0 | PASS |
 | 08 | Monthly & YTD P&L | data | 79.9 | 69.4 | 3.6 | 0.0 | 444 | 0 | 0 | PASS |
 | 09 | OPEX Deep-Dive | data | 78.3 | 68.4 | 2.2 | 5.6 | 481 | 0 | 0 | PASS |
-| 10 | COGS Structure | data | 74.6 | 59.1 | 3.6 | 0.0 | 345 | 0 | 0 | WARN |
+| 10 | COGS Structure | data | 72.3 | 59.1 | 3.6 | 0.0 | 345 | 0 | 0 | WARN |
 | 11 | Inventory Valuation | data | 79.9 | 65.8 | 3.6 | 0.0 | 399 | 0 | 0 | PASS |
 | 12 | AR Aging | data | 80.7 | 70.6 | 2.2 | 0.0 | 547 | 0 | 0 | PASS |
 | 13 | AP Aging | data | 80.7 | 65.4 | 2.2 | 0.0 | 545 | 0 | 0 | PASS |
@@ -95,12 +95,12 @@
   - Watch item: Bad Debts Expense at $11K (12.3% of OPEX), vs Oct $11K; AR 61+ DPD net $199K — see AR Aging.
 
 ### Slide 10 — COGS Structure
-- **Layout:** fill 74.6% (target ≥ 75%) · visual share 59.1% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 345px.
+- **Layout:** fill 72.3% (target ≥ 75%) · visual share 59.1% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 345px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 12.2px · min bullet font 13.0px.
-- **Status:** WARN — WARN: content_fill 74.6% < target 75%
+- **Status:** WARN — WARN: content_fill 72.3% < target 75%
 - **FA takeaway:**
-  - YTD margin: COGS $13.28M vs revenue $12.68M leaves gross profit ($603K); COGS/pricing action is required.
-  - YTD mix: Direct Labor $0.92M (6.9% of COGS) and Factory OH $1.80M (13.6%); Factory OH is 2.0x Direct Labor.
+  - YTD DL + OH: $2.72M vs $2.73M in 2025 (down $4K); Factory OH is 2.0x Direct Labor.
+  - YTD mix: Factory OH $1.80M (66.1% of DL + OH) and Direct Labor $0.92M (33.9%).
   - 11-month trend: Factory OH peaks at $218K (Jul); Direct Labor peaks at $92K (Oct).
 
 ### Slide 11 — Inventory Valuation

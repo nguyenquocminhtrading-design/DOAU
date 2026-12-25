@@ -994,18 +994,20 @@ def _slide_opex(ctx: dict) -> str:
 
 def _slide_cogs(ctx: dict) -> str:
     data, ytd = ctx["data"], ctx["ytd"]
-    cogs = float(ytd.get("cogs_ytd26") or 0.0)
+    dl25 = float(ytd.get("direct_labor_ytd25") or 0.0)
+    dl26 = float(ytd.get("direct_labor_ytd26") or 0.0)
+    oh25 = float(ytd.get("factory_oh_ytd25") or 0.0)
+    oh26 = float(ytd.get("factory_oh_ytd26") or 0.0)
+    total25, total26 = dl25 + oh25, dl26 + oh26
     cogs_rows = []
-    for label, key25, key26 in [
-        ("Materials", "materials_cogs_ytd25", "materials_cogs_ytd26"),
-        ("Direct Labor", "direct_labor_ytd25", "direct_labor_ytd26"),
-        ("Factory OH", "factory_oh_ytd25", "factory_oh_ytd26"),
-        ("Total COGS", "cogs_ytd25", "cogs_ytd26"),
+    for label, v25, v26, is_total in [
+        ("Direct Labor", dl25, dl26, False),
+        ("Factory OH", oh25, oh26, False),
+        ("Total DL + OH", total25, total26, True),
     ]:
-        v25, v26 = float(ytd.get(key25) or 0.0), float(ytd.get(key26) or 0.0)
         delta = v26 - v25
-        delta_pct = f"{delta / v25 * 100:+.1f}%" if v25 else "—"
-        mix = f"{v26 / cogs * 100:.1f}%" if cogs else "—"
+        delta_pct = f"{delta / v25 * 100:+.1f}%" if v25 else "?"
+        mix = f"{v26 / total26 * 100:.1f}%" if total26 else "?"
         cogs_rows.append(
             _tr(
                 [
@@ -1016,7 +1018,7 @@ def _slide_cogs(ctx: dict) -> str:
                     _td(delta_pct, True, "neg" if delta < 0 else ""),
                     _td(mix, True),
                 ],
-                cls="total-row" if label == "Total COGS" else "",
+                cls="total-row" if is_total else "",
             )
         )
     table_cogs = _table(
@@ -1034,7 +1036,7 @@ def _slide_cogs(ctx: dict) -> str:
     )
     top = (
         '<div class="cogs-top">'
-        f"{_table_card(esc(f'COGS Structure (YTD {ctx['prior_year']} vs YTD {ctx['year']})'), table_cogs, style='--th-size:12.2px;--td-size:14.2px', heading_size=17.2)}"
+        f"{_table_card(esc(f'COGS Structure - DL + OH (YTD {ctx["prior_year"]} vs {ctx["year"]})'), table_cogs, style='--th-size:12.2px;--td-size:14.2px', heading_size=17.2)}"
         f"{_analysis_card(cogs_structure_bullets(data), 'COGS Analysis (YTD + 11-month trend)', style='--bullet-size:13.2px', compact=True, heading_size=17.2)}"
         "</div>"
     )

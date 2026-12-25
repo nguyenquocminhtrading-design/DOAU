@@ -409,15 +409,14 @@ def opex_bullets(data: dict) -> list[str]:
 
 def title_cogs_structure(data: dict) -> str:
     ytd = data.get("ytd_summary") or {}
-    rev = float(ytd.get("revenue_ytd26") or 0.0)
-    cogs = float(ytd.get("cogs_ytd26") or 0.0)
-    oh = float(ytd.get("factory_oh_ytd26") or 0.0)
     dl = float(ytd.get("direct_labor_ytd26") or 0.0)
-    gap = rev - cogs
-    if cogs > rev:
-        head = f"YTD COGS exceeds revenue by {fmt_m(cogs - rev)}"
-    else:
-        head = f"YTD gross profit {fmt_m(gap)}"
+    oh = float(ytd.get("factory_oh_ytd26") or 0.0)
+    dl25 = float(ytd.get("direct_labor_ytd25") or 0.0)
+    oh25 = float(ytd.get("factory_oh_ytd25") or 0.0)
+    total = dl + oh
+    prev = dl25 + oh25
+    change_pct = ((total - prev) / prev * 100.0) if prev else 0.0
+    head = f"Direct Labor + Factory OH {fmt_m(total)} ({change_pct:+.1f}% YoY)"
     if dl > 0:
         return f"{head}; Factory OH is {oh / dl:.1f}x Direct Labor"
     return head
@@ -425,20 +424,27 @@ def title_cogs_structure(data: dict) -> str:
 
 def cogs_structure_bullets(data: dict) -> list[str]:
     ytd = data.get("ytd_summary") or {}
-    rev = float(ytd.get("revenue_ytd26") or 0.0)
-    cogs = float(ytd.get("cogs_ytd26") or 0.0)
-    gp = float(ytd.get("gross_profit_ytd26") or 0.0)
     dl = float(ytd.get("direct_labor_ytd26") or 0.0)
     oh = float(ytd.get("factory_oh_ytd26") or 0.0)
+    dl25 = float(ytd.get("direct_labor_ytd25") or 0.0)
+    oh25 = float(ytd.get("factory_oh_ytd25") or 0.0)
+    total = dl + oh
+    prev = dl25 + oh25
+    delta = total - prev
+    direction = "down" if delta < 0 else "up"
+    latest = str(data.get("latest_month") or "2026")
+    try:
+        prior_year = str(int(latest.split()[-1]) - 1)
+    except (ValueError, IndexError):
+        prior_year = "prior year"
     bullets = [
-        f"<strong>YTD margin:</strong> COGS {fmt_m(cogs)} vs revenue {fmt_m(rev)} leaves gross profit {fmt_k(gp)}; "
-        "COGS/pricing action is required.",
+        f"<strong>YTD DL + OH:</strong> {fmt_m(total)} vs {fmt_m(prev)} in {prior_year} "
+        f"({direction} {fmt_k(abs(delta))}); Factory OH is {(oh / dl) if dl else 0:.1f}x Direct Labor.",
     ]
-    if cogs > 0:
+    if total > 0:
         bullets.append(
-            f"<strong>YTD mix:</strong> Direct Labor {fmt_m(dl)} ({dl / cogs * 100:.1f}% of COGS) and "
-            f"Factory OH {fmt_m(oh)} ({oh / cogs * 100:.1f}%); Factory OH is "
-            f"{(oh / dl) if dl else 0:.1f}x Direct Labor."
+            f"<strong>YTD mix:</strong> Factory OH {fmt_m(oh)} ({oh / total * 100:.1f}% of DL + OH) and "
+            f"Direct Labor {fmt_m(dl)} ({dl / total * 100:.1f}%)."
         )
     rows = data.get("cogs_monthly") or []
     if rows:

@@ -1,16 +1,14 @@
 # DOAU Pre-Flight Health Check — `2026-11` (run_pipeline)
 
-- **Generated:** 2026-12-25 15:38:00
-- **Overall Status:** **ACTION REQUIRED**
-- **Counts:** `OK: 3` | `WARN: 0` | `MISSING: 0` | `ERROR: 1`
+- **Generated:** 2026-12-25 16:30:44
+- **Overall Status:** **PASS**
+- **Counts:** `OK: 10` | `WARN: 0` | `MISSING: 0` | `ERROR: 0`
 
 ---
 
 ## 1. Action Items (Missing / Warnings / Errors)
 
-| Level | Component | Target | Issue | How to Fix |
-| :--- | :--- | :--- | :--- | :--- |
-| **ERROR** | Pipeline | `2026-11` | [Errno 13] Permission denied: 'C:\\Users\\minhnq\\Documents\\GitHub\\DOAU\\03_audit_check\\2026-11\\DOAU_Viz_2026-11.xlsx' | Inspect C:\Users\minhnq\Documents\GitHub\DOAU\logs\2026-11_pipeline.log or re-run with --debug. |
+All checks passed with no warnings or missing items.
 
 ---
 
@@ -21,3 +19,10 @@
 | File | `C:\Users\minhnq\Documents\GitHub\DOAU\02_inputs\2026\2026-11_FS.xlsx` | Found normalized FS workbook for 2026-11 |
 | Sheet | `2026-11_FS.xlsx -> CF` | Using embedded 'CF' sheet from FS workbook |
 | Sheet | `2026-11_FS.xlsx -> 004-DOAU-2025` | Using embedded 2025 baseline from FS workbook |
+| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx` | Built DOAU_Viz audit workbook |
+| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx` | Excel COM recalculation & cache save complete |
+| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\03_audit_check\2026-11\extracted_data.json` | Extracted & reconciled JSON for Nov 2026 |
+| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\chart_assets` | Saved 12 editable Exco chart SVGs |
+| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\rendered_pages` | Rendered 15 Exco slide PNGs |
+| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\exco_visual_review.md` | Exco visual review PASS (15 slides) |
+| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx` | Exported 15-slide 16:9 Exco PowerPoint (.pptx) |

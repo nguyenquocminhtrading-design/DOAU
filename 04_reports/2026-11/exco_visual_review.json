@@ -1,6 +1,6 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-25 16:27",
+  "generated": "2026-12-25 17:01",
   "gate": "PASS",
   "expected_slides": 15,
   "thresholds": {
@@ -270,12 +270,12 @@
       "status": "WARN",
       "fails": [],
       "warns": [
-        "content_fill 74.6% < target 75%"
+        "content_fill 72.3% < target 75%"
       ],
       "metrics": {
         "is_cover": false,
         "title": "COGS Structure",
-        "content_fill_pct": 74.6,
+        "content_fill_pct": 72.3,
         "visual_share_pct": 59.1,
         "bottom_gap_pct": 3.6,
         "takeaway_share_pct": 0,
@@ -289,8 +289,8 @@
         "min_table_font_px": 12.2,
         "min_bullet_font_px": 13,
         "takeaway_texts": [
-          "YTD margin: COGS $13.28M vs revenue $12.68M leaves gross profit ($603K); COGS/pricing action is required.",
-          "YTD mix: Direct Labor $0.92M (6.9% of COGS) and Factory OH $1.80M (13.6%); Factory OH is 2.0x Direct Labor.",
+          "YTD DL + OH: $2.72M vs $2.73M in 2025 (down $4K); Factory OH is 2.0x Direct Labor.",
+          "YTD mix: Factory OH $1.80M (66.1% of DL + OH) and Direct Labor $0.92M (33.9%).",
           "11-month trend: Factory OH peaks at $218K (Jul); Direct Labor peaks at $92K (Oct)."
         ]
       }
@@ -449,6 +449,6 @@
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-25 16:27"
+    "checked_at": "2026-12-25 17:01"
   }
 }
