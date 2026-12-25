@@ -41,9 +41,9 @@ def test_exco_report_generates_15_slides_and_structured_chart_assets(tmp_path: P
     chart_assets = export_inline_chart_svgs(report_path, tmp_path / "charts")
     assert len(chart_assets) == 12
     first_chart = chart_assets[0].read_text(encoding="utf-8")
-    assert 'viewBox="0 0 620 270"' in first_chart
+    assert 'viewBox="0 0 620 386"' in first_chart
     assert 'width="620"' in first_chart
-    assert 'height="270"' in first_chart
+    assert 'height="386"' in first_chart
     assert "data-chart-spec=" in first_chart
 
 

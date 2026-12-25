@@ -297,5 +297,30 @@ def render_plotly_chart(
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family=FONT_FAMILY),
     )
-    fig.write_image(str(out), width=width_px, height=height_px, scale=scale)
-    return out
+    # Kaleido can intermittently leave a tiny/corrupt file on the first write
+    # (especially on Windows). Write atomically to a temp PNG, validate magic
+    # bytes, and retry once before replacing the target file.
+    import time
+
+    last_error: Exception | None = None
+    for attempt in range(3):
+        tmp = out.with_name(f"{out.stem}.tmp{attempt}{out.suffix}")
+        try:
+            fig.write_image(str(tmp), width=width_px, height=height_px, scale=scale)
+            data = tmp.read_bytes() if tmp.exists() else b""
+            if len(data) > 1000 and data[:8] == b"\x89PNG\r\n\x1a\n":
+                tmp.replace(out)
+                return out
+            last_error = RuntimeError(
+                f"Kaleido returned invalid PNG ({len(data)} bytes) for {out.name}"
+            )
+        except Exception as exc:  # retry transient Kaleido/Chrome failures
+            last_error = exc
+        finally:
+            try:
+                if tmp.exists():
+                    tmp.unlink()
+            except OSError:
+                pass
+        time.sleep(0.5 * (attempt + 1))
+    raise RuntimeError(f"Could not render chart PNG {out.name}: {last_error}")

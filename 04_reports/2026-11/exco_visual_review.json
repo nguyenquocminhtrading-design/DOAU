@@ -1,6 +1,6 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-25 14:58",
+  "generated": "2026-12-25 15:23",
   "gate": "PASS",
   "expected_slides": 15,
   "thresholds": {
@@ -452,6 +452,6 @@
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-25 15:05"
+    "checked_at": "2026-12-25 15:23"
   }
 }

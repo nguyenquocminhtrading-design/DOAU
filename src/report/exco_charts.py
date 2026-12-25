@@ -353,7 +353,7 @@ def recent_trend_svg(data: dict, months: int = 6) -> str:
         series,
         spec,
         width=620,
-        height=270,
+        height=386,
         tick_fmt=lambda v: _money_axis_label(v, "M", 1),
         title="Recent monthly revenue and EBITDA",
     )

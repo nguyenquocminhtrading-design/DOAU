@@ -152,7 +152,7 @@ body { font-family: "Aptos", "Segoe UI", Calibri, Arial, sans-serif; background:
 .exco-bullets { list-style: disc; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: var(--bullet-size, 14px); line-height: 1.2; color: #1E293B; }
 .exco-bullets strong { font-weight: 700; }
 .exco-bullets.compact { font-size: var(--compact-bullet-size, 13px); line-height: 1.2; gap: 4px; margin-bottom: 6px; flex-shrink: 0; }
-.chart-wrap { flex: 1; min-height: 0; min-width: 0; display: flex; }
+.chart-wrap { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
 .exco-svg-chart { width: 100%; height: 100%; display: block; }
 .kpi-strip { display: flex; align-items: center; white-space: nowrap; background: #EBF2F9; border: 1px solid #B8CCE4; border-radius: 10px; padding: 8px 16px; font-size: var(--kpi-size, 14.5px); line-height: 1.2; color: #1E3A5F; flex-shrink: 0; }
 .kpi-strip .kpi-label { color: #475569; }
@@ -1406,7 +1406,7 @@ el => {
     kpis: [...el.querySelectorAll('.kpi-strip')].map(e => ({...rel(e), ...style(e), runs: richRuns(e)})),
     free_texts: [...el.querySelectorAll('.stat-label,.stat-value,.takeaway-label,.master-footnote')].map(e => ({...rel(e), ...style(e), text: e.innerText, cls: e.className})),
     cover: [...el.querySelectorAll('.cover-brand,.cover-tagline,.cover-title,.cover-period,.cover-chip')].map(e => ({...rel(e), ...style(e), text: e.innerText, cls: e.className})),
-    native_charts: [...el.querySelectorAll('svg[data-chart-spec]')].map(e => ({...rel(e), spec: JSON.parse(e.getAttribute('data-chart-spec'))})),
+    native_charts: [...el.querySelectorAll('svg[data-chart-spec]')].map(e => ({...rel(e), view_w: e.viewBox.baseVal.width, view_h: e.viewBox.baseVal.height, spec: JSON.parse(e.getAttribute('data-chart-spec'))})),
     svgs: [...el.querySelectorAll('svg:not([data-chart-spec]):not(.exco-logo):not(.exco-logo-svg)')].map(e => ({...rel(e)}))
   };
 }
@@ -1709,18 +1709,26 @@ def export_exco_pptx(
                 for item in v["subs"]:
                     add_text(ppt_slide, item["text"], item, 8.5, False, "475569")
 
+            chart_nodes = slide_el.locator("svg[data-chart-spec]")
             for chart_idx, v in enumerate(data["native_charts"]):
                 spec = v["spec"]
                 kind = spec.get("kind", "chart")
                 chart_png = charts_dir / f"slide_{i + 1:02d}_{kind}_{chart_idx + 1}.png"
-                render_plotly_chart(
-                    spec,
-                    chart_png,
-                    width_px=int(round(v["w"])),
-                    height_px=int(round(v["h"])),
+                # Capture the exact SVG rendered in HTML (2x device scale) so the
+                # PPTX chart has the same geometry/aspect/axis labels as the deck.
+                # This avoids Plotly re-layout and Kaleido/Chrome first-write
+                # glitches that made charts look redrawn or distorted.
+                chart_nodes.nth(chart_idx).screenshot(
+                    path=str(chart_png), omit_background=True
                 )
                 x, y, w, h = box(v)
-                ppt_slide.shapes.add_picture(str(chart_png), x, y, width=w, height=h)
+                ppt_slide.shapes.add_picture(
+                    str(chart_png),
+                    x,
+                    y,
+                    width=w,
+                    height=h,
+                )
 
             for v in data["tables"]:
                 rows = v["rows"]

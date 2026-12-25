@@ -1,6 +1,6 @@
 # DOAU Pre-Flight Health Check — `2026-11` (run_pipeline)
 
-- **Generated:** 2026-12-25 14:58:38
+- **Generated:** 2026-12-25 15:23:00
 - **Overall Status:** **PASS**
 - **Counts:** `OK: 10` | `WARN: 0` | `MISSING: 0` | `ERROR: 0`
 
