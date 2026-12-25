@@ -1072,6 +1072,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     # export layout with a leading helper column.
     customer_col = _cust_col("name", -1)
     item_col = _cust_col("item", 0)
+    memo_col = _cust_col("memo", 0)
     amount_col = _cust_col("amount", 0)
     cost_col = _cust_col("total cost", 0)
     gp_col = _cust_col("gross profit", 0)
@@ -1133,7 +1134,11 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         cost = float(ws_cust.cell(sr, cost_col).value or 0)
         gp = float(ws_cust.cell(sr, gp_col).value or 0)
         cname = str(ws_cust.cell(sr, customer_col).value or "").strip()
-        pname = str(ws_cust.cell(sr, item_col).value or "").strip()
+        # Product display/grouping uses Memo (short human-readable description);
+        # fall back to Item code only when Memo is blank.
+        pname = str(ws_cust.cell(sr, memo_col).value or "").strip() or str(
+            ws_cust.cell(sr, item_col).value or ""
+        ).strip()
         # A trailing totals row has no customer/item; keep it in the full raw
         # snapshot but do not count it as a transaction.
         if not cname and not pname:

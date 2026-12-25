@@ -720,7 +720,7 @@ def _slide_sku(ctx: dict) -> str:
         rows,
     )
     left = _table_card(
-        f"Top 8 SKUs ? Third-Party Sales ({ctx['latest_month']})", table, heading_size=19.55
+        f"Top 8 SKUs — Third-Party Sales ({ctx['latest_month']})", table, heading_size=19.55
     )
     chart_items = [
         {
@@ -752,7 +752,7 @@ def _slide_sku(ctx: dict) -> str:
     return _slide(
         6,
         "Sales by SKU",
-        f"{ctx['latest_month']} eligible rows (cost != 0); other revenue shown in bridge",
+        f"Third-party only | {ctx['latest_month']} eligible rows (cost != 0); internal companies excluded",
         ctx["logo_uri"],
         body,
     )

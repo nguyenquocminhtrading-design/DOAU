@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-25 14:09 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
+> Generated: 2026-12-25 14:18 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
 
 ## Summary
 
@@ -11,7 +11,7 @@
 | 03 | Executive Summary | data | 77.7 | 60.6 | 3.6 | 0.0 | 386 | 0 | 0 | PASS |
 | 04 | Quarterly Run-Rate | data | 77.2 | 56.8 | 3.7 | 12.2 | 396 | 0 | 0 | PASS |
 | 05 | Monthly Revenue Trajectory | data | 79.0 | 64.6 | 3.7 | 8.8 | 450 | 0 | 0 | PASS |
-| 06 | Sales by SKU | data | 78.6 | 58.9 | 2.2 | 0.0 | 325 | 0 | 0 | PASS |
+| 06 | Sales by SKU | data | 78.6 | 60.5 | 2.2 | 0.0 | 346 | 0 | 0 | PASS |
 | 07 | Sales by Customer | data | 78.6 | 61.6 | 2.2 | 0.0 | 361 | 0 | 0 | PASS |
 | 08 | Monthly & YTD P&L | data | 79.9 | 69.4 | 3.6 | 0.0 | 444 | 0 | 0 | PASS |
 | 09 | OPEX Deep-Dive | data | 78.3 | 68.4 | 2.2 | 5.6 | 481 | 0 | 0 | PASS |
@@ -61,11 +61,11 @@
   - Run-rate: Q4 QTD $3.96M (partial quarter) vs Q3 total $3.65M — not like-for-like.
 
 ### Slide 06 — Sales by SKU
-- **Layout:** fill 78.6% (target ≥ 75%) · visual share 58.9% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 325px.
+- **Layout:** fill 78.6% (target ≥ 75%) · visual share 60.5% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 346px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 17.6px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Third-party SKU concentration: top SKU (RMNUT:R100143 (Almond, NP EXTRA #1 27/30 Unpasteurized )) drives 34.4% of Nov Total Revenue at 94.8% GM.
+  - Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 94.8% GM.
   - Margin mix: 1 of top 8 SKUs sit below 10% GM (1 negative) — reprice or de-prioritise.
   - Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines.
 

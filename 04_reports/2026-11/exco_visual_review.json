@@ -1,6 +1,6 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-25 14:09",
+  "generated": "2026-12-25 14:18",
   "gate": "PASS",
   "expected_slides": 15,
   "thresholds": {
@@ -156,10 +156,10 @@
         "is_cover": false,
         "title": "Sales by SKU",
         "content_fill_pct": 78.6,
-        "visual_share_pct": 58.9,
+        "visual_share_pct": 60.5,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 325,
+        "chart_max_height_px": 346,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
@@ -169,7 +169,7 @@
         "min_table_font_px": 15.55,
         "min_bullet_font_px": 17.55,
         "takeaway_texts": [
-          "Third-party SKU concentration: top SKU (RMNUT:R100143 (Almond, NP EXTRA #1 27/30 Unpasteurized )) drives 34.4% of Nov Total Revenue at 94.8% GM.",
+          "Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 94.8% GM.",
           "Margin mix: 1 of top 8 SKUs sit below 10% GM (1 negative) — reprice or de-prioritise.",
           "Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines."
         ]
@@ -452,6 +452,6 @@
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-25 14:11"
+    "checked_at": "2026-12-25 14:20"
   }
 }
