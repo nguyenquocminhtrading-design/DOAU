@@ -720,7 +720,7 @@ def _slide_sku(ctx: dict) -> str:
         rows,
     )
     left = _table_card(
-        f"Top 8 Revenue SKUs ({ctx['latest_month']})", table, heading_size=19.55
+        f"Top 8 SKUs ? Third-Party Sales ({ctx['latest_month']})", table, heading_size=19.55
     )
     chart_items = [
         {
@@ -732,16 +732,18 @@ def _slide_sku(ctx: dict) -> str:
     ]
     right = (
         '<div class="col-stack">'
-        f"{_chart_card(esc(f'Top 8 SKUs: {ctx["latest_month"]} Revenue & Share'), hbar_svg(chart_items, 'Top SKU revenue'), extra_cls='', style='flex:1')}"
+        f"{_chart_card(esc(f'Top 8 SKUs: Third-Party Revenue & Share'), hbar_svg(chart_items, 'Top SKU revenue'), extra_cls='', style='flex:1')}"
         f"{_analysis_card(sku_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=19.55)}"
         "</div>"
     )
-    other_adj = total_revenue - total
+    dq_sales = (data.get("data_quality") or {}).get("sales_by_cust") or {}
+    intercompany = float(dq_sales.get("intercompany_sales") or 0.0)
+    other_adj = total_revenue - total - intercompany
     other_txt = f"(${abs(other_adj) / 1000:,.1f}K)" if other_adj < 0 else f"${other_adj / 1000:,.1f}K"
     sku_note = (
-        f"Eligible sales {fmt_m(total)} + Other revenue &amp; adjustments {other_txt} "
-        f"= Total Revenue {fmt_m(total_revenue)}. Share % is calculated on Total Revenue; "
-        f"{ctx['latest_month']} eligible rows only (Total cost != 0)."
+        f"Third-party eligible sales {fmt_m(total)} + Intercompany sales (excluded) {fmt_k(intercompany)} "
+        f"+ Other revenue &amp; adjustments {other_txt} = Total Revenue {fmt_m(total_revenue)}. "
+        f"Charts show third-party sales only; share % is on Total Revenue; {ctx['latest_month']} eligible rows (cost != 0)."
     )
     body = (
         f'<div class="two-col left-wide">{left}{right}</div>'
@@ -785,7 +787,7 @@ def _slide_customer(ctx: dict) -> str:
         rows,
     )
     left = _table_card(
-        f"Top 8 Customers ({ctx['latest_month']})", table, heading_size=19.55
+        f"Top 8 Third-Party Customers ({ctx['latest_month']})", table, heading_size=19.55
     )
     chart_items = [
         {
@@ -798,16 +800,18 @@ def _slide_customer(ctx: dict) -> str:
     ]
     right = (
         '<div class="col-stack">'
-        f"{_chart_card(esc(f'Top 8 Customers: {ctx["latest_month"]} Revenue & Share'), hbar_svg(chart_items, 'Top customer revenue'), extra_cls='', style='flex:1')}"
+        f"{_chart_card(esc('Top 8 Third-Party Customers: Revenue & Share'), hbar_svg(chart_items, 'Top customer revenue'), extra_cls='', style='flex:1')}"
         f"{_analysis_card(customer_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=17.77)}"
         "</div>"
     )
-    other_adj = total_revenue - total
+    dq_sales = (data.get("data_quality") or {}).get("sales_by_cust") or {}
+    intercompany = float(dq_sales.get("intercompany_sales") or 0.0)
+    other_adj = total_revenue - total - intercompany
     other_txt = f"(${abs(other_adj) / 1000:,.1f}K)" if other_adj < 0 else f"${other_adj / 1000:,.1f}K"
     cust_note = (
-        f"Eligible sales {fmt_m(total)} + Other revenue &amp; adjustments {other_txt} "
-        f"= Total Revenue {fmt_m(total_revenue)}. Share % is calculated on Total Revenue; "
-        f"{ctx['latest_month']} eligible rows only (Total cost != 0)."
+        f"Third-party eligible sales {fmt_m(total)} + Intercompany sales (excluded) {fmt_k(intercompany)} "
+        f"+ Other revenue &amp; adjustments {other_txt} = Total Revenue {fmt_m(total_revenue)}. "
+        f"Charts show third-party sales only; share % is on Total Revenue; {ctx['latest_month']} eligible rows (cost != 0)."
     )
     body = (
         f'<div class="two-col left-wide">{left}{right}</div>'
@@ -816,7 +820,7 @@ def _slide_customer(ctx: dict) -> str:
     return _slide(
         7,
         "Sales by Customer",
-        f"{ctx['latest_month']} eligible rows (cost != 0); other revenue shown in bridge",
+        f"Third-party only | {ctx['latest_month']} eligible rows (cost != 0); internal companies excluded",
         ctx["logo_uri"],
         body,
     )

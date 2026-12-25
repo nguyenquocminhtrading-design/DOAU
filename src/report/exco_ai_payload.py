@@ -130,14 +130,21 @@ def build_fact_packet(data: dict, slide_id: str | int) -> dict[str, Any]:
             add(f"top_{kind}_{i}_sales", f"Top {kind} #{i} sales", item.get("sales"), fmt_k(item.get("sales")), latest, "MONTH", "Sales by cust")
             add(f"top_{kind}_{i}_share", f"Top {kind} #{i} share of Total Revenue", share, f"{share:.1f}%", latest, "MONTH", "Sales by cust")
             add(f"top_{kind}_{i}_gm", f"Top {kind} #{i} GM", item.get("gm_pct"), pct(item.get("gm_pct")), latest, "MONTH", "Sales by cust")
-        add("eligible_sales", "Eligible sales (Total cost != 0)", total, fmt_k(total), latest, "MONTH", "Sales by cust")
-        add("other_adjustments", "Other revenue & adjustments (net)", total_revenue - total, fmt_k(total_revenue - total), latest, "MONTH", "Revenue reconciliation")
-        add("tracked_total", "Eligible monthly sales", total, fmt_k(total), latest, "MONTH", "Sales by cust")
+        dq_sales = (data.get("data_quality") or {}).get("sales_by_cust") or {}
+        intercompany = float(dq_sales.get("intercompany_sales") or 0.0)
+        eligible_total = float(dq_sales.get("eligible_sales") or (total + intercompany))
+        other_adj = total_revenue - total - intercompany
+        add("third_party_sales", "Third-party eligible sales (chart population)", total, fmt_k(total), latest, "MONTH", "Sales by cust")
+        add("intercompany_sales", "Intercompany sales excluded from charts", intercompany, fmt_k(intercompany), latest, "MONTH", "Sales by cust")
+        add("eligible_sales", "Eligible sales before intercompany exclusion", eligible_total, fmt_k(eligible_total), latest, "MONTH", "Sales by cust")
+        add("other_adjustments", "Other revenue & adjustments (net)", other_adj, fmt_k(other_adj), latest, "MONTH", "Revenue reconciliation")
+        add("tracked_total", "Third-party eligible sales", total, fmt_k(total), latest, "MONTH", "Sales by cust")
         add("monthly_revenue", "Total Revenue", cur.get("revenue"), fmt_m(cur.get("revenue")), latest, "MONTH", "Monthly_PnL")
         caveats = [
             "These figures are the latest reporting month only, not YTD.",
+            "Charts and narrative cover third-party customers/products only; internal/intercompany customers are excluded.",
             "Eligible sales include rows with Total cost != 0; rows with Total cost = 0 are excluded; negative-cost rows are retained.",
-            "Eligible sales + Other revenue & adjustments (net) = Total Revenue; share % uses Total Revenue as denominator.",
+            "Third-party sales + Intercompany sales (excluded) + Other revenue & adjustments = Total Revenue; share % uses Total Revenue as denominator.",
         ]
         forbidden = ["YTD", "year-to-date", "Jan?Nov"]
     elif slide == 8:

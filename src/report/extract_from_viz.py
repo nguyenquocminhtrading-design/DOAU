@@ -733,8 +733,12 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
                 "Eligible sales amount (Total cost != 0)": "eligible_sales",
                 "Negative-cost rows retained": "negative_cost_rows",
                 "Negative-cost sales retained": "negative_cost_sales",
-                "TOTAL_CUSTOMERS": "total_customers",
-                "TOTAL_ITEMS": "total_items",
+                "Intercompany rows excluded from third-party charts": "intercompany_rows",
+                "Intercompany sales excluded from third-party charts": "intercompany_sales",
+                "Third-party rows (chart population)": "third_party_rows",
+                "Third-party sales (chart population)": "third_party_sales",
+                "TOTAL_CUSTOMERS (third-party)": "total_customers",
+                "TOTAL_ITEMS (third-party)": "total_items",
                 "TOTAL_CUSTOMERS - TOTAL_ITEMS": "customer_minus_items",
                 "Other revenue & adjustments (net) = Total Revenue - Eligible sales": "other_adjustments",
             }
@@ -784,7 +788,7 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             "top_items_total": data.get("total_item_sales", 0.0),
             "monthly_revenue": monthly_trend[-1]["revenue"] if monthly_trend else 0.0,
             "customer_minus_items": data.get("total_sales_cust", 0.0) - data.get("total_item_sales", 0.0),
-            "other_revenue_adjustments": (monthly_trend[-1]["revenue"] if monthly_trend else 0.0) - data.get("total_sales_cust", 0.0),
+            "other_revenue_adjustments": (monthly_trend[-1]["revenue"] if monthly_trend else 0.0) - float(sales_recon.get("eligible_sales", 0.0)),
         },
     }
 

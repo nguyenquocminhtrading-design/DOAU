@@ -254,7 +254,7 @@ def sku_bullets(data: dict) -> list[str]:
     cur, _ = _cur_pri(data)
     month_tag = short_month(cur.get("month")) if cur else "monthly"
     return [
-        f"<strong>SKU concentration:</strong> top SKU ({esc(top.get('name'))}) drives {share * 100:.1f}% of {month_tag} Total Revenue at {pct(gm)} GM.",
+        f"<strong>Third-party SKU concentration:</strong> top SKU ({esc(top.get('name'))}) drives {share * 100:.1f}% of {month_tag} Total Revenue at {pct(gm)} GM.",
         f"<strong>Margin mix:</strong> {len(low)} of top {len(items)} SKUs sit below {LOW_GM * 100:.0f}% GM ({len(negative)} negative) — reprice or de-prioritise.",
         "<strong>Action:</strong> shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines.",
     ]
@@ -285,7 +285,7 @@ def customer_bullets(data: dict) -> list[str]:
     cur, _ = _cur_pri(data)
     month_tag = short_month(cur.get("month")) if cur else "monthly"
     bullets = [
-        f"<strong>Buyer concentration:</strong> top 2 accounts = {top2 * 100:.1f}% of {month_tag} Total Revenue; "
+        f"<strong>Third-party buyer concentration:</strong> top 2 accounts = {top2 * 100:.1f}% of {month_tag} Total Revenue; "
         f"{esc(str(items[0].get('name', '')).split(',')[0])} alone {float(items[0].get('sales') or 0.0) / rev * 100 if rev else 0:.1f}%.",
     ]
     if negative:

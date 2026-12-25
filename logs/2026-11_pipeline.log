@@ -1929,3 +1929,49 @@ page 9: Fixed
 2026-12-25 14:00:27 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
 2026-12-25 14:00:27 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=10 | WARN=0 | MISSING=0 | ERROR=0
 2026-12-25 14:00:27 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-25 14:07:41 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-25 14:07:41 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-25 14:07:41 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-25 14:07:41 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-25 14:07:41 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\minhnq\Documents\GitHub\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-25 14:07:41 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\minhnq\Documents\GitHub\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-25 14:07:41 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-25 14:07:41 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-25 14:07:42 | ERROR   | doau.pipeline.2026-11 | Pipeline failed with error: [Errno 13] Permission denied: 'C:\\Users\\minhnq\\Documents\\GitHub\\DOAU\\03_audit_check\\2026-11\\DOAU_Viz_2026-11.xlsx'
+2026-12-25 14:07:42 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-25 14:07:42 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=3 | WARN=0 | MISSING=0 | ERROR=1
+2026-12-25 14:07:42 | ERROR   | doau.pipeline.2026-11 | [ERROR] [Pipeline] 2026-11 -> [Errno 13] Permission denied: 'C:\\Users\\minhnq\\Documents\\GitHub\\DOAU\\03_audit_check\\2026-11\\DOAU_Viz_2026-11.xlsx'
+2026-12-25 14:07:42 | ERROR   | doau.pipeline.2026-11 |     [FIX HINT] Inspect C:\Users\minhnq\Documents\GitHub\DOAU\logs\2026-11_pipeline.log or re-run with --debug.
+2026-12-25 14:07:42 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-25 14:09:18 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-25 14:09:18 | INFO    | doau.pipeline.2026-11 | STARTING DOAU TRACEABLE FINANCIAL REPORT PIPELINE (2026-11)
+2026-12-25 14:09:18 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-25 14:09:18 | INFO    | doau.pipeline.2026-11 | [Step 1/4] Resolved Period: 2026-11
+2026-12-25 14:09:18 | INFO    | doau.pipeline.2026-11 |   * FS Input   : C:\Users\minhnq\Documents\GitHub\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-25 14:09:18 | INFO    | doau.pipeline.2026-11 |   * CF Input   : C:\Users\minhnq\Documents\GitHub\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-25 14:09:18 | INFO    | doau.pipeline.2026-11 |   * 2025 Ref   : None
+2026-12-25 14:09:18 | INFO    | doau.pipeline.2026-11 | [Step 2/4] Building Traceable Excel Viz & Audit Workbook...
+2026-12-25 14:09:20 | INFO    | doau.pipeline.2026-11 |   [OK] Built Viz workbook: C:\Users\minhnq\Documents\GitHub\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-25 14:09:20 | INFO    | doau.pipeline.2026-11 |   [...] Recalculating external formulas via Excel COM...
+2026-12-25 14:09:21 | INFO    | doau.pipeline.2026-11 |   [OK] Excel COM recalculation complete
+2026-12-25 14:09:21 | INFO    | doau.pipeline.2026-11 | [Step 3/4] Extracting & Reconciling Data from Viz Workbook...
+2026-12-25 14:09:21 | INFO    | doau.pipeline.2026-11 |   [OK] Data extracted & reconciled for period: Nov 2026 (11 active months)
+2026-12-25 14:09:21 | INFO    | doau.pipeline.2026-11 | [Step 4/4] Generating 16:9 Exco Report...
+2026-12-25 14:09:21 | INFO    | doau.pipeline.2026-11 |   [OK] Exco HTML Report generated: C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-25 14:09:21 | INFO    | doau.pipeline.2026-11 |   [OK] Editable Exco chart SVGs saved: C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\chart_assets (12 files)
+2026-12-25 14:09:26 | INFO    | doau.pipeline.2026-11 |   [OK] Exco visual review PASS: C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\exco_visual_review.md
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 | PIPELINE COMPLETED SUCCESSFULLY IN 134.67s
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Check] Audit Excel : C:\Users\minhnq\Documents\GitHub\DOAU\03_audit_check\2026-11\DOAU_Viz_2026-11.xlsx
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Check] JSON Data   : C:\Users\minhnq\Documents\GitHub\DOAU\03_audit_check\2026-11\extracted_data.json
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Check] Health MD   : C:\Users\minhnq\Documents\GitHub\DOAU\03_audit_check\2026-11\preflight_check_2026-11.md
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Final] Exco PPTX   : C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Final] Exco HTML   : C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.html
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Final] Visual review : C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\exco_visual_review.md
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Final] Screenshots : C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\rendered_pages
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Final] Chart SVGs  : C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\chart_assets
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 |   [Debug] Log File    : C:\Users\minhnq\Documents\GitHub\DOAU\logs\2026-11_pipeline.log
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 | ======================================================================
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | run_pipeline): OK=10 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-25 14:11:33 | INFO    | doau.pipeline.2026-11 | ----------------------------------------------------------------------

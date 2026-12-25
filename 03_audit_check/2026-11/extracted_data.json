@@ -2951,15 +2951,7 @@
       "cost": 46200.0,
       "gp": 849200.0,
       "gm_pct": 0.9484029484029484,
-      "share_pct": 0.34394490563433217
-    },
-    {
-      "name": "DOF My Phuoc 3",
-      "sales": 330249.08,
-      "cost": 37037.28,
-      "gp": 293211.80000000005,
-      "gm_pct": 0.8878504672897197,
-      "share_pct": 0.12685669941526137
+      "share_pct": 0.441882447454519
     },
     {
       "name": "Natural Grocers",
@@ -2967,7 +2959,7 @@
       "cost": 27741.65,
       "gp": 140363.35,
       "gm_pct": 0.8349742720323607,
-      "share_pct": 0.06457321684348828
+      "share_pct": 0.08296029576651989
     },
     {
       "name": "Falcon Trading Co., Inc. & SunRidge Farms",
@@ -2975,15 +2967,7 @@
       "cost": 124423.75,
       "gp": 18417.350000000006,
       "gm_pct": 0.12893592950488345,
-      "share_pct": 0.05486873873152134
-    },
-    {
-      "name": "DOF - Vietnam",
-      "sales": 141535.32,
-      "cost": 15873.12,
-      "gp": 125662.20000000001,
-      "gm_pct": 0.8878504672897196,
-      "share_pct": 0.05436715689225487
+      "share_pct": 0.07049248923955292
     },
     {
       "name": "Dollarama",
@@ -2991,7 +2975,7 @@
       "cost": 38175.53,
       "gp": 96870.97,
       "gm_pct": 0.7173156653448998,
-      "share_pct": 0.05187464339819839
+      "share_pct": 0.0666458319635545
     },
     {
       "name": "Yanching",
@@ -2999,7 +2983,7 @@
       "cost": 24329.98,
       "gp": 110420.02,
       "gm_pct": 0.8194435621521337,
-      "share_pct": 0.05176075054079323
+      "share_pct": 0.06649950836999825
     },
     {
       "name": "Tropicon Foods, Inc.",
@@ -3007,15 +2991,7 @@
       "cost": 58889.03999999999,
       "gp": 46394.71000000001,
       "gm_pct": 0.4406635401949494,
-      "share_pct": 0.040442047641923856
-    },
-    {
-      "name": "Dan D Pak Co., Ltd (Taiwan)",
-      "sales": 76800.0,
-      "cost": 3930.25,
-      "gp": 72869.75,
-      "gm_pct": 0.9488248697916667,
-      "share_pct": 0.029500746875940037
+      "share_pct": 0.05195783016215067
     },
     {
       "name": "Wal-Mart Stores, Inc.",
@@ -3023,7 +2999,7 @@
       "cost": 126008.75999999998,
       "gp": -50565.03999999998,
       "gm_pct": -0.6702352429068977,
-      "share_pct": 0.028979766759105404
+      "share_pct": 0.037231690460881664
     },
     {
       "name": "Pure Simple Foods, LLC",
@@ -3031,7 +3007,7 @@
       "cost": 2180.6400000000003,
       "gp": 61319.36,
       "gm_pct": 0.9656592125984252,
-      "share_pct": 0.024391893575809797
+      "share_pct": 0.03133743066044444
     },
     {
       "name": "Walmart Canada Corp.",
@@ -3039,7 +3015,7 @@
       "cost": 37556.06,
       "gp": 18591.14,
       "gm_pct": 0.3311142853071925,
-      "share_pct": 0.021567504361885162
+      "share_pct": 0.0277088029413875
     },
     {
       "name": "SUPERTIENDAS DETODO",
@@ -3047,7 +3023,7 @@
       "cost": 38523.32,
       "gp": 14531.080000000002,
       "gm_pct": 0.27389019572363466,
-      "share_pct": 0.02037948470123533
+      "share_pct": 0.026182497342228092
     },
     {
       "name": "Newport Ingredients",
@@ -3055,7 +3031,7 @@
       "cost": 14030.5,
       "gp": 27469.5,
       "gm_pct": 0.6619156626506024,
-      "share_pct": 0.015941158793639474
+      "share_pct": 0.020480368069424323
     },
     {
       "name": "Vacaville Fruit",
@@ -3063,15 +3039,7 @@
       "cost": 17611.39,
       "gp": 21752.36,
       "gm_pct": 0.5525987742529612,
-      "share_pct": 0.01512057324007532
-    },
-    {
-      "name": "Dan-D-Foods, Ltd-Canada",
-      "sales": 28408.75,
-      "cost": 3420.04,
-      "gp": 24988.71,
-      "gm_pct": 0.8796131473577683,
-      "share_pct": 0.010912491442862781
+      "share_pct": 0.019426122616694016
     },
     {
       "name": "Nature's World",
@@ -3079,7 +3047,7 @@
       "cost": 10425.05,
       "gp": 15625.8,
       "gm_pct": 0.5998191997573975,
-      "share_pct": 0.010006764736368261
+      "share_pct": 0.012856168590876207
     },
     {
       "name": "Off The Farm Foods, Inc.",
@@ -3087,7 +3055,7 @@
       "cost": 11738.82,
       "gp": 14211.18,
       "gm_pct": 0.5476369942196532,
-      "share_pct": 0.009968025799878178
+      "share_pct": 0.012806398828953281
     },
     {
       "name": "The Shopee at Bravo Farms",
@@ -3095,7 +3063,7 @@
       "cost": 43932.14000000001,
       "gp": -25089.640000000007,
       "gm_pct": -1.331545177126178,
-      "share_pct": 0.007237862278774742
+      "share_pct": 0.009298827357786211
     },
     {
       "name": "Beckner Farms",
@@ -3103,7 +3071,7 @@
       "cost": 6778.25,
       "gp": 1351.75,
       "gm_pct": 0.1662669126691267,
-      "share_pct": 0.003122930626320215
+      "share_pct": 0.004012178130226982
     },
     {
       "name": "Burke's Naturals",
@@ -3111,7 +3079,7 @@
       "cost": 1161.74,
       "gp": 6204.51,
       "gm_pct": 0.8422888172407942,
-      "share_pct": 0.0028295556858710068
+      "share_pct": 0.003635265332322817
     },
     {
       "name": "Krishna International",
@@ -3119,7 +3087,7 @@
       "cost": 12403.16,
       "gp": -5425.16,
       "gm_pct": -0.7774663227285755,
-      "share_pct": 0.0026804194231811146
+      "share_pct": 0.0034436628527335644
     },
     {
       "name": "Reliable Products Inc",
@@ -3127,7 +3095,7 @@
       "cost": 5508.78,
       "gp": 654.7200000000003,
       "gm_pct": 0.1062253589681188,
-      "share_pct": 0.002367550174086672
+      "share_pct": 0.0030417047854432964
     },
     {
       "name": "Moonlight Mixes",
@@ -3135,7 +3103,7 @@
       "cost": 1058.68,
       "gp": 2581.3199999999997,
       "gm_pct": 0.709153846153846,
-      "share_pct": 0.0013982124821409082
+      "share_pct": 0.001796350355968784
     },
     {
       "name": "Imlak'esh Organics",
@@ -3143,7 +3111,7 @@
       "cost": 5592.09,
       "gp": -3014.4900000000002,
       "gm_pct": -1.1694948789571695,
-      "share_pct": 0.0009901188170237374
+      "share_pct": 0.0012720529333915213
     },
     {
       "name": "Concord Wholesale",
@@ -3151,7 +3119,7 @@
       "cost": -186.71,
       "gp": 2466.71,
       "gm_pct": 1.081890350877193,
-      "share_pct": 0.0008758034228794699
+      "share_pct": 0.0011251864867057218
     },
     {
       "name": "Meridian Growers Processing, Inc",
@@ -3159,7 +3127,7 @@
       "cost": 1676.57,
       "gp": 254.47000000000003,
       "gm_pct": 0.13177873063219822,
-      "share_pct": 0.0007417594042619174
+      "share_pct": 0.0009529737338983407
     },
     {
       "name": "Mylk Labs",
@@ -3167,7 +3135,7 @@
       "cost": 1628.56,
       "gp": 62.850000000000136,
       "gm_pct": 0.037158347177798486,
-      "share_pct": 0.0006497116962686686
+      "share_pct": 0.0008347156471398794
     },
     {
       "name": "Arizona Nut Company",
@@ -3175,7 +3143,7 @@
       "cost": 1858.48,
       "gp": -508.48,
       "gm_pct": -0.37665185185185185,
-      "share_pct": 0.0005185678161786335
+      "share_pct": 0.0006662288408125984
     },
     {
       "name": "Kloster Company",
@@ -3183,7 +3151,7 @@
       "cost": -71.64,
       "gp": 1421.64,
       "gm_pct": 1.0530666666666668,
-      "share_pct": 0.0005185678161786335
+      "share_pct": 0.0006662288408125984
     },
     {
       "name": "Pacific Nut & Co-Packing",
@@ -3191,7 +3159,7 @@
       "cost": 1140.2,
       "gp": 54.0,
       "gm_pct": 0.04521855635571931,
-      "share_pct": 0.0004587212489485364
+      "share_pct": 0.0005893410975543741
     },
     {
       "name": "NY Cinnamon Nuts",
@@ -3199,10 +3167,10 @@
       "cost": 54.92999999999999,
       "gp": 345.07,
       "gm_pct": 0.862675,
-      "share_pct": 0.0001536497233121877
+      "share_pct": 0.00019740113801854767
     }
   ],
-  "total_sales_cust": 2603323.920000001,
+  "total_sales_cust": 2026330.77,
   "top_items": [
     {
       "name": "RMNUT:R100143 (Almond, NP EXTRA #1 27/30 Unpasteurized     )",
@@ -3210,15 +3178,7 @@
       "cogs": 46200.0,
       "gp": 849200.0,
       "gm_pct": 0.9484029484029484,
-      "share_pct": 0.3439449056343323
-    },
-    {
-      "name": "RMNUT:R100914 (Walnut, Chandler Inshell J/L 25kg)",
-      "sales": 471784.4,
-      "cogs": 52910.4,
-      "gp": 418874.0,
-      "gm_pct": 0.8878504672897196,
-      "share_pct": 0.18122385630751628
+      "share_pct": 0.4418824474545191
     },
     {
       "name": "FGBNUT:DB610112 (Almond, Raw Carmel Unpasteurised 25lb  )",
@@ -3226,7 +3186,7 @@
       "cogs": 24329.98,
       "gp": 110420.02,
       "gm_pct": 0.8194435621521337,
-      "share_pct": 0.05176075054079325
+      "share_pct": 0.06649950836999827
     },
     {
       "name": "FGBNUT:DB610340 (Cashew, Dry Roasted Salted 25 lbs)",
@@ -3234,15 +3194,7 @@
       "cogs": 11965.53,
       "gp": 105739.47,
       "gm_pct": 0.8983430610424367,
-      "share_pct": 0.04521335170615265
-    },
-    {
-      "name": "FGPFRUIT:DP722214 (Raisin, California Organic 12x2.5lb)",
-      "sales": 76800.0,
-      "cogs": 3930.25,
-      "gp": 72869.75,
-      "gm_pct": 0.9488248697916667,
-      "share_pct": 0.029500746875940047
+      "share_pct": 0.058087752376182904
     },
     {
       "name": "FGPNUT:DP710106 (Almond, Natural Raw 25oz/4 (Great Value)  )",
@@ -3250,7 +3202,7 @@
       "cogs": 126008.75999999998,
       "gp": -50565.03999999998,
       "gm_pct": -0.6702352429068977,
-      "share_pct": 0.028979766759105414
+      "share_pct": 0.03723169046088167
     },
     {
       "name": "FGBNUT:DB610637 (Peanuts, Butter Stock DR NS Hunter Dark Splits 30 lbs)",
@@ -3258,7 +3210,7 @@
       "cogs": 61378.61,
       "gp": 12623.289999999994,
       "gm_pct": 0.1705806202273184,
-      "share_pct": 0.028425928648940467
+      "share_pct": 0.036520148188836914
     },
     {
       "name": "FGPNUT:DP710132 (Almond, Hickory Smoke 30 x 75g     )",
@@ -3266,7 +3218,7 @@
       "cogs": 27485.63,
       "gp": 44581.869999999995,
       "gm_pct": 0.6186126894924896,
-      "share_pct": 0.02768287858700273
+      "share_pct": 0.03556551628537922
     },
     {
       "name": "FGPNUT:DP710131 (Almond, Raw Natural  30 x 75g)",
@@ -3274,7 +3226,7 @@
       "cogs": 10689.9,
       "gp": 52289.1,
       "gm_pct": 0.8302624684418616,
-      "share_pct": 0.02419176481119568
+      "share_pct": 0.031080315678175294
     },
     {
       "name": "FGBNUT:DB610639 (Peanuts, Butter Stock DR Honey Roasted Splits 30 lbs)",
@@ -3282,7 +3234,7 @@
       "cogs": 19896.92,
       "gp": 36681.28,
       "gm_pct": 0.6483288616463585,
-      "share_pct": 0.02173306193875405
+      "share_pct": 0.02792150266760249
     },
     {
       "name": "FGPNUT:DP710428 (Cashew, Everything Bagel 12x7oz/200g GV)",
@@ -3290,7 +3242,7 @@
       "cogs": 37556.06,
       "gp": 18591.14,
       "gm_pct": 0.3311142853071925,
-      "share_pct": 0.02156750436188517
+      "share_pct": 0.027708802941387507
     },
     {
       "name": "FGBNUT:DB610341 (Cashew, Dry Roasted Unsalted 25 lbs)",
@@ -3298,7 +3250,7 @@
       "cogs": 15776.12,
       "gp": 34623.88,
       "gm_pct": 0.686981746031746,
-      "share_pct": 0.019359865137335657
+      "share_pct": 0.024872543390337013
     },
     {
       "name": "FGBNUT:DB610317 (Cashew, W240 R/S 25 lbs)",
@@ -3306,7 +3258,7 @@
       "cogs": 25578.42,
       "gp": 22025.33,
       "gm_pct": 0.4626805661318699,
-      "share_pct": 0.018285757540306393
+      "share_pct": 0.023492586059876103
     },
     {
       "name": "FGBNUT:DB610344 (Cashew, Dry Roasted Honey 25 lbs)",
@@ -3314,7 +3266,7 @@
       "cogs": 19517.3,
       "gp": 24177.7,
       "gm_pct": 0.5533287561505893,
-      "share_pct": 0.01678431165031511
+      "share_pct": 0.021563606814301108
     },
     {
       "name": "RMNUT:R100325 (Cashews, Raw Organic W320 Pasteurized)",
@@ -3322,7 +3274,7 @@
       "cogs": 1498.8400000000001,
       "gp": 41001.16,
       "gm_pct": 0.9647331764705883,
-      "share_pct": 0.016325283101919948
+      "share_pct": 0.020973870914470696
     },
     {
       "name": "FGBNUT:DB610140 (Almond, Dry Roasted Salted 27/30 25 lbs)",
@@ -3330,7 +3282,7 @@
       "cogs": 5646.83,
       "gp": 27710.67,
       "gm_pct": 0.8307178295735591,
-      "share_pct": 0.012813426613465758
+      "share_pct": 0.016462021153634265
     },
     {
       "name": "FGBNUT:DB610312 (Cashew, W320 R/S 25lbs)",
@@ -3338,7 +3290,7 @@
       "cogs": 11023.46,
       "gp": 19021.54,
       "gm_pct": 0.6331016808121152,
-      "share_pct": 0.011541014842286703
+      "share_pct": 0.014827292979418165
     },
     {
       "name": "FGPNUT:DP710119 (Almond, Raw 24x3oz)",
@@ -3346,7 +3298,7 @@
       "cogs": 4115.56,
       "gp": 21084.44,
       "gm_pct": 0.836684126984127,
-      "share_pct": 0.009679932568667829
+      "share_pct": 0.012436271695168507
     },
     {
       "name": "FGBNUT:DB610619 (Peanut, Oil Roasted Red Skin 40/50 Medium Unsalted for Sunridge 30 lbs)",
@@ -3354,7 +3306,7 @@
       "cogs": 31930.05,
       "gp": -8242.05,
       "gm_pct": -0.34794199594731506,
-      "share_pct": 0.009099136614547759
+      "share_pct": 0.011690095393458397
     },
     {
       "name": "RMNUT:R100326 (Cashews, Raw Organic LP Pasteurized)",
@@ -3362,7 +3314,7 @@
       "cogs": 681.8,
       "gp": 20318.2,
       "gm_pct": 0.9675333333333334,
-      "share_pct": 0.008066610473889858
+      "share_pct": 0.010363559745973756
     },
     {
       "name": "FGBNUT:DB610310 (Cashew, W320 RNS 25lbs)",
@@ -3370,7 +3322,7 @@
       "cogs": 13121.04,
       "gp": 3233.959999999999,
       "gm_pct": 0.19773524915927845,
-      "share_pct": 0.006282353061927077
+      "share_pct": 0.00807123903073337
     },
     {
       "name": "FGBNUT:DB610614 (Peanut, Oil Roasted Red Skin Jumbo Salted for Sunridge 30 lbs)",
@@ -3378,7 +3330,7 @@
       "cogs": 22956.99,
       "gp": -8433.990000000002,
       "gm_pct": -0.5807333195620741,
-      "share_pct": 0.005578637329157257
+      "share_pct": 0.007167141818608422
     },
     {
       "name": "RMNUT:R100147 (Almond, Organic, Pasteurized    )",
@@ -3386,7 +3338,7 @@
       "cogs": 4731.55,
       "gp": 8968.45,
       "gm_pct": 0.654631386861314,
-      "share_pct": 0.00526250302344243
+      "share_pct": 0.00676098897713526
     },
     {
       "name": "FGBNUT:DB610333 (Cashew,  Raw W320 Past 25 lbs)",
@@ -3394,7 +3346,7 @@
       "cogs": 5686.28,
       "gp": 7093.72,
       "gm_pct": 0.5550641627543036,
-      "share_pct": 0.004909108659824399
+      "share_pct": 0.0063069663596926
     },
     {
       "name": "FGPFRUIT:DP722212 (Raisin, California Natural 48x5.3oz/150g  )",
@@ -3402,7 +3354,7 @@
       "cogs": 13791.69,
       "gp": -2871.6900000000005,
       "gm_pct": -0.26297527472527477,
-      "share_pct": 0.004194637446422725
+      "share_pct": 0.005389051067906353
     },
     {
       "name": "FGPNUT:DP710811 (Peanut, Oil Roasted Salted  48x7oz)",
@@ -3410,7 +3362,7 @@
       "cogs": 8865.65,
       "gp": 1718.3500000000004,
       "gm_pct": 0.162353552532124,
-      "share_pct": 0.004065571678840488
+      "share_pct": 0.005223234111970773
     },
     {
       "name": "FGBNUT:DB610351 (Cashew, Dry roasted Organic Salted W320)",
@@ -3418,39 +3370,7 @@
       "cogs": 1597.95,
       "gp": 8283.3,
       "gm_pct": 0.8382846299810246,
-      "share_pct": 0.003795628321196388
-    },
-    {
-      "name": "FGBNUT:DB610632 (Peanut, Honey Roasted 25lbs)",
-      "sales": 9723.75,
-      "cogs": 2190.21,
-      "gp": 7533.54,
-      "gm_pct": 0.7747566525260317,
-      "share_pct": 0.003735128742642214
-    },
-    {
-      "name": "FGBNUT:DB610337 (Cashew, Honey Habanero 25 lbs)",
-      "sales": 8230.0,
-      "cogs": 4590.23,
-      "gp": 3639.7700000000004,
-      "gm_pct": 0.4422563791008506,
-      "share_pct": 0.003161343057148263
-    },
-    {
-      "name": "FGBNUT:DB610515 (Italian Mixed Nuts 25 lbs)",
-      "sales": 7525.0,
-      "cogs": -1097.43,
-      "gp": 8622.43,
-      "gm_pct": 1.1458378737541528,
-      "share_pct": 0.0028905354198105323
-    },
-    {
-      "name": "FGBNUT:DB610336 (Cashew, Jalapeno 25 lbs)",
-      "sales": 7400.0,
-      "cogs": 2454.05,
-      "gp": 4945.95,
-      "gm_pct": 0.6683716216216216,
-      "share_pct": 0.0028425198812754736
+      "share_pct": 0.004876424987614437
     },
     {
       "name": "FGBSEED:DB644211 (Pumpkin Seed, Roasted Salted 25 lbs  )",
@@ -3458,7 +3378,7 @@
       "cogs": 1161.74,
       "gp": 6204.51,
       "gm_pct": 0.8422888172407942,
-      "share_pct": 0.0028295556858710076
+      "share_pct": 0.003635265332322818
     },
     {
       "name": "FGBNUT:DB610334 (Cashew,  Raw W320 25 lbs)",
@@ -3466,7 +3386,7 @@
       "cogs": 6068.71,
       "gp": 831.29,
       "gm_pct": 0.1204768115942029,
-      "share_pct": 0.002650457727135239
+      "share_pct": 0.0034051696308199484
     },
     {
       "name": "FGPNUT:DP711018 (Peanut, Chili Lime 48x7oz)",
@@ -3474,7 +3394,7 @@
       "cogs": 11750.42,
       "gp": -5400.02,
       "gm_pct": -0.8503432854623332,
-      "share_pct": 0.0024393430073042927
+      "share_pct": 0.0031339404671824637
     },
     {
       "name": "Custom Processing:PR910284 (Dry Roasting, Pumpkin Seeds Conventional No Salt vacuum 25 Lbs)",
@@ -3482,7 +3402,7 @@
       "cogs": 5508.78,
       "gp": 654.7200000000003,
       "gm_pct": 0.1062253589681188,
-      "share_pct": 0.002367550174086673
+      "share_pct": 0.0030417047854432973
     },
     {
       "name": "FGBNUT:DB610108 (Almond, Raw Pasteurized 25lb  )",
@@ -3490,7 +3410,15 @@
       "cogs": 6278.03,
       "gp": -795.5299999999997,
       "gm_pct": -0.1451035111719106,
-      "share_pct": 0.0021059615201476736
+      "share_pct": 0.00270562934796672
+    },
+    {
+      "name": "FGBNUT:DB610632 (Peanut, Honey Roasted 25lbs)",
+      "sales": 3640.0,
+      "cogs": 1058.68,
+      "gp": 2581.3199999999997,
+      "gm_pct": 0.709153846153846,
+      "share_pct": 0.0017963503559687843
     },
     {
       "name": "FGBNUT:DB610154 (Almond, Hickory Smoked 25 lbs)",
@@ -3498,7 +3426,7 @@
       "cogs": 5735.299999999999,
       "gp": -2190.2999999999993,
       "gm_pct": -0.6178561354019744,
-      "share_pct": 0.001361720672854264
+      "share_pct": 0.0017494675856893791
     },
     {
       "name": "FGBNUT:DB610150 (Almond, Honey Roasted 25lbs  )",
@@ -3506,7 +3434,7 @@
       "cogs": 11852.17,
       "gp": -8345.92,
       "gm_pct": -2.3802980392156865,
-      "share_pct": 0.0013468358559083958
+      "share_pct": 0.0017303443504438324
     },
     {
       "name": "Custom Processing:PR910511 (Packing - RS Pistachios 16oz(bag) x24)",
@@ -3514,7 +3442,7 @@
       "cogs": 3535.05,
       "gp": -254.01000000000022,
       "gm_pct": -0.07741752615024511,
-      "share_pct": 0.0012603272204405513
+      "share_pct": 0.0016192025747109396
     },
     {
       "name": "Custom Processing:PR910550 (Packing - Banana 15oz (bag) Nature World)",
@@ -3522,7 +3450,7 @@
       "cogs": 4095.55,
       "gp": -1625.9500000000003,
       "gm_pct": -0.658385973436994,
-      "share_pct": 0.0009486333917294472
+      "share_pct": 0.0012187546261265135
     },
     {
       "name": "FGPFRUIT:DP722714 (Mango, Dried 48 x 3oz)",
@@ -3530,7 +3458,7 @@
       "cogs": -186.71,
       "gp": 2466.71,
       "gm_pct": 1.081890350877193,
-      "share_pct": 0.0008758034228794702
+      "share_pct": 0.001125186486705722
     },
     {
       "name": "FGBNUT:DB610318 (Cashew, Chili lime 25 lbs)",
@@ -3538,7 +3466,7 @@
       "cogs": 3180.82,
       "gp": -1220.8200000000002,
       "gm_pct": -0.6228673469387755,
-      "share_pct": 0.00075288364422972
+      "share_pct": 0.0009672655762908839
     },
     {
       "name": "FGBNUT:DB610166 (Almond, Jalapeno 25lb)",
@@ -3546,7 +3474,7 @@
       "cogs": 2934.66,
       "gp": -1254.6599999999999,
       "gm_pct": -0.7468214285714285,
-      "share_pct": 0.0006453288379111886
+      "share_pct": 0.0008290847796779005
     },
     {
       "name": "FGBNUT:DB610163 (Almond, Chili lime 25lb)",
@@ -3554,7 +3482,7 @@
       "cogs": 1841.1,
       "gp": -266.0999999999999,
       "gm_pct": -0.16895238095238088,
-      "share_pct": 0.0006049957855417393
+      "share_pct": 0.0007772669809480317
     },
     {
       "name": "FGBNUT:DB610326 (Cashew, OR/H&P Salted 30 lbs)",
@@ -3562,7 +3490,7 @@
       "cogs": -71.64,
       "gp": 1421.64,
       "gm_pct": 1.0530666666666668,
-      "share_pct": 0.0005185678161786336
+      "share_pct": 0.0006662288408125986
     },
     {
       "name": "Custom Processing:PR910298 (Dry roasting - Almonds Sliced Honey 80/20)",
@@ -3570,7 +3498,7 @@
       "cogs": 1224.12,
       "gp": 12.290000000000191,
       "gm_pct": 0.009940068423904845,
-      "share_pct": 0.0004749351360010552
+      "share_pct": 0.0006101718526437815
     },
     {
       "name": "Custom Processing:PR910289 (Dry roasting - Almonds Whole & Broken NS)",
@@ -3578,7 +3506,7 @@
       "cogs": 1140.2,
       "gp": 54.0,
       "gm_pct": 0.04521855635571931,
-      "share_pct": 0.0004587212489485366
+      "share_pct": 0.0005893410975543743
     },
     {
       "name": "FGBNUT:DB610153 (Almond, Salt & Pepper 25 lbs  )",
@@ -3586,7 +3514,7 @@
       "cogs": 2163.31,
       "gp": -1008.31,
       "gm_pct": -0.872995670995671,
-      "share_pct": 0.00044366357606394216
+      "share_pct": 0.0005699957860285566
     },
     {
       "name": "FGBNUT:DB610117 (Almond, Oil Roasted Salted 27/30 25 lbs  )",
@@ -3594,7 +3522,7 @@
       "cogs": 403.71,
       "gp": 646.29,
       "gm_pct": 0.6155142857142857,
-      "share_pct": 0.00040333052369449286
+      "share_pct": 0.0005181779872986878
     },
     {
       "name": "FGBNUT:DB610164 (Almond, BBQ 25lb)",
@@ -3602,7 +3530,7 @@
       "cogs": 2295.93,
       "gp": -1245.9299999999998,
       "gm_pct": -1.1865999999999999,
-      "share_pct": 0.00040333052369449286
+      "share_pct": 0.0005181779872986878
     },
     {
       "name": "FGBNUT:DB610338 (Cashew, Hickory Smoke 25 lbs)",
@@ -3610,7 +3538,7 @@
       "cogs": 3411.43,
       "gp": -2361.43,
       "gm_pct": -2.2489809523809523,
-      "share_pct": 0.00040333052369449286
+      "share_pct": 0.0005181779872986878
     },
     {
       "name": "FGBNUT:DB610335 (Cashew, BBQ 25 lbs)",
@@ -3618,7 +3546,7 @@
       "cogs": 4845.46,
       "gp": -3810.46,
       "gm_pct": -3.6816038647342997,
-      "share_pct": 0.0003975686590702858
+      "share_pct": 0.0005107754446229923
     },
     {
       "name": "Custom Processing:PR910571 (Packing - Sacha Inchi (pouch) 8/2.25oz)",
@@ -3626,7 +3554,7 @@
       "cogs": 1627.2,
       "gp": -676.8000000000001,
       "gm_pct": -0.7121212121212122,
-      "share_pct": 0.0003650717425897581
+      "share_pct": 0.00046902510393206936
     },
     {
       "name": "Custom Processing:PR910577 (Packing - Macambo Imlak'esh (pouch) 8/1.75oz)",
@@ -3634,7 +3562,7 @@
       "cogs": 3288.09,
       "gp": -2337.69,
       "gm_pct": -2.4596906565656567,
-      "share_pct": 0.0003650717425897581
+      "share_pct": 0.00046902510393206936
     },
     {
       "name": "FGBNUT:DB610321 (Cashew, Garlic 25lbs)",
@@ -3642,7 +3570,15 @@
       "cogs": 3874.8,
       "gp": -2929.8,
       "gm_pct": -3.1003174603174606,
-      "share_pct": 0.00036299747132504355
+      "share_pct": 0.000466360188568819
+    },
+    {
+      "name": "FGBNUT:DB610337 (Cashew, Honey Habanero 25 lbs)",
+      "sales": 830.0,
+      "cogs": 3658.34,
+      "gp": -2828.34,
+      "gm_pct": -3.4076385542168675,
+      "share_pct": 0.00040960736138848656
     },
     {
       "name": "Custom Processing:PR910609 (Packing - Sacha Inchi (pouch) 6/6oz)",
@@ -3650,7 +3586,7 @@
       "cogs": 676.8,
       "gp": 0.0,
       "gm_pct": 0.0,
-      "share_pct": 0.00025997533184422166
+      "share_pct": 0.0003340027255273827
     },
     {
       "name": "FGBNUT:DB610118 (Almond, Oil Roasted Unsalted 27/30 25 lbs  )",
@@ -3658,7 +3594,7 @@
       "cogs": 153.04,
       "gp": 476.96000000000004,
       "gm_pct": 0.7570793650793651,
-      "share_pct": 0.0002419983142166957
+      "share_pct": 0.00031090679237921265
     },
     {
       "name": "FGBNUT:DB610168 (Almond, Honey Habanero 25lb)",
@@ -3666,7 +3602,7 @@
       "cogs": 2224.21,
       "gp": -1594.21,
       "gm_pct": -2.5304920634920633,
-      "share_pct": 0.0002419983142166957
+      "share_pct": 0.00031090679237921265
     },
     {
       "name": "FGBNUT:DB610311 (Cashew, Salt & Pepper 25lbs  )",
@@ -3674,7 +3610,7 @@
       "cogs": 3082.41,
       "gp": -2452.41,
       "gm_pct": -3.8927142857142853,
-      "share_pct": 0.0002419983142166957
+      "share_pct": 0.00031090679237921265
     },
     {
       "name": "FGBFRUIT:DB622310 (Banana chips 13lb  )",
@@ -3682,7 +3618,7 @@
       "cogs": 1021.28,
       "gp": -475.28,
       "gm_pct": -0.8704761904761904,
-      "share_pct": 0.00020973187232113628
+      "share_pct": 0.00026945255339531763
     },
     {
       "name": "Custom Processing:PR910297 (Dry roasting - Almonds Sliced Unsalted)",
@@ -3690,7 +3626,7 @@
       "cogs": 404.44,
       "gp": 50.56,
       "gm_pct": 0.11112087912087913,
-      "share_pct": 0.00017477656026761358
+      "share_pct": 0.00022454379449609804
     },
     {
       "name": "FGBNUT:DB610626 (Peanut, Chili Lemon 30 lbs  )",
@@ -3698,7 +3634,7 @@
       "cogs": 944.18,
       "gp": -539.18,
       "gm_pct": -1.3313086419753086,
-      "share_pct": 0.0001555703448535901
+      "share_pct": 0.00019986865224377957
     },
     {
       "name": "RMNUT:R100313 (Cashew, Raw W320)",
@@ -3706,7 +3642,7 @@
       "cogs": 54.92999999999999,
       "gp": 345.07,
       "gm_pct": 0.862675,
-      "share_pct": 0.00015364972331218777
+      "share_pct": 0.00019740113801854772
     },
     {
       "name": "FGBNUT:DB610630 (Peanut, Dry Roasted Blanched Unsalted 30 lbs)",
@@ -3714,7 +3650,7 @@
       "cogs": 1546.62,
       "gp": -1156.62,
       "gm_pct": -2.9656923076923074,
-      "share_pct": 0.00014980848022938306
+      "share_pct": 0.00019246610956808404
     },
     {
       "name": "FGBNUT:DB610631 (Peanut, Dry Roasted Blanched Salted  30lbs)",
@@ -3722,7 +3658,7 @@
       "cogs": 1688.53,
       "gp": -1298.53,
       "gm_pct": -3.3295641025641025,
-      "share_pct": 0.00014980848022938306
+      "share_pct": 0.00019246610956808404
     },
     {
       "name": "FGBNUT:DB610616 (Peanut, Oil Roasted Blanched Salted 30lbs)",
@@ -3730,7 +3666,7 @@
       "cogs": 1308.12,
       "gp": -1056.12,
       "gm_pct": -4.19095238095238,
-      "share_pct": 9.679932568667829e-05
+      "share_pct": 0.00012436271695168507
     },
     {
       "name": "FGBNUT:DB610141 (Almond, Dry roasted 27/30 NS 25 lbs)",
@@ -3738,7 +3674,7 @@
       "cogs": 1139.06,
       "gp": -924.06,
       "gm_pct": -4.297953488372093,
-      "share_pct": 8.258672628030091e-05
+      "share_pct": 0.0001061031116849694
     },
     {
       "name": "FGBNUT:DB610161 (Almond, Garlic & Onion 25lb)",
@@ -3746,7 +3682,7 @@
       "cogs": 556.05,
       "gp": -346.04999999999995,
       "gm_pct": -1.6478571428571427,
-      "share_pct": 8.066610473889857e-05
+      "share_pct": 0.00010363559745973756
     },
     {
       "name": "FGBNUT:DB610332 (Cashew, Picante 25 lbs)",
@@ -3754,10 +3690,10 @@
       "cogs": 863.88,
       "gp": -663.88,
       "gm_pct": -3.3194,
-      "share_pct": 7.682486165609388e-05
+      "share_pct": 9.870056900927386e-05
     }
   ],
-  "total_item_sales": 2603323.92,
+  "total_item_sales": 2026330.7699999996,
   "inventory_skus": [
     {
       "name": "K100003 (Bag, Almond, No Salt 1b/454g)",
@@ -5749,9 +5685,17 @@
         "negative_cost_rows_status": "PASS",
         "negative_cost_sales": 11155.0,
         "negative_cost_sales_status": "PASS",
-        "total_customers": 2603323.920000001,
+        "intercompany_rows": 7.0,
+        "intercompany_rows_status": "PASS",
+        "intercompany_sales": 576993.15,
+        "intercompany_sales_status": "PASS",
+        "third_party_rows": 119.0,
+        "third_party_rows_status": "PASS",
+        "third_party_sales": 2026330.769999998,
+        "third_party_sales_status": "PASS",
+        "total_customers": 2026330.77,
         "total_customers_status": "PASS",
-        "total_items": 2603323.92,
+        "total_items": 2026330.7699999996,
         "total_items_status": "PASS",
         "customer_minus_items": 0.0,
         "customer_minus_items_status": "PASS",
@@ -5768,14 +5712,18 @@
       "eligible_sales": 2603323.919999998,
       "negative_cost_rows": 3.0,
       "negative_cost_sales": 11155.0,
-      "total_customers": 2603323.920000001,
-      "total_items": 2603323.92,
-      "customer_minus_items": 9.313225746154785e-10,
+      "intercompany_rows": 7.0,
+      "intercompany_sales": 576993.15,
+      "third_party_rows": 119.0,
+      "third_party_sales": 2026330.769999998,
+      "total_customers": 2026330.77,
+      "total_items": 2026330.7699999996,
+      "customer_minus_items": 4.656612873077393e-10,
       "other_adjustments": -2517.8099999981932,
-      "top_customers_total": 2603323.920000001,
-      "top_items_total": 2603323.92,
+      "top_customers_total": 2026330.77,
+      "top_items_total": 2026330.7699999996,
       "monthly_revenue": 2600806.11,
-      "other_revenue_adjustments": -2517.810000000987
+      "other_revenue_adjustments": -2517.8099999981932
     }
   }
 }

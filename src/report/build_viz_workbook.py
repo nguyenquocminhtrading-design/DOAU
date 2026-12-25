@@ -22,6 +22,11 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
+from src.report.aging_scope import (
+    AP_INTERCOMPANY_EXCLUDES,
+    AR_INTERCOMPANY_EXCLUDES,
+    normalize_entity_name,
+)
 from src.report.diagnostics import MissingDataError
 from src.report.input_resolver import PeriodInputs, REPO_ROOT
 from src.report.paths import AUDIT_CHECK_DIR, get_period_dirs
@@ -44,6 +49,10 @@ MONTH_LABELS = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ]
+SALES_INTERCOMPANY_EXCLUDES = {
+    normalize_entity_name(name)
+    for name in (*AR_INTERCOMPANY_EXCLUDES, *AP_INTERCOMPANY_EXCLUDES)
+}
 
 
 def normalize_label(value: Any) -> str:
@@ -1080,6 +1089,13 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ["Source Row", "Customer Name", "Item", "Amount", "Total Cost", "Gross Profit", "Reason"],
     )
     excl_r = 2
+    ws_internal = viz.create_sheet("Sales_by_Cust_Intercompany")
+    _write_table_header(
+        ws_internal,
+        1,
+        ["Source Row", "Customer Name", "Item", "Amount", "Total Cost", "Gross Profit", "Reason"],
+    )
+    internal_r = 2
 
     ws_raw_cust = viz.create_sheet("Raw_Sales_Cust")
     _write_table_header(ws_raw_cust, 1, ["Customer Name", "Sales", "Cost"])
@@ -1099,6 +1115,8 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     eligible_sales = 0.0
     negative_cost_rows = 0
     negative_cost_sales = 0.0
+    intercompany_rows = 0
+    intercompany_sales = 0.0
     full_r = 2
     for sr in range(2, ws_cust.max_row + 1):
         vals = [ws_cust.cell(sr, c).value for c in range(1, ws_cust.max_column + 1)]
@@ -1138,6 +1156,21 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         if cost < 0:
             negative_cost_rows += 1
             negative_cost_sales += amount
+        # Third-party charts only: intercompany customers are tracked as a
+        # separate reconciling bucket and never aggregated into Top Customers
+        # or Top Products.
+        if normalize_entity_name(cname) in SALES_INTERCOMPANY_EXCLUDES:
+            intercompany_rows += 1
+            intercompany_sales += amount
+            ws_internal.cell(internal_r, 1, sr)
+            ws_internal.cell(internal_r, 2, cname)
+            ws_internal.cell(internal_r, 3, pname)
+            ws_internal.cell(internal_r, 4, amount).number_format = CURRENCY_FMT
+            ws_internal.cell(internal_r, 5, cost).number_format = CURRENCY_FMT
+            ws_internal.cell(internal_r, 6, gp).number_format = CURRENCY_FMT
+            ws_internal.cell(internal_r, 7, "Intercompany / internal customer")
+            internal_r += 1
+            continue
         if cname:
             cust_dict[cname]["sales"] += amount
             cust_dict[cname]["cost"] += cost
@@ -1645,16 +1678,24 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     _cb_row("negative_rows", "Negative-cost rows retained", "FILTER", negative_cost_rows, "PASS")
     _cb_row("negative_sales", "Negative-cost sales retained", "FILTER", negative_cost_sales, "PASS")
     ws_check.cell(sheet_rows["negative_sales"], 4).number_format = CURRENCY_FMT
-    _cb_row("total_customers", "TOTAL_CUSTOMERS", "MONTH", f"=Top_Customer_SKU!B{top_customer_total_row}")
+    _cb_row("intercompany_rows", "Intercompany rows excluded from third-party charts", "SCOPE", intercompany_rows, "PASS")
+    _cb_row("intercompany_sales", "Intercompany sales excluded from third-party charts", "SCOPE", intercompany_sales, "PASS")
+    ws_check.cell(sheet_rows["intercompany_sales"], 4).number_format = CURRENCY_FMT
+    _cb_row("third_party_rows", "Third-party rows (chart population)", "SCOPE", eligible_rows - intercompany_rows, "PASS")
+    _cb_row("third_party_sales", "Third-party sales (chart population)", "SCOPE", eligible_sales - intercompany_sales, "PASS")
+    ws_check.cell(sheet_rows["third_party_sales"], 4).number_format = CURRENCY_FMT
+    _cb_row("total_customers", "TOTAL_CUSTOMERS (third-party)", "MONTH", f"=Top_Customer_SKU!B{top_customer_total_row}")
     ws_check.cell(sheet_rows["total_customers"], 4).number_format = CURRENCY_FMT
-    _cb_row("total_items", "TOTAL_ITEMS", "MONTH", f"=Top_Customer_SKU!B{top_item_total_row}")
+    _cb_row("total_items", "TOTAL_ITEMS (third-party)", "MONTH", f"=Top_Customer_SKU!B{top_item_total_row}")
     ws_check.cell(sheet_rows["total_items"], 4).number_format = CURRENCY_FMT
     _cb_row("cust_minus_item", "TOTAL_CUSTOMERS - TOTAL_ITEMS", "CHECK", f"=D{sheet_rows['total_customers']}-D{sheet_rows['total_items']}")
     ws_check.cell(sheet_rows["cust_minus_item"], 4).number_format = CURRENCY_FMT
-    _cb_row("cust_minus_eligible", "TOTAL_CUSTOMERS - Eligible sales", "CHECK", f"=D{sheet_rows['total_customers']}-D{sheet_rows['eligible_sales']}")
-    ws_check.cell(sheet_rows["cust_minus_eligible"], 4).number_format = CURRENCY_FMT
-    _cb_row("items_minus_eligible", "TOTAL_ITEMS - Eligible sales", "CHECK", f"=D{sheet_rows['total_items']}-D{sheet_rows['eligible_sales']}")
-    ws_check.cell(sheet_rows["items_minus_eligible"], 4).number_format = CURRENCY_FMT
+    _cb_row("cust_minus_third_party", "TOTAL_CUSTOMERS - Third-party sales", "CHECK", f"=D{sheet_rows['total_customers']}-D{sheet_rows['third_party_sales']}")
+    ws_check.cell(sheet_rows["cust_minus_third_party"], 4).number_format = CURRENCY_FMT
+    _cb_row("items_minus_third_party", "TOTAL_ITEMS - Third-party sales", "CHECK", f"=D{sheet_rows['total_items']}-D{sheet_rows['third_party_sales']}")
+    ws_check.cell(sheet_rows["items_minus_third_party"], 4).number_format = CURRENCY_FMT
+    _cb_row("scope_minus_eligible", "Third-party + Intercompany - Eligible sales", "CHECK", f"=D{sheet_rows['third_party_sales']}+D{sheet_rows['intercompany_sales']}-D{sheet_rows['eligible_sales']}")
+    ws_check.cell(sheet_rows["scope_minus_eligible"], 4).number_format = CURRENCY_FMT
     rev_kpi_r = _kpi_row("Total Revenue")
     rev_month_ref = (
         f"Monthly_PnL!{get_column_letter(3 + latest_idx)}{rev_r}" if rev_r else None
@@ -1668,15 +1709,16 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_check.cell(sheet_rows["total_revenue"], 4).number_format = CURRENCY_FMT
     _cb_row("other_adjustments", "Other revenue & adjustments (net) = Total Revenue - Eligible sales", "BRIDGE", f"=D{sheet_rows['total_revenue']}-D{sheet_rows['eligible_sales']}")
     ws_check.cell(sheet_rows["other_adjustments"], 4).number_format = CURRENCY_FMT
-    _cb_row("tie_diff", "Eligible sales + Other adjustments - Total Revenue", "CHECK", f"=D{sheet_rows['eligible_sales']}+D{sheet_rows['other_adjustments']}-D{sheet_rows['total_revenue']}")
+    _cb_row("tie_diff", "Third-party + Intercompany + Other adjustments - Total Revenue", "CHECK", f"=D{sheet_rows['third_party_sales']}+D{sheet_rows['intercompany_sales']}+D{sheet_rows['other_adjustments']}-D{sheet_rows['total_revenue']}")
     ws_check.cell(sheet_rows["tie_diff"], 4).number_format = CURRENCY_FMT
 
     # Replace INFO statuses with explicit PASS/FAIL formulas.
     ws_check.cell(sheet_rows["raw_rows"], 5, f'=IF(D{sheet_rows["raw_rows"]}>1,"PASS","FAIL")')
     ws_check.cell(sheet_rows["raw_data_rows"], 5, f'=IF(D{sheet_rows["raw_data_rows"]}=D{sheet_rows["eligible_rows"]}+D{sheet_rows["excluded_rows"]},"PASS","FAIL")')
-    ws_check.cell(sheet_rows["total_customers"], 5, f'=IF(ABS(D{sheet_rows["cust_minus_eligible"]})<1,"PASS","FAIL")')
-    ws_check.cell(sheet_rows["total_items"], 5, f'=IF(ABS(D{sheet_rows["items_minus_eligible"]})<1,"PASS","FAIL")')
-    for key in ("cust_minus_item", "cust_minus_eligible", "items_minus_eligible", "tie_diff"):
+    ws_check.cell(sheet_rows["total_customers"], 5, f'=IF(ABS(D{sheet_rows["cust_minus_third_party"]})<1,"PASS","FAIL")')
+    ws_check.cell(sheet_rows["total_items"], 5, f'=IF(ABS(D{sheet_rows["items_minus_third_party"]})<1,"PASS","FAIL")')
+    ws_check.cell(sheet_rows["third_party_sales"], 5, f'=IF(ABS(D{sheet_rows["scope_minus_eligible"]})<1,"PASS","FAIL")')
+    for key in ("cust_minus_item", "cust_minus_third_party", "items_minus_third_party", "scope_minus_eligible", "tie_diff"):
         ws_check.cell(sheet_rows[key], 5, f'=IF(ABS(D{sheet_rows[key]})<1,"PASS","FAIL")')
     # Eligible = raw - excluded, and raw data rows = eligible + excluded.
     ws_check.cell(sheet_rows["eligible_sales"], 5, f'=IF(ABS(D{sheet_rows["eligible_sales"]}+D{sheet_rows["excluded_sales"]}-{raw_sales_total:.2f})<1,"PASS","FAIL")')
