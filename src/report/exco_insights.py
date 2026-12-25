@@ -223,16 +223,22 @@ def monthly_sales_bullets(data: dict) -> list[str]:
 # ---------------------------------------------------------------------------
 # Slide 6 / 7 — Sales by SKU and by Customer
 # ---------------------------------------------------------------------------
+def _current_revenue(data: dict) -> float:
+    cur, _ = _cur_pri(data)
+    return float(cur.get("revenue") or 0.0)
+
+
 def title_sku(data: dict) -> str:
     items, total = top_items(data)
     if not items:
         return "Sales by SKU"
     top = items[0]
-    share = item_share(top, total)
+    rev = _current_revenue(data)
+    share = float(top.get("sales") or 0.0) / rev if rev else 0.0
     gm = float(top.get("gm_pct") or 0.0)
     cur, _ = _cur_pri(data)
     month_tag = short_month(cur.get("month")) if cur else "monthly"
-    return f"Top SKU = {share * 100:.1f}% of tracked {month_tag} sales at {'only ' if gm < GM_TARGET else ''}{pct(gm)} GM"
+    return f"Top SKU = {share * 100:.1f}% of {month_tag} Total Revenue at {'only ' if gm < GM_TARGET else ''}{pct(gm)} GM"
 
 
 def sku_bullets(data: dict) -> list[str]:
@@ -240,14 +246,15 @@ def sku_bullets(data: dict) -> list[str]:
     if not items:
         return []
     top = items[0]
-    share = item_share(top, total)
+    rev = _current_revenue(data)
+    share = float(top.get("sales") or 0.0) / rev if rev else 0.0
     gm = float(top.get("gm_pct") or 0.0)
     low = [i for i in items if float(i.get("gm_pct") or 0.0) < LOW_GM]
     negative = [i for i in items if float(i.get("gm_pct") or 0.0) < 0]
     cur, _ = _cur_pri(data)
     month_tag = short_month(cur.get("month")) if cur else "monthly"
     return [
-        f"<strong>SKU concentration:</strong> top SKU ({esc(top.get('name'))}) drives {share * 100:.1f}% of tracked {month_tag} sales at {pct(gm)} GM.",
+        f"<strong>SKU concentration:</strong> top SKU ({esc(top.get('name'))}) drives {share * 100:.1f}% of {month_tag} Total Revenue at {pct(gm)} GM.",
         f"<strong>Margin mix:</strong> {len(low)} of top {len(items)} SKUs sit below {LOW_GM * 100:.0f}% GM ({len(negative)} negative) — reprice or de-prioritise.",
         "<strong>Action:</strong> shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines.",
     ]
@@ -258,26 +265,28 @@ def title_customer(data: dict) -> str:
     if not items:
         return "Sales by Customer"
     top = items[0]
-    top2 = sum(float(i.get("sales") or 0.0) for i in items[:2]) / (total or 1.0)
+    rev = _current_revenue(data)
+    top2 = sum(float(i.get("sales") or 0.0) for i in items[:2]) / (rev or 1.0)
     gm = float(top.get("gm_pct") or 0.0)
     name = str(top.get("name", "")).split(",")[0].strip()
     cur, _ = _cur_pri(data)
     month_tag = short_month(cur.get("month")) if cur else "monthly"
-    label = name.split()[0] if name else "Top account"
-    return f"Top 2 = {top2 * 100:.1f}% of {month_tag} wholesale revenue; {esc(label)} at {pct(gm)} GM"
+    label = name[:24] if name else "Top account"
+    return f"Top 2 = {top2 * 100:.1f}% of {month_tag} Total Revenue; {esc(label)} at {pct(gm)} GM"
 
 
 def customer_bullets(data: dict) -> list[str]:
     items, total = top_customers(data)
     if not items:
         return []
-    top2 = sum(float(i.get("sales") or 0.0) for i in items[:2]) / (total or 1.0)
+    rev = _current_revenue(data)
+    top2 = sum(float(i.get("sales") or 0.0) for i in items[:2]) / (rev or 1.0)
     negative = [i for i in items if float(i.get("gm_pct") or 0.0) < 0]
     cur, _ = _cur_pri(data)
     month_tag = short_month(cur.get("month")) if cur else "monthly"
     bullets = [
-        f"<strong>Buyer concentration:</strong> top 2 accounts = {top2 * 100:.1f}% of {month_tag} wholesale revenue; "
-        f"{esc(str(items[0].get('name', '')).split(',')[0])} alone {item_share(items[0], total) * 100:.1f}%.",
+        f"<strong>Buyer concentration:</strong> top 2 accounts = {top2 * 100:.1f}% of {month_tag} Total Revenue; "
+        f"{esc(str(items[0].get('name', '')).split(',')[0])} alone {float(items[0].get('sales') or 0.0) / rev * 100 if rev else 0:.1f}%.",
     ]
     if negative:
         names = ", ".join(

@@ -306,7 +306,7 @@ def make_exco_data() -> dict:
                 "share_pct": 0.0625,
             },
         ],
-        "total_sales_cust": 1_600_000.0,
+        "total_sales_cust": 1_500_000.0,
         "report_metadata": {
             "reporting_period": "Feb 2027",
             "viz_workbook": "DOAU_Viz_2027-02.xlsx",

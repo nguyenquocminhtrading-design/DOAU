@@ -715,6 +715,7 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         "top_customers_basis": "MONTH",
         "cogs_monthly_points": len(data.get("cogs_monthly") or []),
     }
+    sales_recon: dict[str, Any] = {}
     if "12M_Check" in wb.sheetnames:
         ws_chk = wb["12M_Check"]
         pos_checks = []
@@ -723,7 +724,37 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             status = str(ws_chk.cell(rr, 17).value or "").strip()
             if metric and status in {"PASS", "FAIL", "INFO"}:
                 pos_checks.append({"metric": metric, "status": status})
+            label_map = {
+                "Sales by cust raw rows (incl. header)": "raw_rows",
+                "Sales by cust raw data rows": "raw_data_rows",
+                "Excluded rows (Total cost = 0)": "excluded_rows",
+                "Excluded sales amount (Total cost = 0)": "excluded_sales",
+                "Eligible rows (Total cost != 0)": "eligible_rows",
+                "Eligible sales amount (Total cost != 0)": "eligible_sales",
+                "Negative-cost rows retained": "negative_cost_rows",
+                "Negative-cost sales retained": "negative_cost_sales",
+                "TOTAL_CUSTOMERS": "total_customers",
+                "TOTAL_ITEMS": "total_items",
+                "TOTAL_CUSTOMERS - TOTAL_ITEMS": "customer_minus_items",
+                "Other revenue & adjustments (net) = Total Revenue - Eligible sales": "other_adjustments",
+            }
+            key = label_map.get(metric)
+            if key:
+                raw_v = ws_chk.cell(rr, 4).value
+                sales_recon[key] = _num(raw_v, f"12M_Check!D{rr}") if isinstance(raw_v, (int, float)) else 0.0
+                sales_recon[key + "_status"] = str(ws_chk.cell(rr, 5).value or "")
         twelve_month_check["position_checks"] = pos_checks
+        twelve_month_check["sales_by_cust"] = sales_recon
+        failed_sales_checks = [
+            k[:-7]
+            for k, v in sales_recon.items()
+            if k.endswith("_status") and v == "FAIL"
+        ]
+        if failed_sales_checks:
+            raise ValueError(
+                "Sales by customer/product reconciliation FAILED: "
+                + ", ".join(sorted(failed_sales_checks))
+            )
     viz_name = os.path.basename(viz_path)
     data["report_metadata"] = {
         "reporting_period": latest_month,
@@ -747,6 +778,14 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         "cf_available": cf_available,
         "headcount_data_available": False,
         "twelve_month_check": twelve_month_check,
+        "sales_by_cust": {
+            **{k: v for k, v in sales_recon.items() if not k.endswith("_status")},
+            "top_customers_total": data.get("total_sales_cust", 0.0),
+            "top_items_total": data.get("total_item_sales", 0.0),
+            "monthly_revenue": monthly_trend[-1]["revenue"] if monthly_trend else 0.0,
+            "customer_minus_items": data.get("total_sales_cust", 0.0) - data.get("total_item_sales", 0.0),
+            "other_revenue_adjustments": (monthly_trend[-1]["revenue"] if monthly_trend else 0.0) - data.get("total_sales_cust", 0.0),
+        },
     }
 
     if output_json_path == OUTPUT_FILE:

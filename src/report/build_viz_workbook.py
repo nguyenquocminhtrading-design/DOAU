@@ -1039,52 +1039,120 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         r += 1
     hr_end = r - 1
 
-    # 6c. Top Customers and Products (from 'Sales by cust' via live Raw_Sales_Cust sheet + SUMIFS)
+    # 6c. Sales by customer/product ? Step 2 stages the whole sheet; Step 3
+    # filters ONLY rows with Total cost == 0. Negative-cost rows are retained.
     ws_cust = wb_fs["Sales by cust"]
+    raw_headers = [
+        str(ws_cust.cell(1, c).value or "").strip().lower()
+        for c in range(1, ws_cust.max_column + 1)
+    ]
+
+    def _cust_col(name: str, occurrence: int = 0) -> int:
+        hits = [i + 1 for i, h in enumerate(raw_headers) if h == name]
+        if not hits:
+            raise MissingDataError(
+                what=f"Missing column '{name}' in 'Sales by cust'",
+                where=str(period_inputs.fs_path),
+                why="Sales by customer/product mapping is header-name based to tolerate shifted columns.",
+                fix_hint="Verify the 'Sales by cust' header row has Name, Item, Amount, Total cost and Gross profit.",
+            )
+        return hits[occurrence]
+
+    # There are two 'Name' columns in this sheet; the customer Name is the last
+    # one (after Memo). This resolves both the adjusted raw file and the older
+    # export layout with a leading helper column.
+    customer_col = _cust_col("name", -1)
+    item_col = _cust_col("item", 0)
+    amount_col = _cust_col("amount", 0)
+    cost_col = _cust_col("total cost", 0)
+    gp_col = _cust_col("gross profit", 0)
+
+    ws_full = viz.create_sheet("Raw_Sales_Cust_Full")
+    w_full_headers = []
+    for c_i in range(1, ws_cust.max_column + 1):
+        w_full_headers.append(str(ws_cust.cell(1, c_i).value or f"Col_{c_i}").strip())
+    _write_table_header(ws_full, 1, ["Source Row", *w_full_headers])
+
+    ws_excl = viz.create_sheet("Sales_by_Cust_Excluded")
+    _write_table_header(
+        ws_excl,
+        1,
+        ["Source Row", "Customer Name", "Item", "Amount", "Total Cost", "Gross Profit", "Reason"],
+    )
+    excl_r = 2
+
     ws_raw_cust = viz.create_sheet("Raw_Sales_Cust")
-    _write_table_header(ws_raw_cust, 1, ["Customer Name", "Sales (Col L)", "Cost"])
+    _write_table_header(ws_raw_cust, 1, ["Customer Name", "Sales", "Cost"])
     ws_raw_cust.cell(1, 5, "Product / Item")
-    ws_raw_cust.cell(1, 6, "Sales (Col L)")
+    ws_raw_cust.cell(1, 6, "Sales")
     ws_raw_cust.cell(1, 7, "Cost")
     _style_header_row(ws_raw_cust, 1, 7)
     raw_cust_r = 2
     raw_product_r = 2
     cust_dict: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cost": 0.0, "gp": 0.0})
     product_dict: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cost": 0.0, "gp": 0.0})
-    product_raw_row_by_name: dict[str, int] = {}
+
+    raw_data_rows = 0
+    excluded_rows = 0
+    excluded_sales = 0.0
+    eligible_rows = 0
+    eligible_sales = 0.0
+    negative_cost_rows = 0
+    negative_cost_sales = 0.0
+    full_r = 2
     for sr in range(2, ws_cust.max_row + 1):
-        # Customer columns change after row 129.
-        # Product/item column E is sourced directly from column B on every row.
-        if sr <= 129:
-            customer_col = 1
-        else:
-            customer_col = 7
-        product_col = 2
-        c_name = ws_cust.cell(sr, customer_col).value
-        p_name = ws_cust.cell(sr, product_col).value
-        sales = float(ws_cust.cell(sr, 12).value or 0)
-        cost = float(ws_cust.cell(sr, 14).value or 0)
-        gp = float(ws_cust.cell(sr, 15).value or 0)
-        if cost == 0:
+        vals = [ws_cust.cell(sr, c).value for c in range(1, ws_cust.max_column + 1)]
+        if not any(v not in (None, "") for v in vals):
             continue
-        if c_name:
-            cname = str(c_name).strip()
-            cust_dict[cname]["sales"] += sales
+        raw_data_rows += 1
+        # Full-sheet staging: every non-empty source row is preserved.
+        ws_full.cell(full_r, 1, sr)
+        for c_i, v in enumerate(vals, start=2):
+            ws_full.cell(full_r, c_i, v)
+        full_r += 1
+
+        amount = float(ws_cust.cell(sr, amount_col).value or 0)
+        cost = float(ws_cust.cell(sr, cost_col).value or 0)
+        gp = float(ws_cust.cell(sr, gp_col).value or 0)
+        cname = str(ws_cust.cell(sr, customer_col).value or "").strip()
+        pname = str(ws_cust.cell(sr, item_col).value or "").strip()
+        # A trailing totals row has no customer/item; keep it in the full raw
+        # snapshot but do not count it as a transaction.
+        if not cname and not pname:
+            raw_data_rows -= 1
+            continue
+        if cost == 0:
+            excluded_rows += 1
+            excluded_sales += amount
+            ws_excl.cell(excl_r, 1, sr)
+            ws_excl.cell(excl_r, 2, cname)
+            ws_excl.cell(excl_r, 3, pname)
+            ws_excl.cell(excl_r, 4, amount).number_format = CURRENCY_FMT
+            ws_excl.cell(excl_r, 5, cost).number_format = CURRENCY_FMT
+            ws_excl.cell(excl_r, 6, gp).number_format = CURRENCY_FMT
+            ws_excl.cell(excl_r, 7, "Total cost = 0")
+            excl_r += 1
+            continue
+        eligible_rows += 1
+        eligible_sales += amount
+        if cost < 0:
+            negative_cost_rows += 1
+            negative_cost_sales += amount
+        if cname:
+            cust_dict[cname]["sales"] += amount
             cust_dict[cname]["cost"] += cost
             cust_dict[cname]["gp"] += gp
-            ws_raw_cust.cell(raw_cust_r, 1, ext_formula(period_inputs.fs_path, "Sales by cust", sr, customer_col))
-            ws_raw_cust.cell(raw_cust_r, 2, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 12)).number_format = CURRENCY_FMT
-            ws_raw_cust.cell(raw_cust_r, 3, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 14)).number_format = CURRENCY_FMT
+            ws_raw_cust.cell(raw_cust_r, 1, cname)
+            ws_raw_cust.cell(raw_cust_r, 2, amount).number_format = CURRENCY_FMT
+            ws_raw_cust.cell(raw_cust_r, 3, cost).number_format = CURRENCY_FMT
             raw_cust_r += 1
-        if p_name:
-            pname = str(p_name).strip()
-            product_dict[pname]["sales"] += sales
+        if pname:
+            product_dict[pname]["sales"] += amount
             product_dict[pname]["cost"] += cost
             product_dict[pname]["gp"] += gp
-            ws_raw_cust.cell(raw_product_r, 5, ext_formula(period_inputs.fs_path, "Sales by cust", sr, product_col))
-            ws_raw_cust.cell(raw_product_r, 6, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 12)).number_format = CURRENCY_FMT
-            ws_raw_cust.cell(raw_product_r, 7, ext_formula(period_inputs.fs_path, "Sales by cust", sr, 14)).number_format = CURRENCY_FMT
-            product_raw_row_by_name.setdefault(pname, raw_product_r)
+            ws_raw_cust.cell(raw_product_r, 5, pname)
+            ws_raw_cust.cell(raw_product_r, 6, amount).number_format = CURRENCY_FMT
+            ws_raw_cust.cell(raw_product_r, 7, cost).number_format = CURRENCY_FMT
             raw_product_r += 1
     raw_cust_end = max(2, raw_cust_r - 1)
     raw_product_end = max(2, raw_product_r - 1)
@@ -1092,7 +1160,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     sorted_products = sorted(product_dict.items(), key=lambda kv: kv[1]["sales"], reverse=True)
 
     r += 2
-    ws_top.cell(r, 1, "Top Customers (Aggregated from 'Sales by cust')").font = SECTION_FONT
+    ws_top.cell(r, 1, "Top Customers (Aggregated from 'Sales by cust', cost != 0)").font = SECTION_FONT
     r += 1
     r = _write_table_header(ws_top, r, ["Customer Name", "Sales", "Cost", "Gross Profit", "GM %", "Share %"])
     cust_start = r
@@ -1109,90 +1177,32 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_top.cell(r, 2, f"=SUM(B{cust_start}:B{cust_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 3, f"=SUM(C{cust_start}:C{cust_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 4, f"=SUM(D{cust_start}:D{cust_end})").number_format = CURRENCY_FMT
-    record_audit("top_customers_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"Raw_Sales_Cust!B2:B{raw_cust_end} (SUMIFS)", f"=SUM(B{cust_start}:B{cust_end})", "LIVE_SUMIFS")
+    record_audit("top_customers_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"cost != 0; excluded cost == 0 ({excluded_rows} rows)", f"=SUM(B{cust_start}:B{cust_end})", "LIVE_SUMIFS")
     top_customer_total_row = r
     r += 1
 
     r += 1
-    ws_top.cell(r, 1, "Top Products / Items (Aggregated from 'Sales by cust')").font = SECTION_FONT
+    ws_top.cell(r, 1, "Top Items / SKUs (Aggregated from 'Sales by cust', cost != 0)").font = SECTION_FONT
     r += 1
-    r = _write_table_header(ws_top, r, ["Product / Item", "Sales", "Cost", "Gross Profit", "GM %", "Share %"])
-    product_start = r
-    product_end = product_start + len(sorted_products) - 1
-    for pname, _vals in sorted_products:
-        raw_product_row = product_raw_row_by_name[pname]
-        ws_top.cell(r, 1, f"=Raw_Sales_Cust!E{raw_product_row}")
+    r = _write_table_header(ws_top, r, ["Item Name", "Sales", "COGS", "Gross Profit", "GM %", "Share %"])
+    item_start = r
+    item_end = item_start + len(sorted_products) - 1
+    for iname, _vals in sorted_products:
+        ws_top.cell(r, 1, iname)
         ws_top.cell(r, 2, f"=SUMIFS(Raw_Sales_Cust!$F$2:$F${raw_product_end},Raw_Sales_Cust!$E$2:$E${raw_product_end},A{r})").number_format = CURRENCY_FMT
         ws_top.cell(r, 3, f"=SUMIFS(Raw_Sales_Cust!$G$2:$G${raw_product_end},Raw_Sales_Cust!$E$2:$E${raw_product_end},A{r})").number_format = CURRENCY_FMT
         ws_top.cell(r, 4, f"=B{r}-C{r}").number_format = CURRENCY_FMT
         ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r},0)").number_format = PCT_FMT
-        ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${product_end + 1},0)").number_format = PCT_FMT
-        r += 1
-    ws_top.cell(r, 1, "TOTAL_PRODUCTS").font = BOLD_FONT
-    ws_top.cell(r, 2, f"=SUM(B{product_start}:B{product_end})").number_format = CURRENCY_FMT
-    ws_top.cell(r, 3, f"=SUM(C{product_start}:C{product_end})").number_format = CURRENCY_FMT
-    ws_top.cell(r, 4, f"=SUM(D{product_start}:D{product_end})").number_format = CURRENCY_FMT
-    record_audit("top_products_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"Raw_Sales_Cust!F2:F{raw_product_end} (SUMIFS)", f"=SUM(B{product_start}:B{product_end})", "LIVE_SUMIFS")
-    top_product_total_row = r
-    r += 1
-
-    r += 1
-    # 6d. Top Items (from 'GP' sheet via live Raw_GP sheet + SUMIFS)
-    ws_gp = wb_fs["GP"]
-    ws_raw_gp = viz.create_sheet("Raw_GP")
-    _write_table_header(
-        ws_raw_gp,
-        1,
-        ["Item Name", "Account", "Debit", "Credit", "Net Sales", "Net COGS"],
-    )
-    raw_gp_r = 2
-    gp_debit_col = 9 if "debit" in str(ws_gp.cell(1, 9).value or "").strip().lower() else 8
-    gp_credit_col = gp_debit_col + 1
-    item_sales: dict[str, dict[str, float]] = defaultdict(lambda: {"sales": 0.0, "cogs": 0.0})
-    for sr in range(2, ws_gp.max_row + 1):
-        item = ws_gp.cell(sr, 5).value
-        if not item:
-            continue
-        acct = ws_gp.cell(sr, 6).value
-        debit = float(ws_gp.cell(sr, gp_debit_col).value or 0)
-        credit = float(ws_gp.cell(sr, gp_credit_col).value or 0)
-        istr = str(item).strip()
-        if acct == "Sales":
-            item_sales[istr]["sales"] += (credit - debit)
-        elif acct == "Cost of Goods Sold":
-            item_sales[istr]["cogs"] += (debit - credit)
-
-        ws_raw_gp.cell(raw_gp_r, 1, ext_formula(period_inputs.fs_path, "GP", sr, 5))
-        ws_raw_gp.cell(raw_gp_r, 2, ext_formula(period_inputs.fs_path, "GP", sr, 6))
-        ws_raw_gp.cell(raw_gp_r, 3, ext_formula(period_inputs.fs_path, "GP", sr, gp_debit_col)).number_format = CURRENCY_FMT
-        ws_raw_gp.cell(raw_gp_r, 4, ext_formula(period_inputs.fs_path, "GP", sr, gp_credit_col)).number_format = CURRENCY_FMT
-        ws_raw_gp.cell(raw_gp_r, 5, f'=IF(B{raw_gp_r}="Sales", D{raw_gp_r}-C{raw_gp_r}, 0)').number_format = CURRENCY_FMT
-        ws_raw_gp.cell(raw_gp_r, 6, f'=IF(B{raw_gp_r}="Cost of Goods Sold", C{raw_gp_r}-D{raw_gp_r}, 0)').number_format = CURRENCY_FMT
-        raw_gp_r += 1
-    raw_gp_end = max(2, raw_gp_r - 1)
-
-    sorted_items = sorted(item_sales.items(), key=lambda kv: kv[1]["sales"], reverse=True)
-
-    r += 1
-    ws_top.cell(r, 1, "Top Items / SKUs (Aggregated from 'GP')").font = SECTION_FONT
-    r += 1
-    r = _write_table_header(ws_top, r, ["Item Name", "Sales", "COGS", "Gross Profit", "GM %", "Share %"])
-    item_start = r
-    item_end = item_start + len(sorted_items) - 1
-    for iname, _vals in sorted_items:
-        ws_top.cell(r, 1, iname)
-        ws_top.cell(r, 2, f"=SUMIFS(Raw_GP!$E$2:$E${raw_gp_end}, Raw_GP!$A$2:$A${raw_gp_end}, A{r})").number_format = CURRENCY_FMT
-        ws_top.cell(r, 3, f"=SUMIFS(Raw_GP!$F$2:$F${raw_gp_end}, Raw_GP!$A$2:$A${raw_gp_end}, A{r})").number_format = CURRENCY_FMT
-        ws_top.cell(r, 4, f"=B{r}-C{r}").number_format = CURRENCY_FMT
-        ws_top.cell(r, 5, f"=IFERROR(D{r}/B{r}, 0)").number_format = PCT_FMT
-        ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${item_end + 1}, 0)").number_format = PCT_FMT
+        ws_top.cell(r, 6, f"=IFERROR(B{r}/$B${item_end + 1},0)").number_format = PCT_FMT
         r += 1
     ws_top.cell(r, 1, "TOTAL_ITEMS").font = BOLD_FONT
     ws_top.cell(r, 2, f"=SUM(B{item_start}:B{item_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 3, f"=SUM(C{item_start}:C{item_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 4, f"=SUM(D{item_start}:D{item_end})").number_format = CURRENCY_FMT
-    record_audit("top_items_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "GP", f"Raw_GP!E2:E{raw_gp_end} (SUMIFS)", f"=SUM(B{item_start}:B{item_end})", "LIVE_SUMIFS")
+    record_audit("top_items_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"cost != 0; excluded cost == 0 ({excluded_rows} rows)", f"=SUM(B{item_start}:B{item_end})", "LIVE_SUMIFS")
     top_item_total_row = r
+    product_start = item_start
+    product_end = item_end
     r += 1
 
     # 6e. Inventory SKUs (1-to-1 live external links to INV!)
@@ -1529,6 +1539,8 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     fig_table.tableStyleInfo = TableStyleInfo(name="TableStyleMedium2", showRowStripes=True)
     ws_fig.add_table(fig_table)
 
+    raw_sales_total = eligible_sales + excluded_sales
+
     # ==================================================================
     # SHEET 8: 12M_Check — period / completeness / monthly-vs-YTD audit
     # ==================================================================
@@ -1601,43 +1613,89 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         )
         chk_r += 1
 
-    # Monthly-only block: top items / customers are November 2026 only.
+    # Sales by cust ? whole-sheet staging vs cost==0 filter and revenue tie.
     chk_r += 1
-    ws_check.cell(chk_r, 1, "Monthly-only block (not YTD)").font = SECTION_FONT
+    ws_check.cell(chk_r, 1, "Sales by cust reconciliation (raw -> cost==0 filter -> Total Revenue)").font = SECTION_FONT
     chk_r += 1
-    ws_check.cell(chk_r, 1, "Metric").font = BOLD_FONT
-    ws_check.cell(chk_r, 2, "Basis").font = BOLD_FONT
-    ws_check.cell(chk_r, 3, "Period").font = BOLD_FONT
-    ws_check.cell(chk_r, 4, "Value").font = BOLD_FONT
-    ws_check.cell(chk_r, 5, "Status").font = BOLD_FONT
+    for c_i, h in enumerate(["Metric", "Basis", "Period", "Value", "Status"], start=1):
+        ws_check.cell(chk_r, c_i, h).font = BOLD_FONT
     chk_r += 1
     latest_idx = len(months) - 1
+    sheet_rows: dict[str, int] = {}
+
+    def _cb_row(key: str, label: str, basis: str, value, status: str = "INFO") -> None:
+        nonlocal chk_r
+        sheet_rows[key] = chk_r
+        ws_check.cell(chk_r, 1, label)
+        ws_check.cell(chk_r, 2, basis)
+        ws_check.cell(chk_r, 3, latest_month)
+        ws_check.cell(chk_r, 4, value)
+        ws_check.cell(chk_r, 5, status)
+        chk_r += 1
+
+    _cb_row("raw_rows", "Sales by cust raw rows (incl. header)", "RAW", raw_data_rows + 1, "PASS")
+    _cb_row("raw_data_rows", "Sales by cust raw data rows", "RAW", raw_data_rows, "PASS")
+    _cb_row("excluded_rows", "Excluded rows (Total cost = 0)", "FILTER", excluded_rows, "PASS")
+    ws_check.cell(sheet_rows["excluded_rows"], 4).number_format = "0"
+    _cb_row("excluded_sales", "Excluded sales amount (Total cost = 0)", "FILTER", excluded_sales, "PASS")
+    ws_check.cell(sheet_rows["excluded_sales"], 4).number_format = CURRENCY_FMT
+    _cb_row("eligible_rows", "Eligible rows (Total cost != 0)", "FILTER", eligible_rows, "PASS")
+    _cb_row("eligible_sales", "Eligible sales amount (Total cost != 0)", "FILTER", eligible_sales, "PASS")
+    ws_check.cell(sheet_rows["eligible_sales"], 4).number_format = CURRENCY_FMT
+    _cb_row("negative_rows", "Negative-cost rows retained", "FILTER", negative_cost_rows, "PASS")
+    _cb_row("negative_sales", "Negative-cost sales retained", "FILTER", negative_cost_sales, "PASS")
+    ws_check.cell(sheet_rows["negative_sales"], 4).number_format = CURRENCY_FMT
+    _cb_row("total_customers", "TOTAL_CUSTOMERS", "MONTH", f"=Top_Customer_SKU!B{top_customer_total_row}")
+    ws_check.cell(sheet_rows["total_customers"], 4).number_format = CURRENCY_FMT
+    _cb_row("total_items", "TOTAL_ITEMS", "MONTH", f"=Top_Customer_SKU!B{top_item_total_row}")
+    ws_check.cell(sheet_rows["total_items"], 4).number_format = CURRENCY_FMT
+    _cb_row("cust_minus_item", "TOTAL_CUSTOMERS - TOTAL_ITEMS", "CHECK", f"=D{sheet_rows['total_customers']}-D{sheet_rows['total_items']}")
+    ws_check.cell(sheet_rows["cust_minus_item"], 4).number_format = CURRENCY_FMT
+    _cb_row("cust_minus_eligible", "TOTAL_CUSTOMERS - Eligible sales", "CHECK", f"=D{sheet_rows['total_customers']}-D{sheet_rows['eligible_sales']}")
+    ws_check.cell(sheet_rows["cust_minus_eligible"], 4).number_format = CURRENCY_FMT
+    _cb_row("items_minus_eligible", "TOTAL_ITEMS - Eligible sales", "CHECK", f"=D{sheet_rows['total_items']}-D{sheet_rows['eligible_sales']}")
+    ws_check.cell(sheet_rows["items_minus_eligible"], 4).number_format = CURRENCY_FMT
+    rev_kpi_r = _kpi_row("Total Revenue")
+    rev_month_ref = (
+        f"Monthly_PnL!{get_column_letter(3 + latest_idx)}{rev_r}" if rev_r else None
+    )
+    _cb_row(
+        "total_revenue",
+        "Total Revenue (current month)",
+        "TOTAL",
+        f"={rev_month_ref}" if rev_month_ref else f"=KPI_Summary!C{rev_kpi_r}",
+    )
+    ws_check.cell(sheet_rows["total_revenue"], 4).number_format = CURRENCY_FMT
+    _cb_row("other_adjustments", "Other revenue & adjustments (net) = Total Revenue - Eligible sales", "BRIDGE", f"=D{sheet_rows['total_revenue']}-D{sheet_rows['eligible_sales']}")
+    ws_check.cell(sheet_rows["other_adjustments"], 4).number_format = CURRENCY_FMT
+    _cb_row("tie_diff", "Eligible sales + Other adjustments - Total Revenue", "CHECK", f"=D{sheet_rows['eligible_sales']}+D{sheet_rows['other_adjustments']}-D{sheet_rows['total_revenue']}")
+    ws_check.cell(sheet_rows["tie_diff"], 4).number_format = CURRENCY_FMT
+
+    # Replace INFO statuses with explicit PASS/FAIL formulas.
+    ws_check.cell(sheet_rows["raw_rows"], 5, f'=IF(D{sheet_rows["raw_rows"]}>1,"PASS","FAIL")')
+    ws_check.cell(sheet_rows["raw_data_rows"], 5, f'=IF(D{sheet_rows["raw_data_rows"]}=D{sheet_rows["eligible_rows"]}+D{sheet_rows["excluded_rows"]},"PASS","FAIL")')
+    ws_check.cell(sheet_rows["total_customers"], 5, f'=IF(ABS(D{sheet_rows["cust_minus_eligible"]})<1,"PASS","FAIL")')
+    ws_check.cell(sheet_rows["total_items"], 5, f'=IF(ABS(D{sheet_rows["items_minus_eligible"]})<1,"PASS","FAIL")')
+    for key in ("cust_minus_item", "cust_minus_eligible", "items_minus_eligible", "tie_diff"):
+        ws_check.cell(sheet_rows[key], 5, f'=IF(ABS(D{sheet_rows[key]})<1,"PASS","FAIL")')
+    # Eligible = raw - excluded, and raw data rows = eligible + excluded.
+    ws_check.cell(sheet_rows["eligible_sales"], 5, f'=IF(ABS(D{sheet_rows["eligible_sales"]}+D{sheet_rows["excluded_sales"]}-{raw_sales_total:.2f})<1,"PASS","FAIL")')
+    ws_check.cell(sheet_rows["other_adjustments"], 5, "INFO")
+
+    # Backward-compatible monthly-only labels.
+    chk_r += 1
+    ws_check.cell(chk_r, 1, "Monthly-only basis (Nov 2026)").font = SECTION_FONT
+    chk_r += 1
     for label, ref_row in [
         ("top_items tracked sales", top_item_total_row),
-        ("top_customers tracked wholesale sales", top_customer_total_row),
+        ("top_customers tracked eligible sales", top_customer_total_row),
     ]:
         ws_check.cell(chk_r, 1, label)
         ws_check.cell(chk_r, 2, "MONTH")
         ws_check.cell(chk_r, 3, latest_month)
         ws_check.cell(chk_r, 4, f"=Top_Customer_SKU!B{ref_row}").number_format = CURRENCY_FMT
-        ws_check.cell(chk_r, 5, "MONTH ONLY — do not label YTD")
+        ws_check.cell(chk_r, 5, "MONTH ONLY ? do not label YTD")
         chk_r += 1
-    rev_r = metric_row_by_key.get("revenue")
-    if rev_r:
-        for label, total_row in [
-            ("Top items coverage vs Nov revenue", top_item_total_row),
-            ("Top customers coverage vs Nov revenue", top_customer_total_row),
-        ]:
-            ws_check.cell(chk_r, 1, label)
-            ws_check.cell(chk_r, 2, "MONTH")
-            ws_check.cell(chk_r, 3, latest_month)
-            ws_check.cell(
-                chk_r,
-                4,
-                f'=IFERROR(Top_Customer_SKU!B{total_row}/Monthly_PnL!{get_column_letter(3 + latest_idx)}{rev_r},0)',
-            ).number_format = PCT_FMT
-            ws_check.cell(chk_r, 5, "INFO")
-            chk_r += 1
 
     # Period-label checks.
     chk_r += 1

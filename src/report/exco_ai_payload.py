@@ -124,17 +124,22 @@ def build_fact_packet(data: dict, slide_id: str | int) -> dict[str, Any]:
     elif slide in (6, 7):
         items, total = top_items(data) if slide == 6 else top_customers(data)
         kind = "SKU" if slide == 6 else "customer"
+        total_revenue = float(cur.get("revenue") or 0.0)
         for i, item in enumerate(items[:8], 1):
-            share = float(item.get("share_pct") or 0.0)
-            if share <= 1:
-                share *= 100
-            add(f"top_{kind}_{i}_sales", f"Top {kind} #{i} sales", item.get("sales"), fmt_k(item.get("sales")), latest, "MONTH", "Top_Customer_SKU")
-            add(f"top_{kind}_{i}_share", f"Top {kind} #{i} share", share, f"{share:.1f}%", latest, "MONTH", "Top_Customer_SKU")
-            add(f"top_{kind}_{i}_gm", f"Top {kind} #{i} GM", item.get("gm_pct"), pct(item.get("gm_pct")), latest, "MONTH", "Top_Customer_SKU")
-        add("tracked_total", "Tracked monthly sales", total, fmt_k(total), latest, "MONTH", "Top_Customer_SKU")
-        add("monthly_revenue", "Monthly revenue", cur.get("revenue"), fmt_m(cur.get("revenue")), latest, "MONTH", "Monthly_PnL")
-        caveats = ["These figures are the latest reporting month only, not YTD.", "Tracked/wholesale denominator remains to be confirmed."]
-        forbidden = ["YTD", "year-to-date", "Jan–Nov"]
+            share = float(item.get("sales") or 0.0) / total_revenue * 100 if total_revenue else 0.0
+            add(f"top_{kind}_{i}_sales", f"Top {kind} #{i} sales", item.get("sales"), fmt_k(item.get("sales")), latest, "MONTH", "Sales by cust")
+            add(f"top_{kind}_{i}_share", f"Top {kind} #{i} share of Total Revenue", share, f"{share:.1f}%", latest, "MONTH", "Sales by cust")
+            add(f"top_{kind}_{i}_gm", f"Top {kind} #{i} GM", item.get("gm_pct"), pct(item.get("gm_pct")), latest, "MONTH", "Sales by cust")
+        add("eligible_sales", "Eligible sales (Total cost != 0)", total, fmt_k(total), latest, "MONTH", "Sales by cust")
+        add("other_adjustments", "Other revenue & adjustments (net)", total_revenue - total, fmt_k(total_revenue - total), latest, "MONTH", "Revenue reconciliation")
+        add("tracked_total", "Eligible monthly sales", total, fmt_k(total), latest, "MONTH", "Sales by cust")
+        add("monthly_revenue", "Total Revenue", cur.get("revenue"), fmt_m(cur.get("revenue")), latest, "MONTH", "Monthly_PnL")
+        caveats = [
+            "These figures are the latest reporting month only, not YTD.",
+            "Eligible sales include rows with Total cost != 0; rows with Total cost = 0 are excluded; negative-cost rows are retained.",
+            "Eligible sales + Other revenue & adjustments (net) = Total Revenue; share % uses Total Revenue as denominator.",
+        ]
+        forbidden = ["YTD", "year-to-date", "Jan?Nov"]
     elif slide == 8:
         for label, key in [("Revenue", "revenue"), ("COGS", "cogs"), ("Gross Profit", "gross_profit"), ("Admin OPEX", "admin_exp"), ("Sales OPEX", "sales_exp"), ("Total OPEX", "total_opex"), ("EBITDA", "ebitda")]:
             add(f"pri_{key}", f"{label} {prior}", pri.get(key), fmt_k(pri.get(key)), prior, "MONTH", "Monthly_PnL")

@@ -27,7 +27,7 @@ def test_exco_report_generates_15_slides_and_structured_chart_assets(tmp_path: P
     assert "Table of Contents" in report
     assert "Working Capital &amp; CCC" not in report
     assert "DSO" not in report
-    assert "40.0% of tracked Feb sales at 4.0% GM" in report
+    assert "40.0% of Feb Total Revenue at 4.0% GM" in report
     assert "Current and 1–30 DPD" in report
     assert "net 61+" in report
     assert "credit balance needs reconciliation" in report

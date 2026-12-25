@@ -694,6 +694,7 @@ def _slide_monthly(ctx: dict) -> str:
 def _slide_sku(ctx: dict) -> str:
     data = ctx["data"]
     items, total = top_items(data)
+    total_revenue = float(ctx["cur"].get("revenue") or 0.0)
     rows = []
     for item in items:
         gm = float(item.get("gm_pct") or 0.0)
@@ -702,7 +703,7 @@ def _slide_sku(ctx: dict) -> str:
                 [
                     _td(esc(item.get("name"))),
                     _td(fmt_k(item.get("sales")), True),
-                    _td(pct(item_share(item, total)), True),
+                    _td(pct(float(item.get("sales") or 0.0) / total_revenue if total_revenue else 0.0), True),
                     _td(pct(gm), True, "neg" if gm < 0 else ""),
                 ]
             )
@@ -725,7 +726,7 @@ def _slide_sku(ctx: dict) -> str:
         {
             "label": item.get("name", ""),
             "value": float(item.get("sales") or 0.0),
-            "display": f"{fmt_k(item.get('sales'))} ({item_share(item, total) * 100:.1f}%)",
+            "display": f"{fmt_k(item.get('sales'))} ({(float(item.get('sales') or 0.0) / total_revenue * 100 if total_revenue else 0):.1f}%)",
         }
         for item in items
     ]
@@ -735,11 +736,21 @@ def _slide_sku(ctx: dict) -> str:
         f"{_analysis_card(sku_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=19.55)}"
         "</div>"
     )
-    body = f'<div class="two-col left-wide">{left}{right}</div>'
+    other_adj = total_revenue - total
+    other_txt = f"(${abs(other_adj) / 1000:,.1f}K)" if other_adj < 0 else f"${other_adj / 1000:,.1f}K"
+    sku_note = (
+        f"Eligible sales {fmt_m(total)} + Other revenue &amp; adjustments {other_txt} "
+        f"= Total Revenue {fmt_m(total_revenue)}. Share % is calculated on Total Revenue; "
+        f"{ctx['latest_month']} eligible rows only (Total cost != 0)."
+    )
+    body = (
+        f'<div class="two-col left-wide">{left}{right}</div>'
+        f'<div class="master-footnote">{sku_note}</div>'
+    )
     return _slide(
         6,
         "Sales by SKU",
-        f"{ctx['latest_month']} only; tracked-basis denominator remains to be confirmed",
+        f"{ctx['latest_month']} eligible rows (cost != 0); other revenue shown in bridge",
         ctx["logo_uri"],
         body,
     )
@@ -748,6 +759,7 @@ def _slide_sku(ctx: dict) -> str:
 def _slide_customer(ctx: dict) -> str:
     data = ctx["data"]
     items, total = top_customers(data)
+    total_revenue = float(ctx["cur"].get("revenue") or 0.0)
     rows = []
     for item in items:
         gm = float(item.get("gm_pct") or 0.0)
@@ -756,7 +768,7 @@ def _slide_customer(ctx: dict) -> str:
                 [
                     _td(esc(item.get("name"))),
                     _td(fmt_k(item.get("sales")), True),
-                    _td(pct(item_share(item, total)), True),
+                    _td(pct(float(item.get("sales") or 0.0) / total_revenue if total_revenue else 0.0), True),
                     _td(pct(gm), True, "neg" if gm < 0 else ""),
                 ]
             )
@@ -773,13 +785,13 @@ def _slide_customer(ctx: dict) -> str:
         rows,
     )
     left = _table_card(
-        f"Top 8 Wholesale Customers ({ctx['latest_month']})", table, heading_size=19.55
+        f"Top 8 Customers ({ctx['latest_month']})", table, heading_size=19.55
     )
     chart_items = [
         {
             "label": item.get("name", ""),
             "value": float(item.get("sales") or 0.0),
-            "display": f"{fmt_k(item.get('sales'))} ({item_share(item, total) * 100:.1f}%)",
+            "display": f"{fmt_k(item.get('sales'))} ({(float(item.get('sales') or 0.0) / total_revenue * 100 if total_revenue else 0):.1f}%)",
             "color": "#B91C1C" if float(item.get("gm_pct") or 0.0) < 0 else "#2B5B84",
         }
         for item in items
@@ -790,11 +802,21 @@ def _slide_customer(ctx: dict) -> str:
         f"{_analysis_card(customer_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=17.77)}"
         "</div>"
     )
-    body = f'<div class="two-col left-wide">{left}{right}</div>'
+    other_adj = total_revenue - total
+    other_txt = f"(${abs(other_adj) / 1000:,.1f}K)" if other_adj < 0 else f"${other_adj / 1000:,.1f}K"
+    cust_note = (
+        f"Eligible sales {fmt_m(total)} + Other revenue &amp; adjustments {other_txt} "
+        f"= Total Revenue {fmt_m(total_revenue)}. Share % is calculated on Total Revenue; "
+        f"{ctx['latest_month']} eligible rows only (Total cost != 0)."
+    )
+    body = (
+        f'<div class="two-col left-wide">{left}{right}</div>'
+        f'<div class="master-footnote">{cust_note}</div>'
+    )
     return _slide(
         7,
         "Sales by Customer",
-        f"{ctx['latest_month']} only; wholesale basis remains to be confirmed",
+        f"{ctx['latest_month']} eligible rows (cost != 0); other revenue shown in bridge",
         ctx["logo_uri"],
         body,
     )

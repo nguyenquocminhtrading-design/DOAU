@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-25 12:15 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
+> Generated: 2026-12-25 13:55 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
 
 ## Summary
 
@@ -11,8 +11,8 @@
 | 03 | Executive Summary | data | 77.7 | 60.6 | 3.6 | 0.0 | 386 | 0 | 0 | PASS |
 | 04 | Quarterly Run-Rate | data | 77.2 | 56.8 | 3.7 | 12.2 | 396 | 0 | 0 | PASS |
 | 05 | Monthly Revenue Trajectory | data | 79.0 | 64.6 | 3.7 | 8.8 | 450 | 0 | 0 | PASS |
-| 06 | Sales by SKU | data | 79.9 | 63.7 | 3.6 | 0.0 | 369 | 0 | 0 | PASS |
-| 07 | Sales by Customer | data | 79.9 | 66.3 | 3.6 | 0.0 | 403 | 0 | 0 | PASS |
+| 06 | Sales by SKU | data | 78.6 | 60.5 | 2.2 | 0.0 | 346 | 0 | 0 | PASS |
+| 07 | Sales by Customer | data | 78.6 | 61.6 | 2.2 | 0.0 | 361 | 0 | 0 | PASS |
 | 08 | Monthly & YTD P&L | data | 79.9 | 69.4 | 3.6 | 0.0 | 444 | 0 | 0 | PASS |
 | 09 | OPEX Deep-Dive | data | 78.3 | 68.4 | 2.2 | 5.6 | 481 | 0 | 0 | PASS |
 | 10 | COGS Structure | data | 74.6 | 59.1 | 3.6 | 0.0 | 345 | 0 | 0 | WARN |
@@ -61,21 +61,21 @@
   - Run-rate: Q4 QTD $3.96M (partial quarter) vs Q3 total $3.65M — not like-for-like.
 
 ### Slide 06 — Sales by SKU
-- **Layout:** fill 79.9% (target ≥ 75%) · visual share 63.7% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 369px.
+- **Layout:** fill 78.6% (target ≥ 75%) · visual share 60.5% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 346px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 17.6px.
 - **Status:** PASS
 - **FA takeaway:**
-  - SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.5% of tracked Nov sales at 1.7% GM.
-  - Margin mix: 2 of top 8 SKUs sit below 10% GM (0 negative) — reprice or de-prioritise.
+  - SKU concentration: top SKU (RMNUT:R100143 (Almond, NP EXTRA #1 27/30 Unpasteurized )) drives 34.4% of Nov Total Revenue at 94.8% GM.
+  - Margin mix: 1 of top 8 SKUs sit below 10% GM (1 negative) — reprice or de-prioritise.
   - Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines.
 
 ### Slide 07 — Sales by Customer
-- **Layout:** fill 79.9% (target ≥ 75%) · visual share 66.3% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 403px.
+- **Layout:** fill 78.6% (target ≥ 75%) · visual share 61.6% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 361px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 15.8px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Buyer concentration: top 2 accounts = 82.3% of Nov wholesale revenue; Wal-Mart Stores alone 54.9%.
-  - Margin alert: negative GM at Dollarama — renegotiate rebates and freight terms.
+  - Buyer concentration: top 2 accounts = 47.1% of Nov Total Revenue; Long An Food Processing Export Joint Stoc alone 34.4%.
+  - Margin mix: no negative-GM account in the top 8; protect GM while diversifying buyers.
   - Action: cap single-buyer dependency and reprice accounts below the 15% GM threshold.
 
 ### Slide 08 — Monthly & YTD P&L
