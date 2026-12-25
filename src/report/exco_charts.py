@@ -238,7 +238,8 @@ def _column_svg(
                 )
         parts.append(
             f'<text x="{left + idx * group_w + group_w / 2:.1f}" y="{height - 14 * fs:.1f}" '
-            f'text-anchor="middle" font-size="{11 * fs:.1f}" fill="#334155">{esc(cat)}</text>'
+            f'text-anchor="middle" transform="rotate(0)" font-size="{11 * fs:.1f}" '
+            f'fill="#334155">{esc(cat)}</text>'
         )
     if len(series) > 1:
         lx = width - right - 6.0 * fs

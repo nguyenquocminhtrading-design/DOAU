@@ -18,6 +18,59 @@ python -m src.report.prepare_monthly_input --period YYYY-MM
 python run.py --period YYYY-MM --format all
 ```
 
+### Runbook for the current period (2026-11)
+
+The active source workbook is:
+
+`01_raw_drop/2026-11/Copy of FS DOAU Nov 26 Adjusted.xlsx`
+
+Sync it to `02_inputs` before running (verify the hash matches):
+
+```powershell
+Copy-Item "01_raw_drop\2026-11\Copy of FS DOAU Nov 26 Adjusted.xlsx" "02_inputs\2026\2026-11_FS.xlsx" -Force
+Get-FileHash "01_raw_drop\2026-11\Copy of FS DOAU Nov 26 Adjusted.xlsx","02_inputs\2026\2026-11_FS.xlsx"
+```
+
+Run the Exco pipeline for 2026-11:
+
+```powershell
+# The FS workbook contains an embedded CF sheet, so no extra CF flag is needed
+python run.py --period 2026-11 --format exco
+```
+
+`--allow-missing-cf` is a fallback only, for months where there is **no separate CF workbook and no embedded CF sheet** in FS:
+
+```powershell
+python run.py --period 2026-11 --format exco --allow-missing-cf
+```
+
+Dependencies used by the native PPTX/chart export:
+
+```powershell
+python -m pip install plotly "kaleido>=1"
+```
+
+Run the AI pilot for one slide (does not overwrite the official deck):
+
+```powershell
+python -m src.report.exco_ai_writer --period 2026-11 --slide 3
+```
+
+The pilot auto-detects OpenCode CLI through `tools/opencode_writer/run_cli.py`. To force an explicit writer command (or disable AI with an empty `--command`):
+
+```powershell
+python -m src.report.exco_ai_writer --period 2026-11 --slide 3 --command python tools\opencode_writer\run_cli.py
+python -m src.report.exco_ai_writer --period 2026-11 --slide 3 --command
+```
+
+Pilot artifacts are written to `04_reports/2026-11/ai_pilot/` (compiled prompt, facts, layout contract, copy JSON, validation, baseline/AI PNGs, review and manifest).
+
+Run tests:
+
+```powershell
+python -m pytest src\report\tests -q
+```
+
 ### Common `--format` Options
 
 | Command | Outputs Generated in `04_reports/YYYY-MM/` |
@@ -28,7 +81,7 @@ python run.py --period YYYY-MM --format all
 
 Useful flags:
 - `--skip-recalc`: Skip Excel COM recalculation (fast iteration; run without it for final numbers).
-- `--allow-missing-cf`: Proceed if `YYYY-MM_CF.xlsm` is not yet ready.
+- `--allow-missing-cf`: Fallback only when no separate CF workbook exists and FS has no embedded `CF` sheet (cash flow is then marked pending). Not needed when FS already contains `CF`.
 - `--debug`: Verbose logging and full tracebacks in `logs/YYYY-MM_pipeline.log`.
 
 ---
@@ -37,9 +90,9 @@ Useful flags:
 
 - **Canvas**: 20 × 11.25 in (16:9 widescreen), 15 slides:
   1. Cover · 2. Table of Contents · 3. Executive Summary · 4. Quarterly Run-Rate
-  5. Sales: Monthly Trajectory · 6. Sales by SKU · 7. Sales by Customer
-  8. Monthly & YTD P&L · 9. COGS & OPEX Deep-Dive · 10. Inventory
-  11. AR Aging · 12. AP Aging · 13. Balance Sheet & Cash Flow
+  5. Monthly Revenue Trajectory · 6. Sales by SKU (third-party) · 7. Sales by Customer (third-party)
+  8. Monthly & YTD P&L · 9. OPEX Deep-Dive · 10. COGS Structure
+  11. Inventory Valuation · 12. AR Aging · 13. AP Aging · 14. Balance Sheet & Cash Flow · 15. Thank You
 - **Monthly-generic content**: every headline, KPI strip and 2–3 bullet FA takeaway is computed from `extracted_data.json` by `src/report/exco_insights.py` (no month-specific literals). Chart SVGs + Plotly specs live in `src/report/exco_charts.py`.
 - **Native PPTX Primitives** (`src/report/generate_exco_report.py` → `export_exco_pptx`):
   - Text boxes, rounded cards, headers, KPI strips, stat tiles, and tables are generated as native editable PowerPoint shapes/tables from Chromium DOM geometry.

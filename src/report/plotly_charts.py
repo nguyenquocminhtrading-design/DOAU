@@ -268,7 +268,11 @@ def render_plotly_chart(
             linecolor=AXIS,
             linewidth=1.2,
             showgrid=False,
+            tickmode="array",
+            tickvals=categories,
+            ticktext=categories,
             tickangle=0,
+            automargin=False,
             tickfont=dict(size=10.5 * k, color="#334155"),
         )
         multi = bool(spec.get("legend", len(series_list) > 1))
