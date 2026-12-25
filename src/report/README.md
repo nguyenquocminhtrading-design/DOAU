@@ -8,6 +8,7 @@ Monthly reporting modules orchestrated by [`run.py`](../../run.py) at the reposi
 | :--- | :--- |
 | `paths.py` | Canonical per-period directory & filename resolver (`01_raw_drop`, `02_inputs`, `03_audit_check`, `04_reports`, `logs`) incl. `exco_review_md/.json` |
 | `prepare_monthly_input.py` | Validates and stages raw monthly Excel files into `02_inputs/<YYYY>/` |
+| `convert_raw_fs.py` | Replaces the manual VBA preprocessing: raw 9-sheet FS export → standardized 15-sheet FS input (GP/Sales clean + COGS lookup, AR/AP, Summary/DOAU month column, CF refresh, Excel COM recalc, gates) |
 | `input_resolver.py` | Resolves `YYYY-MM` FS, CF, and 2025 reference workbooks |
 | `build_viz_workbook.py` | Builds traceable `DOAU_Viz_YYYY-MM.xlsx` and runs Excel COM recalculation |
 | `extract_from_viz.py` | Extracts & reconciles `extracted_data.json` strictly from `DOAU_Viz` |
