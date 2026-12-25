@@ -1,0 +1,12 @@
+{
+  "name": "doau-opencode-writer",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode SDK sidecar for DOAU Exco AI copy generation",
+  "dependencies": {
+    "@opencode/sdk": "latest"
+  },
+  "scripts": {
+    "start": "bun index.mjs"
+  }
+}

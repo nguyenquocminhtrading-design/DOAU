@@ -28,7 +28,8 @@ MIN_BULLET_FONT = 13.0
 FAIL_BULLET_FONT = 12.0
 
 CONTROL_SLIDES = {2}
-CHART_HEIGHT_SLIDES = set(range(4, 14))  # slides 4-13 carry the primary charts
+CLOSING_SLIDES = {15}
+CHART_HEIGHT_SLIDES = set(range(4, 15))  # slides 4-14 carry the primary charts
 
 METRICS_JS = r"""
 el => {
@@ -132,14 +133,19 @@ el => {
 
 
 def _evaluate_slide(
-    index: int, metrics: dict, control_slides: set[int], chart_slides: set[int]
+    index: int,
+    metrics: dict,
+    control_slides: set[int],
+    chart_slides: set[int],
+    closing_slides: set[int] | None = None,
 ) -> dict:
+    closing = closing_slides if closing_slides is not None else CLOSING_SLIDES
     review: dict = {
         "slide": index,
         "title": metrics.get("title", ""),
         "kind": "cover"
         if metrics.get("is_cover")
-        else ("control" if index in control_slides else "data"),
+        else ("closing" if index in closing else ("control" if index in control_slides else "data")),
         "status": "PASS",
         "fails": [],
         "warns": [],
@@ -157,10 +163,11 @@ def _evaluate_slide(
         return review
 
     fill = float(metrics.get("content_fill_pct", 0.0))
-    if fill < WARN_CONTENT_FILL:
-        fails.append(f"content_fill {fill:.1f}% < {WARN_CONTENT_FILL:.0f}%")
-    elif fill < MIN_CONTENT_FILL:
-        warns.append(f"content_fill {fill:.1f}% < target {MIN_CONTENT_FILL:.0f}%")
+    if review["kind"] != "closing":
+        if fill < WARN_CONTENT_FILL:
+            fails.append(f"content_fill {fill:.1f}% < {WARN_CONTENT_FILL:.0f}%")
+        elif fill < MIN_CONTENT_FILL:
+            warns.append(f"content_fill {fill:.1f}% < target {MIN_CONTENT_FILL:.0f}%")
 
     if review["kind"] == "data":
         visual = float(metrics.get("visual_share_pct", 0.0))
@@ -170,18 +177,18 @@ def _evaluate_slide(
             warns.append(f"visual_share {visual:.1f}% < target {MIN_VISUAL_SHARE:.0f}%")
 
     gap = float(metrics.get("bottom_gap_pct", 0.0))
-    if gap > WARN_BOTTOM_GAP:
-        fails.append(f"bottom_gap {gap:.1f}% > {WARN_BOTTOM_GAP:.0f}%")
-    elif gap > MAX_BOTTOM_GAP:
-        warns.append(f"bottom_gap {gap:.1f}% > target {MAX_BOTTOM_GAP:.0f}%")
-
     takeaway = float(metrics.get("takeaway_share_pct", 0.0))
-    if takeaway > WARN_TAKEAWAY_SHARE:
-        fails.append(f"takeaway_share {takeaway:.1f}% > {WARN_TAKEAWAY_SHARE:.0f}%")
-    elif takeaway > MAX_TAKEAWAY_SHARE:
-        warns.append(
-            f"takeaway_share {takeaway:.1f}% > target {MAX_TAKEAWAY_SHARE:.0f}%"
-        )
+    if review["kind"] != "closing":
+        if gap > WARN_BOTTOM_GAP:
+            fails.append(f"bottom_gap {gap:.1f}% > {WARN_BOTTOM_GAP:.0f}%")
+        elif gap > MAX_BOTTOM_GAP:
+            warns.append(f"bottom_gap {gap:.1f}% > target {MAX_BOTTOM_GAP:.0f}%")
+        if takeaway > WARN_TAKEAWAY_SHARE:
+            fails.append(f"takeaway_share {takeaway:.1f}% > {WARN_TAKEAWAY_SHARE:.0f}%")
+        elif takeaway > MAX_TAKEAWAY_SHARE:
+            warns.append(
+                f"takeaway_share {takeaway:.1f}% > target {MAX_TAKEAWAY_SHARE:.0f}%"
+            )
 
     if int(metrics.get("text_clip_count", 0)) > 0:
         fails.append(f"text clipped: {metrics.get('text_clip_details')}")
@@ -319,9 +326,10 @@ def review_exco_visuals(
     html_path: str | Path,
     output_md: str | Path,
     output_json: str | Path,
-    expected_slides: int = 13,
+    expected_slides: int = 15,
     control_slides: set[int] | None = None,
     chart_slides: set[int] | None = None,
+    closing_slides: set[int] | None = None,
 ) -> list[dict]:
     """Measure every slide, write the review artifacts and raise on FAIL."""
     from playwright.sync_api import sync_playwright
@@ -331,6 +339,7 @@ def review_exco_visuals(
         raise FileNotFoundError(f"Exco HTML not found: {source}")
     controls = control_slides if control_slides is not None else CONTROL_SLIDES
     charts = chart_slides if chart_slides is not None else CHART_HEIGHT_SLIDES
+    closings = closing_slides if closing_slides is not None else CLOSING_SLIDES
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -351,7 +360,7 @@ def review_exco_visuals(
         browser.close()
 
     reviews = [
-        _evaluate_slide(idx + 1, metrics, controls, charts)
+        _evaluate_slide(idx + 1, metrics, controls, charts, closings)
         for idx, metrics in enumerate(raw)
     ]
     period = source.parent.name or source.stem
@@ -391,7 +400,7 @@ def review_exco_visuals(
     return reviews
 
 
-def check_pptx_structure(pptx_path: str | Path, expected_slides: int = 13) -> dict:
+def check_pptx_structure(pptx_path: str | Path, expected_slides: int = 15) -> dict:
     """Structural assertions for the exported PPTX (cover + slide count + bounds)."""
     from pptx import Presentation
     from pptx.enum.shapes import MSO_SHAPE_TYPE

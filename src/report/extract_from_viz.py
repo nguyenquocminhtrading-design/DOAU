@@ -194,6 +194,20 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         pass
     data["monthly_trend_2025"] = monthly_trend_2025
 
+    # Monthly Direct Labor and Factory OH for the COGS 11-month chart.
+    cogs_monthly = []
+    if "direct_labor" in pnl_rows and "factory_oh" in pnl_rows:
+        for idx_m, m_lbl in enumerate(months):
+            cogs_monthly.append(
+                {
+                    "month": m_lbl,
+                    "direct_labor": _pnl_val("direct_labor", idx_m),
+                    "factory_oh": _pnl_val("factory_oh", idx_m),
+                    "total_cogs": _pnl_val("cogs", idx_m),
+                }
+            )
+    data["cogs_monthly"] = cogs_monthly
+
     # ------------------------------------------------------------------
     # 2. KPI_Summary -> ytd_summary, pl_oct, ebitda_schedule
     # ------------------------------------------------------------------
@@ -693,6 +707,23 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
     _require_reconciles("AP aging total vs Balance Sheet accounts payable", data["ap_aging"]["totals"]["total"], data["balance_sheet"]["accounts_payable"])
     _require_reconciles("Inventory SKU total vs INV sheet total", inventory_sku_total, data["inventory_breakdown"]["total_inventory_asset_value"])
 
+    twelve_month_check: dict[str, Any] = {
+        "sheet_present": "12M_Check" in wb.sheetnames,
+        "months_available": len(months),
+        "months_missing": max(0, 12 - len(months)),
+        "top_items_basis": "MONTH",
+        "top_customers_basis": "MONTH",
+        "cogs_monthly_points": len(data.get("cogs_monthly") or []),
+    }
+    if "12M_Check" in wb.sheetnames:
+        ws_chk = wb["12M_Check"]
+        pos_checks = []
+        for rr in range(1, ws_chk.max_row + 1):
+            metric = str(ws_chk.cell(rr, 1).value or "").strip()
+            status = str(ws_chk.cell(rr, 17).value or "").strip()
+            if metric and status in {"PASS", "FAIL", "INFO"}:
+                pos_checks.append({"metric": metric, "status": status})
+        twelve_month_check["position_checks"] = pos_checks
     viz_name = os.path.basename(viz_path)
     data["report_metadata"] = {
         "reporting_period": latest_month,
@@ -715,6 +746,7 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         "prior_year_monthly_comparison_available": len(series_2025) > 0,
         "cf_available": cf_available,
         "headcount_data_available": False,
+        "twelve_month_check": twelve_month_check,
     }
 
     if output_json_path == OUTPUT_FILE:

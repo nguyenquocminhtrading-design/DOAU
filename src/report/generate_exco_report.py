@@ -1,4 +1,4 @@
-"""13-slide 16:9 Exco-style monthly report generator for DOAU.
+"""15-slide 16:9 Exco-style monthly report generator for DOAU.
 
 Consumes ``extracted_data.json`` and produces a data-driven HTML deck (inline SVG
 charts + Plotly chart specs) that is rendered to PNG/PPTX. Every headline and
@@ -8,15 +8,18 @@ bullet is computed from the JSON; no month-specific literals live in this file.
 from __future__ import annotations
 
 import base64
+import calendar
 import html
 import json
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 
 from src.report.exco_charts import (
     aging_svg,
     cash_bridge_svg,
+    cogs_monthly_svg,
     hbar_svg,
     monthly_sales_svg,
     opex_monthly_svg,
@@ -30,22 +33,24 @@ from src.report.exco_insights import (
     aging_bullets,
     aging_rows,
     cash_bullets,
-    cogs_opex_bullets,
+    cogs_structure_bullets,
     customer_bullets,
     exec_highlights,
     inventory_bullets,
     inventory_items,
     item_share,
     monthly_sales_bullets,
+    opex_bullets,
     pl_bullets,
     quarterly_bullets,
     sku_bullets,
     title_aging,
     title_cash,
-    title_cogs_opex,
+    title_cogs_structure,
     title_customer,
     title_inventory,
     title_monthly,
+    title_opex,
     title_pl,
     title_quarterly,
     title_sku,
@@ -53,9 +58,42 @@ from src.report.exco_insights import (
     top_items,
 )
 
-TOTAL_SLIDES = 13
+TOTAL_SLIDES = 15
 COVER_BG_BRAND = "DAN-D FOODS / DOAU"
 COVER_TAGLINE = "Leading Global Producer of Branded Nut-Based Healthy Snacks"
+
+# Single source of truth for numbered agenda sections (TOC + slide headers).
+AGENDA_SECTIONS: list[dict[str, object]] = [
+    {"number": "01", "label": "Executive Summary", "slides": "Slides 3–4", "detail": "What happened and why"},
+    {"number": "02", "label": "Sales", "slides": "Slides 5–7", "detail": "Revenue trajectory, SKU and customer mix"},
+    {"number": "03", "label": "Financial", "slides": "Slides 8–10", "detail": "P&L, OPEX and COGS structure"},
+    {"number": "04", "label": "Inventory / AR / AP", "slides": "Slides 11–13", "detail": "Working capital assets and payables"},
+    {"number": "05", "label": "Balance Sheet & Cash Flow", "slides": "Slide 14", "detail": "Capital structure and cash bridge"},
+]
+SLIDE_SECTION: dict[int, tuple[str, str]] = {
+    3: ("01", "Executive Summary"),
+    4: ("01", "Executive Summary"),
+    5: ("02", "Sales"),
+    6: ("02", "Sales"),
+    7: ("02", "Sales"),
+    8: ("03", "Financial"),
+    9: ("03", "Financial"),
+    10: ("03", "Financial"),
+    11: ("04", "Inventory / AR / AP"),
+    12: ("04", "Inventory / AR / AP"),
+    13: ("04", "Inventory / AR / AP"),
+    14: ("05", "Balance Sheet & Cash Flow"),
+}
+
+
+def _month_end_label(month_label: str) -> str:
+    """Return e.g. '30 Nov 2026' for 'Nov 2026'."""
+    try:
+        dt = datetime.strptime(month_label.strip(), "%b %Y")
+    except ValueError:
+        return month_label
+    last_day = calendar.monthrange(dt.year, dt.month)[1]
+    return dt.strftime(f"{last_day} %b %Y")
 
 EXCO_CSS = """
 @page { size: 13.333in 7.5in; margin: 0; }
@@ -93,6 +131,12 @@ body { font-family: "Aptos", "Segoe UI", Calibri, Arial, sans-serif; background:
 .col-stack { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
 .grow { flex: 1 1 0; min-height: 0; min-width: 0; }
 .exco-card { background: #FFFFFF; border: 1px solid #C8D9EA; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; min-height: 0; min-width: 0; box-shadow: 0 6px 18px rgba(30,58,95,0.07); }
+.cogs-top { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 12px; flex: 0 0 200px; min-height: 0; }
+.thankyou-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; background: linear-gradient(135deg, #142D4E 0%, #1E3A5F 62%, #2B5B84 100%); border-radius: 14px; color: #FFFFFF; padding: 48px; }
+.thankyou-body .stat-label { color: #BFDBFE; font-size: 18px; letter-spacing: 0.12em; }
+.thankyou-body .stat-value { color: #FFFFFF; font-size: 64px; line-height: 1.3; overflow: visible; width: 100%; white-space: normal; text-align: center; }
+.thankyou-body .master-footnote { color: #DBEAFE; font-size: 18px; }
+.thankyou-rule { width: 110px; height: 5px; background: #E11D48; border-radius: 3px; margin: 8px 0; }
 .card-heading { font-size: var(--heading-size, 16px); font-weight: 700; color: #1E3A5F; line-height: 1.2; border-bottom: 1px solid #D9E6F2; padding-bottom: 4px; margin-bottom: 6px; flex-shrink: 0; }
 .table-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .table-wrap > table { flex: 1; height: 100%; }
@@ -198,14 +242,25 @@ SLIDE_STYLE_VARS: dict[int, dict[str, str]] = {
         "td-size": "19.6px",
     },
     9: {
-        "takeaway-bullet-size": "15.26px",
-        "takeaway-label-size": "18.21px",
-        "th-size": "14.66px",
-        "td-size": "16.04px",
+        "title-size": "24.76px",
+        "sub-size": "14.8px",
+        "num-size": "14.27px",
+        "takeaway-bullet-size": "13.5px",
+        "takeaway-label-size": "14.5px",
+        "th-size": "13.2px",
+        "td-size": "15.2px",
     },
-    10: {"bullet-size": "14.88px", "th-size": "17.32px", "td-size": "17.82px"},
-    11: {"compact-bullet-size": "13px", "th-size": "14.66px", "td-size": "15.16px"},
-    12: {
+    10: {
+        "title-size": "24.76px",
+        "sub-size": "14.8px",
+        "num-size": "14.27px",
+        "th-size": "13.2px",
+        "td-size": "15.2px",
+        "bullet-size": "13.5px",
+    },
+    11: {"bullet-size": "14.88px", "th-size": "17.32px", "td-size": "17.82px"},
+    12: {"compact-bullet-size": "13px", "th-size": "14.66px", "td-size": "15.16px"},
+    13: {
         "title-size": "24.76px",
         "sub-size": "15.26px",
         "num-size": "14.27px",
@@ -213,7 +268,7 @@ SLIDE_STYLE_VARS: dict[int, dict[str, str]] = {
         "th-size": "15.55px",
         "td-size": "16.04px",
     },
-    13: {"bullet-size": "16.66px", "th-size": "17.32px", "td-size": "17.82px"},
+    14: {"bullet-size": "16.66px", "th-size": "17.32px", "td-size": "17.82px"},
 }
 
 
@@ -231,9 +286,14 @@ def _render_header(title: str, subtitle: str, logo_uri: str, slide_num: int) -> 
         f'<img src="{logo_uri}" class="exco-logo" alt="Dan-D Pak"/>' if logo_uri else ""
     )
     sub_html = f'<div class="exco-header-sub">{subtitle}</div>' if subtitle else ""
+    slot_attr = (
+        f' data-ai-slot="s{slide_num:02d}.headline"'
+        if slide_num in SLIDE_SECTION
+        else ""
+    )
     return (
         f'<div class="exco-header">{logo_html}'
-        f'<div class="exco-header-titles"><div class="exco-header-title">{title}</div>{sub_html}</div>'
+        f'<div class="exco-header-titles"><div class="exco-header-title"{slot_attr}>{title}</div>{sub_html}</div>'
         f'<div class="exco-slide-num">USD ($) &nbsp;|&nbsp; {slide_num} / {TOTAL_SLIDES}</div></div>'
     )
 
@@ -249,6 +309,10 @@ def _slide(
         if variables
         else ""
     )
+    section = SLIDE_SECTION.get(slide_num)
+    if section:
+        number, label = section
+        subtitle = f"{number} · {label} | {subtitle}" if subtitle else f"{number} · {label}"
     return (
         f'<div class="exco-slide-container s{slide_num:02d}"{vars_attr}>{_render_header(title, subtitle, logo_uri, slide_num)}'
         f'<div class="exco-body">{body_html}</div></div>'
@@ -330,11 +394,15 @@ def _analysis_card(
     style: str = "flex:1",
     compact: bool = False,
     heading_size: float | None = None,
+    slot_id: str = "",
 ) -> str:
     ul_cls = "exco-bullets compact" if compact else "exco-bullets"
     card_style = _card_style(style, heading_size)
+    slot_attr = (
+        f' data-ai-slot="{slot_id}" data-ai-items="{len(bullets)}"' if slot_id else ""
+    )
     return (
-        f'<div class="exco-card analysis" style="{card_style}"><div class="card-heading">{heading_html}</div>'
+        f'<div class="exco-card analysis" style="{card_style}"{slot_attr}><div class="card-heading">{heading_html}</div>'
         f'<ul class="{ul_cls}">{_render_bullet_items(bullets)}</ul></div>'
     )
 
@@ -345,13 +413,15 @@ def _chart_card(
     extra_cls: str = "grow",
     style: str = "",
     heading_size: float | None = None,
+    footnote: str = "",
 ) -> str:
     cls = "exco-card" + (f" {extra_cls}" if extra_cls else "")
     card_style = _card_style(style, heading_size)
     style_attr = f' style="{card_style}"' if card_style else ""
+    note_html = f'<div class="master-footnote">{footnote}</div>' if footnote else ""
     return (
         f'<div class="{cls}"{style_attr}><div class="card-heading">{heading_html}</div>'
-        f'<div class="chart-wrap">{svg}</div></div>'
+        f'<div class="chart-wrap">{svg}</div>{note_html}</div>'
     )
 
 
@@ -408,17 +478,11 @@ def _slide_cover(ctx: dict) -> str:
 
 def _slide_toc(ctx: dict) -> str:
     sections = [
-        ("01 Executive Summary", "Slides 3–4 | What happened and why"),
-        ("02 Sales", "Slides 5–7 | Revenue trajectory, SKU and customer mix"),
-        ("03 Financial", "Slides 8–9 | P&amp;L, SG&amp;A and COGS"),
         (
-            "04 Inventory / AR / AP",
-            "Slides 10–12 | Working capital assets and payables",
-        ),
-        (
-            "05 Balance Sheet &amp; Cash Flow",
-            "Slide 13 | Capital structure and cash bridge",
-        ),
+            f"{section['number']} {esc(str(section['label']))}",
+            f"{esc(str(section['slides']))} | {esc(str(section['detail']))}",
+        )
+        for section in AGENDA_SECTIONS
     ]
     cards = [
         f'<div class="agenda-group"><div class="agenda-main">{main}</div>'
@@ -553,7 +617,7 @@ def _slide_exec(ctx: dict) -> str:
     months_n = min(6, len(data.get("monthly_trend") or []))
     right = (
         '<div class="col-stack">'
-        f"{_analysis_card(exec_highlights(data), esc(f'{latest} Executive Highlights (Internal FA View)'), style='flex:0 0 auto')}"
+        f"{_analysis_card(exec_highlights(data), esc(f'{latest} Executive Highlights (Internal FA View)'), style='flex:0 0 auto', slot_id='s03.highlights')}"
         f"{_chart_card(esc(f'Recent Momentum: Revenue vs EBITDA (last {months_n} months)'), recent_trend_svg(data), extra_cls='', style='flex:1')}"
         "</div>"
     )
@@ -566,7 +630,7 @@ def _slide_exec(ctx: dict) -> str:
     return _slide(
         3,
         esc(title),
-        "Executive Summary | Source figures preserved; target/budget remains to be confirmed",
+        "Source figures preserved; target/budget remains to be confirmed",
         ctx["logo_uri"],
         body,
     )
@@ -575,12 +639,13 @@ def _slide_exec(ctx: dict) -> str:
 def _slide_quarterly(ctx: dict) -> str:
     data = ctx["data"]
     bs = ctx["bs"]
+    as_of = ctx["as_of_short"]
     kpi = _kpi_strip(
         [
-            ("YTD Revenue", fmt_m(ctx["ytd"].get("revenue_ytd26"))),
-            ("BS Cash", fmt_k(bs.get("cash_and_equiv"))),
-            ("Net Working Capital", fmt_m(ctx["nwc"])),
-            ("Current Ratio", f"{ctx['cr']:.2f}x"),
+            (f"YTD Revenue (Jan–{ctx['latest_short']} {ctx['year']})", fmt_m(ctx["ytd"].get("revenue_ytd26"))),
+            (f"Cash @ {as_of}", fmt_k(bs.get("cash_and_equiv"))),
+            (f"NWC @ {as_of}", fmt_m(ctx["nwc"])),
+            (f"Current Ratio @ {as_of}", f"{ctx['cr']:.2f}x"),
         ]
     )
     chart = _chart_card(
@@ -588,11 +653,16 @@ def _slide_quarterly(ctx: dict) -> str:
         quarterly_svg(data),
         heading_size=18.66,
     )
-    body = f"{kpi}{chart}{_takeaway(quarterly_bullets(data))}"
+    kpi_note = (
+        f'<div class="master-footnote">YTD = Jan–{ctx["latest_short"]} {ctx["year"]} flow; '
+        f'balance-sheet metrics are point-in-time at {ctx["as_of_label"]}. '
+        "Current Ratio = total current assets ÷ total current liabilities. BS cash differs from CF closing cash — see slide 14.</div>"
+    )
+    body = f"{kpi}{kpi_note}{chart}{_takeaway(quarterly_bullets(data))}"
     return _slide(
         4,
         esc(title_quarterly(data)),
-        "Quarterly Run-Rate | Revenue vs EBITDA",
+        "Quarterly run-rate | revenue vs EBITDA",
         ctx["logo_uri"],
         body,
     )
@@ -625,7 +695,7 @@ def _slide_monthly(ctx: dict) -> str:
     return _slide(
         5,
         esc(title_monthly(data)),
-        "Sales Performance | Monthly and YTD trajectory",
+        "Monthly and YTD trajectory; prior-year comparison",
         ctx["logo_uri"],
         body,
     )
@@ -651,7 +721,7 @@ def _slide_sku(ctx: dict) -> str:
         _thead(
             [
                 ("Product / SKU", False),
-                ("YTD Sales", True),
+                (f"{ctx['latest_month']} Sales", True),
                 ("Share %", True),
                 ("GM %", True),
             ]
@@ -659,7 +729,7 @@ def _slide_sku(ctx: dict) -> str:
         rows,
     )
     left = _table_card(
-        f"Top 8 Revenue SKUs (YTD {ctx['year']})", table, heading_size=19.55
+        f"Top 8 Revenue SKUs ({ctx['latest_month']})", table, heading_size=19.55
     )
     chart_items = [
         {
@@ -671,7 +741,7 @@ def _slide_sku(ctx: dict) -> str:
     ]
     right = (
         '<div class="col-stack">'
-        f"{_chart_card(esc('Top 8 SKUs: Revenue & Share'), hbar_svg(chart_items, 'Top SKU revenue'), extra_cls='', style='flex:1')}"
+        f"{_chart_card(esc(f'Top 8 SKUs: {ctx["latest_month"]} Revenue & Share'), hbar_svg(chart_items, 'Top SKU revenue'), extra_cls='', style='flex:1')}"
         f"{_analysis_card(sku_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=19.55)}"
         "</div>"
     )
@@ -679,7 +749,7 @@ def _slide_sku(ctx: dict) -> str:
     return _slide(
         6,
         esc(title_sku(data)),
-        "Sales by SKU | Source denominator remains to be confirmed",
+        f"Sales by SKU | {ctx['latest_month']} only; tracked-basis denominator remains to be confirmed",
         ctx["logo_uri"],
         body,
     )
@@ -705,7 +775,7 @@ def _slide_customer(ctx: dict) -> str:
         _thead(
             [
                 ("Customer", False),
-                ("YTD Sales", True),
+                (f"{ctx['latest_month']} Sales", True),
                 ("Share %", True),
                 ("GM %", True),
             ]
@@ -713,7 +783,7 @@ def _slide_customer(ctx: dict) -> str:
         rows,
     )
     left = _table_card(
-        f"Top 8 Wholesale Customers (YTD {ctx['year']})", table, heading_size=19.55
+        f"Top 8 Wholesale Customers ({ctx['latest_month']})", table, heading_size=19.55
     )
     chart_items = [
         {
@@ -726,7 +796,7 @@ def _slide_customer(ctx: dict) -> str:
     ]
     right = (
         '<div class="col-stack">'
-        f"{_chart_card(esc('Top 8 Customers: Revenue & Share'), hbar_svg(chart_items, 'Top customer revenue'), extra_cls='', style='flex:1')}"
+        f"{_chart_card(esc(f'Top 8 Customers: {ctx["latest_month"]} Revenue & Share'), hbar_svg(chart_items, 'Top customer revenue'), extra_cls='', style='flex:1')}"
         f"{_analysis_card(customer_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=17.77)}"
         "</div>"
     )
@@ -734,7 +804,7 @@ def _slide_customer(ctx: dict) -> str:
     return _slide(
         7,
         esc(title_customer(data)),
-        "Sales by Customer | Wholesale basis remains to be confirmed",
+        f"Sales by Customer | {ctx['latest_month']} only; wholesale basis remains to be confirmed",
         ctx["logo_uri"],
         body,
     )
@@ -807,10 +877,11 @@ def _same_month(series: list[dict], target_short: str) -> dict:
     return series[-1] if series else {}
 
 
-def _slide_cogs_opex(ctx: dict) -> str:
-    data, ytd = ctx["data"], ctx["ytd"]
+def _slide_opex(ctx: dict) -> str:
+    data = ctx["data"]
     opex_deep = data.get("opex_deep_dive") or {}
     latest_short = short_month(ctx["latest_month"])
+    prior_short = short_month(ctx["prior_month"])
     o25 = _same_month(opex_deep.get("series_2025") or [], latest_short)
     o26 = _same_month(opex_deep.get("series_2026") or [], latest_short)
     total_opex = float(ctx["cur"].get("total_opex") or 0.0) or 1.0
@@ -851,65 +922,114 @@ def _slide_cogs_opex(ctx: dict) -> str:
         key=lambda d: float(d.get("nov") or 0.0),
         reverse=True,
     )
-    driver_rows = [
-        _tr(
-            [
-                _td(esc(d.get("name"))),
-                _td(fmt_k(d.get("nov")), True),
-                _td(f"{float(d.get('nov') or 0.0) / total_opex * 100:.1f}%", True),
-            ]
+    driver_rows = []
+    for d in drivers:
+        oct_v, nov_v = float(d.get("oct") or 0.0), float(d.get("nov") or 0.0)
+        delta = nov_v - oct_v
+        driver_rows.append(
+            _tr(
+                [
+                    _td(esc(d.get("name"))),
+                    _td(fmt_k(oct_v), True),
+                    _td(fmt_k(nov_v), True),
+                    _td(fmt_delta(delta), True, "neg" if delta > 0 else ""),
+                    _td(f"{nov_v / total_opex * 100:.1f}%", True),
+                ]
+            )
         )
-        for d in drivers
-    ]
     table_drivers = _table(
         _thead(
-            [("Expense Line", False), (ctx["latest_month"], True), ("% of OPEX", True)]
+            [
+                ("Expense Line", False),
+                (f"Oct {ctx['year']}", True),
+                (f"Nov {ctx['year']}", True),
+                ("Δ MoM", True),
+                ("% of OPEX", True),
+            ]
         ),
         driver_rows,
     )
-    cogs_rows = [
-        _tr(
-            [
-                _td(label),
-                _td(fmt_k(ytd.get(key25)), True),
-                _td(fmt_k(ytd.get(key26)), True),
-            ],
-            cls="total-row" if label == "Total COGS" else "",
+    left = (
+        '<div class="col-stack">'
+        f"{_table_card(esc(f'OPEX: {latest_short} {ctx['prior_year']} vs {latest_short} {ctx['year']}'), table_opex, style='flex:0.9;--th-size:12px;--td-size:13.8px', heading_size=16.4)}"
+        f"{_table_card(esc(f'Top OPEX Cost Drivers — {prior_short} vs {latest_short} {ctx['year']}'), table_drivers, style='flex:1.6;--th-size:12px;--td-size:13.8px', heading_size=16.4)}"
+        "</div>"
+    )
+    opex_note = esc(f"Monthly Admin and Sales OPEX (Jan–{ctx['latest_short']} {ctx['year']}); USD ($K).")
+    right = (
+        '<div class="col-stack">'
+        f"{_chart_card(esc(f'OPEX Monthly: Admin vs Sales ({ctx['year']})'), opex_monthly_svg(data), extra_cls='grow', footnote=opex_note)}"
+        f"{_takeaway_block(opex_bullets(data))}"
+        "</div>"
+    )
+    body = f'<div class="two-col left-narrow">{left}{right}</div>'
+    return _slide(
+        9,
+        esc(title_opex(data)),
+        f"OPEX deep-dive | {ctx['prior_month']} vs {ctx['latest_month']} drivers and monthly Admin vs Sales",
+        ctx["logo_uri"],
+        body,
+    )
+
+
+def _slide_cogs(ctx: dict) -> str:
+    data, ytd = ctx["data"], ctx["ytd"]
+    cogs = float(ytd.get("cogs_ytd26") or 0.0)
+    cogs_rows = []
+    for label, key25, key26 in [
+        ("Materials", "materials_cogs_ytd25", "materials_cogs_ytd26"),
+        ("Direct Labor", "direct_labor_ytd25", "direct_labor_ytd26"),
+        ("Factory OH", "factory_oh_ytd25", "factory_oh_ytd26"),
+        ("Total COGS", "cogs_ytd25", "cogs_ytd26"),
+    ]:
+        v25, v26 = float(ytd.get(key25) or 0.0), float(ytd.get(key26) or 0.0)
+        delta = v26 - v25
+        delta_pct = f"{delta / v25 * 100:+.1f}%" if v25 else "—"
+        mix = f"{v26 / cogs * 100:.1f}%" if cogs else "—"
+        cogs_rows.append(
+            _tr(
+                [
+                    _td(label),
+                    _td(fmt_m(v25), True),
+                    _td(fmt_m(v26), True),
+                    _td(fmt_delta(delta), True, "neg" if delta < 0 else ""),
+                    _td(delta_pct, True, "neg" if delta < 0 else ""),
+                    _td(mix, True),
+                ],
+                cls="total-row" if label == "Total COGS" else "",
+            )
         )
-        for label, key25, key26 in [
-            ("Total COGS", "cogs_ytd25", "cogs_ytd26"),
-            ("Direct Labor", "direct_labor_ytd25", "direct_labor_ytd26"),
-            ("Factory OH", "factory_oh_ytd25", "factory_oh_ytd26"),
-        ]
-    ]
     table_cogs = _table(
         _thead(
             [
                 ("COGS line", False),
                 (f"YTD {ctx['prior_year']}", True),
                 (f"YTD {ctx['year']}", True),
+                ("Δ $", True),
+                ("Δ %", True),
+                ("Mix 2026", True),
             ]
         ),
         cogs_rows,
     )
-    left = (
-        '<div class="col-stack">'
-        f"{_table_card(esc(f'OPEX: {latest_short} {ctx['prior_year']} vs {latest_short} {ctx['year']}'), table_opex, style='flex:1', heading_size=16.88)}"
-        f"{_table_card(esc(f'Top OPEX Cost Drivers ({ctx['latest_month']})'), table_drivers, style='flex:1.55;--th-size:12.88px;--td-size:15.16px', heading_size=16.88)}"
-        f"{_table_card(esc(f'COGS Structure (YTD {ctx['prior_year']} vs {ctx['year']})'), table_cogs, style='flex:1;--th-size:12.88px;--td-size:15.16px', heading_size=16.88)}"
+    top = (
+        '<div class="cogs-top">'
+        f"{_table_card(esc(f'COGS Structure (YTD {ctx['prior_year']} vs YTD {ctx['year']})'), table_cogs, style='--th-size:12.2px;--td-size:14.2px', heading_size=17.2)}"
+        f"{_analysis_card(cogs_structure_bullets(data), 'COGS Analysis (YTD + 11-month trend)', style='--bullet-size:13.2px', compact=True, heading_size=17.2)}"
         "</div>"
     )
-    right = (
-        '<div class="col-stack">'
-        f"{_chart_card(esc(f'OPEX Monthly: Admin vs Sales ({ctx['year']})'), opex_monthly_svg(data), extra_cls='grow')}"
-        f"{_takeaway_block(cogs_opex_bullets(data))}"
-        "</div>"
+    chart = _chart_card(
+        esc(f"COGS Direct Labor & Factory OH — Jan–{ctx['latest_short']} {ctx['year']}"),
+        cogs_monthly_svg(data),
+        extra_cls="grow",
+        heading_size=17.2,
+        footnote=esc(f"Monthly Direct Labor and Factory OH (Jan–{ctx['latest_short']} {ctx['year']}); USD ($K). YTD component structure is shown in the table above."),
     )
-    body = f'<div class="two-col left-narrow">{left}{right}</div>'
+    body = f"{top}{chart}"
     return _slide(
-        9,
-        esc(title_cogs_opex(data)),
-        "COGS Structure &amp; OPEX Deep-Dive | Latest month vs prior year",
+        10,
+        esc(title_cogs_structure(data)),
+        f"COGS structure | YTD {ctx['prior_year']} vs {ctx['year']} and monthly Direct Labor & Factory OH",
         ctx["logo_uri"],
         body,
     )
@@ -957,9 +1077,9 @@ def _slide_inventory(ctx: dict) -> str:
     )
     body = f'<div class="two-col left-wide">{left}{right}</div>'
     return _slide(
-        10,
+        11,
         esc(title_inventory(data)),
-        "Inventory Valuation &amp; Optimization | Other / WIP / Reserve reconciled",
+        "Inventory valuation | expiry / SKU aging data gap flagged",
         ctx["logo_uri"],
         body,
     )
@@ -971,9 +1091,9 @@ def _slide_aging(ctx: dict, kind: str, slide_num: int) -> str:
     total = float(buckets.get("total") or 0.0)
     entity_col = "Customer" if kind == "ar" else "Vendor"
     chart_heading = (
-        f"3rd-Party AR Aging — Total {fmt_m(total)}"
+        f"AR Aging (excl. Intercompany) — Days Past Due; Total {fmt_m(total)}"
         if kind == "ar"
-        else f"AP Aging (excl. Intercompany) — Net Total {fmt_m(total)}"
+        else f"AP Aging (excl. Intercompany) — Days Past Due; Net {fmt_m(total)}"
     )
     left = _chart_card(
         chart_heading,
@@ -1037,10 +1157,10 @@ def _slide_aging(ctx: dict, kind: str, slide_num: int) -> str:
             [
                 (entity_col, False),
                 ("Current", True),
-                ("1–30d", True),
-                ("31–60d", True),
-                ("61–90d", True),
-                (">90d", True),
+                ("1–30 DPD", True),
+                ("31–60", True),
+                ("61–90", True),
+                (">90", True),
                 ("Total", True),
             ]
         ),
@@ -1057,13 +1177,21 @@ def _slide_aging(ctx: dict, kind: str, slide_num: int) -> str:
         f'<ul class="exco-bullets compact">{_render_bullet_items(aging_bullets(data, kind))}</ul>'
         f"{table}</div>"
     )
-    body = f'<div class="two-col">{left}{right}</div>'
+    footnote = (
+        "Current = not yet due; 1–30, 31–60, 61–90 and >90 = days past due (DPD). Ex-intercompany only."
+        if kind == "ar"
+        else "Days past due (DPD); negatives in >90 are supplier credits/advances, not overdue payables. Ex-intercompany only."
+    )
+    body = (
+        f'<div class="two-col">{left}{right}</div>'
+        f'<div class="master-footnote">{esc(footnote)}</div>'
+    )
     return _slide(
         slide_num,
         esc(title_aging(data, kind)),
-        "AR Aging | Top 5 overdue accounts, Other and Total"
+        "AR aging (ex-intercompany) | DPD buckets; top 5 accounts"
         if kind == "ar"
-        else "AP Aging | Top 5 vendors, Other and Total",
+        else "AP aging (ex-intercompany) | DPD buckets; negatives are supplier credits/advances",
         ctx["logo_uri"],
         body,
     )
@@ -1086,13 +1214,13 @@ def _slide_bs_cash(ctx: dict) -> str:
     ]
     left_table = _table(_thead([("Metric", False), ("Value", True)]), rows)
     left = _table_card(
-        esc(f"Balance Sheet Snapshot ({ctx['latest_month']})"),
+        esc(f"Balance Sheet Snapshot (as of {ctx['as_of_label']})"),
         left_table,
         heading_size=19.55,
     )
     right = (
         '<div class="col-stack">'
-        f"{_chart_card(esc(f'Cash Flow Bridge (YTD {ctx['year']})'), cash_bridge_svg(data), extra_cls='', style='flex:1', heading_size=19.55)}"
+        f"{_chart_card(esc(f'Cash Flow Bridge (YTD Jan–{ctx['latest_short']} {ctx['year']})'), cash_bridge_svg(data), extra_cls='', style='flex:1', heading_size=19.55)}"
         f"{_analysis_card(cash_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=18.66)}"
         "</div>"
     )
@@ -1103,9 +1231,9 @@ def _slide_bs_cash(ctx: dict) -> str:
     )
     body = f'<div class="two-col left-wide">{left}{right}</div><div class="master-footnote">{esc(footnote)}</div>'
     return _slide(
-        13,
+        14,
         esc(title_cash(data)),
-        esc(f"Balance Sheet & Cash Flow | {ctx['latest_month']} / YTD {ctx['year']}"),
+        esc(f"Balance sheet as of {ctx['as_of_label']} | Cash flow YTD Jan–{ctx['latest_short']} {ctx['year']}"),
         ctx["logo_uri"],
         body,
     )
@@ -1115,8 +1243,27 @@ def data_cf(ctx: dict) -> dict:
     return ctx["data"].get("cash_flow") or {}
 
 
+def _slide_thank_you(ctx: dict) -> str:
+    body = (
+        '<div class="thankyou-body">'
+        '<div class="stat-label">DOAU · MONTHLY EXCO REPORT</div>'
+        '<div class="stat-value">Thank You</div>'
+        '<div class="thankyou-rule"></div>'
+        '<div class="master-footnote">Questions &amp; Discussion</div>'
+        f'<div class="master-footnote">{esc(ctx["latest_month"])} · Internal | Unaudited</div>'
+        "</div>"
+    )
+    return _slide(
+        TOTAL_SLIDES,
+        "Thank You",
+        "",
+        ctx["logo_uri"],
+        body,
+    )
+
+
 def generate_exco_report(data_file: str, output_html: str) -> str:
-    """Generate the 13-slide 16:9 Exco HTML report from extracted_data.json."""
+    """Generate the 15-slide 16:9 Exco HTML report from extracted_data.json."""
     with open(data_file, "r", encoding="utf-8") as handle:
         data = json.load(handle)
 
@@ -1132,6 +1279,9 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
     year_match = re.search(r"(\d{4})", latest_month)
     year = year_match.group(1) if year_match else ""
     prior_year = str(int(year) - 1) if year else ""
+    latest_short = short_month(latest_month)
+    as_of_label = _month_end_label(latest_month)
+    as_of_short = as_of_label.replace(f" {year}", "") if year else as_of_label
     ytd = data.get("ytd_summary") or {}
     bs = data.get("balance_sheet") or {}
     ytd_rev = float(ytd.get("revenue_ytd26") or 0.0)
@@ -1150,6 +1300,9 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
         "meta": data.get("report_metadata") or {},
         "latest_month": latest_month,
         "prior_month": prior_month,
+        "latest_short": latest_short,
+        "as_of_label": as_of_label,
+        "as_of_short": as_of_short,
         "year": year,
         "prior_year": prior_year,
         "ytd_gm": ytd_gm,
@@ -1167,11 +1320,13 @@ def generate_exco_report(data_file: str, output_html: str) -> str:
         _slide_sku(ctx),
         _slide_customer(ctx),
         _slide_pl(ctx),
-        _slide_cogs_opex(ctx),
+        _slide_opex(ctx),
+        _slide_cogs(ctx),
         _slide_inventory(ctx),
-        _slide_aging(ctx, "ar", 11),
-        _slide_aging(ctx, "ap", 12),
+        _slide_aging(ctx, "ar", 12),
+        _slide_aging(ctx, "ap", 13),
         _slide_bs_cash(ctx),
+        _slide_thank_you(ctx),
     ]
     if len(slides) != TOTAL_SLIDES:
         raise ValueError(f"Expected {TOTAL_SLIDES} Exco slides, built {len(slides)}")

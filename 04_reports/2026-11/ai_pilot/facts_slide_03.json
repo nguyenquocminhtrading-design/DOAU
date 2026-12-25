@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "slide_id": "03",
+  "agenda": "01 · Executive Summary",
+  "reporting_period": "Nov 2026",
+  "prior_period": "Oct 2026",
+  "as_of": "30 Nov 2026",
+  "currency": "USD",
+  "facts": [
+    {
+      "id": "rev_cur",
+      "label": "Current month revenue",
+      "value": 2600806.11,
+      "display": "$2.60M",
+      "period": "Nov 2026",
+      "period_basis": "MONTH",
+      "source": "Monthly_PnL"
+    },
+    {
+      "id": "rev_mom",
+      "label": "Revenue MoM change",
+      "value": 0.9138630811675018,
+      "display": "+91.4% MoM",
+      "period": "Nov 2026",
+      "period_basis": "MONTH",
+      "source": "Monthly_PnL"
+    },
+    {
+      "id": "rev_ytd",
+      "label": "YTD revenue",
+      "value": 12680037.35,
+      "display": "$12.68M",
+      "period": "YTD Jan–Nov 2026",
+      "period_basis": "YTD",
+      "source": "KPI_Summary"
+    },
+    {
+      "id": "rev_yoy",
+      "label": "YTD revenue change YoY",
+      "value": -0.1794152740790049,
+      "display": "-17.9%",
+      "period": "YTD Jan–Nov 2026",
+      "period_basis": "YTD",
+      "source": "KPI_Summary"
+    },
+    {
+      "id": "gm_cur",
+      "label": "Current month gross margin",
+      "value": -0.027521478715689423,
+      "display": "-2.8%",
+      "period": "Nov 2026",
+      "period_basis": "MONTH",
+      "source": "Monthly_PnL"
+    },
+    {
+      "id": "gm_ytd",
+      "label": "YTD gross margin",
+      "value": -0.047580324574517135,
+      "display": "-4.8%",
+      "period": "YTD Jan–Nov 2026",
+      "period_basis": "YTD",
+      "source": "KPI_Summary"
+    },
+    {
+      "id": "ebitda_ytd",
+      "label": "YTD EBITDA",
+      "value": -1573636.0827300001,
+      "display": "($1.57M)",
+      "period": "YTD Jan–Nov 2026",
+      "period_basis": "YTD",
+      "source": "Monthly_PnL"
+    },
+    {
+      "id": "cash_bs",
+      "label": "Balance sheet cash",
+      "value": 663203.92,
+      "display": "$663K",
+      "period": "30 Nov 2026",
+      "period_basis": "AS_OF",
+      "source": "AR_AP_BS"
+    },
+    {
+      "id": "nwc",
+      "label": "Net working capital",
+      "value": 3338516.05864,
+      "display": "$3.34M",
+      "period": "30 Nov 2026",
+      "period_basis": "AS_OF",
+      "source": "AR_AP_BS"
+    },
+    {
+      "id": "current_ratio",
+      "label": "Current ratio",
+      "value": 1.9032825974885341,
+      "display": "1.90x",
+      "period": "30 Nov 2026",
+      "period_basis": "AS_OF",
+      "source": "AR_AP_BS"
+    }
+  ],
+  "caveats": [
+    "Target/budget is not confirmed; do not compare against a target.",
+    "BS cash differs from CF closing cash; see slide 14.",
+    "Balance-sheet metrics are point-in-time; revenue is a flow."
+  ],
+  "forbidden_claims": [
+    "above 1.50x target",
+    "1.50x target"
+  ]
+}

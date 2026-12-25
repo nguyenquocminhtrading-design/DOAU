@@ -23,7 +23,7 @@ def test_bullet_rendering_skips_empty_and_markup_only_entries():
     assert bullets == "<li><strong>Gross Margin:</strong> margin remains negative.</li>"
 
 
-def test_agenda_toc_lists_13_slide_sections_without_removed_working_capital():
+def test_agenda_toc_lists_15_slide_sections_without_removed_working_capital():
     from src.report.generate_exco_report import _slide_toc
 
     data = make_exco_data()
@@ -38,9 +38,9 @@ def test_agenda_toc_lists_13_slide_sections_without_removed_working_capital():
     assert "Working Capital" not in html
     assert "Slides 3–4" in html
     assert "Slides 5–7" in html
-    assert "Slide 13 | Capital structure and cash bridge" in html
-    assert "Slide 14" not in html
-    assert "Slide 15" not in html
+    assert "Slide 14 | Capital structure and cash bridge" in html
+    assert "x / 15" not in html
+    assert "/ 15" in html
 
 
 def test_insights_are_data_driven_and_non_empty():
@@ -52,7 +52,8 @@ def test_insights_are_data_driven_and_non_empty():
         insights.sku_bullets,
         insights.customer_bullets,
         insights.pl_bullets,
-        insights.cogs_opex_bullets,
+        insights.opex_bullets,
+        insights.cogs_structure_bullets,
         insights.inventory_bullets,
         insights.cash_bullets,
     ):
@@ -69,7 +70,8 @@ def test_insights_are_data_driven_and_non_empty():
         insights.title_sku,
         insights.title_customer,
         insights.title_pl,
-        insights.title_cogs_opex,
+        insights.title_opex,
+        insights.title_cogs_structure,
         insights.title_inventory,
         insights.title_cash,
     ):
@@ -115,6 +117,6 @@ def test_generated_report_is_generic_to_the_period(tmp_path: Path):
     report = report_path.read_text(encoding="utf-8")
     assert "Mar revenue" in report
     assert "Mar 2027" in report
-    assert "13 / 13" in report
+    assert "15 / 15" in report
     assert "Nov 2026" not in report
     assert "91.4" not in report

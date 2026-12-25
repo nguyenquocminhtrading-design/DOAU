@@ -195,13 +195,13 @@ def run_pipeline(
             diag.ok(
                 "Pipeline",
                 str(pdirs.rendered_pages),
-                "Rendered 13 Exco slide PNGs",
+                "Rendered 15 Exco slide PNGs",
             )
             reviews = review_exco_visuals(
                 exco_html_path,
                 str(pdirs.exco_review_md),
                 str(pdirs.exco_review_json),
-                expected_slides=13,
+                expected_slides=15,
             )
             diag.ok(
                 "Pipeline",
@@ -217,7 +217,7 @@ def run_pipeline(
                 slide_height_inches=11.25,
                 use_css_typography=True,
             )
-            pptx_check = check_pptx_structure(exco_pptx_path, expected_slides=13)
+            pptx_check = check_pptx_structure(exco_pptx_path, expected_slides=15)
             record_pptx_check(pdirs.exco_review_md, pdirs.exco_review_json, pptx_check)
             if not pptx_check["ok"]:
                 raise RuntimeError(
@@ -226,7 +226,7 @@ def run_pipeline(
             diag.ok(
                 "Pipeline",
                 exco_pptx_path,
-                "Exported 13-slide 16:9 Exco PowerPoint (.pptx)",
+                "Exported 15-slide 16:9 Exco PowerPoint (.pptx)",
             )
 
         elapsed = time.time() - start_time

@@ -5,6 +5,9 @@ Every sentence is computed from extracted_data.json; no month-specific literals.
 
 from __future__ import annotations
 
+import calendar
+from datetime import datetime
+
 from src.report.aging_scope import is_intercompany_row, resolve_ex_intercompany_buckets
 from src.report.exco_charts import month_year, quarter_rows, short_month
 from src.report.exco_format import esc, fmt_k, fmt_m, pct, pct_change
@@ -32,6 +35,14 @@ def _ytd_gm(ytd: dict) -> float:
 
 def _signed_pct(fraction: float | None) -> str:
     return f"{fraction * 100:+.1f}%" if fraction is not None else "n/a"
+
+
+def _as_of_label(latest: str) -> str:
+    try:
+        dt = datetime.strptime(latest.strip(), "%b %Y")
+        return dt.strftime(f"{calendar.monthrange(dt.year, dt.month)[1]} %b %Y")
+    except ValueError:
+        return latest
 
 
 def top_items(data: dict) -> tuple[list[dict], float]:
@@ -119,9 +130,8 @@ def exec_highlights(data: dict) -> list[str]:
         f"<strong>{_signed_pct(yoy)}</strong> YoY.",
         f"<strong>Margin:</strong> {esc(latest)} GM at <strong>{pct(cur.get('gm_pct'))}</strong> vs YTD "
         f"<strong>{pct(_ytd_gm(ytd))}</strong>; reprice negative-GM SKUs and defend COGS.",
-        f"<strong>Liquidity:</strong> Cash <strong>{fmt_k(bs.get('cash_and_equiv'))}</strong>, NWC "
-        f"<strong>{fmt_m(nwc)}</strong>, Current Ratio <strong>{cr:.2f}x</strong> "
-        f"({'above' if cr >= CR_TARGET else 'below'} {CR_TARGET:.2f}x target).",
+        f"<strong>Liquidity ({_as_of_label(latest)}):</strong> BS cash <strong>{fmt_k(bs.get('cash_and_equiv'))}</strong>, NWC "
+        f"<strong>{fmt_m(nwc)}</strong>, Current Ratio <strong>{cr:.2f}x</strong>; target remains unconfirmed.",
     ]
 
 
@@ -155,7 +165,7 @@ def quarterly_bullets(data: dict) -> list[str]:
     negatives = sum(1 for r in rows if r["ebitda"] < 0)
     return [
         f"<strong>Quarterly trend:</strong> Revenue {fmt_m(first['revenue'])} ({first['label']}) to "
-        f"{fmt_m(last['revenue'])} ({last['label']}); peak {fmt_m(peak['revenue'])}.",
+        f"{fmt_m(last['revenue'])} ({last['label']}); highest {fmt_m(peak['revenue'])} ({peak['label']}).",
         f"<strong>EBITDA gap:</strong> Negative in {negatives} of {len(rows)} periods; worst "
         f"{fmt_k(worst['ebitda'])} in {worst['label']}.",
         f"<strong>YTD check:</strong> Revenue {fmt_m((data.get('ytd_summary') or {}).get('revenue_ytd26'))} "
@@ -198,8 +208,8 @@ def monthly_sales_bullets(data: dict) -> list[str]:
         last, prev = rows[-1], rows[-2]
         if "QTD" in last["label"]:
             bullets.append(
-                f"<strong>Run-rate:</strong> {last['label']} {fmt_m(last['revenue'])} vs "
-                f"{prev['label']} total {fmt_m(prev['revenue'])}."
+                f"<strong>Run-rate:</strong> {last['label']} {fmt_m(last['revenue'])} (partial quarter) vs "
+                f"{prev['label']} total {fmt_m(prev['revenue'])} — not like-for-like."
             )
         else:
             change = pct_change(last["revenue"], prev["revenue"])
@@ -220,7 +230,9 @@ def title_sku(data: dict) -> str:
     top = items[0]
     share = item_share(top, total)
     gm = float(top.get("gm_pct") or 0.0)
-    return f"Top SKU = {share * 100:.1f}% of tracked sales at {'only ' if gm < GM_TARGET else ''}{pct(gm)} GM"
+    cur, _ = _cur_pri(data)
+    month_tag = short_month(cur.get("month")) if cur else "monthly"
+    return f"Top SKU = {share * 100:.1f}% of tracked {month_tag} sales at {'only ' if gm < GM_TARGET else ''}{pct(gm)} GM"
 
 
 def sku_bullets(data: dict) -> list[str]:
@@ -232,8 +244,10 @@ def sku_bullets(data: dict) -> list[str]:
     gm = float(top.get("gm_pct") or 0.0)
     low = [i for i in items if float(i.get("gm_pct") or 0.0) < LOW_GM]
     negative = [i for i in items if float(i.get("gm_pct") or 0.0) < 0]
+    cur, _ = _cur_pri(data)
+    month_tag = short_month(cur.get("month")) if cur else "monthly"
     return [
-        f"<strong>SKU concentration:</strong> top SKU ({esc(top.get('name'))}) drives {share * 100:.1f}% of tracked sales at {pct(gm)} GM.",
+        f"<strong>SKU concentration:</strong> top SKU ({esc(top.get('name'))}) drives {share * 100:.1f}% of tracked {month_tag} sales at {pct(gm)} GM.",
         f"<strong>Margin mix:</strong> {len(low)} of top {len(items)} SKUs sit below {LOW_GM * 100:.0f}% GM ({len(negative)} negative) — reprice or de-prioritise.",
         "<strong>Action:</strong> shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines.",
     ]
@@ -247,7 +261,10 @@ def title_customer(data: dict) -> str:
     top2 = sum(float(i.get("sales") or 0.0) for i in items[:2]) / (total or 1.0)
     gm = float(top.get("gm_pct") or 0.0)
     name = str(top.get("name", "")).split(",")[0].strip()
-    return f"Top 2 accounts = {top2 * 100:.1f}% of wholesale revenue; {esc(name)} earns {'only ' if gm < GM_TARGET else ''}{pct(gm)} GM"
+    cur, _ = _cur_pri(data)
+    month_tag = short_month(cur.get("month")) if cur else "monthly"
+    label = name.split()[0] if name else "Top account"
+    return f"Top 2 = {top2 * 100:.1f}% of {month_tag} wholesale revenue; {esc(label)} at {pct(gm)} GM"
 
 
 def customer_bullets(data: dict) -> list[str]:
@@ -256,8 +273,10 @@ def customer_bullets(data: dict) -> list[str]:
         return []
     top2 = sum(float(i.get("sales") or 0.0) for i in items[:2]) / (total or 1.0)
     negative = [i for i in items if float(i.get("gm_pct") or 0.0) < 0]
+    cur, _ = _cur_pri(data)
+    month_tag = short_month(cur.get("month")) if cur else "monthly"
     bullets = [
-        f"<strong>Buyer concentration:</strong> top 2 accounts = {top2 * 100:.1f}% of wholesale revenue; "
+        f"<strong>Buyer concentration:</strong> top 2 accounts = {top2 * 100:.1f}% of {month_tag} wholesale revenue; "
         f"{esc(str(items[0].get('name', '')).split(',')[0])} alone {item_share(items[0], total) * 100:.1f}%.",
     ]
     if negative:
@@ -319,32 +338,31 @@ def _drivers(data: dict) -> list[dict]:
     )
 
 
-def title_cogs_opex(data: dict) -> str:
+def title_opex(data: dict) -> str:
     cur, _ = _cur_pri(data)
     drivers = _drivers(data)
     total_opex = float(cur.get("total_opex") or 0.0) or 1.0
-    payroll = next(
-        (d for d in drivers if "payroll" in str(d.get("name", "")).lower()), None
+    if not drivers:
+        return "OPEX concentration and month-on-month drivers"
+    top = drivers[0]
+    head = (
+        f"{esc(str(top.get('name')))} is "
+        f"{float(top.get('nov') or 0.0) / total_opex * 100:.0f}% of OPEX"
     )
     bad = next(
         (d for d in drivers if "bad debt" in str(d.get("name", "")).lower()), None
     )
-    if payroll is None:
-        return "COGS structure and OPEX concentration"
-    share = float(payroll.get("nov") or 0.0) / total_opex
-    yoy = float(payroll.get("yoy_pct") or 0.0)
-    head = f"Payroll is {share * 100:.0f}% of OPEX and {'fell' if yoy < 0 else 'rose'} {abs(yoy) * 100:.1f}% YoY"
     if bad is None:
         return head
     prior, latest = float(bad.get("oct") or 0.0), float(bad.get("nov") or 0.0)
     if abs(latest - prior) < max(1.0, abs(latest) * 0.005):
-        tail = f"bad debt is flat at {fmt_k(latest)}"
+        tail = f"bad debt flat at {fmt_k(latest)} vs Oct"
     else:
-        tail = f"bad debt {'eased' if latest < prior else 'rose'} to {fmt_k(latest)}"
+        tail = f"bad debt {'eased' if latest < prior else 'rose'} to {fmt_k(latest)} vs Oct"
     return f"{head}; {tail}"
 
 
-def cogs_opex_bullets(data: dict) -> list[str]:
+def opex_bullets(data: dict) -> list[str]:
     cur, _ = _cur_pri(data)
     drivers = _drivers(data)
     total_opex = float(cur.get("total_opex") or 0.0) or 1.0
@@ -353,26 +371,77 @@ def cogs_opex_bullets(data: dict) -> list[str]:
     bullets: list[str] = []
     if drivers:
         top = drivers[0]
+        oct_v, nov_v = float(top.get("oct") or 0.0), float(top.get("nov") or 0.0)
+        delta = nov_v - oct_v
+        direction = "up" if delta >= 0 else "down"
         bullets.append(
-            f"<strong>Cost driver:</strong> {esc(top.get('name'))} is {float(top.get('nov') or 0.0) / total_opex * 100:.1f}% "
-            f"of {esc(short_month(cur.get('month')))} OPEX ({fmt_k(top.get('nov'))})."
+            f"<strong>Top driver:</strong> {esc(top.get('name'))} is "
+            f"{nov_v / total_opex * 100:.1f}% of {esc(short_month(cur.get('month')))} OPEX "
+            f"({fmt_k(nov_v)}), {direction} {fmt_k(abs(delta))} vs Oct ({fmt_k(oct_v)})."
         )
         if len(drivers) > 1:
             second = drivers[1]
+            oct2, nov2 = float(second.get("oct") or 0.0), float(second.get("nov") or 0.0)
             bullets.append(
-                f"<strong>Watch item:</strong> {esc(second.get('name'))} at {fmt_k(second.get('nov'))} "
-                f"({float(second.get('nov') or 0.0) / total_opex * 100:.1f}% of OPEX); keep OPEX discipline while "
-                f"collecting {fmt_k(overdue)} AR aged 61+ days."
+                f"<strong>Watch item:</strong> {esc(second.get('name'))} at {fmt_k(nov2)} "
+                f"({nov2 / total_opex * 100:.1f}% of OPEX), vs Oct {fmt_k(oct2)}; "
+                f"AR 61+ DPD net {fmt_k(overdue)} — see AR Aging."
             )
+    return bullets
+
+
+def title_cogs_structure(data: dict) -> str:
     ytd = data.get("ytd_summary") or {}
-    direct_labor = float(ytd.get("direct_labor_ytd26") or 0.0)
-    factory_oh = float(ytd.get("factory_oh_ytd26") or 0.0)
-    if direct_labor > 0:
+    rev = float(ytd.get("revenue_ytd26") or 0.0)
+    cogs = float(ytd.get("cogs_ytd26") or 0.0)
+    oh = float(ytd.get("factory_oh_ytd26") or 0.0)
+    dl = float(ytd.get("direct_labor_ytd26") or 0.0)
+    gap = rev - cogs
+    if cogs > rev:
+        head = f"YTD COGS exceeds revenue by {fmt_m(cogs - rev)}"
+    else:
+        head = f"YTD gross profit {fmt_m(gap)}"
+    if dl > 0:
+        return f"{head}; Factory OH is {oh / dl:.1f}x Direct Labor"
+    return head
+
+
+def cogs_structure_bullets(data: dict) -> list[str]:
+    ytd = data.get("ytd_summary") or {}
+    rev = float(ytd.get("revenue_ytd26") or 0.0)
+    cogs = float(ytd.get("cogs_ytd26") or 0.0)
+    gp = float(ytd.get("gross_profit_ytd26") or 0.0)
+    dl = float(ytd.get("direct_labor_ytd26") or 0.0)
+    oh = float(ytd.get("factory_oh_ytd26") or 0.0)
+    bullets = [
+        f"<strong>YTD margin:</strong> COGS {fmt_m(cogs)} vs revenue {fmt_m(rev)} leaves gross profit {fmt_k(gp)}; "
+        "COGS/pricing action is required.",
+    ]
+    if cogs > 0:
         bullets.append(
-            f"<strong>COGS mix:</strong> YTD Factory OH {fmt_m(factory_oh)} is {factory_oh / direct_labor:.1f}x "
-            f"Direct Labor ({fmt_m(direct_labor)}) — overhead absorption is the key margin lever."
+            f"<strong>YTD mix:</strong> Direct Labor {fmt_m(dl)} ({dl / cogs * 100:.1f}% of COGS) and "
+            f"Factory OH {fmt_m(oh)} ({oh / cogs * 100:.1f}%); Factory OH is "
+            f"{(oh / dl) if dl else 0:.1f}x Direct Labor."
+        )
+    rows = data.get("cogs_monthly") or []
+    if rows:
+        peak_oh = max(rows, key=lambda r: float(r.get("factory_oh") or 0.0))
+        peak_dl = max(rows, key=lambda r: float(r.get("direct_labor") or 0.0))
+        bullets.append(
+            f"<strong>11-month trend:</strong> Factory OH peaks at {fmt_k(peak_oh.get('factory_oh'))} "
+            f"({esc(short_month(peak_oh.get('month')))}); Direct Labor peaks at "
+            f"{fmt_k(peak_dl.get('direct_labor'))} ({esc(short_month(peak_dl.get('month')))})."
         )
     return bullets
+
+
+# Backward-compatible aliases for older callers/tests.
+def title_cogs_opex(data: dict) -> str:
+    return title_opex(data)
+
+
+def cogs_opex_bullets(data: dict) -> list[str]:
+    return opex_bullets(data)
 
 
 # ---------------------------------------------------------------------------
@@ -383,7 +452,7 @@ def title_inventory(data: dict) -> str:
     if not rows or not total:
         return "Inventory valuation and optimisation"
     label, value = max(rows, key=lambda pair: pair[1])
-    return f"{fmt_m(total)} inventory, {value / total * 100:.0f}% {label.lower()}: reorder discipline & slow-mover action"
+    return f"{fmt_m(total)} inventory, {value / total * 100:.0f}% {label.lower()}: reorder and expiry-risk review"
 
 
 def inventory_bullets(data: dict) -> list[str]:
@@ -396,7 +465,7 @@ def inventory_bullets(data: dict) -> list[str]:
     return [
         f"<strong>Total inventory:</strong> {fmt_m(total)} tied up; {top_label} = {top_val / total * 100:.1f}% of the balance.",
         f"<strong>Concentration:</strong> {top_label} + {second_label} = {(top_val + second_val) / total * 100:.1f}% of inventory — reorder discipline matters most here.",
-        "<strong>Action:</strong> liquidate slow movers and align reorder points to demand; aging report to be confirmed.",
+        "<strong>Data gap:</strong> expiry/shelf-life and SKU aging are not available — obtain SKU-level expiry and aging reports before concluding on obsolescence.",
     ]
 
 
@@ -414,7 +483,7 @@ def title_aging(data: dict, kind: str) -> str:
         overdue = float(buckets.get("d61_90") or 0.0) + float(
             buckets.get("over90") or 0.0
         )
-        return f"{current_30 * 100:.0f}% of AR is current/1–30d; {fmt_k(overdue)} is 61+ days overdue"
+        return f"Current and 1–30 DPD = {current_30 * 100:.0f}% of AR; net 61+ DPD {fmt_k(overdue)}"
     current = float(buckets.get("current") or 0.0)
     over90 = float(buckets.get("over90") or 0.0)
     if raw_total <= 0 or current > raw_total:
@@ -422,7 +491,7 @@ def title_aging(data: dict, kind: str) -> str:
     current_pct = buckets.get("current_pct")
     if current_pct is None:
         current_pct = current / total
-    return f"{float(current_pct) * 100:.0f}% of AP is current; {fmt_k(abs(over90))} >90d needs reconciliation"
+    return f"{float(current_pct) * 100:.0f}% of AP is current; {fmt_k(abs(over90))} >90 DPD needs reconciliation"
 
 
 def aging_bullets(data: dict, kind: str) -> list[str]:
@@ -437,9 +506,9 @@ def aging_bullets(data: dict, kind: str) -> list[str]:
             buckets.get("over90") or 0.0
         )
         return [
-            f"<strong>Concentration:</strong> Current + 1–30d = {current_30 / total * 100:.1f}% of net 3rd-party AR ({fmt_m(total)}).",
-            f"<strong>Overdue risk:</strong> {fmt_k(overdue)} ({overdue / total * 100:.1f}%) sits in 61–90d and &gt;90d buckets — enforce credit holds.",
-            f"<strong>Action:</strong> accelerate 1–30d collections ({fmt_k(buckets.get('d1_30'))}) to release working capital.",
+            f"<strong>Concentration:</strong> Current and 1–30 DPD = {current_30 / total * 100:.1f}% of net ex-intercompany AR ({fmt_m(total)}).",
+            f"<strong>Overdue risk:</strong> net 61+ DPD = {fmt_k(overdue)} ({overdue / total * 100:.1f}%) across 61–90 and &gt;90 buckets — enforce credit holds.",
+            f"<strong>Action:</strong> accelerate 1–30 DPD collections ({fmt_k(buckets.get('d1_30'))}) to release working capital.",
         ]
     current = float(buckets.get("current") or 0.0)
     over90 = float(buckets.get("over90") or 0.0)
@@ -449,9 +518,9 @@ def aging_bullets(data: dict, kind: str) -> list[str]:
             for key in ("current", "d1_30", "d31_60", "d61_90")
         )
         return [
-            f"<strong>Net AP position:</strong> ex-intercompany AP nets {fmt_m(raw_total)} — {fmt_m(near_term)} near-term payables (current {fmt_m(current)}) offset by {fmt_m(over90)} of &gt;90d supplier credits/advances.",
-            f"<strong>&gt;90d credits:</strong> {fmt_m(over90)} balance needs supplier-level reconciliation; advance classifications stay in scope per FA view.",
-            "<strong>Action:</strong> net supplier advances against open payables and align current AP runs with 1–30d AR collections.",
+            f"<strong>Net AP position:</strong> ex-intercompany AP nets {fmt_m(raw_total)} — {fmt_m(near_term)} near-term payables (current {fmt_m(current)}) offset by {fmt_m(over90)} of &gt;90 DPD supplier credits/advances.",
+            f"<strong>&gt;90 DPD credits:</strong> {fmt_m(over90)} credit balance needs supplier-level reconciliation; large vendors warrant reputation/supply-continuity review.",
+            "<strong>Action:</strong> net supplier advances against open payables and align current AP runs with 1–30 DPD AR collections.",
         ]
     current_pct = buckets.get("current_pct")
     if current_pct is None:

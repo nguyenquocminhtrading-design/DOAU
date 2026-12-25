@@ -42,6 +42,10 @@ def make_exco_data() -> dict:
             {"month": "Jan 2026", "revenue": 900_000.0},
             {"month": "Feb 2026", "revenue": 1_100_000.0},
         ],
+        "cogs_monthly": [
+            {"month": "Jan 2027", "direct_labor": 95_000.0, "factory_oh": 140_000.0, "total_cogs": 950_000.0},
+            {"month": "Feb 2027", "direct_labor": 105_000.0, "factory_oh": 160_000.0, "total_cogs": 1_400_000.0},
+        ],
         "quarterly_summary": [
             {
                 "period": "Q3 2026 (Jul–Sep)",
@@ -61,6 +65,8 @@ def make_exco_data() -> dict:
             "revenue_chg_pct": 0.25,
             "cogs_ytd26": 2_350_000.0,
             "cogs_ytd25": 1_800_000.0,
+            "materials_cogs_ytd26": 1_850_000.0,
+            "materials_cogs_ytd25": 1_330_000.0,
             "gross_profit_ytd26": 150_000.0,
             "gross_profit_ytd25": 200_000.0,
             "total_opex_ytd26": 144_000.0,

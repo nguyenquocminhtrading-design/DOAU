@@ -33,9 +33,9 @@ def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
     )
     assert pptx_path.is_file() and pptx_path.stat().st_size > 100_000
 
-    check = check_pptx_structure(pptx_path, expected_slides=13)
+    check = check_pptx_structure(pptx_path, expected_slides=15)
     assert check["ok"], check["issues"]
-    assert check["slide_count"] == 13
+    assert check["slide_count"] == 15
     assert check["cover_pictures"] == 1
     assert check["cover_text_shapes"] == 7
     # 1 background picture + 3 chip shapes + 7 text shapes
@@ -78,9 +78,9 @@ def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
     for idx, slide in enumerate(prs.slides, start=1):
         pics = [s for s in slide.shapes if s.shape_type == MSO_SHAPE_TYPE.PICTURE]
         tables = [s for s in slide.shapes if getattr(s, "has_table", False)]
-        if 4 <= idx <= 13:
+        if 4 <= idx <= 14:
             assert len(pics) == 2, f"slide {idx}: expected logo + chart picture"
-        if idx in (3, 6, 7, 8, 9, 10, 11, 12, 13):
+        if idx in (3, 6, 7, 8, 9, 10, 11, 12, 13, 14):
             assert tables, f"slide {idx}: expected a native table"
 
     # The exporter JS must not collect the cover background as a generic svg screenshot.
@@ -96,7 +96,7 @@ def test_record_pptx_check_appends_to_review_artifacts(tmp_path: Path):
     result = {
         "ok": True,
         "issues": [],
-        "slide_count": 13,
+        "slide_count": 15,
         "cover_pictures": 1,
         "cover_text_shapes": 7,
         "cover_shapes": 11,

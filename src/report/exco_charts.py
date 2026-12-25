@@ -174,6 +174,7 @@ def _column_svg(
     height: int = 380,
     tick_fmt,
     title: str = "",
+    label_font_size: float = 10.0,
 ) -> str:
     n = max(1, len(categories))
     fs = max(1.0, min(1.5, width / 760.0))
@@ -233,7 +234,7 @@ def _column_svg(
                 label_color = DARK_RED if val < 0 else NAVY
                 parts.append(
                     f'<text x="{bx + bar_w / 2:.1f}" y="{label_y:.1f}" text-anchor="middle" '
-                    f'font-size="{10 * fs:.1f}" font-weight="700" fill="{label_color}">{esc(labels[idx])}</text>'
+                    f'font-size="{label_font_size * fs:.1f}" font-weight="700" fill="{label_color}">{esc(labels[idx])}</text>'
                 )
         parts.append(
             f'<text x="{left + idx * group_w + group_w / 2:.1f}" y="{height - 14 * fs:.1f}" '
@@ -311,15 +312,21 @@ def recent_trend_svg(data: dict, months: int = 6) -> str:
     if not trend:
         return _empty_svg("Monthly data unavailable")
     cats = [short_month(m.get("month")) for m in trend]
+    rev_vals = [round(float(m.get("revenue") or 0) / 1e6, 2) for m in trend]
+    ebitda_vals = [round(float(m.get("ebitda") or 0) / 1e6, 2) for m in trend]
+    rev_labels = [fmt_m(m.get("revenue")) for m in trend]
+    ebitda_labels = [fmt_k(m.get("ebitda")) for m in trend]
     series = [
         {
             "name": "Revenue ($M)",
-            "values": [round(float(m.get("revenue") or 0) / 1e6, 2) for m in trend],
+            "values": rev_vals,
+            "labels": rev_labels,
             "color": BLUE,
         },
         {
             "name": "EBITDA ($M)",
-            "values": [round(float(m.get("ebitda") or 0) / 1e6, 2) for m in trend],
+            "values": ebitda_vals,
+            "labels": ebitda_labels,
             "color": RED,
         },
     ]
@@ -328,10 +335,15 @@ def recent_trend_svg(data: dict, months: int = 6) -> str:
         "title": "Recent monthly revenue and EBITDA ($M)",
         "categories": cats,
         "series": [
-            {"name": s["name"], "values": s["values"], "color": s["color"].lstrip("#")}
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
             for s in series
         ],
-        "show_data_labels": False,
+        "show_data_labels": True,
         "value_format": '$#,##0.0"M"',
         "legend": True,
     }
@@ -367,12 +379,26 @@ def monthly_sales_svg(data: dict) -> str:
     spec_series: list[dict] = []
     if has_prior:
         prior_vals = [round(prior_by_month[cat] / 1e6, 2) for cat in cats]
-        series.append({"name": "2025", "values": prior_vals, "color": SLATE})
+        prior_labels = [
+            fmt_m(prior_by_month[cat])
+            if abs(prior_by_month[cat]) >= 1_000_000
+            else fmt_k(prior_by_month[cat])
+            for cat in cats
+        ]
+        series.append(
+            {
+                "name": "2025",
+                "values": prior_vals,
+                "labels": prior_labels,
+                "color": SLATE,
+            }
+        )
         spec_series.append(
             {
                 "name": "2025 Revenue ($M)",
                 "values": prior_vals,
                 "color": SLATE.lstrip("#"),
+                "point_labels": prior_labels,
             }
         )
     series.append(
@@ -413,19 +439,37 @@ def opex_monthly_svg(data: dict) -> str:
     cats = [short_month(m.get("month")) for m in series26]
     admin = [round(float(m.get("admin_exp") or 0) / 1000.0, 1) for m in series26]
     sales = [round(float(m.get("sales_exp") or 0) / 1000.0, 1) for m in series26]
+    admin_labels = [fmt_k(m.get("admin_exp")) for m in series26]
+    sales_labels = [fmt_k(m.get("sales_exp")) for m in series26]
     series = [
-        {"name": "Admin OPEX ($K)", "values": admin, "color": BLUE},
-        {"name": "Sales OPEX ($K)", "values": sales, "color": AMBER},
+        {
+            "name": "Admin OPEX ($K)",
+            "values": admin,
+            "labels": admin_labels,
+            "color": BLUE,
+        },
+        {
+            "name": "Sales OPEX ($K)",
+            "values": sales,
+            "labels": sales_labels,
+            "color": AMBER,
+        },
     ]
     spec = {
         "kind": "column",
         "title": "Admin vs Sales OPEX by month ($K)",
         "categories": cats,
         "series": [
-            {"name": s["name"], "values": s["values"], "color": s["color"].lstrip("#")}
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
             for s in series
         ],
-        "show_data_labels": False,
+        "show_data_labels": True,
+        "data_label_size": 8,
         "value_format": '$#,##0"K"',
         "legend": True,
     }
@@ -437,6 +481,62 @@ def opex_monthly_svg(data: dict) -> str:
         height=340,
         tick_fmt=lambda v: f"${v:,.0f}K",
         title="Admin and sales OPEX by month",
+        label_font_size=8.0,
+    )
+
+
+def cogs_monthly_svg(data: dict) -> str:
+    rows = data.get("cogs_monthly") or []
+    if not rows:
+        return _empty_svg("Monthly Direct Labor and Factory OH unavailable")
+    cats = [short_month(m.get("month")) for m in rows]
+    first_lbl, last_lbl = str(rows[0].get("month") or ""), str(rows[-1].get("month") or "")
+    period_txt = f"{cats[0]}–{cats[-1]} {str(last_lbl).split()[-1]}".strip()
+    dl_labels = [fmt_k(m.get("direct_labor")) for m in rows]
+    oh_labels = [fmt_k(m.get("factory_oh")) for m in rows]
+    dl_vals = [round(float(m.get("direct_labor") or 0) / 1000.0, 1) for m in rows]
+    oh_vals = [round(float(m.get("factory_oh") or 0) / 1000.0, 1) for m in rows]
+    series = [
+        {
+            "name": "Direct Labor ($K)",
+            "values": dl_vals,
+            "labels": dl_labels,
+            "color": BLUE,
+        },
+        {
+            "name": "Factory OH ($K)",
+            "values": oh_vals,
+            "labels": oh_labels,
+            "color": AMBER,
+        },
+    ]
+    spec = {
+        "kind": "column",
+        "title": "Direct Labor and Factory OH by month ($K)",
+        "categories": cats,
+        "series": [
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
+            for s in series
+        ],
+        "show_data_labels": True,
+        "data_label_size": 8,
+        "value_format": '$#,##0"K"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=1160,
+        height=360,
+        tick_fmt=lambda v: _money_axis_label(v, "K", 0),
+        title=f"Monthly Direct Labor and Factory OH ({period_txt})",
+        label_font_size=8.0,
     )
 
 

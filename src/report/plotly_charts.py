@@ -126,6 +126,7 @@ def render_plotly_chart(
             linecolor=AXIS,
             linewidth=1.2,
             showgrid=False,
+            tickangle=0,
             tickfont=dict(size=9.5 * k, color="#334155"),
         )
         footnote = spec.get("footnote")
@@ -148,6 +149,7 @@ def render_plotly_chart(
         categories = [_wrap_category(c) for c in spec.get("categories", [])]
         series_list = spec.get("series", [])
         show_labels = bool(spec.get("show_data_labels", True))
+        label_fs = float(spec.get("data_label_size", 10)) * k
         top_labels = spec.get("point_labels")
         all_vals: list[float] = []
         for s_idx, s in enumerate(series_list):
@@ -170,7 +172,7 @@ def render_plotly_chart(
                     marker_color=_hex(s.get("color", "2B5B84")),
                     text=texts,
                     textposition="outside" if texts else "none",
-                    textfont=dict(size=10 * k, color=NAVY, family=FONT_FAMILY),
+                    textfont=dict(size=label_fs, color=NAVY, family=FONT_FAMILY),
                     cliponaxis=False,
                 )
             )
@@ -207,6 +209,7 @@ def render_plotly_chart(
         categories = [str(c) for c in spec.get("categories", [])]
         series_list = spec.get("series", [])
         show_labels = bool(spec.get("show_data_labels", True))
+        label_fs = float(spec.get("data_label_size", 10)) * k
         cat_colors = spec.get("category_colors")
         top_labels = spec.get("point_labels")
         all_vals = []
@@ -233,7 +236,7 @@ def render_plotly_chart(
                     marker_color=colors,
                     text=texts,
                     textposition="outside" if texts else "none",
-                    textfont=dict(size=10 * k, color=NAVY, family=FONT_FAMILY),
+                    textfont=dict(size=label_fs, color=NAVY, family=FONT_FAMILY),
                     cliponaxis=False,
                 )
             )
@@ -265,6 +268,7 @@ def render_plotly_chart(
             linecolor=AXIS,
             linewidth=1.2,
             showgrid=False,
+            tickangle=0,
             tickfont=dict(size=10.5 * k, color="#334155"),
         )
         multi = bool(spec.get("legend", len(series_list) > 1))

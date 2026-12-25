@@ -311,6 +311,74 @@
       "revenue": 1030330.38
     }
   ],
+  "cogs_monthly": [
+    {
+      "month": "Jan 2026",
+      "direct_labor": 79324.51,
+      "factory_oh": 135250.92,
+      "total_cogs": 1007561.48
+    },
+    {
+      "month": "Feb 2026",
+      "direct_labor": 77644.3,
+      "factory_oh": 148678.75,
+      "total_cogs": 741373.42468
+    },
+    {
+      "month": "Mar 2026",
+      "direct_labor": 87992.71,
+      "factory_oh": 163784.48,
+      "total_cogs": 724003.25743
+    },
+    {
+      "month": "Apr 2026",
+      "direct_labor": 90528.5,
+      "factory_oh": 144629.7,
+      "total_cogs": 993008.59
+    },
+    {
+      "month": "May 2026",
+      "direct_labor": 76192.72,
+      "factory_oh": 150458.6,
+      "total_cogs": 901431.87294
+    },
+    {
+      "month": "Jun 2026",
+      "direct_labor": 84869.89,
+      "factory_oh": 160650.5,
+      "total_cogs": 971270.54428
+    },
+    {
+      "month": "Jul 2026",
+      "direct_labor": 89768.87,
+      "factory_oh": 217686.22,
+      "total_cogs": 1319006.91604
+    },
+    {
+      "month": "Aug 2026",
+      "direct_labor": 73863.17,
+      "factory_oh": 171933.98,
+      "total_cogs": 1027757.73736
+    },
+    {
+      "month": "Sep 2026",
+      "direct_labor": 80643.83,
+      "factory_oh": 180684.01,
+      "total_cogs": 1477844.7
+    },
+    {
+      "month": "Oct 2026",
+      "direct_labor": 92254.58,
+      "factory_oh": 179144.07,
+      "total_cogs": 1447714.98
+    },
+    {
+      "month": "Nov 2026",
+      "direct_labor": 89350.29,
+      "factory_oh": 149642.1,
+      "total_cogs": 2672384.14
+    }
+  ],
   "ytd_summary": {
     "revenue_ytd26": 12680037.35,
     "revenue_ytd25": 15452441.349999998,
@@ -5514,6 +5582,52 @@
     "inventory_bs_difference": 92002.48864000104,
     "prior_year_monthly_comparison_available": true,
     "cf_available": true,
-    "headcount_data_available": false
+    "headcount_data_available": false,
+    "twelve_month_check": {
+      "sheet_present": true,
+      "months_available": 11,
+      "months_missing": 1,
+      "top_items_basis": "MONTH",
+      "top_customers_basis": "MONTH",
+      "cogs_monthly_points": 11,
+      "position_checks": [
+        {
+          "metric": "Total Revenue",
+          "status": "PASS"
+        },
+        {
+          "metric": "Total COGS",
+          "status": "PASS"
+        },
+        {
+          "metric": "Gross Profit",
+          "status": "PASS"
+        },
+        {
+          "metric": "Admin OPEX",
+          "status": "PASS"
+        },
+        {
+          "metric": "Sales OPEX",
+          "status": "PASS"
+        },
+        {
+          "metric": "Total OPEX",
+          "status": "PASS"
+        },
+        {
+          "metric": "EBITDA",
+          "status": "INFO"
+        },
+        {
+          "metric": "Direct Labor",
+          "status": "PASS"
+        },
+        {
+          "metric": "Factory OH",
+          "status": "PASS"
+        }
+      ]
+    }
   }
 }

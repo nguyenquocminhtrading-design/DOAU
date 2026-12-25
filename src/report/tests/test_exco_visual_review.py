@@ -23,13 +23,13 @@ def test_visual_review_passes_and_writes_bullet_review(tmp_path: Path):
     md_path = tmp_path / "exco_visual_review.md"
     json_path = tmp_path / "exco_visual_review.json"
 
-    reviews = review_exco_visuals(html_path, md_path, json_path, expected_slides=13)
-    assert len(reviews) == 13
+    reviews = review_exco_visuals(html_path, md_path, json_path, expected_slides=15, closing_slides={15})
+    assert len(reviews) == 15
     assert all(review["status"] in ("PASS", "WARN") for review in reviews)
 
     payload = json.loads(json_path.read_text(encoding="utf-8"))
     assert payload["gate"] == "PASS"
-    assert len(payload["slides"]) == 13
+    assert len(payload["slides"]) == 15
     data_slides = [s for s in payload["slides"] if s["kind"] == "data"]
     assert data_slides
     for slide in data_slides:
@@ -42,9 +42,9 @@ def test_visual_review_passes_and_writes_bullet_review(tmp_path: Path):
     md = md_path.read_text(encoding="utf-8")
     assert "Gate: **PASS**" in md
     assert "### Slide 01 — Cover" in md
-    assert "### Slide 13 — " in md
+    assert "### Slide 15 — " in md
     assert "**FA takeaway:**" in md
-    assert md.count("### Slide ") == 13
+    assert md.count("### Slide ") == 15
 
 
 def test_visual_review_fails_when_slides_are_empty(tmp_path: Path):
@@ -56,7 +56,7 @@ def test_visual_review_fails_when_slides_are_empty(tmp_path: Path):
     bad_path = tmp_path / "bad.html"
     bad_path.write_text(
         '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>'
-        + empty_slide * 13
+        + empty_slide * 15
         + "</body></html>",
         encoding="utf-8",
     )
@@ -64,7 +64,7 @@ def test_visual_review_fails_when_slides_are_empty(tmp_path: Path):
     json_path = tmp_path / "review.json"
 
     with pytest.raises(RuntimeError, match="Exco visual review failed"):
-        review_exco_visuals(bad_path, md_path, json_path, expected_slides=13)
+        review_exco_visuals(bad_path, md_path, json_path, expected_slides=15, closing_slides=set())
     payload = json.loads(json_path.read_text(encoding="utf-8"))
     assert payload["gate"] == "FAIL"
     assert all(slide["status"] == "FAIL" for slide in payload["slides"])

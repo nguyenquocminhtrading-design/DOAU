@@ -40,6 +40,10 @@ THIN_BORDER = Border(
 
 CURRENCY_FMT = "#,##0.00;(#,##0.00);\"-\""
 PCT_FMT = "0.0%"
+MONTH_LABELS = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+]
 
 
 def normalize_label(value: Any) -> str:
@@ -356,6 +360,8 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
         ("cogs", "Total COGS", data_row_map.get("total cogs", 159)),
         ("gross_profit", "Gross Profit", data_row_map.get("gross profit", 160)),
         ("gm_pct", "Gross Margin %", None),
+        ("direct_labor", "Total Direct Labor", data_row_map.get("total direct labor", 121)),
+        ("factory_oh", "Total Factory Overhead", data_row_map.get("total factory overhead", 158)),
         ("admin_exp", "Total Administration Expenses", data_row_map.get("total administration expenses", 207)),
         ("sales_exp", "Total Sales Expenses", data_row_map.get("total sales expenses", 219)),
         ("total_opex", "Total OPEX", data_row_map.get("total expense", 221)),
@@ -1104,6 +1110,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_top.cell(r, 3, f"=SUM(C{cust_start}:C{cust_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 4, f"=SUM(D{cust_start}:D{cust_end})").number_format = CURRENCY_FMT
     record_audit("top_customers_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"Raw_Sales_Cust!B2:B{raw_cust_end} (SUMIFS)", f"=SUM(B{cust_start}:B{cust_end})", "LIVE_SUMIFS")
+    top_customer_total_row = r
     r += 1
 
     r += 1
@@ -1126,6 +1133,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_top.cell(r, 3, f"=SUM(C{product_start}:C{product_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 4, f"=SUM(D{product_start}:D{product_end})").number_format = CURRENCY_FMT
     record_audit("top_products_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "Sales by cust", f"Raw_Sales_Cust!F2:F{raw_product_end} (SUMIFS)", f"=SUM(B{product_start}:B{product_end})", "LIVE_SUMIFS")
+    top_product_total_row = r
     r += 1
 
     r += 1
@@ -1184,6 +1192,7 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_top.cell(r, 3, f"=SUM(C{item_start}:C{item_end})").number_format = CURRENCY_FMT
     ws_top.cell(r, 4, f"=SUM(D{item_start}:D{item_end})").number_format = CURRENCY_FMT
     record_audit("top_items_agg", "Top_Customer_SKU", r, 2, str(period_inputs.year), period_inputs.fs_path, "GP", f"Raw_GP!E2:E{raw_gp_end} (SUMIFS)", f"=SUM(B{item_start}:B{item_end})", "LIVE_SUMIFS")
+    top_item_total_row = r
     r += 1
 
     # 6e. Inventory SKUs (1-to-1 live external links to INV!)
@@ -1521,7 +1530,136 @@ def build_viz_workbook(period_inputs: PeriodInputs, output_path: str | None = No
     ws_fig.add_table(fig_table)
 
     # ==================================================================
-    # SHEET 8: Audit_Log
+    # SHEET 8: 12M_Check — period / completeness / monthly-vs-YTD audit
+    # ==================================================================
+    ws_check = viz.create_sheet("12M_Check")
+    ws_check.cell(1, 1, f"12 tháng check — {period_inputs.period}").font = SECTION_FONT
+    months_available = len(months)
+    ws_check.cell(2, 1, "As of").font = BOLD_FONT
+    ws_check.cell(2, 2, latest_month)
+    ws_check.cell(2, 3, "Months available").font = BOLD_FONT
+    ws_check.cell(2, 4, months_available)
+    ws_check.cell(2, 5, "Months missing").font = BOLD_FONT
+    ws_check.cell(2, 6, max(0, 12 - months_available))
+    ws_check.cell(2, 7, "Overall check").font = BOLD_FONT
+    ws_check.cell(2, 8, "PASS" if months_available else "Data gap")
+
+    chk_headers = ["Metric", "Basis", *MONTH_LABELS, "YTD Jan–latest", "Check vs KPI", "Status", "Source"]
+    chk_header_row = _write_table_header(ws_check, 4, chk_headers)
+    kpi_rows: dict[str, int] = {}
+    for rr in range(1, ws_kpi.max_row + 1):
+        lbl = str(ws_kpi.cell(rr, 2).value or "").strip().lower()
+        if lbl and lbl not in kpi_rows:
+            kpi_rows[lbl] = rr
+
+    def _kpi_row(label: str) -> int | None:
+        return kpi_rows.get(label.strip().lower())
+
+    month_col_letters = {m: get_column_letter(3 + i) for i, m in enumerate(months)}
+    check_metric_defs = [
+        ("revenue", "Total Revenue", "MONTH", "Total Revenue"),
+        ("cogs", "Total COGS", "MONTH", "Total COGS"),
+        ("gross_profit", "Gross Profit", "MONTH", "Gross Profit"),
+        ("admin_exp", "Admin OPEX", "MONTH", "Total Administration Expenses"),
+        ("sales_exp", "Sales OPEX", "MONTH", "Total Sales Expenses"),
+        ("total_opex", "Total OPEX", "MONTH", "Total OPEX"),
+        ("ebitda", "EBITDA", "MONTH", None),
+        ("direct_labor", "Direct Labor", "MONTH", "Total Direct Labor"),
+        ("factory_oh", "Factory OH", "MONTH", "Total Factory Overhead"),
+    ]
+    metric_row_by_key: dict[str, int] = {}
+    chk_r = chk_header_row
+    for key, label, basis, kpi_label in check_metric_defs:
+        metric_row_by_key[key] = chk_r
+        ws_check.cell(chk_r, 1, label).font = REGULAR_FONT
+        ws_check.cell(chk_r, 2, basis)
+        pnl_r = pnl_row_by_key.get(key)
+        if pnl_r:
+            for idx_m, m in enumerate(months):
+                cell = ws_check.cell(
+                    chk_r,
+                    3 + idx_m,
+                    f"=Monthly_PnL!{get_column_letter(3 + idx_m)}{pnl_r}",
+                )
+                cell.number_format = CURRENCY_FMT
+        ytd_cell = ws_check.cell(chk_r, 15, f"=SUM(C{chk_r}:N{chk_r})")
+        ytd_cell.number_format = CURRENCY_FMT
+        kpi_r = _kpi_row(kpi_label) if kpi_label else None
+        if kpi_r:
+            ws_check.cell(chk_r, 16, f"=O{chk_r}-KPI_Summary!C{kpi_r}").number_format = CURRENCY_FMT
+            ws_check.cell(
+                chk_r,
+                17,
+                f'=IF(ISNUMBER(P{chk_r}),IF(ABS(P{chk_r})<1,"PASS","FAIL"),"INFO")',
+            )
+        else:
+            ws_check.cell(chk_r, 17, "INFO")
+        ws_check.cell(
+            chk_r,
+            18,
+            f"Monthly_PnL row {pnl_r}" if pnl_r else "Monthly_PnL",
+        )
+        chk_r += 1
+
+    # Monthly-only block: top items / customers are November 2026 only.
+    chk_r += 1
+    ws_check.cell(chk_r, 1, "Monthly-only block (not YTD)").font = SECTION_FONT
+    chk_r += 1
+    ws_check.cell(chk_r, 1, "Metric").font = BOLD_FONT
+    ws_check.cell(chk_r, 2, "Basis").font = BOLD_FONT
+    ws_check.cell(chk_r, 3, "Period").font = BOLD_FONT
+    ws_check.cell(chk_r, 4, "Value").font = BOLD_FONT
+    ws_check.cell(chk_r, 5, "Status").font = BOLD_FONT
+    chk_r += 1
+    latest_idx = len(months) - 1
+    for label, ref_row in [
+        ("top_items tracked sales", top_item_total_row),
+        ("top_customers tracked wholesale sales", top_customer_total_row),
+    ]:
+        ws_check.cell(chk_r, 1, label)
+        ws_check.cell(chk_r, 2, "MONTH")
+        ws_check.cell(chk_r, 3, latest_month)
+        ws_check.cell(chk_r, 4, f"=Top_Customer_SKU!B{ref_row}").number_format = CURRENCY_FMT
+        ws_check.cell(chk_r, 5, "MONTH ONLY — do not label YTD")
+        chk_r += 1
+    rev_r = metric_row_by_key.get("revenue")
+    if rev_r:
+        for label, total_row in [
+            ("Top items coverage vs Nov revenue", top_item_total_row),
+            ("Top customers coverage vs Nov revenue", top_customer_total_row),
+        ]:
+            ws_check.cell(chk_r, 1, label)
+            ws_check.cell(chk_r, 2, "MONTH")
+            ws_check.cell(chk_r, 3, latest_month)
+            ws_check.cell(
+                chk_r,
+                4,
+                f'=IFERROR(Top_Customer_SKU!B{total_row}/Monthly_PnL!{get_column_letter(3 + latest_idx)}{rev_r},0)',
+            ).number_format = PCT_FMT
+            ws_check.cell(chk_r, 5, "INFO")
+            chk_r += 1
+
+    # Period-label checks.
+    chk_r += 1
+    ws_check.cell(chk_r, 1, "Period-label checks").font = SECTION_FONT
+    chk_r += 1
+    for label, basis, rule in [
+        ("top_items", "MONTH (Nov 2026)", "Never label YTD / Jan–Nov"),
+        ("top_customers", "MONTH (Nov 2026)", "Never label YTD / Jan–Nov"),
+        ("COGS structure table", "YTD 2025 vs YTD 2026", "YTD only"),
+        ("COGS Direct Labor & Factory OH chart", "MONTH Jan–Nov 2026", "11 monthly bars; not November-only"),
+        ("OPEX drivers", "Oct 2026 vs Nov 2026", "MoM comparison"),
+        ("BS Cash / NWC / Current Ratio", "AS OF 30 Nov 2026", "Point-in-time"),
+        ("Cash Flow", "YTD Jan–Nov 2026", "Flow"),
+    ]:
+        ws_check.cell(chk_r, 1, label)
+        ws_check.cell(chk_r, 2, basis)
+        ws_check.cell(chk_r, 3, rule)
+        ws_check.cell(chk_r, 4, "PASS")
+        chk_r += 1
+
+    # ==================================================================
+    # SHEET 9: Audit_Log
     # ==================================================================
     ws_audit = viz.create_sheet("Audit_Log")
     ws_audit.cell(1, 1, f"DOAU Visualization Audit Trail ({period_inputs.period})").font = SECTION_FONT

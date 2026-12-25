@@ -1,0 +1,39 @@
+{
+  "slide_id": "03",
+  "measured_from": "DOAU_Exco_Report_2026-11.html",
+  "safety_factor": 0.85,
+  "slots": [
+    {
+      "slot_id": "s03.headline",
+      "kind": "headline",
+      "item_count": 1,
+      "width_px": 990,
+      "height_px": 28,
+      "font_px": 23,
+      "line_height_px": 27.6,
+      "max_lines_total": 1,
+      "max_lines_per_item": 1,
+      "chars_per_line": 78,
+      "target_chars": 62,
+      "max_chars": 70,
+      "max_chars_per_item": 70,
+      "text": "Nov revenue +91.4% MoM; GM -2.8%, YTD EBITDA ($1.57M)"
+    },
+    {
+      "slot_id": "s03.highlights",
+      "kind": "bullets",
+      "item_count": 3,
+      "width_px": 620,
+      "height_px": 125,
+      "font_px": 15.8,
+      "line_height_px": 18.9,
+      "max_lines_total": 6,
+      "max_lines_per_item": 2,
+      "chars_per_line": 71,
+      "target_chars": 113,
+      "max_chars": 127,
+      "max_chars_per_item": 127,
+      "text": "Nov 2026 Executive Highlights (Internal FA View) Top-line: Nov 2026 revenue hit $2.60M (+91.4% MoM vs Oct), but YTD sales remain -17.9% YoY. Margin: Nov 2026 GM at -2.8% vs YTD -4.8%; reprice negative-GM SKUs and defend COGS. Liquidity (30 Nov 2026): BS cash $663K, NWC $3.34M, Current Ratio 1.90x; target remains unconfirmed."
+    }
+  ]
+}
