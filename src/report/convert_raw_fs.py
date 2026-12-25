@@ -419,8 +419,12 @@ def _extract_gp(raw_ws: Worksheet) -> dict[str, Any]:
         has_detail = any(
             raw_ws.cell(r, header_cols[k]).value not in (None, "") for k in required
         )
+        has_identity = any(
+            raw_ws.cell(r, header_cols[k]).value not in (None, "")
+            for k in ("type", "date", "num", "memo", "account")
+        )
         if a_text.casefold() == "total" or (
-            name_text.casefold().startswith("total") and has_detail
+            name_text.casefold().startswith("total") and not has_identity
         ):
             continue
         if not has_detail:
@@ -515,8 +519,12 @@ def _extract_sales(raw_ws: Worksheet) -> dict[str, Any]:
             raw_ws.cell(r, header_cols[k]).value not in (None, "")
             for k in ("type", "date", "amount")
         )
+        has_identity = any(
+            raw_ws.cell(r, header_cols[k]).value not in (None, "")
+            for k in ("type", "date")
+        )
         if raw_a.casefold() == "total" or (
-            raw_b.casefold().startswith("total") and has_detail
+            raw_b.casefold().startswith("total") and not has_identity
         ):
             continue
         if not has_detail:
@@ -2098,6 +2106,7 @@ def convert_raw_fs(
         )
 
     stats = analyze_raw(raw_path, period)
+    source_sha256 = {"raw": _sha256(raw_path), "template": _sha256(template_path)}
     wb_out = build_workbook(raw_path, template_path, period, stats)
 
     if to_inputs:
@@ -2185,7 +2194,7 @@ def convert_raw_fs(
         "checks": checks,
         "golden_compare": golden_compare,
         "warnings": warnings,
-        "source_sha256": {"raw": _sha256(raw_path), "template": _sha256(template_path)},
+        "source_sha256": source_sha256,
         "output_sha256": _sha256(out_path),
     }
     report_dir = None if not to_inputs else (REPO_ROOT_PATH / "logs")

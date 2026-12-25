@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
+import hashlib
 
 import openpyxl
 import pytest
@@ -25,6 +26,7 @@ from src.report.convert_raw_fs import (
     _write_gp_sheet,
     _write_sales_sheet,
     parse_period,
+    validate_output,
 )
 from src.report.diagnostics import MissingDataError
 
@@ -563,6 +565,10 @@ def test_convert_to_inputs_atomic_promote_with_backup(tmp_path, monkeypatch) -> 
     )
     assert report["status"] == "PASS"
     assert report["backup_path"] is not None
+    assert report["source_sha256"]["raw"] == hashlib.sha256(b"raw").hexdigest()
+    assert (
+        report["source_sha256"]["template"] == hashlib.sha256(b"old-input").hexdigest()
+    )
     backups = list(archive_dir.glob("2026-11_FS_pre_raw_conversion_*.xlsx"))
     assert len(backups) == 1
     assert backups[0].read_bytes() == b"old-input"
@@ -684,3 +690,93 @@ def test_validate_aging_against_raw_detects_mismatch() -> None:
     ov["D2"] = 99
     diffs = _validate_aging_against_raw("AR", raw_wb, raw_v, raw_out, out_v, 3)
     assert diffs and diffs[0].startswith("AR!")
+
+
+def test_validate_output_fails_when_sheet_set_is_wrong(tmp_path) -> None:
+    raw = tmp_path / "raw.xlsx"
+    tpl = tmp_path / "tpl.xlsx"
+    out = tmp_path / "out.xlsx"
+    for path in (raw, tpl, out):
+        wb = openpyxl.Workbook()
+        wb.active.title = "Sheet"
+        wb.save(path)
+        wb.close()
+    stats = {
+        "raw_path": str(raw),
+        "ytd_sheet": "PL YTD Nov 26",
+        "gp": {"rows": [], "cogs_lines": 0, "cogs_total": Decimal("0")},
+        "sales": {"rows": 0, "amount_total": Decimal("0")},
+        "summary": {"values": {}},
+        "aging": {
+            "AR": {"rows": 1, "total_row": 0, "total_value": None},
+            "AP": {"rows": 1, "total_row": 0, "total_value": None},
+        },
+    }
+    with pytest.raises(MissingDataError) as excinfo:
+        validate_output(out, "2026-11", stats, tpl, require_cached=True)
+    assert "sheets.exact" in str(excinfo.value)
+
+
+def test_gp_and_sales_keep_detail_rows_with_total_prefixed_name() -> None:
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "GP"
+    headers = {
+        "E": "Type",
+        "G": "Date",
+        "I": "Num",
+        "K": "Memo",
+        "M": "Account",
+        "Q": "Split",
+        "S": "Debit",
+        "U": "Credit",
+        "W": "Balance",
+    }
+    for col, value in headers.items():
+        ws[f"{col}1"] = value
+    ws["B2"] = "Total Foods"
+    ws["E2"], ws["G2"], ws["I2"], ws["K2"], ws["M2"], ws["Q2"], ws["S2"], ws["W2"] = (
+        "Invoice",
+        datetime(2026, 11, 30),
+        "90001",
+        "Some item",
+        "Cost of Goods Sold",
+        "AR",
+        10.0,
+        10.0,
+    )
+    gp = _extract_gp(ws)
+    assert len(gp["rows"]) == 1
+    assert gp["rows"][0]["name"] == "Total Foods"
+    assert gp["cogs_total"] == Decimal("10.0")
+
+    wb2 = openpyxl.Workbook()
+    ws2 = wb2.active
+    ws2.title = "Sales by cust"
+    headers2 = {
+        "E": "Type",
+        "G": "Date",
+        "I": "Num",
+        "K": "Memo",
+        "M": "Name",
+        "O": "Item",
+        "Q": "Qty",
+        "S": "U/M",
+        "U": "Sales Price",
+        "W": "Amount",
+        "Y": "Balance",
+    }
+    for col, value in headers2.items():
+        ws2[f"{col}1"] = value
+    ws2["E2"], ws2["G2"], ws2["I2"], ws2["K2"], ws2["M2"], ws2["O2"], ws2["W2"] = (
+        "Invoice",
+        datetime(2026, 11, 30),
+        "90001",
+        "Some item",
+        "Total Foods",
+        "Item",
+        50.0,
+    )
+    sales = _extract_sales(ws2)
+    assert len(sales["rows"]) == 1
+    assert sales["rows"][0]["customer"] == "Total Foods"
