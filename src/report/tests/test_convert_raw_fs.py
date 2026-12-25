@@ -8,14 +8,20 @@ from decimal import Decimal
 import openpyxl
 import pytest
 
+from src.report import convert_raw_fs as converter
 from src.report.convert_raw_fs import (
     _allocate_cogs,
     _build_aging_sheet,
+    _compare_raw_sheet_to_output,
     _compute_summary,
     _extract_gp,
     _extract_sales,
+    _parse_summary_map,
     _refresh_cf,
     _shift_formula_columns,
+    _update_doau_month,
+    _validate_aging_against_raw,
+    _validate_output_path,
     _write_gp_sheet,
     _write_sales_sheet,
     parse_period,
@@ -442,3 +448,239 @@ def test_refresh_cf_updates_title_ytd_and_closing_to_doau_column() -> None:
     assert cf["C38"].value == "='DOAU 2026'!Q11"
     # Missing N column formula copied from M and translated one column right
     assert cf["N7"].value == "=E7"
+
+
+def test_parse_summary_map_contains_updated_layout() -> None:
+    entries = _parse_summary_map()
+    assert len(entries) == 237
+    by_row = {e["row"]: e for e in entries}
+    assert by_row[60]["name"] == "Loan Payable- Dan D Pistachio"
+    assert by_row[75]["type"] == "BS_SUMIFS_ALIAS"
+    assert "Dan-D-Foods" in by_row[75]["spec"]
+    assert by_row[76]["type"] == "BS_SUMIFS_ALIAS"
+    assert by_row[79]["type"] == "PL_SUMIFS" or by_row[79]["type"] == "BS_SUMIFS"
+
+
+def test_allocate_cogs_zero_amount_sum_and_negative_cogs() -> None:
+    rows = [
+        {"key": "K1", "amount": 0.0},
+        {"key": "K1", "amount": 0.0},
+        {"key": "K2", "amount": 100.0},
+    ]
+    alloc = _allocate_cogs(rows, {"K1": Decimal("-10.50"), "K2": Decimal("0")})
+    assert rows[0]["total_cost"] == Decimal("-10.50")
+    assert rows[1]["total_cost"] == Decimal("0.00")
+    assert alloc["sales_cogs_total"] == Decimal("-10.50")
+
+
+def test_validate_output_path_protection_and_to_inputs_target() -> None:
+    raw = converter.REPO_ROOT_PATH / "01_raw_drop" / "2026-11" / "raw.xlsx"
+    template = converter.REPO_ROOT_PATH / "02_inputs" / "2026" / "2026-11_FS.xlsx"
+    canonical_input = (
+        converter.REPO_ROOT_PATH / "02_inputs" / "2026" / "2026-11_FS.xlsx"
+    )
+    # to_inputs allows template == target canonical input path
+    _validate_output_path(canonical_input, raw, template, True, "2026-11")
+    with pytest.raises(MissingDataError):
+        _validate_output_path(
+            converter.REPO_ROOT_PATH / "tmp" / "x.xlsx",
+            raw,
+            template,
+            True,
+            "2026-11",
+        )
+    for protected in (
+        "01_raw_drop/x.xlsx",
+        "02_inputs/2026/x.xlsx",
+        "03_audit_check/x.xlsx",
+        "04_reports/x.xlsx",
+        "99_archive/x.xlsx",
+    ):
+        with pytest.raises(MissingDataError):
+            _validate_output_path(
+                converter.REPO_ROOT_PATH / protected, raw, template, False, "2026-11"
+            )
+    with pytest.raises(MissingDataError):
+        _validate_output_path(raw, raw, template, False, "2026-11")
+    with pytest.raises(MissingDataError):
+        _validate_output_path(template, raw, template, False, "2026-11")
+    with pytest.raises(MissingDataError):
+        _validate_output_path(
+            converter.REPO_ROOT_PATH / "tmp" / "x.xlsx",
+            raw,
+            template,
+            False,
+            "2026-11",
+            golden_path=converter.REPO_ROOT_PATH / "tmp" / "x.xlsx",
+        )
+
+
+def test_convert_to_inputs_atomic_promote_with_backup(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(converter, "REPO_ROOT_PATH", tmp_path)
+    raw = tmp_path / "raw.xlsx"
+    raw.write_bytes(b"raw")
+    input_path = tmp_path / "02_inputs" / "2026" / "2026-11_FS.xlsx"
+    input_path.parent.mkdir(parents=True)
+    input_path.write_bytes(b"old-input")
+    archive_dir = tmp_path / "archive"
+
+    def _fake_analyze(raw_path, period):
+        return {
+            "raw_path": str(raw_path),
+            "ytd_sheet": "PL YTD Nov 26",
+            "gp": {"rows": [], "cogs_lines": 0, "cogs_total": Decimal("0")},
+            "sales": {"rows": 0, "rows_data": [], "amount_total": Decimal("0")},
+            "alloc": {
+                "sales_amount_total": Decimal("0"),
+                "sales_cogs_total": Decimal("0"),
+                "duplicate_keys": [],
+            },
+            "summary": {"values": {}},
+            "aging": {},
+        }
+
+    def _fake_build(raw_path, template_path, period, stats):
+        wb = openpyxl.Workbook()
+        wb.active["A1"] = "new-converted"
+        return wb
+
+    monkeypatch.setattr(converter, "analyze_raw", _fake_analyze)
+    monkeypatch.setattr(converter, "build_workbook", _fake_build)
+    monkeypatch.setattr(converter, "recalculate_with_excel", lambda path: 0.01)
+    monkeypatch.setattr(
+        converter,
+        "validate_output",
+        lambda *a, **k: [{"name": "stub", "status": "PASS", "detail": "ok"}],
+    )
+
+    report = converter.convert_raw_fs(
+        raw_path=raw,
+        template_path=input_path,  # same as promotion target
+        period="2026-11",
+        out_path=input_path,
+        to_inputs=True,
+        archive_dir=archive_dir,
+    )
+    assert report["status"] == "PASS"
+    assert report["backup_path"] is not None
+    backups = list(archive_dir.glob("2026-11_FS_pre_raw_conversion_*.xlsx"))
+    assert len(backups) == 1
+    assert backups[0].read_bytes() == b"old-input"
+    assert input_path.read_bytes() != b"old-input"
+    assert (tmp_path / "logs" / "2026-11_FS.conversion_report.md").is_file()
+    # No staging/report artifacts left inside 02_inputs
+    assert sorted(p.name for p in input_path.parent.iterdir()) == ["2026-11_FS.xlsx"]
+
+
+def test_convert_rejects_skip_recalc(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(converter, "REPO_ROOT_PATH", tmp_path)
+    raw = tmp_path / "raw.xlsx"
+    template = tmp_path / "template.xlsx"
+    raw.write_bytes(b"raw")
+    template.write_bytes(b"template")
+    with pytest.raises(MissingDataError):
+        converter.convert_raw_fs(
+            raw_path=raw,
+            template_path=template,
+            period="2026-11",
+            out_path=tmp_path / "out.xlsx",
+            recalc=False,
+        )
+    assert not (tmp_path / "out.xlsx").exists()
+
+
+def test_update_doau_month_preserves_formulas_and_dates() -> None:
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    ws = wb.create_sheet("DOAU 2026")
+    ws["Q1"] = 26000  # FX
+    ws["Q3"] = datetime(2026, 10, 1)
+    ws["Q4"] = 1.0  # detail overwritten
+    ws["Q5"] = "=ROUND(SUM(Q4:Q4),5)"  # subtotal formula preserved
+    ws["Q92"] = datetime(2026, 10, 1)
+    entries = [
+        {"row": 1, "level": 1, "name": "FX", "type": "TITLE", "spec": ""},
+        {"row": 3, "level": 0, "name": "Month", "type": "HEADER_MONTH", "spec": ""},
+        {"row": 4, "level": 4, "name": "Cash", "type": "BS_SUMIFS", "spec": ""},
+        {
+            "row": 5,
+            "level": 3,
+            "name": "Subtotal",
+            "type": "FORMULA",
+            "spec": "=ROUND(SUM(D4:D4),5)",
+        },
+        {"row": 6, "level": 3, "name": "Header", "type": "HEADER", "spec": ""},
+        {"row": 92, "level": 1, "name": "PROFIT AND LOSS", "type": "TITLE", "spec": ""},
+    ]
+    vals = {4: 123.45, 5: 123.45, 6: None}
+    result = _update_doau_month(wb, entries, vals, "2026-11")
+    assert ws["Q1"].value == 26000
+    assert ws["Q3"].value == datetime(2026, 11, 1)
+    assert ws["Q4"].value == 123.45
+    assert ws["Q5"].value == "=ROUND(SUM(Q4:Q4),5)"
+    assert ws["Q6"].value is None
+    assert ws["Q92"].value == datetime(2026, 11, 1)
+    assert result["formula_rows"] == 1
+    assert result["value_rows"] == 1
+
+
+def test_compare_raw_sheet_detects_value_and_formula_diff() -> None:
+    raw_wb = openpyxl.Workbook()
+    raw_ws = raw_wb.active
+    raw_ws.title = "PL"
+    raw_ws["A1"] = "x"
+    raw_ws["B2"] = 10
+    raw_ws["C2"] = "=B2*2"
+    raw_v = openpyxl.Workbook()
+    rv = raw_v.active
+    rv.title = "PL"
+    rv["A1"] = "x"
+    rv["B2"] = 10
+    rv["C2"] = 20
+    out_wb = openpyxl.Workbook()
+    out_ws = out_wb.active
+    out_ws.title = "PL"
+    out_ws["A1"] = "x"
+    out_ws["B2"] = 10
+    out_ws["C2"] = "=B2*2"
+    out_v = openpyxl.Workbook()
+    ov = out_v.active
+    ov.title = "PL"
+    ov["A1"] = "x"
+    ov["B2"] = 10
+    ov["C2"] = 20
+    assert _compare_raw_sheet_to_output(raw_wb, raw_v, out_wb, out_v, "PL", "PL") == []
+    ov["C2"] = 21
+    diffs = _compare_raw_sheet_to_output(raw_wb, raw_v, out_wb, out_v, "PL", "PL")
+    assert diffs == ["PL!C2:cached"]
+
+
+def test_validate_aging_against_raw_detects_mismatch() -> None:
+    raw_wb = openpyxl.Workbook()
+    raw_ws = raw_wb.active
+    raw_ws.title = "AR Aging"
+    raw_ws["B2"] = "Parent"
+    raw_ws["C2"] = "Child"
+    raw_ws["D2"] = 5
+    raw_ws["I2"] = "=ROUND(SUM(D2:H2),5)"
+    raw_ws["A3"] = "TOTAL"
+    raw_ws["D3"] = "=ROUND(SUM(D2:D2),5)"
+    raw_ws["I3"] = "=ROUND(SUM(D3:H3),5)"
+    raw_v = openpyxl.Workbook()
+    rv = raw_v.active
+    rv.title = "AR Aging"
+    rv["B2"], rv["C2"], rv["D2"], rv["I2"] = "Parent", "Child", 5, 5
+    rv["A3"], rv["D3"], rv["I3"] = "TOTAL", 5, 5
+    raw_out = openpyxl.Workbook()
+    raw_out.remove(raw_out.active)
+    _build_aging_sheet(raw_ws, raw_out, "AR")
+    out_v = openpyxl.Workbook()
+    out_v.remove(out_v.active)
+    ov = out_v.create_sheet("AR")
+    ov["A1"], ov["B1"] = "Kind", "Name"
+    ov["A2"], ov["B2"], ov["C2"], ov["H2"] = "AR", "Parent", 5, 5
+    ov["B3"], ov["C3"], ov["H3"] = "TOTAL", 5, 5
+    assert _validate_aging_against_raw("AR", raw_wb, raw_v, raw_out, out_v, 3) == []
+    ov["D2"] = 99
+    diffs = _validate_aging_against_raw("AR", raw_wb, raw_v, raw_out, out_v, 3)
+    assert diffs and diffs[0].startswith("AR!")

@@ -30,6 +30,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -76,6 +77,78 @@ CANONICAL_SHEET_ORDER = [
     "Sales by cust",
 ]
 REQUIRED_SHEETS = set(CANONICAL_SHEET_ORDER) | {"PL YTD"}
+PROTECTED_OUTPUT_DIRS = tuple(
+    REPO_ROOT_PATH / name
+    for name in (
+        "01_raw_drop",
+        "02_inputs",
+        "03_audit_check",
+        "04_reports",
+        "99_archive",
+    )
+)
+
+
+def _is_under(path: Path, parent: Path) -> bool:
+    try:
+        path.resolve().relative_to(parent.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def _validate_output_path(
+    out_path: Path,
+    raw_path: Path,
+    template_path: Path,
+    to_inputs: bool,
+    period: str,
+    golden_path: Path | None = None,
+) -> None:
+    """Reject writes to raw/template/golden or DOAU protected directories."""
+    year, _month = parse_period(period)
+    out_resolved = out_path.resolve()
+    expected_input = (
+        REPO_ROOT_PATH / "02_inputs" / str(year) / f"{period}_FS.xlsx"
+    ).resolve()
+    if out_resolved == raw_path.resolve():
+        raise MissingDataError(
+            what="Output path must differ from the raw workbook",
+            where=str(out_path),
+            why="Never overwrite the raw source workbook.",
+            fix_hint="Choose a separate --out path (or use --to-inputs for 02_inputs promotion).",
+        )
+    if out_resolved == template_path.resolve() and not to_inputs:
+        raise MissingDataError(
+            what="Output path must differ from the template",
+            where=str(out_path),
+            why="Staging output must not overwrite the template workbook.",
+            fix_hint="Choose a separate --out path (or use --to-inputs for atomic promotion).",
+        )
+    if golden_path is not None and out_resolved == golden_path.resolve():
+        raise MissingDataError(
+            what="Output path must differ from the golden workbook",
+            where=str(out_path),
+            why="The golden comparison baseline must stay untouched.",
+            fix_hint="Choose a separate --out path.",
+        )
+    if to_inputs:
+        if out_resolved != expected_input:
+            raise MissingDataError(
+                what="--to-inputs target is invalid",
+                where=str(out_path),
+                why=f"--to-inputs must target exactly {expected_input}.",
+                fix_hint="Do not pass --out together with --to-inputs.",
+            )
+        return
+    for protected in PROTECTED_OUTPUT_DIRS:
+        if _is_under(out_resolved, protected):
+            raise MissingDataError(
+                what="Refusing to write output inside a protected DOAU data directory",
+                where=str(out_path),
+                why=f"Protected directory: {protected}. Use --to-inputs for 02_inputs/<YYYY>/<period>_FS.xlsx promotion.",
+                fix_hint="Write staged output to tmp/ (e.g. tmp/raw_fs_conversion_<period>/...).",
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -346,7 +419,9 @@ def _extract_gp(raw_ws: Worksheet) -> dict[str, Any]:
         has_detail = any(
             raw_ws.cell(r, header_cols[k]).value not in (None, "") for k in required
         )
-        if a_text.casefold() == "total" or name_text.casefold().startswith("total"):
+        if a_text.casefold() == "total" or (
+            name_text.casefold().startswith("total") and has_detail
+        ):
             continue
         if not has_detail:
             if name_text:
@@ -436,12 +511,14 @@ def _extract_sales(raw_ws: Worksheet) -> dict[str, Any]:
     for r in range(2, raw_ws.max_row + 1):
         raw_a = _cell_str(raw_ws.cell(r, 1).value)
         raw_b = _cell_str(raw_ws.cell(r, 2).value)
-        if raw_a.casefold() == "total" or raw_b.casefold().startswith("total"):
-            continue
         has_detail = any(
             raw_ws.cell(r, header_cols[k]).value not in (None, "")
             for k in ("type", "date", "amount")
         )
+        if raw_a.casefold() == "total" or (
+            raw_b.casefold().startswith("total") and has_detail
+        ):
+            continue
         if not has_detail:
             continue
         row = {
@@ -1009,6 +1086,14 @@ def _com_recalc_worker(path: str, result: dict[str, Any]) -> None:
         wb = None
         try:
             app = win32com.client.DispatchEx("Excel.Application")
+            try:
+                import win32process
+
+                result["excel_pid"] = int(
+                    win32process.GetWindowThreadProcessId(app.Hwnd)[1]
+                )
+            except Exception:
+                result["excel_pid"] = None
             app.Visible = False
             app.DisplayAlerts = False
             app.AskToUpdateLinks = False
@@ -1040,6 +1125,20 @@ def _com_recalc_worker(path: str, result: dict[str, Any]) -> None:
         result["error"] = f"{type(exc).__name__}: {exc}"
 
 
+def _kill_process_tree(pid: int | None) -> None:
+    if not pid or pid == os.getpid():
+        return
+    try:
+        subprocess.run(
+            ["taskkill", "/PID", str(pid), "/T", "/F"],
+            check=False,
+            capture_output=True,
+            timeout=15,
+        )
+    except Exception:
+        pass
+
+
 def recalculate_with_excel(path: Path, timeout_s: int = 180) -> float:
     """Recalculate formulas with an isolated Excel COM instance and save cached values."""
     started = time.time()
@@ -1050,10 +1149,11 @@ def recalculate_with_excel(path: Path, timeout_s: int = 180) -> float:
     worker.start()
     worker.join(timeout_s)
     if worker.is_alive():
+        _kill_process_tree(result.get("excel_pid"))
         raise MissingDataError(
             what="Excel COM recalculation timed out",
             where=str(path),
-            why=f"Excel did not finish recalculation within {timeout_s}s.",
+            why=f"Excel did not finish recalculation within {timeout_s}s; worker Excel process was terminated.",
             fix_hint="Close any Excel dialog, then re-run the converter.",
         )
     if not result.get("ok"):
@@ -1101,6 +1201,159 @@ def _find_row_label(ws: Worksheet, target: str, max_cols: int = 7) -> int | None
     return None
 
 
+def _same_value(left: Any, right: Any, tol: float = 0.01) -> bool:
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left == right
+    if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+        return abs(float(left) - float(right)) <= tol
+    return left == right
+
+
+def _compare_raw_sheet_to_output(
+    wb_raw_f: openpyxl.Workbook,
+    wb_raw_v: openpyxl.Workbook,
+    wb_out_f: openpyxl.Workbook,
+    wb_out_v: openpyxl.Workbook,
+    raw_name: str,
+    out_name: str,
+) -> list[str]:
+    """Compare every raw cell (formula + cached value) with the output sheet."""
+    diffs: list[str] = []
+    if raw_name not in wb_raw_f.sheetnames or out_name not in wb_out_f.sheetnames:
+        return [f"missing sheet raw={raw_name!r} out={out_name!r}"]
+    rf = list(wb_raw_f[raw_name].iter_rows(values_only=True))
+    rv = list(wb_raw_v[raw_name].iter_rows(values_only=True))
+    of = list(wb_out_f[out_name].iter_rows(values_only=True))
+    ov = list(wb_out_v[out_name].iter_rows(values_only=True))
+    raw_max_cols = wb_raw_f[raw_name].max_column
+    max_rows = max(len(rf), len(of))
+    for r in range(max_rows):
+        row_rf = rf[r] if r < len(rf) else ()
+        row_rv = rv[r] if r < len(rv) else ()
+        row_of = of[r] if r < len(of) else ()
+        row_ov = ov[r] if r < len(ov) else ()
+        max_cols = min(max(len(row_rf), len(row_of)), raw_max_cols)
+        for c in range(max_cols):
+            rv_f = row_rf[c] if c < len(row_rf) else None
+            rv_v = row_rv[c] if c < len(row_rv) else None
+            ov_f = row_of[c] if c < len(row_of) else None
+            ov_v = row_ov[c] if c < len(row_ov) else None
+            if isinstance(rv_f, str) and rv_f.startswith("="):
+                if ov_f != rv_f:
+                    diffs.append(
+                        f"{out_name}!{get_column_letter(c + 1)}{r + 1}:formula"
+                    )
+                elif not _same_value(ov_v, rv_v):
+                    diffs.append(f"{out_name}!{get_column_letter(c + 1)}{r + 1}:cached")
+            elif not _same_value(ov_v, rv_v):
+                diffs.append(f"{out_name}!{get_column_letter(c + 1)}{r + 1}:value")
+            if len(diffs) >= 10:
+                return diffs
+    return diffs
+
+
+def _compare_template_sheet_to_output(
+    wb_tpl_f: openpyxl.Workbook,
+    wb_tpl_v: openpyxl.Workbook,
+    wb_out_f: openpyxl.Workbook,
+    wb_out_v: openpyxl.Workbook,
+    sheet: str,
+    value_max_cols: int | None = None,
+    compare_formulas: bool = True,
+) -> list[str]:
+    """Compare output sheet against template formulas and (optionally limited cols) values."""
+    diffs: list[str] = []
+    if sheet not in wb_tpl_f.sheetnames or sheet not in wb_out_f.sheetnames:
+        return [f"missing sheet {sheet!r}"]
+    tf = list(wb_tpl_f[sheet].iter_rows(values_only=True))
+    tv_rows = list(wb_tpl_v[sheet].iter_rows(values_only=True))
+    of = list(wb_out_f[sheet].iter_rows(values_only=True))
+    ov_rows = list(wb_out_v[sheet].iter_rows(values_only=True))
+    max_rows = max(len(tf), len(of))
+    for r in range(max_rows):
+        row_tf = tf[r] if r < len(tf) else ()
+        row_tv = tv_rows[r] if r < len(tv_rows) else ()
+        row_of = of[r] if r < len(of) else ()
+        row_ov = ov_rows[r] if r < len(ov_rows) else ()
+        max_cols = max(len(row_tf), len(row_of))
+        for c in range(max_cols):
+            tf_v = row_tf[c] if c < len(row_tf) else None
+            tv_v = row_tv[c] if c < len(row_tv) else None
+            of_v = row_of[c] if c < len(row_of) else None
+            ov_v = row_ov[c] if c < len(row_ov) else None
+            if compare_formulas and isinstance(tf_v, str) and tf_v.startswith("="):
+                if of_v != tf_v:
+                    diffs.append(f"{sheet}!{get_column_letter(c + 1)}{r + 1}:formula")
+                    if len(diffs) >= 10:
+                        return diffs
+            if value_max_cols is None or c < value_max_cols:
+                if tv_v is None and ov_v is None:
+                    continue
+                if not _same_value(ov_v, tv_v):
+                    diffs.append(f"{sheet}!{get_column_letter(c + 1)}{r + 1}:value")
+                    if len(diffs) >= 10:
+                        return diffs
+    return diffs
+
+
+def _validate_aging_against_raw(
+    kind: str,
+    wb_raw_f: openpyxl.Workbook,
+    wb_raw_v: openpyxl.Workbook,
+    wb_out_f: openpyxl.Workbook,
+    wb_out_v: openpyxl.Workbook,
+    total_row: int,
+) -> list[str]:
+    raw_name = f"{kind} Aging" if f"{kind} Aging" in wb_raw_f.sheetnames else kind
+    if raw_name not in wb_raw_f.sheetnames or kind not in wb_out_f.sheetnames:
+        return [f"missing sheet raw={raw_name!r} out={kind!r}"]
+    raw_f = list(wb_raw_f[raw_name].iter_rows(values_only=True))
+    raw_v = list(wb_raw_v[raw_name].iter_rows(values_only=True))
+    out_f = list(wb_out_f[kind].iter_rows(values_only=True))
+    out_v = list(wb_out_v[kind].iter_rows(values_only=True))
+    diffs: list[str] = []
+    if len(raw_f) != len(out_f):
+        diffs.append(f"rows raw={len(raw_f)} out={len(out_f)}")
+    col_map = (
+        {c: c - 1 for c in range(4, 16)}
+        if kind == "AR"
+        else {c: c for c in range(3, 10)}
+    )
+    for r in range(1, min(len(raw_f), len(out_f)) + 1):
+        rf, rv = raw_f[r - 1], raw_v[r - 1]
+        of, ov = out_f[r - 1], out_v[r - 1]
+        if r == 1:
+            if ov[0] != "Kind" or ov[1] != "Name":
+                diffs.append(f"{kind}!A1:B1")
+        elif r < total_row:
+            if ov[0] != kind:
+                diffs.append(f"{kind}!A{r}:kind")
+            expected_name = _cell_str(rv[1]) if len(rv) > 1 else ""
+            if kind == "AR" and not expected_name and len(rv) > 2:
+                expected_name = _cell_str(rv[2])
+            if _cell_str(ov[1]) != expected_name:
+                diffs.append(f"{kind}!B{r}:name")
+        elif r == total_row:
+            if _cell_str(ov[1]) != "TOTAL":
+                diffs.append(f"{kind}!B{r}:total")
+        for raw_col, dst_col in col_map.items():
+            rv_f = rf[raw_col - 1] if len(rf) >= raw_col else None
+            rv_v = rv[raw_col - 1] if len(rv) >= raw_col else None
+            ov_f = of[dst_col - 1] if len(of) >= dst_col else None
+            ov_v = ov[dst_col - 1] if len(ov) >= dst_col else None
+            if isinstance(rv_f, str) and rv_f.startswith("="):
+                expected_formula = _shift_formula_columns(rv_f, dst_col - raw_col)
+                if ov_f != expected_formula:
+                    diffs.append(f"{kind}!{get_column_letter(dst_col)}{r}:formula")
+                elif not _same_value(ov_v, rv_v):
+                    diffs.append(f"{kind}!{get_column_letter(dst_col)}{r}:cached")
+            elif not _same_value(ov_v, rv_v):
+                diffs.append(f"{kind}!{get_column_letter(dst_col)}{r}:value")
+            if len(diffs) >= 10:
+                return diffs
+    return diffs
+
+
 def validate_output(
     out_path: Path,
     period: str,
@@ -1108,7 +1361,7 @@ def validate_output(
     template_path: Path,
     require_cached: bool = True,
 ) -> list[dict[str, Any]]:
-    """Run structural + numeric validation gates on the generated workbook."""
+    """Run structural + raw/template-anchored numeric validation gates."""
     year, month = parse_period(period)
     checks: list[dict[str, Any]] = []
 
@@ -1126,250 +1379,357 @@ def validate_output(
 
     wb_v = openpyxl.load_workbook(out_path, data_only=True, read_only=False)
     wb_f = openpyxl.load_workbook(out_path, data_only=False, read_only=False)
+    raw_path = Path(raw_stats["raw_path"])
+    wb_raw_f = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
+    wb_raw_v = openpyxl.load_workbook(raw_path, data_only=True, read_only=False)
+    wb_tpl_f = openpyxl.load_workbook(template_path, data_only=False, read_only=False)
+    wb_tpl_v = openpyxl.load_workbook(template_path, data_only=True, read_only=False)
+    try:
+        # Exact sheet set
+        ytd_sheet = raw_stats["ytd_sheet"]
+        required = set(CANONICAL_SHEET_ORDER) | {ytd_sheet}
+        actual_sheets = set(wb_v.sheetnames)
+        missing = sorted(required - actual_sheets)
+        extra = sorted(actual_sheets - required)
+        _add(
+            "sheets.exact",
+            not missing and not extra and len(wb_v.sheetnames) == len(required),
+            f"sheets={len(wb_v.sheetnames)} missing={missing} extra={extra}",
+        )
 
-    # Sheet structure
-    ytd_sheet = raw_stats["ytd_sheet"]
-    required = set(CANONICAL_SHEET_ORDER) | {ytd_sheet}
-    missing = sorted(required - set(wb_v.sheetnames))
-    _add(
-        "sheets.complete",
-        not missing,
-        f"sheets={len(wb_v.sheetnames)} missing={missing}",
-    )
+        # Zero formula errors
+        formula_errors = _scan_formula_errors(wb_v)
+        _add("formulas.zero_errors", not formula_errors, f"errors={formula_errors[:5]}")
 
-    # Zero formula errors
-    formula_errors = _scan_formula_errors(wb_v)
-    _add("formulas.zero_errors", not formula_errors, f"errors={formula_errors[:5]}")
+        # Raw-derived sheets must match raw exactly (values + formulas; PL/BS helpers ignored)
+        raw_sheet_checks = [
+            ("PL", "PL"),
+            ("BS", "BS"),
+            ("INV", "INV"),
+            ("Inventory adjust", "Inventory adjust"),
+            (ytd_sheet, ytd_sheet),
+        ]
+        raw_diffs_total: list[str] = []
+        for raw_name, out_name in raw_sheet_checks:
+            if raw_name not in wb_raw_f.sheetnames:
+                if out_name == "Inventory adjust" and out_name not in wb_v.sheetnames:
+                    continue
+                raw_diffs_total.extend([f"missing raw sheet {raw_name}"])
+                continue
+            diffs = _compare_raw_sheet_to_output(
+                wb_raw_f, wb_raw_v, wb_f, wb_v, raw_name, out_name
+            )
+            raw_diffs_total.extend(diffs[:3])
+        _add(
+            "sheets.raw_derived_unchanged",
+            not raw_diffs_total,
+            f"diffs={raw_diffs_total[:8]}",
+        )
 
-    # GP
-    gp_ws = wb_v["GP"]
-    gp_rows = [r for r in _rows_of(gp_ws, 12)[1:] if r[0] not in (None, "")]
-    expected_gp = len(raw_stats["gp"]["rows"])
-    _add(
-        "gp.row_count",
-        len(gp_rows) == expected_gp,
-        f"gp detail rows={len(gp_rows)} expected={expected_gp}",
-    )
-    total_bad = [
-        i + 2 for i, r in enumerate(gp_rows) if "total" in str(r[0] or "").casefold()
-    ]
-    _add("gp.no_total_rows", not total_bad, f"bad rows={total_bad[:5]}")
-    gp_cogs = Decimal("0")
-    for r in gp_rows:
-        debit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
-        credit = _to_decimal(r[9]) if r[9] not in (None, "") else Decimal("0")
-        if _norm_text(r[5]) == "cost of goods sold":
-            gp_cogs += debit - credit
-    _add(
-        "gp.cogs_total",
-        abs(gp_cogs - raw_stats["gp"]["cogs_total"]) <= MONEY_TOL,
-        f"gp cogs={gp_cogs} expected={raw_stats['gp']['cogs_total']}",
-    )
+        # Template historical sheets unchanged
+        tpl_diffs: list[str] = []
+        for sheet in ("DOAU 2025", "004-DOAU-2025"):
+            tpl_diffs.extend(
+                _compare_template_sheet_to_output(
+                    wb_tpl_f, wb_tpl_v, wb_f, wb_v, sheet
+                )[:3]
+            )
+        tpl_diffs.extend(
+            _compare_template_sheet_to_output(
+                wb_tpl_f,
+                wb_tpl_v,
+                wb_f,
+                wb_v,
+                "004-DOAU",
+                value_max_cols=14,
+                compare_formulas=True,
+            )[:5]
+        )
+        _add(
+            "sheets.template_history_unchanged",
+            not tpl_diffs,
+            f"diffs={tpl_diffs[:8]}",
+        )
 
-    # Sales by cust
-    sales_ws = wb_v["Sales by cust"]
-    sales_rows = [r for r in _rows_of(sales_ws, 17)[1:] if r[5] not in (None, "")]
-    expected_sales = raw_stats["sales"]["rows"]
-    _add(
-        "sales.row_count",
-        len(sales_rows) == expected_sales,
-        f"sales rows={len(sales_rows)} expected={expected_sales}",
-    )
-    sales_amount = sum((_to_decimal(r[10]) for r in sales_rows), Decimal("0"))
-    sales_cost = sum((_to_decimal(r[12]) for r in sales_rows), Decimal("0"))
-    sales_gp = sum((_to_decimal(r[13]) for r in sales_rows), Decimal("0"))
-    exp_amount = raw_stats["sales"]["amount_total"]
-    exp_cogs = raw_stats["gp"]["cogs_total"]
-    exp_gp = exp_amount - exp_cogs
-    _add(
-        "sales.amount_total",
-        abs(sales_amount - exp_amount) <= MONEY_TOL,
-        f"sum Amount={sales_amount} expected={exp_amount}",
-    )
-    _add(
-        "sales.cogs_total",
-        abs(sales_cost - exp_cogs) <= MONEY_TOL,
-        f"sum Total cost={sales_cost} expected={exp_cogs}",
-    )
-    _add(
-        "sales.gross_profit_total",
-        abs(sales_gp - exp_gp) <= MONEY_TOL,
-        f"sum Gross profit={sales_gp} expected={exp_gp}",
-    )
-    missing_keys = [i + 2 for i, r in enumerate(sales_rows) if not r[16]]
-    _add(
-        "sales.keys_present", not missing_keys, f"missing keys rows={missing_keys[:5]}"
-    )
-    # Per-key COGS allocation must equal GP lookup total
-    gp_lookup: dict[str, Decimal] = defaultdict(Decimal)
-    for r in gp_rows:
-        if _norm_text(r[5]) == "cost of goods sold":
+        # GP
+        gp_ws = wb_v["GP"]
+        gp_rows = [r for r in _rows_of(gp_ws, 12)[1:] if r[0] not in (None, "")]
+        expected_gp = len(raw_stats["gp"]["rows"])
+        _add(
+            "gp.row_count",
+            len(gp_rows) == expected_gp,
+            f"gp detail rows={len(gp_rows)} expected={expected_gp}",
+        )
+        total_bad = [
+            i + 2
+            for i, r in enumerate(gp_rows)
+            if "total" in str(r[0] or "").casefold()
+        ]
+        _add("gp.no_total_rows", not total_bad, f"bad rows={total_bad[:5]}")
+        gp_cogs = Decimal("0")
+        gp_cogs_count = 0
+        for r in gp_rows:
             debit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
             credit = _to_decimal(r[9]) if r[9] not in (None, "") else Decimal("0")
-            key = f"{r[1]}|{r[2]}|{r[3]}|{r[4]}"
-            gp_lookup[key] += debit - credit
-    sales_by_key: dict[str, Decimal] = defaultdict(Decimal)
-    for r in sales_rows:
-        sales_by_key[r[16]] += _to_decimal(r[12])
-    key_mismatch = [
-        key
-        for key, total in gp_lookup.items()
-        if abs(sales_by_key.get(key, Decimal("0")) - total) > MONEY_TOL
-    ]
-    _add(
-        "sales.cogs_by_key",
-        not key_mismatch,
-        f"mismatched keys={len(key_mismatch)} sample={key_mismatch[:3]}",
-    )
-
-    # Summary + DOAU month column
-    summary_ws = wb_v["Summary"]
-    summary_vals: dict[int, float | None] = raw_stats["summary"]["values"]
-    summary_diffs = []
-    for row in range(4, 238):
-        expected = summary_vals.get(row)
-        actual = summary_ws.cell(row, 4).value
-        if expected is None:
-            continue
-        if (
-            not isinstance(actual, (int, float))
-            or abs(float(actual) - float(expected)) > 0.01
-        ):
-            summary_diffs.append((row, expected, actual))
-    _add("summary.values", not summary_diffs, f"diffs={summary_diffs[:5]}")
-
-    doau_ws = wb_v[f"DOAU {year}"]
-    target_col = _month_col(month)
-    doau_diffs = []
-    for row in range(4, 238):
-        expected = summary_vals.get(row)
-        if expected is None:
-            continue
-        actual = doau_ws.cell(row, target_col).value
-        if (
-            not isinstance(actual, (int, float))
-            or abs(float(actual) - float(expected)) > 0.01
-        ):
-            doau_diffs.append((row, expected, actual))
-    _add(
-        "doau.month_column",
-        not doau_diffs,
-        f"col={get_column_letter(target_col)} diffs={doau_diffs[:5]}",
-    )
-
-    raw_totals = raw_stats["totals"]
-    raw_expected_rows = {
-        106: raw_totals["revenue"],
-        159: raw_totals["cogs"],
-        160: raw_totals["gross_profit"],
-        234: raw_totals["net_income"],
-        44: raw_totals["total_assets"],
-        88: raw_totals["total_le"],
-    }
-    doau_total_diffs = []
-    for row, expected in raw_expected_rows.items():
-        actual = doau_ws.cell(row, target_col).value
-        if (
-            not isinstance(actual, (int, float))
-            or abs(float(actual) - float(expected)) > 0.01
-        ):
-            doau_total_diffs.append((row, expected, actual))
-    _add("doau.raw_totals", not doau_total_diffs, f"diffs={doau_total_diffs}")
-    check_val = doau_ws.cell(89, target_col).value
-    _add(
-        "doau.balance_check",
-        isinstance(check_val, (int, float)) and abs(float(check_val)) <= 0.01,
-        f"check={check_val}",
-    )
-
-    # AR / AP basic gates
-    for kind in ("AR", "AP"):
-        ws = wb_v[kind]
-        rows = _rows_of(ws, 9)
-        total_row = next(
-            (
-                i + 1
-                for i, r in enumerate(rows)
-                if _norm_text(r[1]) == "total" or _norm_text(r[0]) == "total"
-            ),
-            0,
-        )
-        ok_total = total_row > 0 and isinstance(
-            ws.cell(total_row, 8).value, (int, float)
+            if _norm_text(r[5]) == "cost of goods sold":
+                gp_cogs += debit - credit
+                gp_cogs_count += 1
+        _add(
+            "gp.cogs_line_count",
+            gp_cogs_count == raw_stats["gp"]["cogs_lines"],
+            f"cogs_lines={gp_cogs_count} expected={raw_stats['gp']['cogs_lines']}",
         )
         _add(
-            f"{kind.lower()}.structure",
-            ok_total,
-            f"rows={len(rows)} total_row={total_row} total={ws.cell(total_row, 8).value if total_row else None}",
+            "gp.cogs_total",
+            abs(gp_cogs - raw_stats["gp"]["cogs_total"]) <= MONEY_TOL,
+            f"gp cogs={gp_cogs} expected={raw_stats['gp']['cogs_total']}",
         )
-        exp_rows = raw_stats["aging"][kind]["rows"]
+
+        # Sales by cust
+        sales_ws = wb_v["Sales by cust"]
+        sales_rows = [r for r in _rows_of(sales_ws, 17)[1:] if r[5] not in (None, "")]
+        expected_sales = raw_stats["sales"]["rows"]
         _add(
-            f"{kind.lower()}.row_count",
-            len(rows) == exp_rows,
-            f"rows={len(rows)} expected={exp_rows}",
+            "sales.row_count",
+            len(sales_rows) == expected_sales,
+            f"sales rows={len(sales_rows)} expected={expected_sales}",
+        )
+        sales_amount = sum((_to_decimal(r[10]) for r in sales_rows), Decimal("0"))
+        sales_cost = sum((_to_decimal(r[12]) for r in sales_rows), Decimal("0"))
+        sales_gp = sum((_to_decimal(r[13]) for r in sales_rows), Decimal("0"))
+        exp_amount = raw_stats["sales"]["amount_total"]
+        exp_cogs = raw_stats["gp"]["cogs_total"]
+        exp_gp = exp_amount - exp_cogs
+        _add(
+            "sales.amount_total",
+            abs(sales_amount - exp_amount) <= MONEY_TOL,
+            f"sum Amount={sales_amount} expected={exp_amount}",
+        )
+        _add(
+            "sales.cogs_total",
+            abs(sales_cost - exp_cogs) <= MONEY_TOL,
+            f"sum Total cost={sales_cost} expected={exp_cogs}",
+        )
+        _add(
+            "sales.gross_profit_total",
+            abs(sales_gp - exp_gp) <= MONEY_TOL,
+            f"sum Gross profit={sales_gp} expected={exp_gp}",
+        )
+        missing_keys = [i + 2 for i, r in enumerate(sales_rows) if not r[16]]
+        _add(
+            "sales.keys_present",
+            not missing_keys,
+            f"missing keys rows={missing_keys[:5]}",
+        )
+        gp_lookup: dict[str, Decimal] = defaultdict(Decimal)
+        for r in gp_rows:
+            if _norm_text(r[5]) == "cost of goods sold":
+                debit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
+                credit = _to_decimal(r[9]) if r[9] not in (None, "") else Decimal("0")
+                key = f"{r[1]}|{r[2]}|{r[3]}|{r[4]}"
+                gp_lookup[key] += debit - credit
+        sales_by_key: dict[str, Decimal] = defaultdict(Decimal)
+        for r in sales_rows:
+            sales_by_key[r[16]] += _to_decimal(r[12])
+        key_mismatch = [
+            key
+            for key, total in gp_lookup.items()
+            if abs(sales_by_key.get(key, Decimal("0")) - total) > MONEY_TOL
+        ]
+        _add(
+            "sales.cogs_by_key",
+            not key_mismatch,
+            f"mismatched keys={len(key_mismatch)}",
         )
 
-    # CF refresh checks
-    cf_ws = wb_v["CF"]
-    title = str(cf_ws.cell(1, 1).value or "")
-    month_abbr = calendar.month_abbr[month]
-    _add(
-        "cf.title",
-        f"Jan to {month_abbr} {year}" in title,
-        f"title={title!r}",
-    )
-    cf_rec_row = (
-        _find_row_label(
-            cf_ws, "Reconciliation Check (Closing – Opening – Net Change)", 1
-        )
-        or 39
-    )
-    cf_rec = cf_ws.cell(cf_rec_row, 3).value
-    _add(
-        "cf.reconciliation",
-        isinstance(cf_rec, (int, float)) and abs(float(cf_rec)) <= 0.01,
-        f"reconciliation={cf_rec}",
-    )
-    cf_closing = cf_ws.cell(38, 3).value
-    doau_cash = doau_ws.cell(11, target_col).value
-    _add(
-        "cf.closing_cash",
-        isinstance(cf_closing, (int, float))
-        and isinstance(doau_cash, (int, float))
-        and abs(float(cf_closing) - float(doau_cash)) <= 0.01,
-        f"closing={cf_closing} doau_cash={doau_cash}",
-    )
+        # Summary + DOAU month column
+        summary_ws = wb_v["Summary"]
+        summary_vals: dict[int, float | None] = raw_stats["summary"]["values"]
+        summary_diffs = []
+        for row in range(4, 238):
+            expected = summary_vals.get(row)
+            actual = summary_ws.cell(row, 4).value
+            if expected is None:
+                continue
+            if (
+                not isinstance(actual, (int, float))
+                or abs(float(actual) - float(expected)) > 0.01
+            ):
+                summary_diffs.append((row, expected, actual))
+        _add("summary.values", not summary_diffs, f"diffs={summary_diffs[:5]}")
 
-    # Cached formula values spot-check (only meaningful after COM recalc)
-    if require_cached:
-        missing_cache = []
-        for sheet_name, cells in {
-            f"DOAU {year}": [
-                (11, target_col),
-                (44, target_col),
-                (89, target_col),
-                (237, target_col),
-            ],
-            "Sales by cust": [(2, 14), (2, 17)],
-            "GP": [(2, 12)],
-            "CF": [(38, 3), (39, 3)],
-        }.items():
-            ws_v = wb_v[sheet_name]
-            ws_f = wb_f[sheet_name]
-            for r, c in cells:
-                if isinstance(ws_f.cell(r, c).value, str) and ws_f.cell(
-                    r, c
-                ).value.startswith("="):
-                    if ws_v.cell(r, c).value is None:
+        doau_ws = wb_v[f"DOAU {year}"]
+        target_col = _month_col(month)
+        doau_diffs = []
+        for row in range(4, 238):
+            expected = summary_vals.get(row)
+            if expected is None:
+                continue
+            actual = doau_ws.cell(row, target_col).value
+            if (
+                not isinstance(actual, (int, float))
+                or abs(float(actual) - float(expected)) > 0.01
+            ):
+                doau_diffs.append((row, expected, actual))
+        _add(
+            "doau.month_column",
+            not doau_diffs,
+            f"col={get_column_letter(target_col)} diffs={doau_diffs[:5]}",
+        )
+
+        raw_totals = raw_stats["totals"]
+        raw_expected_rows = {
+            106: raw_totals["revenue"],
+            159: raw_totals["cogs"],
+            160: raw_totals["gross_profit"],
+            234: raw_totals["net_income"],
+            44: raw_totals["total_assets"],
+            88: raw_totals["total_le"],
+        }
+        doau_total_diffs = []
+        for row, expected in raw_expected_rows.items():
+            actual = doau_ws.cell(row, target_col).value
+            if (
+                not isinstance(actual, (int, float))
+                or abs(float(actual) - float(expected)) > 0.01
+            ):
+                doau_total_diffs.append((row, expected, actual))
+        _add("doau.raw_totals", not doau_total_diffs, f"diffs={doau_total_diffs}")
+        check_val = doau_ws.cell(89, target_col).value
+        _add(
+            "doau.balance_check",
+            isinstance(check_val, (int, float)) and abs(float(check_val)) <= 0.01,
+            f"check={check_val}",
+        )
+
+        # 004-DOAU current month total assets = DOAU total assets * FX rate (N3)
+        ws_004 = wb_v["004-DOAU"]
+        row_280 = next(
+            (r for r in range(1, ws_004.max_row + 1) if ws_004.cell(r, 3).value == 280),
+            None,
+        )
+        fx_rate = ws_004.cell(3, 14).value
+        doau_assets = doau_ws.cell(44, target_col).value
+        vat_assets = ws_004.cell(row_280, 15).value if row_280 else None
+        expected_vat = (
+            float(doau_assets) * float(fx_rate)
+            if isinstance(doau_assets, (int, float))
+            and isinstance(fx_rate, (int, float))
+            else None
+        )
+        _add(
+            "doau004.total_assets",
+            isinstance(vat_assets, (int, float))
+            and expected_vat is not None
+            and abs(float(vat_assets) - expected_vat) <= 1.0,
+            f"row_280={row_280} O={vat_assets} expected={expected_vat}",
+        )
+
+        # AR / AP raw-anchored value + formula checks
+        for kind in ("AR", "AP"):
+            ag_diffs = _validate_aging_against_raw(
+                kind,
+                wb_raw_f,
+                wb_raw_v,
+                wb_f,
+                wb_v,
+                raw_stats["aging"][kind]["total_row"],
+            )
+            _add(
+                f"{kind.lower()}.matches_raw",
+                not ag_diffs,
+                f"diffs={ag_diffs[:6]}",
+            )
+            exp_rows = raw_stats["aging"][kind]["rows"]
+            _add(
+                f"{kind.lower()}.row_count",
+                len(_rows_of(wb_v[kind], 9)) == exp_rows,
+                f"rows={len(_rows_of(wb_v[kind], 9))} expected={exp_rows}",
+            )
+            exp_total = raw_stats["aging"][kind]["total_value"]
+            out_total = wb_v[kind].cell(raw_stats["aging"][kind]["total_row"], 8).value
+            _add(
+                f"{kind.lower()}.total_value",
+                exp_total is not None
+                and isinstance(out_total, (int, float))
+                and abs(float(out_total) - float(exp_total)) <= 0.01,
+                f"total={out_total} expected={exp_total}",
+            )
+
+        # CF refresh checks
+        cf_ws = wb_v["CF"]
+        title = str(cf_ws.cell(1, 1).value or "")
+        month_abbr = calendar.month_abbr[month]
+        _add(
+            "cf.title",
+            f"Jan to {month_abbr} {year}" in title,
+            f"title={title!r}",
+        )
+        cf_rec_row = (
+            _find_row_label(
+                cf_ws,
+                "Reconciliation Check (Closing – Opening – Net Change)",
+                1,
+            )
+            or 39
+        )
+        cf_rec = cf_ws.cell(cf_rec_row, 3).value
+        _add(
+            "cf.reconciliation",
+            isinstance(cf_rec, (int, float)) and abs(float(cf_rec)) <= 0.01,
+            f"reconciliation={cf_rec}",
+        )
+        cf_closing = cf_ws.cell(38, 3).value
+        doau_cash = doau_ws.cell(11, target_col).value
+        _add(
+            "cf.closing_cash",
+            isinstance(cf_closing, (int, float))
+            and isinstance(doau_cash, (int, float))
+            and abs(float(cf_closing) - float(doau_cash)) <= 0.01,
+            f"closing={cf_closing} doau_cash={doau_cash}",
+        )
+
+        # Cached formula values spot-check (only meaningful after COM recalc)
+        if require_cached:
+            missing_cache = []
+            ar_total_row = raw_stats["aging"]["AR"]["total_row"]
+            ap_total_row = raw_stats["aging"]["AP"]["total_row"]
+            spot_cells: dict[str, list[tuple[int, int]]] = {
+                f"DOAU {year}": [
+                    (11, target_col),
+                    (44, target_col),
+                    (89, target_col),
+                    (237, target_col),
+                ],
+                "Sales by cust": [(2, 14), (2, 17)],
+                "GP": [(2, 12)],
+                "AR": [(ar_total_row, 8)],
+                "AP": [(ap_total_row, 8)],
+                "CF": [(38, 3), (39, 3)],
+                "004-DOAU": [(row_280 or 82, 15)],
+            }
+            for sheet_name, cells in spot_cells.items():
+                ws_v = wb_v[sheet_name]
+                ws_f = wb_f[sheet_name]
+                for r, c in cells:
+                    if (
+                        isinstance(ws_f.cell(r, c).value, str)
+                        and ws_f.cell(r, c).value.startswith("=")
+                        and ws_v.cell(r, c).value is None
+                    ):
                         missing_cache.append(f"{sheet_name}!{get_column_letter(c)}{r}")
-        _add(
-            "formulas.cached_values",
-            not missing_cache,
-            f"missing cache={missing_cache[:5]}",
-        )
-
-    wb_v.close()
-    wb_f.close()
+            _add(
+                "formulas.cached_values",
+                not missing_cache,
+                f"missing cache={missing_cache[:5]}",
+            )
+    finally:
+        wb_v.close()
+        wb_f.close()
+        wb_raw_f.close()
+        wb_raw_v.close()
+        wb_tpl_f.close()
+        wb_tpl_v.close()
     return checks
 
 
@@ -1500,7 +1860,7 @@ def analyze_raw(raw_path: Path, period: str) -> dict[str, Any]:
             raise MissingDataError(
                 what="GP COGS keys without matching Sales by cust rows",
                 where=f"{raw_path} :: GP / Sales by cust",
-                why=f"{len(alloc['unmatched_cogs_keys'])} keys unmatched, e.g. {alloc['unmatched_cogs_keys'][:3]}",
+                why=f"{len(alloc['unmatched_cogs_keys'])} GP COGS keys have no matching Sales row.",
                 fix_hint="Verify GP and Sales exports cover the same invoices/memos/dates.",
             )
         aging = {}
@@ -1517,9 +1877,12 @@ def analyze_raw(raw_path: Path, period: str) -> dict[str, Any]:
             )
             total_value = None
             if total_row:
-                # Both raw AR/AP TOTAL rows store the grand total in raw column I (col 9).
+                # Raw AR TOTAL grand total is col I (9); raw AP TOTAL grand total is col H (8).
+                total_col = 9 if kind == "AR" else 8
                 total_value = (
-                    rows[total_row - 1][8] if len(rows[total_row - 1]) >= 9 else None
+                    rows[total_row - 1][total_col - 1]
+                    if len(rows[total_row - 1]) >= total_col
+                    else None
                 )
             aging[kind] = {
                 "rows": len(rows),
@@ -1532,6 +1895,7 @@ def analyze_raw(raw_path: Path, period: str) -> dict[str, Any]:
             "period": period,
             "year": year,
             "month": month,
+            "raw_path": str(raw_path),
             "ytd_sheet": ytd_ws.title,
             "inv_adjust_sheet": inv_adj_ws.title if inv_adj_ws is not None else None,
             "raw_sheet_names": list(wb_v.sheetnames),
@@ -1641,9 +2005,13 @@ def _backup_existing(target: Path, archive_dir: Path, period: str) -> Path | Non
     return archive_path
 
 
-def _write_report(report: dict[str, Any], out_path: Path) -> tuple[Path, Path]:
-    json_path = out_path.parent / f"{out_path.stem}.conversion_report.json"
-    md_path = out_path.parent / f"{out_path.stem}.conversion_report.md"
+def _write_report(
+    report: dict[str, Any], out_path: Path, report_dir: Path | None = None
+) -> tuple[Path, Path]:
+    target_dir = report_dir or out_path.parent
+    target_dir.mkdir(parents=True, exist_ok=True)
+    json_path = target_dir / f"{out_path.stem}.conversion_report.json"
+    md_path = target_dir / f"{out_path.stem}.conversion_report.md"
     json_path.write_text(
         json.dumps(report, indent=2, ensure_ascii=False, default=str) + "\n",
         encoding="utf-8",
@@ -1706,19 +2074,20 @@ def convert_raw_fs(
     raw_path = raw_path.resolve()
     template_path = template_path.resolve()
     out_path = out_path.resolve()
-    if out_path in (raw_path, template_path):
+    _validate_output_path(
+        out_path,
+        raw_path,
+        template_path,
+        to_inputs,
+        period,
+        golden_path=golden_path,
+    )
+    if not recalc:
         raise MissingDataError(
-            what="Output path must differ from raw/template",
-            where=str(out_path),
-            why="Never overwrite the raw source workbook or the template.",
-            fix_hint="Choose a separate --out path (or use --to-inputs for atomic promotion).",
-        )
-    if to_inputs and not recalc:
-        raise MissingDataError(
-            what="Cannot promote without Excel COM recalculation",
-            where=str(out_path),
-            why="Promoted FS inputs must contain cached formula values for the pipeline.",
-            fix_hint="Remove --skip-recalc before using --to-inputs.",
+            what="--skip-recalc is not supported",
+            where="--skip-recalc",
+            why="Excel COM recalculation is required to populate cached formula values before validation gates.",
+            fix_hint="Use --dry-run to validate raw extraction without writing; otherwise allow Excel COM recalc.",
         )
     if not template_path.is_file():
         raise MissingDataError(
@@ -1731,9 +2100,15 @@ def convert_raw_fs(
     stats = analyze_raw(raw_path, period)
     wb_out = build_workbook(raw_path, template_path, period, stats)
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if to_inputs:
+        staging_dir = REPO_ROOT_PATH / "tmp" / f"raw_fs_conversion_{period}"
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        staging_dir = out_path.parent
+        staging_dir.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(
-        prefix=f".{out_path.stem}.tmp_", suffix=".xlsx", dir=out_path.parent
+        prefix=f".{out_path.stem}.tmp_", suffix=".xlsx", dir=staging_dir
     )
     os.close(fd)
     tmp_path = Path(tmp_name)
@@ -1745,32 +2120,24 @@ def convert_raw_fs(
     try:
         wb_out.save(tmp_path)
         wb_out.close()
-        if recalc:
-            recalc_seconds = recalculate_with_excel(tmp_path)
-            checks = validate_output(
-                tmp_path, period, stats, template_path, require_cached=True
-            )
-        else:
-            warnings.append(
-                "--skip-recalc: Excel COM recalculation skipped; cached formula gates not run."
-            )
-            checks = validate_output(
-                tmp_path, period, stats, template_path, require_cached=False
-            )
+        recalc_seconds = recalculate_with_excel(tmp_path)
+        stats_for_validation = {**stats, "template_path": str(template_path)}
+        checks = validate_output(
+            tmp_path, period, stats_for_validation, template_path, require_cached=True
+        )
         if golden_path is not None:
             golden_compare = compare_with_golden(
                 tmp_path, golden_path.resolve(), period
             )
 
-        # Promotion vs staging move
+        # Promotion vs staging move (final workbook only; temp/report stay outside protected dirs)
         if to_inputs:
             backup_path = _backup_existing(out_path, archive_dir, period)
         os.replace(tmp_path, out_path)
         tmp_path = None
     except Exception:
         if tmp_path is not None and tmp_path.exists():
-            # Keep failed staged output next to report for debugging, but never promote it.
-            failed_path = out_path.parent / f"{out_path.stem}.failed.xlsx"
+            failed_path = staging_dir / f"{out_path.stem}.failed.xlsx"
             try:
                 os.replace(tmp_path, failed_path)
             except OSError:
@@ -1804,7 +2171,7 @@ def convert_raw_fs(
                 stats["alloc"]["sales_amount_total"]
                 - stats["alloc"]["sales_cogs_total"]
             ),
-            "duplicate_keys": stats["alloc"]["duplicate_keys"],
+            "duplicate_keys": _duplicate_summary(stats["alloc"]["duplicate_keys"]),
             "summary_totals": {
                 "revenue": stats["summary"]["values"].get(106),
                 "cogs": stats["summary"]["values"].get(159),
@@ -1821,10 +2188,35 @@ def convert_raw_fs(
         "source_sha256": {"raw": _sha256(raw_path), "template": _sha256(template_path)},
         "output_sha256": _sha256(out_path),
     }
-    json_path, md_path = _write_report(report, out_path)
+    report_dir = None if not to_inputs else (REPO_ROOT_PATH / "logs")
+    json_path, md_path = _write_report(report, out_path, report_dir=report_dir)
     report["report_json"] = str(json_path)
     report["report_md"] = str(md_path)
     return report
+
+
+def _duplicate_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate duplicate-key facts without persisting raw invoice/memo text."""
+    return {
+        "count": len(items),
+        "total_rows": sum(int(item.get("rows", 0)) for item in items),
+        "cogs_total": str(
+            sum(
+                (Decimal(str(item.get("cogs_total", "0"))) for item in items),
+                Decimal("0"),
+            )
+        ),
+        "allocated_total": str(
+            sum(
+                (
+                    Decimal(str(value))
+                    for item in items
+                    for value in item.get("allocated", [])
+                ),
+                Decimal("0"),
+            )
+        ),
+    }
 
 
 def run_dry(raw_path: Path, period: str) -> dict[str, Any]:
@@ -1838,7 +2230,7 @@ def run_dry(raw_path: Path, period: str) -> dict[str, Any]:
         "sales_rows": len(stats["sales"].get("rows_data", [])),
         "sales_amount_total": str(stats["alloc"]["sales_amount_total"]),
         "sales_cogs_total": str(stats["alloc"]["sales_cogs_total"]),
-        "duplicate_keys": stats["alloc"]["duplicate_keys"],
+        "duplicate_keys": _duplicate_summary(stats["alloc"]["duplicate_keys"]),
         "summary_totals": {
             "revenue": stats["summary"]["values"].get(106),
             "cogs": stats["summary"]["values"].get(159),
@@ -1890,7 +2282,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--skip-recalc",
         action="store_true",
-        help="Skip Excel COM recalculation (debug only; cannot promote)",
+        help="Not supported: converter requires Excel COM recalculation for cached values/gates (use --dry-run to validate raw only)",
     )
     parser.add_argument(
         "--dry-run",
@@ -1900,34 +2292,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--debug", action="store_true", help="Enable debug tracebacks")
     args = parser.parse_args(argv)
 
-    year, _month = parse_period(args.period)
     raw_path = Path(args.raw)
-    if args.dry_run:
-        try:
-            result = run_dry(raw_path, args.period)
-        except Exception as exc:
-            if args.debug:
-                raise
-            print(f"[ERROR] {exc}", file=sys.stderr)
-            return 1
-        print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
-        return 0
-
-    if not args.template:
-        parser.error("--template is required unless --dry-run is used.")
-    if args.to_inputs:
-        out_path = REPO_ROOT_PATH / "02_inputs" / str(year) / f"{args.period}_FS.xlsx"
-    elif args.out:
-        out_path = Path(args.out)
-    else:
-        out_path = (
-            REPO_ROOT
-            / "tmp"
-            / f"raw_fs_conversion_{args.period}"
-            / f"{args.period}_FS.xlsx"
-        )
-
     try:
+        year, _month = parse_period(args.period)
+        if args.dry_run:
+            result = run_dry(raw_path, args.period)
+            print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
+            return 0
+        if not args.template:
+            parser.error("--template is required unless --dry-run is used.")
+        if args.to_inputs:
+            out_path = (
+                REPO_ROOT_PATH / "02_inputs" / str(year) / f"{args.period}_FS.xlsx"
+            )
+        elif args.out:
+            out_path = Path(args.out)
+        else:
+            out_path = (
+                REPO_ROOT_PATH
+                / "tmp"
+                / f"raw_fs_conversion_{args.period}"
+                / f"{args.period}_FS.xlsx"
+            )
         report = convert_raw_fs(
             raw_path=raw_path,
             template_path=Path(args.template),
