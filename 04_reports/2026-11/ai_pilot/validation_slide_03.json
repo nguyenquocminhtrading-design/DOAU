@@ -39,21 +39,16 @@
   "mode": "ai",
   "fallback_reason": "",
   "derived_fact_ids": {
-    "s03.headline": [
-      "rev_mom",
-      "gm_cur",
-      "ebitda_ytd"
-    ],
     "s03.highlights": [
       [
         "rev_cur",
         "rev_mom",
+        "rev_ytd",
         "rev_yoy"
       ],
       [
         "gm_cur",
-        "gm_ytd",
-        "ebitda_ytd"
+        "gm_ytd"
       ],
       [
         "cash_bs",

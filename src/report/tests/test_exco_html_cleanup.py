@@ -115,7 +115,7 @@ def test_generated_report_is_generic_to_the_period(tmp_path: Path):
     report_path = tmp_path / "report.html"
     generate_exco_report(str(data_path), str(report_path))
     report = report_path.read_text(encoding="utf-8")
-    assert "Mar revenue" in report
+    assert "Executive Summary" in report
     assert "Mar 2027" in report
     assert "15 / 15" in report
     assert "Nov 2026" not in report

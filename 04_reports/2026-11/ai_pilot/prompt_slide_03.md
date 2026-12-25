@@ -57,7 +57,7 @@ Do not fill gaps with assumptions.
 
 ## Style
 
-- Short, direct Exco prose. Active voice. No filler.
+- Short, direct Exco prose. Active voice. No filler. Slide titles are fixed by the template; write only the slots in the layout contract.
 - Each bullet must be self-contained, tied to at least one fact, and include an implication or action where appropriate.
 - List only the slide content. Do not append IDs, references, notes, labels or any metadata after the text.
 - Fit the provided `layout_contract` limits: exact slot IDs, exact item counts, target/max characters and lines. Do not add slots or items.
@@ -69,7 +69,6 @@ Do not fill gaps with assumptions.
 {
   "slide_id": "03",
   "slots": {
-    "s03.headline": "...",
     "s03.highlights": ["...", "...", "..."]
   }
 }
@@ -196,22 +195,6 @@ Return exactly the slots in the layout contract. Include only the slots requeste
     "measured_from": "DOAU_Exco_Report_2026-11.html",
     "safety_factor": 0.85,
     "slots": [
-      {
-        "slot_id": "s03.headline",
-        "kind": "headline",
-        "item_count": 1,
-        "width_px": 990,
-        "height_px": 28,
-        "font_px": 23,
-        "line_height_px": 27.6,
-        "max_lines_total": 1,
-        "max_lines_per_item": 1,
-        "chars_per_line": 78,
-        "target_chars": 62,
-        "max_chars": 70,
-        "max_chars_per_item": 70,
-        "text": "Nov revenue +91.4% MoM; GM -2.8%, YTD EBITDA ($1.57M)"
-      },
       {
         "slot_id": "s03.highlights",
         "kind": "bullets",

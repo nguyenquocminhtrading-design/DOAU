@@ -1,6 +1,6 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-25 11:33",
+  "generated": "2026-12-25 12:15",
   "gate": "PASS",
   "expected_slides": 15,
   "thresholds": {
@@ -57,14 +57,14 @@
     },
     {
       "slide": 3,
-      "title": "Nov revenue +91.4% MoM; GM -2.8%, YTD EBITDA ($1.57M)",
+      "title": "Executive Summary",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Nov revenue +91.4% MoM; GM -2.8%, YTD EBITDA ($1.57M)",
+        "title": "Executive Summary",
         "content_fill_pct": 77.7,
         "visual_share_pct": 60.6,
         "bottom_gap_pct": 3.6,
@@ -87,14 +87,14 @@
     },
     {
       "slide": 4,
-      "title": "Revenue scaled since Q1, but EBITDA stayed negative in every quarter",
+      "title": "Quarterly Run-Rate",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Revenue scaled since Q1, but EBITDA stayed negative in every quarter",
+        "title": "Quarterly Run-Rate",
         "content_fill_pct": 77.2,
         "visual_share_pct": 56.8,
         "bottom_gap_pct": 3.7,
@@ -117,14 +117,14 @@
     },
     {
       "slide": 5,
-      "title": "Nov rebounded +91.4% MoM, yet YTD sales remain 17.9% below 2025",
+      "title": "Monthly Revenue Trajectory",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Nov rebounded +91.4% MoM, yet YTD sales remain 17.9% below 2025",
+        "title": "Monthly Revenue Trajectory",
         "content_fill_pct": 79,
         "visual_share_pct": 64.6,
         "bottom_gap_pct": 3.7,
@@ -147,14 +147,14 @@
     },
     {
       "slide": 6,
-      "title": "Top SKU = 34.5% of tracked Nov sales at only 1.7% GM",
+      "title": "Sales by SKU",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Top SKU = 34.5% of tracked Nov sales at only 1.7% GM",
+        "title": "Sales by SKU",
         "content_fill_pct": 79.9,
         "visual_share_pct": 63.7,
         "bottom_gap_pct": 3.6,
@@ -177,14 +177,14 @@
     },
     {
       "slide": 7,
-      "title": "Top 2 = 82.3% of Nov wholesale revenue; Wal-Mart at 3.3% GM",
+      "title": "Sales by Customer",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Top 2 = 82.3% of Nov wholesale revenue; Wal-Mart at 3.3% GM",
+        "title": "Sales by Customer",
         "content_fill_pct": 79.9,
         "visual_share_pct": 66.3,
         "bottom_gap_pct": 3.6,
@@ -207,14 +207,14 @@
     },
     {
       "slide": 8,
-      "title": "SG&A is under control; the gap is COGS exceeding revenue",
+      "title": "Monthly & YTD P&L",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "SG&A is under control; the gap is COGS exceeding revenue",
+        "title": "Monthly & YTD P&L",
         "content_fill_pct": 79.9,
         "visual_share_pct": 69.4,
         "bottom_gap_pct": 3.6,
@@ -236,14 +236,14 @@
     },
     {
       "slide": 9,
-      "title": "Total Payroll Expenses is 35% of OPEX; bad debt flat at $11K vs Oct",
+      "title": "OPEX Deep-Dive",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Total Payroll Expenses is 35% of OPEX; bad debt flat at $11K vs Oct",
+        "title": "OPEX Deep-Dive",
         "content_fill_pct": 78.3,
         "visual_share_pct": 68.4,
         "bottom_gap_pct": 2.2,
@@ -265,7 +265,7 @@
     },
     {
       "slide": 10,
-      "title": "YTD COGS exceeds revenue by $0.60M; Factory OH is 2.0x Direct Labor",
+      "title": "COGS Structure",
       "kind": "data",
       "status": "WARN",
       "fails": [],
@@ -274,7 +274,7 @@
       ],
       "metrics": {
         "is_cover": false,
-        "title": "YTD COGS exceeds revenue by $0.60M; Factory OH is 2.0x Direct Labor",
+        "title": "COGS Structure",
         "content_fill_pct": 74.6,
         "visual_share_pct": 59.1,
         "bottom_gap_pct": 3.6,
@@ -297,14 +297,14 @@
     },
     {
       "slide": 11,
-      "title": "$2.80M inventory, 57% raw nuts: reorder and expiry-risk review",
+      "title": "Inventory Valuation",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "$2.80M inventory, 57% raw nuts: reorder and expiry-risk review",
+        "title": "Inventory Valuation",
         "content_fill_pct": 79.9,
         "visual_share_pct": 65.8,
         "bottom_gap_pct": 3.6,
@@ -327,14 +327,14 @@
     },
     {
       "slide": 12,
-      "title": "Current and 1–30 DPD = 87% of AR; net 61+ DPD $199K",
+      "title": "AR Aging",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Current and 1–30 DPD = 87% of AR; net 61+ DPD $199K",
+        "title": "AR Aging",
         "content_fill_pct": 80.7,
         "visual_share_pct": 70.6,
         "bottom_gap_pct": 2.2,
@@ -357,14 +357,14 @@
     },
     {
       "slide": 13,
-      "title": "AP ex-interco net ($2.51M): ($4.59M) >90d credits vs $1.22M current",
+      "title": "AP Aging",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "AP ex-interco net ($2.51M): ($4.59M) >90d credits vs $1.22M current",
+        "title": "AP Aging",
         "content_fill_pct": 80.7,
         "visual_share_pct": 65.4,
         "bottom_gap_pct": 2.2,
@@ -387,14 +387,14 @@
     },
     {
       "slide": 14,
-      "title": "Cash bridge is positive, but operating cash remains negative",
+      "title": "Balance Sheet & Cash Flow",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Cash bridge is positive, but operating cash remains negative",
+        "title": "Balance Sheet & Cash Flow",
         "content_fill_pct": 78.6,
         "visual_share_pct": 65.7,
         "bottom_gap_pct": 2.2,
@@ -452,6 +452,6 @@
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-25 11:36"
+    "checked_at": "2026-12-25 12:16"
   }
 }

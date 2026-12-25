@@ -57,7 +57,7 @@ Do not fill gaps with assumptions.
 
 ## Style
 
-- Short, direct Exco prose. Active voice. No filler.
+- Short, direct Exco prose. Active voice. No filler. Slide titles are fixed by the template; write only the slots in the layout contract.
 - Each bullet must be self-contained, tied to at least one fact, and include an implication or action where appropriate.
 - List only the slide content. Do not append IDs, references, notes, labels or any metadata after the text.
 - Fit the provided `layout_contract` limits: exact slot IDs, exact item counts, target/max characters and lines. Do not add slots or items.
@@ -69,7 +69,6 @@ Do not fill gaps with assumptions.
 {
   "slide_id": "03",
   "slots": {
-    "s03.headline": "...",
     "s03.highlights": ["...", "...", "..."]
   }
 }

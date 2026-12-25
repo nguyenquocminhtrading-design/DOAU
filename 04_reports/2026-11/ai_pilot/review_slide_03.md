@@ -13,10 +13,7 @@ See `prompt_slide_03.md`.
 
 ## Copy
 
-### s03.headline
-- Nov revenue +91.4% MoM; GM -2.8%, YTD EBITDA ($1.57M)
-
 ### s03.highlights
-- Nov 2026 revenue $2.60M (+91.4% MoM), yet YTD Jan–Nov 2026 sales fell 17.9% YoY; assess demand durability and collection risk.
-- Nov 2026 GM -2.8% vs YTD Jan–Nov 2026 -4.8%; reprice negative-margin work and cut COGS to stem the YTD EBITDA loss ($1.57M).
-- As of 30 Nov 2026, BS cash $663K, NWC $3.34M, current ratio 1.90x; monitor liquidity and working-capital conversion.
+- Nov 2026 revenue $2.60M, +91.4% MoM; YTD revenue $12.68M, -17.9% YoY. Convert the Nov rebound into sustained growth.
+- Nov 2026 GM is -2.8% and YTD GM -4.8%; YTD EBITDA is -$1.57M. Reprice low-margin sales and tighten cost control.
+- At 30 Nov 2026: balance-sheet cash $663K, NWC $3.34M, current ratio 1.90x; protect liquidity; target unconfirmed.

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T11:56:12",
+  "generated_at": "2026-12-25T12:16:36",
   "period": "2026-11",
   "slide": "03",
   "mode": "ai",
@@ -8,7 +8,7 @@
   "prompt_version": "exco_fa_writer_v2",
   "prompt_path": "prompt_slide_03.md",
   "payload_sha256": "ec9f627043b1fbedfd71788ddf2c61644fa06876d387141bae98a716305dd47d",
-  "layout_sha256": "ec1a0a25669bda3d40c364f0015c84e482e3a07fd48ff27f5c1c4438dab36dd9",
+  "layout_sha256": "1c1e1939b8cf0e6df0ed2bcfe6694fa6ba1844a4d930eec0fcedbab50ec40330",
   "adapter_command": [
     "C:\\Users\\minhnq\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
     "C:\\Users\\minhnq\\Documents\\GitHub\\DOAU\\tools\\opencode_writer\\run_cli.py"

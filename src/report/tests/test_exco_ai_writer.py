@@ -31,10 +31,6 @@ def _copy_with_ids(layout, payload):
     copy = {
         "slide_id": layout["slide_id"],
         "slots": {
-            "s03.headline": {
-                "text": "Feb revenue +50.0% MoM; GM 6.7%, YTD EBITDA $16K",
-                "fact_ids": ids[:3],
-            },
             "s03.highlights": [
                 {"text": "Top-line: revenue reached $1.50M, up +50.0% MoM.", "fact_ids": ids[:3]},
                 {"text": "Margin: GM is 6.7% vs YTD 6.0%; protect COGS.", "fact_ids": ids[:2]},
@@ -63,8 +59,7 @@ def test_fact_packet_and_layout_contract_are_measured(tmp_path: Path):
     assert {"rev_cur", "rev_mom", "cash_bs", "current_ratio"} <= ids
     assert payload["as_of"] == "28 Feb 2027"
     slots = {s["slot_id"]: s for s in layout["slots"]}
-    assert set(slots) == {"s03.headline", "s03.highlights"}
-    assert slots["s03.headline"]["max_lines_total"] == 1
+    assert set(slots) == {"s03.highlights"}
     assert slots["s03.highlights"]["item_count"] == 3
     assert slots["s03.highlights"]["max_chars_per_item"] > 40
 
@@ -83,12 +78,10 @@ def test_validator_accepts_grounded_copy_and_rejects_bad_numbers_and_periods(tmp
     content_only = {
         "slide_id": "03",
         "slots": {
-            "s03.headline": good["slots"]["s03.headline"]["text"],
             "s03.highlights": [x["text"] for x in good["slots"]["s03.highlights"]],
         },
     }
     normalized = normalize_copy(payload, layout, content_only)
-    assert normalized["slots"]["s03.headline"]["fact_ids"]
     assert all(x["fact_ids"] for x in normalized["slots"]["s03.highlights"])
     assert validate_copy(payload, layout, normalized)["ok"]
 
@@ -123,7 +116,7 @@ def test_ai_copy_passes_fit_and_baseline_is_fallback(tmp_path: Path):
     assert outcome["fit"]["ok"]
 
     baseline = baseline_copy_from_html(html_path, layout)
-    assert baseline["slots"]["s03.headline"]["text"].startswith("Feb revenue")
+    assert len(baseline["slots"]["s03.highlights"]) == 3
 
 
 def test_pilot_writes_artifacts_without_touching_official_html(tmp_path: Path, monkeypatch):

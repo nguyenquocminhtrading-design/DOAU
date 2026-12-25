@@ -27,9 +27,10 @@ def test_exco_report_generates_15_slides_and_structured_chart_assets(tmp_path: P
     assert "Table of Contents" in report
     assert "Working Capital &amp; CCC" not in report
     assert "DSO" not in report
-    assert "Top SKU = 40.0% of tracked Feb sales at only 4.0% GM" in report
-    assert "Current and 1–30 DPD = 75% of AR; net 61+ DPD $300K" in report
-    assert "83% of AP is current; $100K &gt;90 DPD needs reconciliation" in report
+    assert "40.0% of tracked Feb sales at 4.0% GM" in report
+    assert "Current and 1–30 DPD" in report
+    assert "net 61+" in report
+    assert "credit balance needs reconciliation" in report
     assert "Appendix: reconciliations, definitions and source basis" not in report
     assert "Decisions &amp; Actions" not in report
     assert "Feb 2027" in report

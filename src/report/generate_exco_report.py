@@ -286,14 +286,9 @@ def _render_header(title: str, subtitle: str, logo_uri: str, slide_num: int) -> 
         f'<img src="{logo_uri}" class="exco-logo" alt="Dan-D Pak"/>' if logo_uri else ""
     )
     sub_html = f'<div class="exco-header-sub">{subtitle}</div>' if subtitle else ""
-    slot_attr = (
-        f' data-ai-slot="s{slide_num:02d}.headline"'
-        if slide_num in SLIDE_SECTION
-        else ""
-    )
     return (
         f'<div class="exco-header">{logo_html}'
-        f'<div class="exco-header-titles"><div class="exco-header-title"{slot_attr}>{title}</div>{sub_html}</div>'
+        f'<div class="exco-header-titles"><div class="exco-header-title">{title}</div>{sub_html}</div>'
         f'<div class="exco-slide-num">USD ($) &nbsp;|&nbsp; {slide_num} / {TOTAL_SLIDES}</div></div>'
     )
 
@@ -622,14 +617,9 @@ def _slide_exec(ctx: dict) -> str:
         "</div>"
     )
     body = f'<div class="two-col left-wide">{left}{right}</div>'
-    mom = pct_change(cur.get("revenue"), ctx["pri"].get("revenue")) or 0.0
-    title = (
-        f"{short_month(latest)} revenue {mom * 100:+.1f}% MoM; "
-        f"GM {pct(cur.get('gm_pct'))}, YTD EBITDA {fmt_k(ctx['ytd_ebitda'])}"
-    )
     return _slide(
         3,
-        esc(title),
+        "Executive Summary",
         "Source figures preserved; target/budget remains to be confirmed",
         ctx["logo_uri"],
         body,
@@ -661,8 +651,8 @@ def _slide_quarterly(ctx: dict) -> str:
     body = f"{kpi}{kpi_note}{chart}{_takeaway(quarterly_bullets(data))}"
     return _slide(
         4,
-        esc(title_quarterly(data)),
-        "Quarterly run-rate | revenue vs EBITDA",
+        "Quarterly Run-Rate",
+        "Revenue vs EBITDA | KPI as of period end",
         ctx["logo_uri"],
         body,
     )
@@ -694,8 +684,8 @@ def _slide_monthly(ctx: dict) -> str:
     body = f"{kpi}{_chart_card(heading, monthly_sales_svg(data))}{_takeaway(monthly_sales_bullets(data))}"
     return _slide(
         5,
-        esc(title_monthly(data)),
-        "Monthly and YTD trajectory; prior-year comparison",
+        "Monthly Revenue Trajectory",
+        "YTD context and prior-year comparison",
         ctx["logo_uri"],
         body,
     )
@@ -748,8 +738,8 @@ def _slide_sku(ctx: dict) -> str:
     body = f'<div class="two-col left-wide">{left}{right}</div>'
     return _slide(
         6,
-        esc(title_sku(data)),
-        f"Sales by SKU | {ctx['latest_month']} only; tracked-basis denominator remains to be confirmed",
+        "Sales by SKU",
+        f"{ctx['latest_month']} only; tracked-basis denominator remains to be confirmed",
         ctx["logo_uri"],
         body,
     )
@@ -803,8 +793,8 @@ def _slide_customer(ctx: dict) -> str:
     body = f'<div class="two-col left-wide">{left}{right}</div>'
     return _slide(
         7,
-        esc(title_customer(data)),
-        f"Sales by Customer | {ctx['latest_month']} only; wholesale basis remains to be confirmed",
+        "Sales by Customer",
+        f"{ctx['latest_month']} only; wholesale basis remains to be confirmed",
         ctx["logo_uri"],
         body,
     )
@@ -863,8 +853,8 @@ def _slide_pl(ctx: dict) -> str:
     body = f'<div class="two-col left-wide">{left}{right}</div>'
     return _slide(
         8,
-        esc(title_pl(data)),
-        "Monthly &amp; YTD P&amp;L | Source bridge gap remains to be confirmed",
+        "Monthly &amp; YTD P&amp;L",
+        "Source bridge gap remains to be confirmed",
         ctx["logo_uri"],
         body,
     )
@@ -965,8 +955,8 @@ def _slide_opex(ctx: dict) -> str:
     body = f'<div class="two-col left-narrow">{left}{right}</div>'
     return _slide(
         9,
-        esc(title_opex(data)),
-        f"OPEX deep-dive | {ctx['prior_month']} vs {ctx['latest_month']} drivers and monthly Admin vs Sales",
+        "OPEX Deep-Dive",
+        f"{ctx['prior_month']} vs {ctx['latest_month']} drivers and monthly Admin vs Sales",
         ctx["logo_uri"],
         body,
     )
@@ -1028,8 +1018,8 @@ def _slide_cogs(ctx: dict) -> str:
     body = f"{top}{chart}"
     return _slide(
         10,
-        esc(title_cogs_structure(data)),
-        f"COGS structure | YTD {ctx['prior_year']} vs {ctx['year']} and monthly Direct Labor & Factory OH",
+        "COGS Structure",
+        f"YTD {ctx['prior_year']} vs {ctx['year']} and monthly Direct Labor & Factory OH",
         ctx["logo_uri"],
         body,
     )
@@ -1078,8 +1068,8 @@ def _slide_inventory(ctx: dict) -> str:
     body = f'<div class="two-col left-wide">{left}{right}</div>'
     return _slide(
         11,
-        esc(title_inventory(data)),
-        "Inventory valuation | expiry / SKU aging data gap flagged",
+        "Inventory Valuation",
+        "Expiry / SKU aging data gap flagged",
         ctx["logo_uri"],
         body,
     )
@@ -1188,10 +1178,10 @@ def _slide_aging(ctx: dict, kind: str, slide_num: int) -> str:
     )
     return _slide(
         slide_num,
-        esc(title_aging(data, kind)),
-        "AR aging (ex-intercompany) | DPD buckets; top 5 accounts"
+        "AR Aging" if kind == "ar" else "AP Aging",
+        "Ex-intercompany | DPD buckets; top 5 accounts"
         if kind == "ar"
-        else "AP aging (ex-intercompany) | DPD buckets; negatives are supplier credits/advances",
+        else "Ex-intercompany | DPD buckets; negatives are supplier credits/advances",
         ctx["logo_uri"],
         body,
     )
@@ -1232,8 +1222,8 @@ def _slide_bs_cash(ctx: dict) -> str:
     body = f'<div class="two-col left-wide">{left}{right}</div><div class="master-footnote">{esc(footnote)}</div>'
     return _slide(
         14,
-        esc(title_cash(data)),
-        esc(f"Balance sheet as of {ctx['as_of_label']} | Cash flow YTD Jan–{ctx['latest_short']} {ctx['year']}"),
+        "Balance Sheet &amp; Cash Flow",
+        esc(f"As of {ctx['as_of_label']} | Cash flow YTD Jan–{ctx['latest_short']} {ctx['year']}"),
         ctx["logo_uri"],
         body,
     )

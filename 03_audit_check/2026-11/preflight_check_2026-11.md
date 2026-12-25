@@ -1,6 +1,6 @@
 # DOAU Pre-Flight Health Check — `2026-11` (run_pipeline)
 
-- **Generated:** 2026-12-25 11:33:08
+- **Generated:** 2026-12-25 12:14:52
 - **Overall Status:** **PASS**
 - **Counts:** `OK: 10` | `WARN: 0` | `MISSING: 0` | `ERROR: 0`
 
@@ -25,4 +25,4 @@ All checks passed with no warnings or missing items.
 | Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\chart_assets` | Saved 12 editable Exco chart SVGs |
 | Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\rendered_pages` | Rendered 15 Exco slide PNGs |
 | Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\exco_visual_review.md` | Exco visual review PASS (15 slides) |
-| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx` | Exported 13-slide 16:9 Exco PowerPoint (.pptx) |
+| Pipeline | `C:\Users\minhnq\Documents\GitHub\DOAU\04_reports\2026-11\DOAU_Exco_Report_2026-11.pptx` | Exported 15-slide 16:9 Exco PowerPoint (.pptx) |
