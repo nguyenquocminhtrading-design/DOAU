@@ -1,0 +1,139 @@
+{
+  "period_html": "DOAU_Exco_Report_2026-11.html",
+  "generated_at": "2026-12-25T16:27:16",
+  "chart_count": 12,
+  "charts": [
+    {
+      "slide": 3,
+      "chart_index": 1,
+      "kind": "column",
+      "file": "slide_03_column_1.png",
+      "box_width_px": 619.84,
+      "box_height_px": 386.19,
+      "view_width": 620.0,
+      "view_height": 386.0,
+      "generated_at": "2026-12-25T16:27:13"
+    },
+    {
+      "slide": 4,
+      "chart_index": 1,
+      "kind": "column",
+      "file": "slide_04_column_1.png",
+      "box_width_px": 1182.0,
+      "box_height_px": 395.98,
+      "view_width": 1160.0,
+      "view_height": 420.0,
+      "generated_at": "2026-12-25T16:27:13"
+    },
+    {
+      "slide": 5,
+      "chart_index": 1,
+      "kind": "column",
+      "file": "slide_05_column_1.png",
+      "box_width_px": 1182.0,
+      "box_height_px": 450.25,
+      "view_width": 1160.0,
+      "view_height": 420.0,
+      "generated_at": "2026-12-25T16:27:13"
+    },
+    {
+      "slide": 6,
+      "chart_index": 1,
+      "kind": "bar",
+      "file": "slide_06_bar_1.png",
+      "box_width_px": 619.84,
+      "box_height_px": 345.89,
+      "view_width": 620.0,
+      "view_height": 320.0,
+      "generated_at": "2026-12-25T16:27:14"
+    },
+    {
+      "slide": 7,
+      "chart_index": 1,
+      "kind": "bar",
+      "file": "slide_07_bar_1.png",
+      "box_width_px": 619.84,
+      "box_height_px": 360.88,
+      "view_width": 620.0,
+      "view_height": 320.0,
+      "generated_at": "2026-12-25T16:27:14"
+    },
+    {
+      "slide": 8,
+      "chart_index": 1,
+      "kind": "waterfall",
+      "file": "slide_08_waterfall_1.png",
+      "box_width_px": 619.84,
+      "box_height_px": 443.59,
+      "view_width": 700.0,
+      "view_height": 304.0,
+      "generated_at": "2026-12-25T16:27:14"
+    },
+    {
+      "slide": 9,
+      "chart_index": 1,
+      "kind": "column",
+      "file": "slide_09_column_1.png",
+      "box_width_px": 667.69,
+      "box_height_px": 480.67,
+      "view_width": 700.0,
+      "view_height": 340.0,
+      "generated_at": "2026-12-25T16:27:14"
+    },
+    {
+      "slide": 10,
+      "chart_index": 1,
+      "kind": "column",
+      "file": "slide_10_column_1.png",
+      "box_width_px": 1182.0,
+      "box_height_px": 345.17,
+      "view_width": 1160.0,
+      "view_height": 360.0,
+      "generated_at": "2026-12-25T16:27:14"
+    },
+    {
+      "slide": 11,
+      "chart_index": 1,
+      "kind": "bar",
+      "file": "slide_11_bar_1.png",
+      "box_width_px": 619.84,
+      "box_height_px": 398.7,
+      "view_width": 620.0,
+      "view_height": 320.0,
+      "generated_at": "2026-12-25T16:27:15"
+    },
+    {
+      "slide": 12,
+      "chart_index": 1,
+      "kind": "column",
+      "file": "slide_12_column_1.png",
+      "box_width_px": 572.0,
+      "box_height_px": 546.62,
+      "view_width": 600.0,
+      "view_height": 540.0,
+      "generated_at": "2026-12-25T16:27:15"
+    },
+    {
+      "slide": 13,
+      "chart_index": 1,
+      "kind": "column",
+      "file": "slide_13_column_1.png",
+      "box_width_px": 572.0,
+      "box_height_px": 544.5,
+      "view_width": 600.0,
+      "view_height": 540.0,
+      "generated_at": "2026-12-25T16:27:15"
+    },
+    {
+      "slide": 14,
+      "chart_index": 1,
+      "kind": "waterfall",
+      "file": "slide_14_waterfall_1.png",
+      "box_width_px": 619.84,
+      "box_height_px": 473.53,
+      "view_width": 760.0,
+      "view_height": 390.0,
+      "generated_at": "2026-12-25T16:27:15"
+    }
+  ]
+}

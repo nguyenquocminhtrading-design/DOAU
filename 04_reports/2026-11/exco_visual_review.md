@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-25 15:40 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
+> Generated: 2026-12-25 16:27 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
 
 ## Summary
 
@@ -19,7 +19,7 @@
 | 11 | Inventory Valuation | data | 79.9 | 65.8 | 3.6 | 0.0 | 399 | 0 | 0 | PASS |
 | 12 | AR Aging | data | 80.7 | 70.6 | 2.2 | 0.0 | 547 | 0 | 0 | PASS |
 | 13 | AP Aging | data | 80.7 | 65.4 | 2.2 | 0.0 | 545 | 0 | 0 | PASS |
-| 14 | Balance Sheet & Cash Flow | data | 78.6 | 65.7 | 2.2 | 0.0 | 415 | 0 | 0 | PASS |
+| 14 | Balance Sheet & Cash Flow | data | 80.1 | 66.6 | 2.2 | 0.0 | 474 | 0 | 0 | PASS |
 | 15 | Thank You | closing | 1.1 | 0.0 | 32.7 | 0.0 | 0 | 0 | 0 | PASS |
 
 ## Slide notes
@@ -131,12 +131,9 @@
   - Action: net supplier advances against open payables and align current AP runs with 1–30 DPD AR collections.
 
 ### Slide 14 — Balance Sheet & Cash Flow
-- **Layout:** fill 78.6% (target ≥ 75%) · visual share 65.7% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 415px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 17.3px · min bullet font 16.7px.
+- **Layout:** fill 80.1% (target ≥ 75%) · visual share 66.6% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 474px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 13.0px · min bullet font n/a.
 - **Status:** PASS
-- **FA takeaway:**
-  - Cash bridge: Net CFO ($872K) is negative; CFF $894K and CFI $41K offset the operating outflow.
-  - Reconciliation: opening cash $212K + net change $64K = closing cash $276K.
 
 ### Slide 15 — Thank You
 - **Layout:** fill 1.1% (target ≥ 75%) · control slide (visual share not gated) · bottom gap 32.7% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 0px.

@@ -27,12 +27,16 @@ from src.report.exco_charts import (
     quarterly_svg,
     recent_trend_svg,
     short_month,
+    waterfall_svg,
 )
 from src.report.exco_format import esc, fmt_delta, fmt_k, fmt_m, pct, pct_change
 from src.report.exco_insights import (
     aging_bullets,
     aging_rows,
     cash_bullets,
+    cashflow_driver_view,
+    cashflow_summary,
+    cashflow_waterfall_steps,
     cogs_structure_bullets,
     customer_bullets,
     exec_highlights,
@@ -268,7 +272,7 @@ SLIDE_STYLE_VARS: dict[int, dict[str, str]] = {
         "th-size": "15.55px",
         "td-size": "16.04px",
     },
-    14: {"bullet-size": "16.66px", "th-size": "17.32px", "td-size": "17.82px"},
+    14: {"kpi-size": "14.2px", "th-size": "13px", "td-size": "14px"},
 }
 
 
@@ -1214,42 +1218,105 @@ def _slide_aging(ctx: dict, kind: str, slide_num: int) -> str:
 
 
 def _slide_bs_cash(ctx: dict) -> str:
-    data, bs, cf = ctx["data"], ctx["bs"], data_cf(ctx)
-    rows = [
-        _tr([_td(label), _td(value, True)])
-        for label, value in [
+    data, bs = ctx["data"], ctx["bs"]
+    top_n = 6
+    view = cashflow_driver_view(data, top_n=top_n)
+    rows: list[str] = []
+    for item in view["top"] + [
+        {
+            "label": "Other CFO items",
+            "nov": view["other_nov"],
+            "oct": view["other_oct"],
+            "variance": view["other_variance"],
+        }
+    ]:
+        rows.append(
+            _tr(
+                [
+                    _td(esc(item["label"])),
+                    _td(fmt_k(item["nov"]), True, "neg" if item["nov"] < 0 else ""),
+                    _td(fmt_k(item["oct"]), True, "neg" if item["oct"] < 0 else ""),
+                    _td(
+                        fmt_k(item["variance"]),
+                        True,
+                        "neg" if item["variance"] < 0 else "",
+                    ),
+                ]
+            )
+        )
+    rows.append(
+        _tr(
+            [
+                _td("Total Net CFO"),
+                _td(fmt_k(view["total_nov"]), True, "neg" if view["total_nov"] < 0 else ""),
+                _td(fmt_k(view["total_oct"]), True, "neg" if view["total_oct"] < 0 else ""),
+                _td(
+                    fmt_k(view["total_variance"]),
+                    True,
+                    "neg" if view["total_variance"] < 0 else "",
+                ),
+            ],
+            cls="total-row",
+        )
+    )
+    table = _table(
+        _thead(
+            [
+                ("CFO Driver", False),
+                (f"YTD {ctx['latest_month']}", True),
+                (f"YTD {ctx['prior_month']}", True),
+                ("Variance", True),
+            ]
+        ),
+        rows,
+    )
+    left = _table_card(
+        f"CFO Drivers - Top {top_n} (YTD {ctx['latest_month']} vs YTD {ctx['prior_month']})",
+        table,
+        style="flex:1;--th-size:13px;--td-size:14px",
+        heading_size=17.4,
+    )
+    steps = cashflow_waterfall_steps(data, top_n=top_n)
+    waterfall = waterfall_svg(
+        steps,
+        f"Cash Flow Bridge (YTD Jan-{ctx['latest_short']} {ctx['year']})",
+        width=760,
+        height=390,
+    )
+    right = _chart_card(
+        esc(f"Cash Flow Bridge (YTD Jan-{ctx['latest_short']} {ctx['year']})"),
+        waterfall,
+        extra_cls="",
+        style="flex:1;--heading-size:17.4px",
+        heading_size=17.4,
+        footnote="Top CFO drivers ranked by absolute YTD impact; Other CFO = remaining drivers. CFI/CFF shown as net totals.",
+    )
+    kpi = _kpi_strip(
+        [
             ("Total Assets", fmt_m(bs.get("total_assets"))),
             ("Total Liabilities", fmt_m(bs.get("total_liabilities"))),
             ("Total Equity", fmt_m(bs.get("total_equity"))),
-            ("Cash &amp; Equiv.", fmt_k(bs.get("cash_and_equiv"))),
-            ("Net AR", fmt_m(bs.get("ar_net"))),
-            ("Inventory", fmt_m(bs.get("inventory"))),
-            ("Total Current Assets", fmt_m(bs.get("total_current_assets"))),
-            ("Total Current Liabilities", fmt_m(bs.get("total_current_liabilities"))),
+            (f"BS Cash @ {ctx['as_of_short']}", fmt_k(bs.get("cash_and_equiv"))),
         ]
-    ]
-    left_table = _table(_thead([("Metric", False), ("Value", True)]), rows)
-    left = _table_card(
-        esc(f"Balance Sheet Snapshot (as of {ctx['as_of_label']})"),
-        left_table,
-        heading_size=19.55,
     )
-    right = (
-        '<div class="col-stack">'
-        f"{_chart_card(esc(f'Cash Flow Bridge (YTD Jan–{ctx['latest_short']} {ctx['year']})'), cash_bridge_svg(data), extra_cls='', style='flex:1', heading_size=19.55)}"
-        f"{_analysis_card(cash_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=18.66)}"
-        "</div>"
-    )
+    prior_short = short_month(ctx["prior_month"])
     footnote = (
-        "Source: balance sheet and cash flow extract; unaudited; figures may not sum due to rounding. "
-        f"Balance sheet cash ({fmt_k(bs.get('cash_and_equiv'))}) differs from CF closing cash "
-        f"({fmt_k(cf.get('closing_cash'))}) — classification to be confirmed."
+        f"YTD {ctx['latest_month']} = Jan-{ctx['latest_short']} {ctx['year']}; "
+        f"YTD {ctx['prior_month']} = Jan-{prior_short} {ctx['year']}; "
+        f"Variance = YTD {ctx['latest_month']} minus YTD {ctx['prior_month']} ({ctx['latest_month']} movement). "
+        f"Opening cash {fmt_k(view['opening_cash'])} + CFO drivers + Net CFI {fmt_k(view['net_cfi'])} "
+        f"+ Net CFF {fmt_k(view['net_cff'])} = Closing cash {fmt_k(view['closing_cash'])}, "
+        f"ties to BS Cash at {ctx['as_of_label']}."
     )
-    body = f'<div class="two-col left-wide">{left}{right}</div><div class="master-footnote">{esc(footnote)}</div>'
+    body = (
+        f"{kpi}"
+        f'<div class="two-col left-wide">{left}{right}</div>'
+        f'<div class="master-footnote">{esc(footnote)}</div>'
+    )
     return _slide(
         14,
         "Balance Sheet &amp; Cash Flow",
-        esc(f"As of {ctx['as_of_label']} | Cash flow YTD Jan–{ctx['latest_short']} {ctx['year']}"),
+        esc(f"YTD cash flow detail | YTD {ctx['latest_month']} vs YTD {ctx['prior_month']} | closing cash ties to BS Cash at {ctx['as_of_label']}"),
         ctx["logo_uri"],
         body,
     )
@@ -1440,6 +1507,21 @@ def export_exco_pptx(
         else (Path(output_pptx).parent / "plotly_charts")
     )
     charts_dir.mkdir(parents=True, exist_ok=True)
+    # Every run is a clean chart rebuild: remove stale chart PNGs/temp files so
+    # a chart removed from the deck cannot survive as an old image.
+    for stale_pattern in ("slide_*_*.png", "slide_*.tmp*.png"):
+        for stale in charts_dir.glob(stale_pattern):
+            try:
+                stale.unlink()
+            except OSError:
+                pass
+    manifest_path = charts_dir / "chart_manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest_path.unlink()
+        except OSError:
+            pass
+    chart_manifest: list[dict] = []
 
     rendered_dir = Path(rendered_pages_dir)
     html_file = Path(html_path) if html_path else None
@@ -1721,6 +1803,19 @@ def export_exco_pptx(
                 chart_nodes.nth(chart_idx).screenshot(
                     path=str(chart_png), omit_background=True
                 )
+                chart_manifest.append(
+                    {
+                        "slide": i + 1,
+                        "chart_index": chart_idx + 1,
+                        "kind": kind,
+                        "file": chart_png.name,
+                        "box_width_px": round(float(v.get("w") or 0), 2),
+                        "box_height_px": round(float(v.get("h") or 0), 2),
+                        "view_width": round(float(v.get("view_w") or 0), 2),
+                        "view_height": round(float(v.get("view_h") or 0), 2),
+                        "generated_at": datetime.now().isoformat(timespec="seconds"),
+                    }
+                )
                 x, y, w, h = box(v)
                 ppt_slide.shapes.add_picture(
                     str(chart_png),
@@ -1828,6 +1923,19 @@ def export_exco_pptx(
 
         browser.close()
 
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "period_html": html_file.name,
+                "generated_at": datetime.now().isoformat(timespec="seconds"),
+                "chart_count": len(chart_manifest),
+                "charts": chart_manifest,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     os.makedirs(os.path.dirname(os.path.abspath(output_pptx)), exist_ok=True)
     prs.save(output_pptx)
     _embed_pptx_fonts(output_pptx)

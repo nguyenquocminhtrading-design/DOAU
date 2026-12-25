@@ -377,13 +377,74 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
     cf_monthly["wc_delta_other"] = [
         sum(cf_monthly[f][i] for f in other_wc_fields) for i in range(len(months))
     ]
+    # The source Cash_Flow "YTD" column can be one month stale (it held YTD
+    # October for the Nov 2026 workbook). Derive the true YTD from the monthly
+    # columns so YTD Jan-Nov ties to BS cash at 30 Nov.
+    cf_ytd_derived: dict[str, float] = {}
+    for key, arr in cf_monthly.items():
+        if not arr:
+            cf_ytd_derived[key] = 0.0
+        elif key == "opening_cash":
+            cf_ytd_derived[key] = arr[0]
+        elif key in ("closing_cash", "reconciliation_check"):
+            cf_ytd_derived[key] = arr[-1]
+        else:
+            cf_ytd_derived[key] = sum(arr)
+
     data["cash_flow"] = {
         "title": str(ws_cf.cell(1, 1).value or "Statement of Cash Flows (Indirect Method)"),
         "cf_available": cf_available,
-        **cf_ytd,
+        **cf_ytd_derived,
         "months": months,
         "monthly": cf_monthly,
     }
+
+    # Cash-flow driver detail for the CFO waterfall and Nov-vs-Oct table.
+    cfo_driver_defs = [
+        ("net_operating_loss", "Net operating loss", "Op. loss"),
+        ("depreciation_addback", "Depreciation & amortisation", "D&A"),
+        ("provision_doubtful_debts", "Provision for doubtful debts", "Provision"),
+        ("interest_reclassified", "Interest reclassified", "Interest"),
+        ("wc_delta_ar", "Change in accounts receivable", "Chg AR"),
+        ("wc_delta_inventory", "Change in inventory", "Inventory"),
+        ("wc_delta_prepaid", "Change in prepaid expenses", "Prepaid"),
+        ("wc_delta_undeposited", "Change in undeposited funds", "Undeposited"),
+        ("wc_delta_employee_advances", "Change in employee advances", "Advances"),
+        ("wc_delta_ap", "Change in accounts payable", "Chg AP"),
+        ("wc_delta_credit_cards", "Change in credit cards payable", "Cards"),
+        ("wc_delta_accrued_expenses", "Change in accrued expenses", "Accrued"),
+        ("wc_delta_payroll_liabilities", "Change in payroll liabilities", "Payroll"),
+    ]
+
+    def _sum_upto(key: str, count: int | None) -> float:
+        arr = cf_monthly.get(key) or []
+        return sum(arr if count is None else arr[:count])
+
+    def _cf_view(count: int | None, closing_idx: int) -> dict[str, Any]:
+        drivers = {
+            key: _sum_upto(key, count) for key, _label, _short in cfo_driver_defs
+        }
+        return {
+            "opening_cash": float((cf_monthly.get("opening_cash") or [0.0])[0]),
+            "closing_cash": float((cf_monthly.get("closing_cash") or [0.0])[closing_idx]),
+            "net_cfo": _sum_upto("net_cfo", count),
+            "net_cfi": _sum_upto("net_cfi", count),
+            "net_cff": _sum_upto("net_cff", count),
+            "net_change_cash": _sum_upto("net_change_cash", count),
+            "drivers": drivers,
+        }
+
+    nov_view = _cf_view(None, -1)
+    oct_view = _cf_view(max(0, len(months) - 1), -2)
+    data["cash_flow_ytd"] = {
+        "nov": nov_view,
+        "oct": oct_view,
+        "driver_labels": [
+            {"key": key, "label": label, "short": short}
+            for key, label, short in cfo_driver_defs
+        ],
+    }
+
     data["cf_monthly_2026"] = [
         {
             "month": m_lbl,
@@ -706,6 +767,26 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
     _require_reconciles("AR aging total vs Balance Sheet net AR", data["ar_aging"]["totals"]["total"], data["balance_sheet"]["ar_net"])
     _require_reconciles("AP aging total vs Balance Sheet accounts payable", data["ap_aging"]["totals"]["total"], data["balance_sheet"]["accounts_payable"])
     _require_reconciles("Inventory SKU total vs INV sheet total", inventory_sku_total, data["inventory_breakdown"]["total_inventory_asset_value"])
+    _cfy_nov = (data.get("cash_flow_ytd") or {}).get("nov") or {}
+    if _cfy_nov:
+        _require_reconciles(
+            "Cash flow drivers total vs Net CFO YTD Nov",
+            sum((_cfy_nov.get("drivers") or {}).values()),
+            _cfy_nov.get("net_cfo", 0.0),
+        )
+        _require_reconciles(
+            "Cash flow opening + CFO + CFI + CFF vs closing YTD Nov",
+            float(_cfy_nov.get("opening_cash") or 0.0)
+            + float(_cfy_nov.get("net_cfo") or 0.0)
+            + float(_cfy_nov.get("net_cfi") or 0.0)
+            + float(_cfy_nov.get("net_cff") or 0.0),
+            _cfy_nov.get("closing_cash", 0.0),
+        )
+        _require_reconciles(
+            "Cash flow closing YTD Nov vs Balance Sheet cash",
+            _cfy_nov.get("closing_cash", 0.0),
+            data["balance_sheet"]["cash_and_equiv"],
+        )
 
     twelve_month_check: dict[str, Any] = {
         "sheet_present": "12M_Check" in wb.sheetnames,

@@ -606,10 +606,17 @@ def waterfall_bounds(points: list[float]) -> tuple[float, float, float]:
     return nice_axis(low - pad, high + pad, 4)
 
 
-def waterfall_svg(steps: list[dict], title: str, footnote: str = "") -> str:
+def waterfall_svg(
+    steps: list[dict],
+    title: str,
+    footnote: str = "",
+    width: int | None = None,
+    height: int | None = None,
+) -> str:
     if not steps:
         return _empty_svg("Waterfall data unavailable")
-    width, height = 700, 336 if footnote else 304
+    width = int(width or 700)
+    height = int(height or (336 if footnote else 304))
     points = (
         [0.0]
         + [float(s.get("start", 0.0)) for s in steps]

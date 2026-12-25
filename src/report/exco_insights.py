@@ -552,6 +552,173 @@ def aging_bullets(data: dict, kind: str) -> list[str]:
 # ---------------------------------------------------------------------------
 # Slide 13 — Balance Sheet & Cash Flow
 # ---------------------------------------------------------------------------
+CFO_DRIVER_DEFS = [
+    ("net_operating_loss", "Net operating loss", "Op. loss"),
+    ("depreciation_addback", "Depreciation & amortisation", "D&A"),
+    ("provision_doubtful_debts", "Provision for doubtful debts", "Provision"),
+    ("interest_reclassified", "Interest reclassified", "Interest"),
+    ("wc_delta_ar", "Change in accounts receivable", "Chg AR"),
+    ("wc_delta_inventory", "Change in inventory", "Inventory"),
+    ("wc_delta_prepaid", "Change in prepaid expenses", "Prepaid"),
+    ("wc_delta_undeposited", "Change in undeposited funds", "Undeposited"),
+    ("wc_delta_employee_advances", "Change in employee advances", "Advances"),
+    ("wc_delta_ap", "Change in accounts payable", "Chg AP"),
+    ("wc_delta_credit_cards", "Change in credit cards payable", "Cards"),
+    ("wc_delta_accrued_expenses", "Change in accrued expenses", "Accrued"),
+    ("wc_delta_payroll_liabilities", "Change in payroll liabilities", "Payroll"),
+]
+
+
+def cashflow_driver_view(data: dict, top_n: int = 6) -> dict:
+    """Top CFO drivers for YTD Nov vs YTD Oct, ranked by absolute YTD Nov impact."""
+    cfy = data.get("cash_flow_ytd") or {}
+    nov = cfy.get("nov") or {}
+    octv = cfy.get("oct") or {}
+    defs = cfy.get("driver_labels") or [
+        {"key": k, "label": lab, "short": sh} for k, lab, sh in CFO_DRIVER_DEFS
+    ]
+    cf = data.get("cash_flow") or {}
+    if not nov:
+        nov = {
+            "opening_cash": cf.get("opening_cash", 0.0),
+            "closing_cash": cf.get("closing_cash", 0.0),
+            "net_cfo": cf.get("net_cfo", 0.0),
+            "net_cfi": cf.get("net_cfi", 0.0),
+            "net_cff": cf.get("net_cff", 0.0),
+            "drivers": {k: 0.0 for k, _lab, _sh in CFO_DRIVER_DEFS},
+        }
+    if not octv:
+        octv = {**nov, "drivers": dict(nov.get("drivers") or {})}
+    nov_drivers = nov.get("drivers") or {}
+    oct_drivers = octv.get("drivers") or {}
+    items = []
+    for d in defs:
+        key = d["key"]
+        nv = float(nov_drivers.get(key) or 0.0)
+        ov = float(oct_drivers.get(key) or 0.0)
+        items.append(
+            {
+                "key": key,
+                "label": d["label"],
+                "short": d.get("short", d["label"]),
+                "nov": nv,
+                "oct": ov,
+                "variance": nv - ov,
+            }
+        )
+    items.sort(key=lambda x: abs(x["nov"]), reverse=True)
+    top = items[:top_n]
+    total_nov = float(nov.get("net_cfo") or 0.0)
+    total_oct = float(octv.get("net_cfo") or 0.0)
+    other_nov = total_nov - sum(x["nov"] for x in top)
+    other_oct = total_oct - sum(x["oct"] for x in top)
+    return {
+        "top": top,
+        "other_nov": other_nov,
+        "other_oct": other_oct,
+        "other_variance": other_nov - other_oct,
+        "total_nov": total_nov,
+        "total_oct": total_oct,
+        "total_variance": total_nov - total_oct,
+        "opening_cash": float(nov.get("opening_cash") or 0.0),
+        "closing_cash": float(nov.get("closing_cash") or 0.0),
+        "net_cfi": float(nov.get("net_cfi") or 0.0),
+        "net_cff": float(nov.get("net_cff") or 0.0),
+    }
+
+
+def cashflow_waterfall_steps(data: dict, top_n: int = 6) -> list[dict]:
+    """Opening cash -> top CFO drivers -> Other CFO -> CFI -> CFF -> Closing."""
+    v = cashflow_driver_view(data, top_n=top_n)
+    steps: list[dict] = []
+    opening = v["opening_cash"]
+    running = opening
+    steps.append(
+        {
+            "label": "Opening",
+            "value": opening,
+            "type": "total",
+            "start": 0.0,
+            "end": opening,
+            "display": fmt_k(opening),
+        }
+    )
+    for item in v["top"]:
+        val = item["nov"]
+        start, end = running, running + val
+        steps.append(
+            {
+                "label": item["short"],
+                "value": val,
+                "type": "delta",
+                "start": start,
+                "end": end,
+                "display": fmt_k(val),
+            }
+        )
+        running = end
+    other = v["other_nov"]
+    steps.append(
+        {
+            "label": "Other CFO",
+            "value": other,
+            "type": "delta",
+            "start": running,
+            "end": running + other,
+            "display": fmt_k(other),
+        }
+    )
+    running += other
+    for label, val in (("CFI", v["net_cfi"]), ("CFF", v["net_cff"])):
+        steps.append(
+            {
+                "label": label,
+                "value": val,
+                "type": "delta",
+                "start": running,
+                "end": running + val,
+                "display": fmt_k(val),
+            }
+        )
+        running += val
+    closing = v["closing_cash"]
+    steps.append(
+        {
+            "label": "Closing",
+            "value": closing,
+            "type": "total",
+            "start": 0.0,
+            "end": closing,
+            "display": fmt_k(closing),
+        }
+    )
+    return steps
+
+
+def cashflow_summary(data: dict, top_n: int = 6) -> list[str]:
+    v = cashflow_driver_view(data, top_n=top_n)
+    neg = sorted([i for i in v["top"] if i["nov"] < 0], key=lambda x: x["nov"])
+    pos = sorted([i for i in v["top"] if i["nov"] > 0], key=lambda x: x["nov"], reverse=True)
+    parts = []
+    if neg:
+        parts.append(
+            "largest YTD CFO drags: "
+            + ", ".join(f"{i['label']} {fmt_k(i['nov'])}" for i in neg[:2])
+        )
+    if pos:
+        parts.append(
+            "offsets: "
+            + ", ".join(f"{i['label']} {fmt_k(i['nov'])}" for i in pos[:2])
+        )
+    drag = "; ".join(parts) if parts else "no material CFO driver"
+    return [
+        f"<strong>CFO drivers:</strong> {drag}.",
+        f"<strong>YTD cash tie:</strong> opening {fmt_k(v['opening_cash'])} + Net CFO {fmt_k(v['total_nov'])} "
+        f"+ Net CFI {fmt_k(v['net_cfi'])} + Net CFF {fmt_k(v['net_cff'])} = closing {fmt_k(v['closing_cash'])} "
+        f"(ties to BS cash).",
+    ]
+
+
 def title_cash(data: dict) -> str:
     cf = data.get("cash_flow") or {}
     if float(cf.get("net_cfo") or 0.0) < 0:

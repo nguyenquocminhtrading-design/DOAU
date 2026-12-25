@@ -1,6 +1,6 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-25 15:40",
+  "generated": "2026-12-25 16:27",
   "gate": "PASS",
   "expected_slides": 15,
   "thresholds": {
@@ -395,23 +395,20 @@
       "metrics": {
         "is_cover": false,
         "title": "Balance Sheet & Cash Flow",
-        "content_fill_pct": 78.6,
-        "visual_share_pct": 65.7,
+        "content_fill_pct": 80.1,
+        "visual_share_pct": 66.6,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 415,
+        "chart_max_height_px": 474,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
         "overlap_count": 0,
         "overlap_details": [],
         "overflow_count": 0,
-        "min_table_font_px": 17.32,
-        "min_bullet_font_px": 16.66,
-        "takeaway_texts": [
-          "Cash bridge: Net CFO ($872K) is negative; CFF $894K and CFI $41K offset the operating outflow.",
-          "Reconciliation: opening cash $212K + net change $64K = closing cash $276K."
-        ]
+        "min_table_font_px": 13,
+        "min_bullet_font_px": null,
+        "takeaway_texts": []
       }
     },
     {
@@ -452,6 +449,6 @@
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-25 15:40"
+    "checked_at": "2026-12-25 16:27"
   }
 }

@@ -775,32 +775,32 @@
   "cash_flow": {
     "title": "Statement of Cash Flows - Indirect Method (2026-11)",
     "cf_available": true,
-    "net_operating_loss": -1919974.202728329,
-    "depreciation_addback": 305567.64,
+    "net_operating_loss": -2119304.2513641645,
+    "depreciation_addback": 339519.6,
     "provision_doubtful_debts": 0.0,
-    "interest_reclassified": 237841.5,
-    "wc_delta_ar": -391571.4600000002,
-    "wc_delta_inventory": -220529.61727000028,
-    "wc_delta_prepaid": 13016.740000000002,
-    "wc_delta_undeposited": -5304.15,
+    "interest_reclassified": 275412.22000000003,
+    "wc_delta_ar": -1530420.45,
+    "wc_delta_inventory": 593176.7213599999,
+    "wc_delta_prepaid": 14369.29,
+    "wc_delta_undeposited": 0.0,
     "wc_delta_employee_advances": -350.0,
-    "wc_delta_ap": 930338.8500000001,
-    "wc_delta_credit_cards": 10475.130000000001,
-    "wc_delta_accrued_expenses": 156279.00000000003,
-    "wc_delta_payroll_liabilities": 11971.130000000005,
-    "net_cfo": -872239.4399983294,
+    "wc_delta_ap": 1811521.43,
+    "wc_delta_credit_cards": 2078.470000000002,
+    "wc_delta_accrued_expenses": 180912.00000000003,
+    "wc_delta_payroll_liabilities": 2383.8300000000017,
+    "net_cfo": -430701.1400041648,
     "net_cfi_capex": 41295.7699999997,
     "wc_delta_security_deposits": 0.0,
     "net_cfi": 41295.7699999997,
-    "interest_paid": -237841.5,
-    "borrowings_net": 1131197.0499999998,
+    "interest_paid": -275412.22000000003,
+    "borrowings_net": 1114692.1100000003,
     "equity_proceeds": 1111.2799999999697,
-    "net_cff": 894466.8299999997,
-    "net_change_cash": 63523.16000000003,
+    "net_cff": 840391.1700000003,
+    "net_change_cash": 450985.7999958352,
     "opening_cash": 212218.12,
-    "closing_cash": 275741.28,
-    "reconciliation_check": 0.0,
-    "wc_delta_other": 173071.11000000004,
+    "closing_cash": 663203.92,
+    "reconciliation_check": 5.8348523452878e-06,
+    "wc_delta_other": 185024.30000000005,
     "months": [
       "Jan 2026",
       "Feb 2026",
@@ -1154,6 +1154,121 @@
         11953.189999999997
       ]
     }
+  },
+  "cash_flow_ytd": {
+    "nov": {
+      "opening_cash": 212218.12,
+      "closing_cash": 663203.92,
+      "net_cfo": -430701.1400041648,
+      "net_cfi": 41295.7699999997,
+      "net_cff": 840391.1700000003,
+      "net_change_cash": 450985.7999958352,
+      "drivers": {
+        "net_operating_loss": -2119304.2513641645,
+        "depreciation_addback": 339519.6,
+        "provision_doubtful_debts": 0.0,
+        "interest_reclassified": 275412.22000000003,
+        "wc_delta_ar": -1530420.45,
+        "wc_delta_inventory": 593176.7213599999,
+        "wc_delta_prepaid": 14369.29,
+        "wc_delta_undeposited": 0.0,
+        "wc_delta_employee_advances": -350.0,
+        "wc_delta_ap": 1811521.43,
+        "wc_delta_credit_cards": 2078.470000000002,
+        "wc_delta_accrued_expenses": 180912.00000000003,
+        "wc_delta_payroll_liabilities": 2383.8300000000017
+      }
+    },
+    "oct": {
+      "opening_cash": 212218.12,
+      "closing_cash": 275741.28,
+      "net_cfo": -872239.4399983295,
+      "net_cfi": 41295.7699999997,
+      "net_cff": 894466.8299999997,
+      "net_change_cash": 63523.16000167003,
+      "drivers": {
+        "net_operating_loss": -1919974.202728329,
+        "depreciation_addback": 305567.64,
+        "provision_doubtful_debts": 0.0,
+        "interest_reclassified": 237841.5,
+        "wc_delta_ar": -391571.4600000002,
+        "wc_delta_inventory": -220529.61727000028,
+        "wc_delta_prepaid": 13016.740000000002,
+        "wc_delta_undeposited": -5304.15,
+        "wc_delta_employee_advances": -350.0,
+        "wc_delta_ap": 930338.8500000001,
+        "wc_delta_credit_cards": 10475.130000000001,
+        "wc_delta_accrued_expenses": 156279.00000000003,
+        "wc_delta_payroll_liabilities": 11971.130000000005
+      }
+    },
+    "driver_labels": [
+      {
+        "key": "net_operating_loss",
+        "label": "Net operating loss",
+        "short": "Op. loss"
+      },
+      {
+        "key": "depreciation_addback",
+        "label": "Depreciation & amortisation",
+        "short": "D&A"
+      },
+      {
+        "key": "provision_doubtful_debts",
+        "label": "Provision for doubtful debts",
+        "short": "Provision"
+      },
+      {
+        "key": "interest_reclassified",
+        "label": "Interest reclassified",
+        "short": "Interest"
+      },
+      {
+        "key": "wc_delta_ar",
+        "label": "Change in accounts receivable",
+        "short": "Chg AR"
+      },
+      {
+        "key": "wc_delta_inventory",
+        "label": "Change in inventory",
+        "short": "Inventory"
+      },
+      {
+        "key": "wc_delta_prepaid",
+        "label": "Change in prepaid expenses",
+        "short": "Prepaid"
+      },
+      {
+        "key": "wc_delta_undeposited",
+        "label": "Change in undeposited funds",
+        "short": "Undeposited"
+      },
+      {
+        "key": "wc_delta_employee_advances",
+        "label": "Change in employee advances",
+        "short": "Advances"
+      },
+      {
+        "key": "wc_delta_ap",
+        "label": "Change in accounts payable",
+        "short": "Chg AP"
+      },
+      {
+        "key": "wc_delta_credit_cards",
+        "label": "Change in credit cards payable",
+        "short": "Cards"
+      },
+      {
+        "key": "wc_delta_accrued_expenses",
+        "label": "Change in accrued expenses",
+        "short": "Accrued"
+      },
+      {
+        "key": "wc_delta_payroll_liabilities",
+        "label": "Change in payroll liabilities",
+        "short": "Payroll"
+      }
+    ]
   },
   "cf_monthly_2026": [
     {
