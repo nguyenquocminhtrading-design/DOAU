@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-25 15:23 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
+> Generated: 2026-12-25 15:40 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
 
 ## Summary
 

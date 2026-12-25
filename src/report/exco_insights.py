@@ -99,7 +99,15 @@ def aging_rows(data: dict, kind: str) -> tuple[list[dict], float, dict]:
             reverse=True,
         )
     else:
-        rows.sort(key=lambda row: float(row.get("total") or 0.0), reverse=True)
+        # AP top-vendor table is sorted by the Current column (largest to
+        # smallest), with Total as tie-breaker for pivot-style analysis.
+        rows.sort(
+            key=lambda row: (
+                float(row.get("current") or 0.0),
+                float(row.get("total") or 0.0),
+            ),
+            reverse=True,
+        )
     top = rows[:5]
     buckets = aging_buckets(data, kind)
     other = float(buckets.get("total") or 0.0) - sum(
