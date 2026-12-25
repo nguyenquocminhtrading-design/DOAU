@@ -3,7 +3,7 @@
 > **Ngày:** 2026-12-26
 > **Owner / Agent:** OpenCode agent
 > **Status:** DONE — code + raw annotation + tests + R1/R2 independent audit + promote + Exco end-to-end + sheet audit PASS
-> **Branch / base:** `feature/raw-fs-converter` (base commit `842a470`)
+> **Branch / base:** `feature/raw-fs-converter` (base commit `842a470`; implementation commit `9aaf07c`)
 > **Plan:** `RAW_FS_UNIQUE_KEY_PLAN.md` (mục 11 execution log)
 > **Người duyệt / human sign-off:** User chốt Option A + phương án B (chỉ cột `Occurrence`), xác nhận file gốc `FS DOAU...` (không phải `Copy...`), đồng ý promote + chạy lại Exco end-to-end, giữ draft code (2026-12-26).
 > **Data classification:** Confidential — financial data (không commit dữ liệu tài chính mới).
@@ -100,7 +100,7 @@ Kết quả 2026-11:
 2. **Template change của user:** total row 254 trong `Sales by cust` được giữ + gate; nếu sau này sửa/xóa row này trong template, converter sẽ không giữ nữa (hành vi hợp lý).
 3. **Slide 10 Exco WARN** content_fill 72.3% < 75% là pre-existing (từ trước task), không phải data error.
 4. **Build_viz EBITDA schedule** đọc CF layout cũ là pre-existing ngoài scope (đã ghi trong handoff 2026-12-25).
-5. **Tmp artifacts:** còn các file probe tạm do quá trình debug/audit tạo trong `tmp/` (không nằm trong protected dirs, không commit); xem mục 7 để dọn nếu muốn.
+5. **Tmp artifacts:** đã dọn 35 entry probe/debug tạm trong `tmp/` sau khi user xác nhận (2026-12-26); chỉ còn staged workbook + conversion report: `tmp/raw_fs_conversion_2026-11/{2026-11_FS.xlsx,2026-11_FS.conversion_report.md,2026-11_FS.conversion_report.json}`.
 6. `01_raw_drop/2026-11/Copy of FS DOAU Nov 26 Adjusted.xlsx` bị Excel user sửa ngoài phạm vi task (không đụng bởi converter).
 
 ---
@@ -117,5 +117,5 @@ Kết quả 2026-11:
 ## 7. Việc tiếp theo / dọn dẹp
 
 - User kiểm tra `02_inputs/2026/2026-11_FS.xlsx` (GP!M, Sales by cust!R cột `Occurrence`, total row 254, 80305), raw GP!Z / Sales!AE, và Exco PPTX/HTML mới.
-- Dọn `tmp/` probe files (danh sách file debug tạm: `com_probe*.xlsx`, `old_*probe*`, `probe_*.xlsx`, `roundtrip_*.xlsx`, `rt_*.xlsx`, `E0DD5200`, `tmp/raw_fs_conversion_2026-11/2026-11_FS.failed.xlsx` và folder smoke `tmp/raw_fs_conversion_2026-11/smoke_2026-11/`); giữ `tmp/raw_fs_conversion_2026-11/2026-11_FS.xlsx` + report staged nếu muốn đối chiếu.
+- `tmp/` đã dọn xong (35 entry probe/debug tạm đã xóa sau khi user xác nhận); còn `tmp/raw_fs_conversion_2026-11/2026-11_FS.xlsx` + conversion report staged để đối chiếu.
 - Task riêng (nếu cần): sửa `build_viz_workbook.py` EBITDA schedule mapping CF layout mới; xử lý R2-L3 nếu template tương lai dùng defined names hợp lệ.
