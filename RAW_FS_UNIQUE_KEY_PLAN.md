@@ -471,3 +471,11 @@ Ghi chú vị trí:
 - **Pipeline end-to-end:** `python run.py --period 2026-11 --format exco` → **PIPELINE COMPLETED SUCCESSFULLY in 15.08s**; preflight PASS OK=10/WARN=0/ERROR=0; Exco visual review Gate PASS (15 slide, Fail=0, Warn=1 pre-existing slide 10 fill 72.3%); PPTX structure PASS 15 slides; `python -m src.report.audit_workbook_integrity --period 2026-11` → PASS OK=25/WARN=0/ERROR=0; official `03_audit_check/2026-11/extracted_data.json` detailed diff vs archive `99_archive/pre_unique_key_2026-11_20261226T010725/audit_check/extracted_data.json` = 0 (ngoài metadata/float tolerance).
 - **Archive trước regenerate:** `99_archive/pre_unique_key_2026-11_20261226T010725/{audit_check,reports,archive_manifest.json}`.
 - **Handoff chi tiết:** `RAW_FS_UNIQUE_KEY_HANDOFF_2026-12-26.md`.
+
+### 11.1 Addendum — 2026-12-26 10:15: Occurrence dạng công thức Excel trong raw + phase 2
+
+- User khôi phục raw gốc rồi yêu cầu công thức tạo occurrence phải nằm trong cả raw `FS DOAU...` và `02_inputs/2026/2026-11_FS.xlsx` (không chỉ static value).
+- Đã cập nhật converter: `_occurrence_formula(...)` dùng `SUMPRODUCT` (xử lý đúng blank/wildcard); raw annotation ghi formula vào `GP!Z` / `Sales!AE` + Excel COM recalc/cached + verify formula; output ghi formula vào `GP!M` / `Sales!R`; thêm gates `gp.occurrence_formula`, `sales.occurrence_formula` (tổng **38 gates**), cached spot-check M/R.
+- Raw re-annotated: sha `fa12c897...bdcd4b` (269,925 bytes); backup trước annotate lần này `...pre_annotation_20261226T101257.xlsx`; backup raw gốc `...pre_annotation_20261226T100838.xlsx` sha `9690302b...`.
+- Phase 2 promoted: sha `6b2ebcae...148909f` (395,513 bytes); backup trước promote `99_archive/inputs/2026-11_FS_pre_raw_conversion_20261226T101350.xlsx` sha `c967acfe...`; converter **PASS 38/38 gates**; `pytest src/report/tests -q` 61 passed; ruff pass.
+- End-to-end rerun: `run.py --period 2026-11 --format exco` PASS in 17.29s (preflight OK=10, visual PASS); `audit_workbook_integrity --period 2026-11` OK=25; check workbook `output/OCCURRENCE_CHECK_2026-11.xlsx` vẫn MATCH 406/406 GP, 252/252 Sales, MISMATCH=0.

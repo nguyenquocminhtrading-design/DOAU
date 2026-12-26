@@ -114,6 +114,20 @@ Kết quả 2026-11:
 
 ---
 
+## 6b. Addendum — 2026-12-26 10:15 (Occurrence là công thức Excel trong raw + phase 2)
+
+- User khôi phục raw gốc (sha256 `9690302b...eef1cf12`) sau khi thử công thức thủ công bị lỗi; mình chạy lại annotation bằng công thức Excel (không phải static value):
+  - Raw `01_raw_drop/2026-11/FS DOAU Nov 26 Adjusted.xlsx`: `GP!Z` và `Sales by cust!AE` là công thức `SUMPRODUCT` replicate occurrence; có cached values sau Excel COM recalc + verify formula/cached; raw hiện tại 269,925 bytes sha256 `fa12c897fdc443f7eec8f7c0f811de772b9daf8793772dcb3b49633500bdcd4b`.
+  - Backup raw trước annotate lần này: `99_archive/inputs/FS DOAU Nov 26 Adjusted_pre_annotation_20261226T101257.xlsx` (bản static cũ); backup raw gốc restore: `...pre_annotation_20261226T100838.xlsx` (sha `9690302b...`).
+  - Occurrence counts giữ nguyên: GP 406 dòng (388/12/3/1/1/1), Sales 252 dòng (251/1); non-detail rows để trống.
+- Phase 2 `02_inputs/2026/2026-11_FS.xlsx` regenerate với `GP!M` và `Sales by cust!R` là công thức Excel `SUMPRODUCT` (cached values đầy đủ); promoted qua converter: **PASS 38/38 gates** (thêm `gp.occurrence_formula`, `sales.occurrence_formula`), input mới 395,513 bytes sha256 `6b2ebcae80578e36164ce4ce38e69455032817e07034e0f24237d8af1148909f`; backup input trước promote: `99_archive/inputs/2026-11_FS_pre_raw_conversion_20261226T101350.xlsx` (371,621 bytes sha `c967acfe...`); report `logs/2026-11_FS.conversion_report.md/.json` (38 checks PASS, đã redact).
+- Code/tests: `src/report/convert_raw_fs.py` + `src/report/tests/test_convert_raw_fs.py` cập nhật formula helper `_occurrence_formula`, raw annotation ghi formula + verify formula/cached, output writers ghi formula, gate `occurrence_formula`, cached spot-check M/R; `pytest src/report/tests -q` → **61 passed**; ruff pass.
+- Rerun end-to-end: `python run.py --period 2026-11 --format exco` → **PIPELINE COMPLETED SUCCESSFULLY in 17.29s**, preflight OK=10/WARN=0/ERROR=0, visual PASS; `audit_workbook_integrity --period 2026-11` → OK=25/WARN=0/ERROR=0.
+- Check workbook độc lập `output/OCCURRENCE_CHECK_2026-11.xlsx` giữ nguyên (dữ liệu/giá trị FS không đổi; summary 406/406 GP, 252/252 Sales MATCH, MISMATCH=0).
+- Lưu ý: `01_raw_drop/2026-11/Copy of FS DOAU Nov 26 Adjusted.xlsx` vẫn là file user sửa ngoài phạm vi, không đụng.
+
+---
+
 ## 7. Việc tiếp theo / dọn dẹp
 
 - User kiểm tra `02_inputs/2026/2026-11_FS.xlsx` (GP!M, Sales by cust!R cột `Occurrence`, total row 254, 80305), raw GP!Z / Sales!AE, và Exco PPTX/HTML mới.

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 import openpyxl
+from openpyxl.utils import get_column_letter
 import pytest
 
 from src.report import convert_raw_fs as converter
@@ -453,7 +454,10 @@ def test_write_gp_and_sales_sheets_structure() -> None:
     ]
     assert gp["A2"].value == "Cust A"
     assert gp["L2"].value == "Invoice|30/11/2026|80371|Packing X|Cost of Goods Sold|#1"
-    assert gp["M2"].value == 1
+    assert gp["M2"].value == converter._occurrence_formula(
+        2, type_col="B", date_col="C", num_col="D", memo_col="E", account_col="F"
+    )
+    assert gp["M2"].value.startswith("=IF(OR(") and "SUMPRODUCT" in gp["M2"].value
     # Trailing total/formula rows from template are preserved after detail rows.
     wb_tpl = openpyxl.Workbook()
     ws_tpl = wb_tpl.active
@@ -493,7 +497,10 @@ def test_write_gp_and_sales_sheets_structure() -> None:
     assert (
         sales["Q2"].value == "Invoice|30/11/2026|80371|Packing X|Cost of Goods Sold|#1"
     )
-    assert sales["R2"].value == 1
+    assert sales["R2"].value == converter._occurrence_formula(
+        2, type_col="B", date_col="C", num_col="D", memo_col="E"
+    )
+    assert sales["R2"].value.startswith("=IF(OR(") and "SUMPRODUCT" in sales["R2"].value
     assert sales["K3"].value == "=SUM(K2:K2)"
     assert sales["M3"].value == "=SUM(M2:M2)"
     assert sales["N3"].value == "=SUM(N2:N2)"
@@ -918,6 +925,58 @@ def test_clear_workbook_defined_names_removes_global_and_sheet_names() -> None:
     wb.close()
 
 
+def _apply_plan_with_cached_formulas(path, sheets, timeout_s=180) -> float:
+    """Test fake for _annotate_with_excel: write Occurrence formulas and patch cached values."""
+    import re
+    import zipfile
+
+    wb = openpyxl.load_workbook(path)
+    sheet_order = list(wb.sheetnames)
+    for plan in sheets:
+        ws = wb[plan["sheet"]]
+        ws.cell(1, plan["target_col"], "Occurrence")
+        formulas = {int(r): str(f) for r, f in plan["formula_rows"]}
+        for r in range(2, plan["max_row"] + 1):
+            ws.cell(r, plan["target_col"]).value = formulas.get(r)
+    wb.save(path)
+    wb.close()
+    tmp = path.with_suffix(".tmp.xlsx")
+    with (
+        zipfile.ZipFile(path) as zin,
+        zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout,
+    ):
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename.startswith(
+                "xl/worksheets/sheet"
+            ) and item.filename.endswith(".xml"):
+                idx = int(re.search(r"sheet(\d+)\.xml$", item.filename).group(1)) - 1
+                sheet_name = sheet_order[idx] if idx < len(sheet_order) else None
+                plan = next((p for p in sheets if p["sheet"] == sheet_name), None)
+                if plan is not None:
+                    text = data.decode("utf-8")
+                    col = get_column_letter(plan["target_col"])
+                    for r, occ in plan["rows"]:
+                        pat = re.compile(
+                            r'(<c r="'
+                            + col
+                            + str(r)
+                            + r'"[^>]*>)(<f>.*?</f>)(?:<v></v>|<v>[^<]*</v>)?(</c>)'
+                        )
+                        text, count = pat.subn(
+                            lambda m, v=int(occ): (
+                                f"{m.group(1)}{m.group(2)}<v>{v}</v>{m.group(3)}"
+                            ),
+                            text,
+                            count=1,
+                        )
+                        assert count == 1, (sheet_name, r, text[:300])
+                    data = text.encode("utf-8")
+            zout.writestr(item, data)
+    tmp.replace(path)
+    return 0.01
+
+
 def test_annotate_raw_occurrence_columns_dry_run_apply_and_idempotent(
     tmp_path, monkeypatch
 ) -> None:
@@ -939,20 +998,9 @@ def test_annotate_raw_occurrence_columns_dry_run_apply_and_idempotent(
         "Sales by cust": {"1": 1, "2": 1},
     }
 
-    def _fake_annotate(path, sheets, timeout_s=180):
-        wb = openpyxl.load_workbook(path)
-        for plan in sheets:
-            ws = wb[plan["sheet"]]
-            ws.cell(1, plan["target_col"], "Occurrence")
-            occ = {int(r): int(v) for r, v in plan["rows"]}
-            for r in range(2, plan["max_row"] + 1):
-                if r in occ:
-                    ws.cell(r, plan["target_col"], occ[r])
-        wb.save(path)
-        wb.close()
-        return 0.01
-
-    monkeypatch.setattr(converter, "_annotate_with_excel", _fake_annotate)
+    monkeypatch.setattr(
+        converter, "_annotate_with_excel", _apply_plan_with_cached_formulas
+    )
     result = converter.annotate_raw_occurrence_columns(raw, backup_dir)
     assert result["status"] == "ANNOTATED"
     assert result["backup_path"] is not None
@@ -961,9 +1009,9 @@ def test_annotate_raw_occurrence_columns_dry_run_apply_and_idempotent(
     assert backups[0].read_bytes() == before
     wb = openpyxl.load_workbook(raw)
     assert wb["GP"].cell(1, result["sheets"][0]["target_col"]).value == "Occurrence"
-    assert [
-        wb["GP"].cell(r, result["sheets"][0]["target_col"]).value for r in (3, 4)
-    ] == [1, 2]
+    for r in (3, 4):
+        val = wb["GP"].cell(r, result["sheets"][0]["target_col"]).value
+        assert isinstance(val, str) and val.startswith("=") and "SUMPRODUCT" in val
     assert wb["GP"].cell(5, result["sheets"][0]["target_col"]).value is None
     wb.close()
     again = converter.annotate_raw_occurrence_columns(raw, backup_dir)
@@ -1229,27 +1277,16 @@ def test_annotate_force_overwrites_mismatch_and_backup_diff_is_detected(
     with pytest.raises(MissingDataError):
         converter.annotate_raw_occurrence_columns(raw, backup_dir, dry_run=True)
 
-    def _fake_annotate(path, sheets, timeout_s=180):
-        wb2 = openpyxl.load_workbook(path)
-        for plan in sheets:
-            ws = wb2[plan["sheet"]]
-            ws.cell(1, plan["target_col"], "Occurrence")
-            occ = {int(r): int(v) for r, v in plan["rows"]}
-            for r in range(2, plan["max_row"] + 1):
-                if r in occ:
-                    ws.cell(r, plan["target_col"], occ[r])
-                else:
-                    ws.cell(r, plan["target_col"], None)
-        wb2.save(path)
-        wb2.close()
-        return 0.01
-
-    monkeypatch.setattr(converter, "_annotate_with_excel", _fake_annotate)
+    monkeypatch.setattr(
+        converter, "_annotate_with_excel", _apply_plan_with_cached_formulas
+    )
     result = converter.annotate_raw_occurrence_columns(raw, backup_dir, force=True)
     assert result["status"] == "ANNOTATED"
     assert result["sheets"][0]["existing_mismatch_count"] == 1
     wb = openpyxl.load_workbook(raw)
-    assert wb["GP"]["Z3"].value == 1 and wb["GP"]["Z4"].value == 2
+    for cell in ("Z3", "Z4"):
+        val = wb["GP"][cell].value
+        assert isinstance(val, str) and val.startswith("=") and "SUMPRODUCT" in val
     wb.close()
     target_cols = {s["sheet"]: s["target_col"] for s in result["sheets"]}
     backup = Path(result["backup_path"])

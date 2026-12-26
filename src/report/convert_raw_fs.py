@@ -776,6 +776,25 @@ def _resolve_cogs(
     }
 
 
+def _occurrence_formula(
+    row: int,
+    *,
+    type_col: str,
+    date_col: str,
+    num_col: str,
+    memo_col: str,
+    account_col: str | None = None,
+    start_row: int = 2,
+) -> str:
+    """Build the Excel SUMPRODUCT formula that replicates row-order occurrence."""
+    cols = [type_col, date_col, num_col, memo_col]
+    if account_col:
+        cols.append(account_col)
+    guard_col = account_col or date_col
+    terms = ",".join(f"--(${col}${start_row}:${col}{row}=${col}{row})" for col in cols)
+    return f'=IF(OR(${type_col}{row}="",${guard_col}{row}=""),"",SUMPRODUCT({terms}))'
+
+
 def _write_gp_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Worksheet:
     ws = _ensure_sheet(wb, "GP")
     headers = [
@@ -809,7 +828,18 @@ def _write_gp_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Worksh
         ws.cell(idx, 10, row["credit"])
         ws.cell(idx, 11, row["balance"])
         ws.cell(idx, 12, row["key"])
-        ws.cell(idx, 13, row["occ"])
+        ws.cell(
+            idx,
+            13,
+            _occurrence_formula(
+                idx,
+                type_col="B",
+                date_col="C",
+                num_col="D",
+                memo_col="E",
+                account_col="F",
+            ),
+        )
     for col, width in zip(
         "ABCDEFGHIJKLM", [30, 16, 12, 12, 42, 26, 14, 24, 12, 12, 14, 60, 12]
     ):
@@ -921,7 +951,17 @@ def _write_sales_sheet(
         ws.cell(idx, 13, float(row["total_cost"]))
         ws.cell(idx, 14, f"=K{idx}-M{idx}")
         ws.cell(idx, 17, row["key"])
-        ws.cell(idx, 18, row["occ"])
+        ws.cell(
+            idx,
+            18,
+            _occurrence_formula(
+                idx,
+                type_col="B",
+                date_col="C",
+                num_col="D",
+                memo_col="E",
+            ),
+        )
     last_detail_row = 1 + len(rows)
     for offset, cells in extra_rows or []:
         target_row = last_detail_row + offset
@@ -1481,6 +1521,38 @@ def _build_raw_occurrence_plan(raw_path: Path) -> dict[str, Any]:
                     fix_hint="Keep exactly one Occurrence column in the raw sheet.",
                 )
             existing_col = occ_headers[0] if occ_headers else None
+            raw_header_cols: dict[str, str] = {}
+            for c in range(1, ws_f.max_column + 1):
+                h = _norm_text(ws_f.cell(1, c).value)
+                if h:
+                    raw_header_cols[h] = get_column_letter(c)
+            need_cols = ["type", "date", "num", "memo"]
+            if label == "GP":
+                need_cols.append("account")
+            missing_cols = [k for k in need_cols if k not in raw_header_cols]
+            if missing_cols:
+                raise MissingDataError(
+                    what=f"Missing raw {label} columns for Occurrence formula",
+                    where=f"sheet '{ws_f.title}' row 1",
+                    why=f"Missing: {', '.join(missing_cols)}",
+                    fix_hint="Verify raw header names before annotating.",
+                )
+            formula_rows = [
+                (
+                    r,
+                    _occurrence_formula(
+                        r,
+                        type_col=raw_header_cols["type"],
+                        date_col=raw_header_cols["date"],
+                        num_col=raw_header_cols["num"],
+                        memo_col=raw_header_cols["memo"],
+                        account_col=raw_header_cols.get("account")
+                        if label == "GP"
+                        else None,
+                    ),
+                )
+                for r in sorted(detail_occ)
+            ]
             last_used = max(
                 _raw_sheet_last_used_col(ws), _raw_sheet_last_used_col(ws_f)
             )
@@ -1498,6 +1570,7 @@ def _build_raw_occurrence_plan(raw_path: Path) -> dict[str, Any]:
                     fix_hint="Clear the target column or move existing data before annotating.",
                 )
             mismatches: list[tuple[int, Any, Any]] = []
+            formula_missing = 0
             if existing_col is not None:
                 for r in range(2, max_row + 1):
                     expected = detail_occ.get(r)
@@ -1511,6 +1584,14 @@ def _build_raw_occurrence_plan(raw_path: Path) -> dict[str, Any]:
                         actual = "INVALID"
                     if actual != expected:
                         mismatches.append((r, actual, expected))
+                for r in detail_occ:
+                    fval = ws_f.cell(r, existing_col).value
+                    if not (
+                        isinstance(fval, str)
+                        and fval.startswith("=")
+                        and "SUMPRODUCT" in fval
+                    ):
+                        formula_missing += 1
             sheets.append(
                 {
                     "sheet": label,
@@ -1526,9 +1607,15 @@ def _build_raw_occurrence_plan(raw_path: Path) -> dict[str, Any]:
                         for k in range(1, max(detail_occ.values(), default=0) + 1)
                     },
                     "rows": sorted(detail_occ.items()),
+                    "formula_rows": formula_rows,
                     "existing_mismatches": mismatches[:10],
                     "existing_mismatch_count": len(mismatches),
-                    "already_annotated": existing_col is not None and not mismatches,
+                    "existing_formula_missing": formula_missing,
+                    "already_annotated": (
+                        existing_col is not None
+                        and not mismatches
+                        and formula_missing == 0
+                    ),
                 }
             )
         return {
@@ -1586,16 +1673,18 @@ def _com_annotate_worker(
             for plan in sheets:
                 ws = wb.Worksheets(plan["sheet"])
                 col = int(plan["target_col"])
-                occ_by_row = {int(r): int(v) for r, v in plan["rows"]}
+                formula_by_row = {
+                    int(r): str(formula) for r, formula in plan["formula_rows"]
+                }
                 ws.Cells(1, col).Value = "Occurrence"
                 ws.Cells(1, col).Font.Bold = True
                 for r in range(2, int(plan["max_row"]) + 1):
-                    val = occ_by_row.get(r)
-                    if val is None:
+                    formula = formula_by_row.get(r)
+                    if formula is None:
                         if plan.get("existing_col") is not None:
                             ws.Cells(r, col).ClearContents()
                     else:
-                        ws.Cells(r, col).Value = val
+                        ws.Cells(r, col).Formula = formula
             app.CalculateFullRebuild()
             wb.Save()
             wb.Close(False)
@@ -1745,8 +1834,19 @@ def _verify_raw_annotation(
                 )
             occ_by_row = {int(r): int(v) for r, v in plan["rows"]}
             bad: list[tuple[int, Any, Any]] = []
+            formula_bad: list[int] = []
             for r in range(2, int(plan["max_row"]) + 1):
                 expected = occ_by_row.get(r)
+                fval = ws_f.cell(r, col).value
+                if expected is None:
+                    if fval not in (None, ""):
+                        formula_bad.append(r)
+                elif not (
+                    isinstance(fval, str)
+                    and fval.startswith("=")
+                    and "SUMPRODUCT" in fval
+                ):
+                    formula_bad.append(r)
                 try:
                     actual = _parse_occurrence(
                         ws_v.cell(r, col).value,
@@ -1762,6 +1862,13 @@ def _verify_raw_annotation(
                     where=f"sheet '{sheet}' column {get_column_letter(col)}",
                     why=f"Mismatches: {bad[:8]}",
                     fix_hint="Re-run the raw annotation script and verify raw values.",
+                )
+            if formula_bad:
+                raise MissingDataError(
+                    what=f"Occurrence formula missing/invalid in raw {sheet}",
+                    where=f"sheet '{sheet}' column {get_column_letter(col)}",
+                    why=f"Non-formula or unexpected cells at rows: {formula_bad[:8]}",
+                    fix_hint="Re-run the raw annotation script to write Occurrence formulas.",
                 )
             if sheet == "GP":
                 _extract_gp(ws_v, require_occurrence=True)
@@ -1843,7 +1950,10 @@ def annotate_raw_occurrence_columns(
                     f"sheet '{sheet_plan['sheet']}' column "
                     f"{sheet_plan['header_letter']}"
                 ),
-                why=f"Existing mismatches: {sheet_plan['existing_mismatches'][:5]}",
+                why=(
+                    f"Existing mismatches: {sheet_plan['existing_mismatches'][:5]}; "
+                    f"non-formula cells: {sheet_plan['existing_formula_missing']}"
+                ),
                 fix_hint="Inspect the raw column manually or re-run with --force to overwrite it.",
             )
     summary = {
@@ -1864,6 +1974,7 @@ def annotate_raw_occurrence_columns(
                 "occurrence_counts": s["occurrence_counts"],
                 "already_annotated": s["already_annotated"],
                 "existing_mismatch_count": s["existing_mismatch_count"],
+                "existing_formula_missing": s["existing_formula_missing"],
             }
             for s in plan["sheets"]
         ],
@@ -2421,6 +2532,21 @@ def validate_output(
             not gp_occ_bad,
             f"mismatches={gp_occ_bad[:5]}",
         )
+        gp_rows_f = [r for r in _rows_of(wb_f["GP"], 13)[1:] if r[0] not in (None, "")]
+        gp_formula_bad = [
+            i + 2
+            for i, r in enumerate(gp_rows_f)
+            if not (
+                isinstance(r[12], str)
+                and r[12].startswith("=")
+                and "SUMPRODUCT" in r[12]
+            )
+        ]
+        _add(
+            "gp.occurrence_formula",
+            len(gp_rows_f) == len(gp_rows) and not gp_formula_bad,
+            f"non_formula_rows={gp_formula_bad[:5]}",
+        )
         gp_groups_n, gp_seq_bad, gp_occ_key_bad = _gp_occurrence_sequence_errors(
             gp_rows
         )
@@ -2442,6 +2568,23 @@ def validate_output(
             "sales.occurrence_column",
             not sales_occ_bad,
             f"mismatches={sales_occ_bad[:5]}",
+        )
+        sales_rows_f = [
+            r for r in _rows_of(wb_f["Sales by cust"], 18)[1:] if r[5] not in (None, "")
+        ]
+        sales_formula_bad = [
+            i + 2
+            for i, r in enumerate(sales_rows_f)
+            if not (
+                isinstance(r[17], str)
+                and r[17].startswith("=")
+                and "SUMPRODUCT" in r[17]
+            )
+        ]
+        _add(
+            "sales.occurrence_formula",
+            len(sales_rows_f) == len(sales_rows) and not sales_formula_bad,
+            f"non_formula_rows={sales_formula_bad[:5]}",
         )
         sales_groups_n, sales_seq_bad, sales_occ_key_bad = (
             _sales_occurrence_sequence_errors(sales_rows)
@@ -2619,8 +2762,8 @@ def validate_output(
                     (89, target_col),
                     (237, target_col),
                 ],
-                "Sales by cust": [(2, 14), (2, 17)],
-                "GP": [(2, 12)],
+                "Sales by cust": [(2, 14), (2, 17), (2, 18)],
+                "GP": [(2, 12), (2, 13)],
                 "AR": [(ar_total_row, 8)],
                 "AP": [(ap_total_row, 8)],
                 "CF": [(38, 3), (39, 3)],
