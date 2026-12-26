@@ -74,12 +74,28 @@ def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
     assert sum(1 for t in cover_texts if "Monthly Exco Report" in t) == 1
     assert sum(1 for t in cover_texts if "Revenue" in t and "MoM" in t) == 1
 
-    # Charts are embedded as Plotly PNG pictures; tables are native PPTX tables.
+    # Charts are embedded as high-DPI PNG screenshots of the HTML SVG; tables
+    # are native PPTX tables. Every chart shape must preserve the PNG aspect.
+    import io
+
+    from PIL import Image
+
+    chart_slides = (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
     for idx, slide in enumerate(prs.slides, start=1):
         pics = [s for s in slide.shapes if s.shape_type == MSO_SHAPE_TYPE.PICTURE]
         tables = [s for s in slide.shapes if getattr(s, "has_table", False)]
         if 4 <= idx <= 14:
             assert len(pics) == 2, f"slide {idx}: expected logo + chart picture"
+        if idx in chart_slides:
+            chart_pic = pics[-1]
+            with Image.open(io.BytesIO(chart_pic.image.blob)) as im:
+                img_w, img_h = im.size
+            assert img_w >= 2000, f"slide {idx}: chart PNG too low-res ({img_w}px)"
+            img_aspect = img_w / img_h
+            shape_aspect = chart_pic.width / chart_pic.height
+            assert abs(shape_aspect - img_aspect) / img_aspect < 0.01, (
+                f"slide {idx}: chart stretched ({shape_aspect:.3f} vs {img_aspect:.3f})"
+            )
         if idx in (3, 6, 7, 8, 9, 10, 11, 12, 13, 14):
             assert tables, f"slide {idx}: expected a native table"
 

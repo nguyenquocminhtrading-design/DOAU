@@ -13,6 +13,7 @@ import html
 import json
 import os
 import re
+import struct
 from datetime import datetime
 from pathlib import Path
 
@@ -1482,6 +1483,18 @@ el => {
 """
 
 
+def _png_dimensions(path: Path) -> tuple[int, int]:
+    """Read PNG pixel width/height from the IHDR header."""
+    with open(path, "rb") as fh:
+        header = fh.read(24)
+    if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"Not a valid PNG file: {path}")
+    width, height = struct.unpack(">II", header[16:24])
+    if width <= 0 or height <= 0:
+        raise ValueError(f"Invalid PNG dimensions in {path}: {width}x{height}")
+    return width, height
+
+
 def export_exco_pptx(
     rendered_pages_dir: str,
     output_pptx: str,
@@ -1490,6 +1503,7 @@ def export_exco_pptx(
     slide_height_inches: float = 11.25,
     use_css_typography: bool = True,
     plotly_charts_dir: str | None = None,
+    chart_device_scale_factor: int = 4,
 ) -> str:
     """Build native-objects Exco PPTX with high-DPI Plotly charts (with X/Y axes)."""
     import tempfile
@@ -1661,6 +1675,20 @@ def export_exco_pptx(
             viewport={"width": 1280, "height": 720}, device_scale_factor=2
         )
         page.goto(html_file.resolve().as_uri(), wait_until="networkidle")
+        chart_dpr = max(1, int(chart_device_scale_factor))
+        if chart_dpr == 2:
+            chart_page = page
+        else:
+            # Charts are embedded as raster PNGs in PPTX, so capture them at a
+            # higher device scale (default 4x = ~256 DPI at slide size) to keep
+            # labels crisp when PowerPoint scales/zooms the deck.
+            chart_page = browser.new_page(
+                viewport={"width": 1280, "height": 720},
+                device_scale_factor=chart_dpr,
+            )
+            chart_page.goto(html_file.resolve().as_uri(), wait_until="networkidle")
+            chart_page.evaluate("() => document.fonts.ready")
+        chart_slides = chart_page.locator(".exco-slide-container")
         slides = page.locator(".exco-slide-container")
         for i in range(slides.count()):
             ppt_slide = prs.slides.add_slide(blank_layout)
@@ -1793,24 +1821,26 @@ def export_exco_pptx(
                 for item in v["subs"]:
                     add_text(ppt_slide, item["text"], item, 8.5, False, "475569")
 
-            chart_nodes = slide_el.locator("svg[data-chart-spec]")
+            chart_nodes = chart_slides.nth(i).locator("svg[data-chart-spec]")
             for chart_idx, v in enumerate(data["native_charts"]):
                 spec = v["spec"]
                 kind = spec.get("kind", "chart")
                 chart_png = charts_dir / f"slide_{i + 1:02d}_{kind}_{chart_idx + 1}.png"
-                # Capture the exact SVG rendered in HTML (2x device scale) so the
-                # PPTX chart has the same geometry/aspect/axis labels as the deck.
-                # This avoids Plotly re-layout and Kaleido/Chrome first-write
-                # glitches that made charts look redrawn or distorted.
+                # Capture the exact SVG rendered in HTML at high DPI so the PPTX
+                # chart has the same geometry/aspect/axis labels as the deck
+                # without blurry text or Plotly re-layout glitches.
                 chart_nodes.nth(chart_idx).screenshot(
                     path=str(chart_png), omit_background=True
                 )
+                img_w, img_h = _png_dimensions(chart_png)
                 chart_manifest.append(
                     {
                         "slide": i + 1,
                         "chart_index": chart_idx + 1,
                         "kind": kind,
                         "file": chart_png.name,
+                        "pixel_width": img_w,
+                        "pixel_height": img_h,
                         "box_width_px": round(float(v.get("w") or 0), 2),
                         "box_height_px": round(float(v.get("h") or 0), 2),
                         "view_width": round(float(v.get("view_w") or 0), 2),
@@ -1819,12 +1849,19 @@ def export_exco_pptx(
                     }
                 )
                 x, y, w, h = box(v)
+                # Fit inside the layout box using the PNG's real aspect ratio so
+                # integer pixel rounding can never stretch/squish the chart.
+                fit = min(w / img_w, h / img_h)
+                pic_w = max(1, int(round(img_w * fit)))
+                pic_h = max(1, int(round(img_h * fit)))
+                pic_x = x + (w - pic_w) // 2
+                pic_y = y + (h - pic_h) // 2
                 ppt_slide.shapes.add_picture(
                     str(chart_png),
-                    x,
-                    y,
-                    width=w,
-                    height=h,
+                    pic_x,
+                    pic_y,
+                    width=pic_w,
+                    height=pic_h,
                 )
 
             for v in data["tables"]:
@@ -1923,6 +1960,8 @@ def export_exco_pptx(
                 x, y, w, h = box(v)
                 ppt_slide.shapes.add_picture(str(png_path), x, y, width=w, height=h)
 
+        if chart_page is not page:
+            chart_page.close()
         browser.close()
 
     manifest_path.write_text(
