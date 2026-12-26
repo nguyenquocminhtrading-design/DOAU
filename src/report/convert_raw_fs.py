@@ -1,9 +1,11 @@
 """Convert a raw monthly accounting FS export into the standardized 15-sheet DOAU FS input.
 
 This module replaces the manual Excel/VBA preprocessing steps:
-  1. Clean ``GP`` (fill customer names, drop group/Total rows, canonical Key).
-  2. Clean ``Sales by cust`` and compute ``Total cost`` by canonical Key +
-     ``Account == "Cost of Goods Sold"`` using Debit - Credit (not Balance).
+  1. Clean ``GP`` to 12 contiguous columns (Key + Occurrence Excel formulas).
+  2. Clean ``Sales by cust`` to 16 contiguous columns; ``Total cost`` is an
+     exact-key ``SUMIFS`` on GP Debit (``gp.cogs_credit_zero`` gate enforces
+     Credit = 0 for COGS), ``Gross profit`` = Amount - Total cost; Key and
+     Occurrence are Excel formulas.
   3. Rebuild ``AR`` / ``AP`` from the raw aging sheets.
   4. Rebuild ``Summary`` from raw BS/PL based on the row map in
      ``src/excel-vba/DOAU _v3.vb`` and fill the monthly column in ``DOAU <year>``.
@@ -75,6 +77,38 @@ CANONICAL_SHEET_ORDER = [
     "AP",
     "GP",
     "Sales by cust",
+]
+GP_HEADERS = [
+    "Name",
+    "Type",
+    "Date",
+    "Num",
+    "Memo",
+    "Account",
+    "Split",
+    "Debit",
+    "Credit",
+    "Balance",
+    "Key",
+    "Occurrence",
+]
+SALES_HEADERS = [
+    "Name",
+    "Type",
+    "Date",
+    "Num",
+    "Memo",
+    "Name",
+    "Item",
+    "Qty",
+    "U/M",
+    "Sales Price",
+    "Amount",
+    "Balance",
+    "Total cost",
+    "Gross profit",
+    "key",
+    "Occurrence",
 ]
 REQUIRED_SHEETS = set(CANONICAL_SHEET_ORDER) | {"PL YTD"}
 PROTECTED_OUTPUT_DIRS = tuple(
@@ -461,7 +495,7 @@ def _extract_gp(
             why="The raw workbook must contain the Occurrence verification column for duplicate rows.",
             fix_hint="Run tools/annotate_raw_duplicate_columns.py on the raw workbook first.",
         )
-    name_col = 2
+    name_col = header_cols.get("name", 2)
     detail_rows: list[dict[str, Any]] = []
     current_customer = ""
     for r in range(2, raw_ws.max_row + 1):
@@ -477,7 +511,7 @@ def _extract_gp(
             for k in ("type", "date", "num", "memo", "account")
         )
         if a_text.casefold() == "total" or (
-            name_text.casefold().startswith("total") and not has_identity
+            not has_identity and name_text.casefold().startswith("total") and has_detail
         ):
             continue
         if not has_detail:
@@ -626,7 +660,7 @@ def _extract_sales(
             for k in ("type", "date")
         )
         if raw_a.casefold() == "total" or (
-            raw_b.casefold().startswith("total") and not has_identity
+            not has_identity and raw_b.casefold().startswith("total") and has_detail
         ):
             continue
         if not has_detail:
@@ -728,27 +762,14 @@ def _resolve_cogs(
                     }
                 )
         elif len(rows) == 1 and len(gp_lines) > 1:
-            row = rows[0]
-            if row["key"] != gp_lines[0][0]:
-                raise MissingDataError(
-                    what="Unique COGS key mismatch between Sales and GP",
-                    where="Sales by cust / GP",
-                    why=(
-                        f"Sales row {row.get('source_row', '?')} key does not match "
-                        "first GP COGS key (#1)."
-                    ),
-                    fix_hint="Verify Type/Date/Num/Memo/Account ordering in both exports.",
-                )
-            total = sum((amt for _, amt in gp_lines), Decimal("0"))
-            row["total_cost"] = total.quantize(MONEY_TOL, rounding=ROUND_HALF_UP)
-            row["gross_profit"] = _to_decimal(row["amount"]) - row["total_cost"]
-            duplicate_groups.append(
-                {
-                    "match_type": "one_sales_multi_cogs",
-                    "rows": 1,
-                    "cogs_lines": len(gp_lines),
-                    "cogs_total": str(total),
-                }
+            raise MissingDataError(
+                what="Ambiguous duplicate key between Sales and GP",
+                where="Sales by cust / GP",
+                why=(
+                    f"Base key has {len(rows)} Sales row(s) but {len(gp_lines)} GP COGS line(s); "
+                    "Key occurrence is not unique 1:1, so exact-key SUMIFS cannot map it."
+                ),
+                fix_hint="Reconcile duplicate lines manually or provide a 1:1 key mapping.",
             )
         else:
             raise MissingDataError(
@@ -795,23 +816,57 @@ def _occurrence_formula(
     return f'=IF(OR(${type_col}{row}="",${guard_col}{row}=""),"",SUMPRODUCT({terms}))'
 
 
+def _gp_key_formula(row: int) -> str:
+    return (
+        f'=B{row}&"|"&C{row}&"|"&D{row}&"|"&E{row}&"|"'
+        f'&IF(F{row}="","No Account",F{row})&"|#"&L{row}'
+    )
+
+
+def _sales_key_formula(row: int) -> str:
+    return f'=B{row}&"|"&C{row}&"|"&D{row}&"|"&E{row}&"|Cost of Goods Sold|#"&P{row}'
+
+
+def _sales_total_cost_formula(row: int, gp_last_row: int) -> str:
+    return f"=SUMIFS(GP!$H$2:$H${gp_last_row},GP!$K$2:$K${gp_last_row},$O{row})"
+
+
+def _gp_formula_errors(row: int, row_f: tuple[Any, ...]) -> list[str]:
+    errors: list[str] = []
+    if row_f[10] != _gp_key_formula(row):
+        errors.append("key")
+    if row_f[11] != _occurrence_formula(
+        row,
+        type_col="B",
+        date_col="C",
+        num_col="D",
+        memo_col="E",
+        account_col="F",
+    ):
+        errors.append("occurrence")
+    return errors
+
+
+def _sales_formula_errors(
+    row: int, row_f: tuple[Any, ...], gp_last_row: int
+) -> list[str]:
+    errors: list[str] = []
+    if row_f[12] != _sales_total_cost_formula(row, gp_last_row):
+        errors.append("total_cost")
+    if row_f[13] != f"=K{row}-M{row}":
+        errors.append("gross_profit")
+    if row_f[14] != _sales_key_formula(row):
+        errors.append("key")
+    if row_f[15] != _occurrence_formula(
+        row, type_col="B", date_col="C", num_col="D", memo_col="E"
+    ):
+        errors.append("occurrence")
+    return errors
+
+
 def _write_gp_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Worksheet:
     ws = _ensure_sheet(wb, "GP")
-    headers = [
-        "Name",
-        "Type",
-        "Date",
-        "Num",
-        "Memo",
-        "Account",
-        "Clr",
-        "Split",
-        "Debit",
-        "Credit",
-        "Balance",
-        "Key",
-        "Occurrence",
-    ]
+    headers = GP_HEADERS
     for c, header in enumerate(headers, start=1):
         cell = ws.cell(1, c, header)
         cell.font = openpyxl.styles.Font(bold=True)
@@ -822,15 +877,18 @@ def _write_gp_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Worksh
         ws.cell(idx, 4, row["num"])
         ws.cell(idx, 5, row["memo"])
         ws.cell(idx, 6, row["account"])
-        ws.cell(idx, 7, row["clr"])
-        ws.cell(idx, 8, row["split"])
-        ws.cell(idx, 9, row["debit"])
-        ws.cell(idx, 10, row["credit"])
-        ws.cell(idx, 11, row["balance"])
-        ws.cell(idx, 12, row["key"])
+        ws.cell(idx, 7, row["split"])
+        ws.cell(idx, 8, row["debit"])
+        ws.cell(idx, 9, row["credit"])
+        ws.cell(idx, 10, row["balance"])
         ws.cell(
             idx,
-            13,
+            11,
+            _gp_key_formula(idx),
+        )
+        ws.cell(
+            idx,
+            12,
             _occurrence_formula(
                 idx,
                 type_col="B",
@@ -841,97 +899,19 @@ def _write_gp_sheet(wb: openpyxl.Workbook, rows: list[dict[str, Any]]) -> Worksh
             ),
         )
     for col, width in zip(
-        "ABCDEFGHIJKLM", [30, 16, 12, 12, 42, 26, 14, 24, 12, 12, 14, 60, 12]
+        "ABCDEFGHIJKL", [30, 16, 12, 12, 42, 26, 24, 12, 12, 14, 60, 12]
     ):
         ws.column_dimensions[col].width = width
     return ws
 
 
-def _rebase_trailing_formula(
-    formula: str, old_last_detail_row: int, new_last_detail_row: int
-) -> str:
-    """Rewrite references to the old last detail row so copied totals cover new rows."""
-    if not isinstance(formula, str) or not formula.startswith("="):
-        return formula
-    if old_last_detail_row == new_last_detail_row:
-        return formula
-
-    old_row = str(old_last_detail_row)
-    # First rebase range endpoints (e.g. SUM(K2:K253) -> SUM(K2:K3)), preserving start row.
-    range_pattern = re.compile(
-        r"(?<![A-Za-z0-9_])(\$?[A-Z]{1,3}\$?\d+:\$?[A-Z]{1,3}\$?)"
-        + re.escape(old_row)
-        + r"(?![0-9])"
-    )
-    rebased = range_pattern.sub(lambda m: f"{m.group(1)}{new_last_detail_row}", formula)
-    # Then rebase standalone cell references to the old last detail row.
-    standalone_pattern = re.compile(
-        r"(?<!:)(?<![A-Za-z0-9_])(\$?)([A-Z]{1,3})(\$?)"
-        + re.escape(old_row)
-        + r"(?![0-9:])"
-    )
-    return standalone_pattern.sub(
-        lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}{new_last_detail_row}",
-        rebased,
-    )
-
-
-def _capture_trailing_rows(
-    ws: Worksheet,
-) -> list[tuple[int, dict[int, dict[str, Any]]]]:
-    """Capture non-detail trailing rows (e.g. user total row) relative to last detail row."""
-    last_detail_row = 1
-    for r in range(2, ws.max_row + 1):
-        if ws.cell(r, 6).value not in (None, ""):
-            last_detail_row = r
-    trailing: list[tuple[int, dict[int, dict[str, Any]]]] = []
-    for r in range(last_detail_row + 1, ws.max_row + 1):
-        cells: dict[int, dict[str, Any]] = {}
-        for c in range(1, ws.max_column + 1):
-            cell = ws.cell(r, c)
-            if cell.value is None:
-                continue
-            cells[c] = {
-                "value": cell.value,
-                "template_last_detail_row": last_detail_row,
-                "font": copy.copy(cell.font),
-                "fill": copy.copy(cell.fill),
-                "border": copy.copy(cell.border),
-                "alignment": copy.copy(cell.alignment),
-                "protection": copy.copy(cell.protection),
-                "number_format": cell.number_format,
-            }
-        if cells:
-            trailing.append((r - last_detail_row, cells))
-    return trailing
-
-
 def _write_sales_sheet(
     wb: openpyxl.Workbook,
     rows: list[dict[str, Any]],
-    extra_rows: list[tuple[int, dict[int, dict[str, Any]]]] | None = None,
+    gp_last_row: int,
 ) -> Worksheet:
     ws = _ensure_sheet(wb, "Sales by cust")
-    headers = [
-        "Name",
-        "Type",
-        "Date",
-        "Num",
-        "Memo",
-        "Name",
-        "Item",
-        "Qty",
-        "U/M",
-        "Sales Price",
-        "Amount",
-        "Balance",
-        "Total cost",
-        "Gross profit ",
-        None,
-        " ",
-        "key",
-        "Occurrence",
-    ]
+    headers = SALES_HEADERS
     for c, header in enumerate(headers, start=1):
         cell = ws.cell(1, c, header)
         cell.font = openpyxl.styles.Font(bold=True)
@@ -948,12 +928,12 @@ def _write_sales_sheet(
         ws.cell(idx, 10, row["price"])
         ws.cell(idx, 11, row["amount"])
         ws.cell(idx, 12, row["balance"])
-        ws.cell(idx, 13, float(row["total_cost"]))
+        ws.cell(idx, 13, _sales_total_cost_formula(idx, gp_last_row))
         ws.cell(idx, 14, f"=K{idx}-M{idx}")
-        ws.cell(idx, 17, row["key"])
+        ws.cell(idx, 15, _sales_key_formula(idx))
         ws.cell(
             idx,
-            18,
+            16,
             _occurrence_formula(
                 idx,
                 type_col="B",
@@ -962,26 +942,8 @@ def _write_sales_sheet(
                 memo_col="E",
             ),
         )
-    last_detail_row = 1 + len(rows)
-    for offset, cells in extra_rows or []:
-        target_row = last_detail_row + offset
-        for col, info in cells.items():
-            value = info["value"]
-            if isinstance(value, str) and value.startswith("="):
-                value = _rebase_trailing_formula(
-                    value,
-                    int(info.get("template_last_detail_row", last_detail_row)),
-                    last_detail_row,
-                )
-            cell = ws.cell(target_row, col, value)
-            cell.font = copy.copy(info["font"])
-            cell.fill = copy.copy(info["fill"])
-            cell.border = copy.copy(info["border"])
-            cell.alignment = copy.copy(info["alignment"])
-            cell.protection = copy.copy(info["protection"])
-            cell.number_format = info["number_format"]
     for col, width in zip(
-        "ABCDEFGHIJKLMNQR",
+        "ABCDEFGHIJKLMNOP",
         [22, 16, 12, 12, 40, 30, 40, 8, 8, 12, 12, 12, 12, 12, 62, 12],
     ):
         ws.column_dimensions[col].width = width
@@ -1886,6 +1848,696 @@ def _verify_raw_annotation(
         wb_v.close()
 
 
+def _validate_legacy_raw_columns(raw_path: Path) -> None:
+    """Fail before flatten if legacy GP/Sales contain unknown/non-empty dropped columns."""
+    wb = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
+    try:
+        for sheet_name, expected_headers in (
+            ("GP", GP_HEADERS),
+            ("Sales by cust", SALES_HEADERS),
+        ):
+            if sheet_name not in wb.sheetnames:
+                continue
+            ws = wb[sheet_name]
+            if (
+                ws.max_column == len(expected_headers)
+                and [ws.cell(1, c).value for c in range(1, len(expected_headers) + 1)]
+                == expected_headers
+            ):
+                continue
+            hdr = {
+                _norm_text(ws.cell(1, c).value): c
+                for c in range(1, ws.max_column + 1)
+                if ws.cell(1, c).value not in (None, "")
+            }
+            if sheet_name == "GP":
+                retained = {2} | {
+                    hdr[k]
+                    for k in (
+                        "type",
+                        "date",
+                        "num",
+                        "memo",
+                        "account",
+                        "split",
+                        "debit",
+                        "credit",
+                        "balance",
+                    )
+                    if k in hdr
+                }
+                clr_col = hdr.get("clr")
+                occ_col = hdr.get("occurrence")
+            else:
+                retained = {2} | {
+                    hdr[k]
+                    for k in (
+                        "type",
+                        "date",
+                        "num",
+                        "memo",
+                        "name",
+                        "item",
+                        "qty",
+                        "u/m",
+                        "sales price",
+                        "amount",
+                        "balance",
+                    )
+                    if k in hdr
+                }
+                clr_col = hdr.get("cogs")
+                occ_col = hdr.get("occurrence")
+            allowed = set(retained)
+            if clr_col is not None:
+                for r in range(2, ws.max_row + 1):
+                    val = ws.cell(r, clr_col).value
+                    if val in (None, ""):
+                        continue
+                    if (
+                        sheet_name == "Sales by cust"
+                        and isinstance(val, str)
+                        and val.startswith("=SUMIFS(")
+                    ):
+                        continue
+                    raise MissingDataError(
+                        what=f"Non-empty legacy dropped column in raw {sheet_name}",
+                        where=f"sheet '{sheet_name}'!{get_column_letter(clr_col)}{r}",
+                        why=f"Dropped column contains value {val!r}.",
+                        fix_hint="Move or remove user data in dropped columns before flattening raw.",
+                    )
+                allowed.add(clr_col)
+            if occ_col is not None:
+                for r in range(2, ws.max_row + 1):
+                    val = ws.cell(r, occ_col).value
+                    if val in (None, ""):
+                        continue
+                    if not (
+                        isinstance(val, str)
+                        and val.startswith("=")
+                        and "SUMPRODUCT" in val
+                    ):
+                        raise MissingDataError(
+                            what=f"Unexpected content in raw {sheet_name} Occurrence column",
+                            where=f"sheet '{sheet_name}'!{get_column_letter(occ_col)}{r}",
+                            why=f"Expected SUMPRODUCT formula or blank, got {val!r}.",
+                            fix_hint="Remove unexpected Occurrence values before flattening raw.",
+                        )
+                allowed.add(occ_col)
+            scratch_cols = {27, 28, 29, 30} if sheet_name == "Sales by cust" else set()
+            for c in range(1, ws.max_column + 1):
+                if c in allowed:
+                    continue
+                nonempty = [
+                    (r, ws.cell(r, c).value)
+                    for r in range(1, ws.max_row + 1)
+                    if ws.cell(r, c).value not in (None, "")
+                ]
+                if not nonempty:
+                    continue
+                header = ws.cell(1, c).value
+                vals = [v for r, v in nonempty if r >= 2]
+                # Known legacy helper formulas (key helpers) / total cell / scratch columns
+                if (
+                    c == 1
+                    and all(str(v).strip().casefold() == "total" for v in vals)
+                    and header in (None, "")
+                ):
+                    continue
+                if all(
+                    isinstance(v, str) and v.startswith("=") and "&" in v for v in vals
+                ) and header in (None, "", "Key", "key", "Helper", "helper"):
+                    continue
+                if (
+                    sheet_name == "Sales by cust"
+                    and c in scratch_cols
+                    and header in (None, "")
+                ):
+                    continue
+                raise MissingDataError(
+                    what=f"Unknown or non-empty dropped column in raw {sheet_name}",
+                    where=f"sheet '{sheet_name}' column {get_column_letter(c)}",
+                    why=f"Header={header!r}, nonempty cells={len(vals)}.",
+                    fix_hint="Move or remove user data in dropped columns before flattening raw.",
+                )
+    finally:
+        wb.close()
+
+
+def _build_flattened_raw_workbook(
+    raw_path: Path,
+    gp_rows: list[dict[str, Any]],
+    sales_rows: list[dict[str, Any]],
+) -> openpyxl.Workbook:
+    wb = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
+    _write_gp_sheet(wb, gp_rows)
+    _write_sales_sheet(wb, sales_rows, gp_last_row=1 + len(gp_rows))
+    return wb
+
+
+def _extract_flatten_plan(raw_path: Path) -> dict[str, Any]:
+    _validate_legacy_raw_columns(raw_path)
+    wb_v = openpyxl.load_workbook(raw_path, data_only=True, read_only=False)
+    try:
+        gp_ws = _find_sheet(wb_v, ["GP"], required=True)
+        sales_ws = _find_sheet(wb_v, ["Sales by cust"], required=True)
+        gp_data = _extract_gp(gp_ws, ignore_occurrence=True)
+        sales_data = _extract_sales(sales_ws, ignore_occurrence=True)
+        gp_rows = gp_data["rows"]
+        sales_rows = sales_data["rows"]
+        alloc = _resolve_cogs(sales_rows, gp_data["cogs_by_base_key"])
+        if alloc["unmatched_cogs_keys"]:
+            raise MissingDataError(
+                what="GP COGS keys without matching Sales rows before flatten",
+                where=str(raw_path),
+                why=f"{len(alloc['unmatched_cogs_keys'])} unmatched COGS keys.",
+                fix_hint="Reconcile GP / Sales by cust before flattening raw.",
+            )
+        return {
+            "gp_rows": gp_rows,
+            "sales_rows": sales_rows,
+            "gp_data": gp_data,
+            "sales_data": sales_data,
+            "alloc": alloc,
+        }
+    finally:
+        wb_v.close()
+
+
+def _flattened_raw_summary(raw_path: Path, plan_data: dict[str, Any]) -> dict[str, Any]:
+    gp_rows = plan_data["gp_rows"]
+    sales_rows = plan_data["sales_rows"]
+    return {
+        "raw_path": str(raw_path),
+        "gp_rows": len(gp_rows),
+        "sales_rows": len(sales_rows),
+        "gp_columns": 12,
+        "sales_columns": 16,
+        "gp_cogs_lines": plan_data["gp_data"]["cogs_lines"],
+        "cogs_total": str(plan_data["gp_data"]["cogs_total"]),
+        "sales_amount_total": str(plan_data["alloc"]["sales_amount_total"]),
+        "sales_cogs_total": str(plan_data["alloc"]["sales_cogs_total"]),
+    }
+
+
+def _verify_flattened_raw(
+    backup_path: Path,
+    new_path: Path,
+    plan_data: dict[str, Any],
+) -> dict[str, Any]:
+    old_gp = plan_data["gp_rows"]
+    old_sales = plan_data["sales_rows"]
+    wb_b_f = openpyxl.load_workbook(backup_path, data_only=False, read_only=False)
+    wb_b_v = openpyxl.load_workbook(backup_path, data_only=True, read_only=False)
+    wb_n_f = openpyxl.load_workbook(new_path, data_only=False, read_only=False)
+    wb_n_v = openpyxl.load_workbook(new_path, data_only=True, read_only=False)
+    try:
+        if wb_b_f.sheetnames != wb_n_f.sheetnames:
+            raise MissingDataError(
+                what="Raw sheet list changed during flatten",
+                where=str(new_path),
+                why=f"backup={wb_b_f.sheetnames} new={wb_n_f.sheetnames}",
+                fix_hint="Restore raw backup and inspect flatten script.",
+            )
+        # Other sheets must remain identical (formulas + cached values)
+        diffs: list[str] = []
+        for sheet in wb_b_f.sheetnames:
+            if sheet in ("GP", "Sales by cust"):
+                continue
+            bws_f, bws_v = wb_b_f[sheet], wb_b_v[sheet]
+            nws_f, nws_v = wb_n_f[sheet], wb_n_v[sheet]
+            if (bws_f.max_row, bws_f.max_column) != (
+                nws_f.max_row,
+                nws_f.max_column,
+            ):
+                diffs.append(
+                    f"{sheet}:dims {bws_f.max_row}x{bws_f.max_column}->{nws_f.max_row}x{nws_f.max_column}"
+                )
+            for r in range(1, bws_f.max_row + 1):
+                for c in range(1, bws_f.max_column + 1):
+                    if not _same_raw_cell(
+                        bws_f.cell(r, c).value, nws_f.cell(r, c).value, tol=0.005
+                    ):
+                        diffs.append(f"{sheet}!{get_column_letter(c)}{r}:formula")
+                    if not _same_raw_cell(
+                        bws_v.cell(r, c).value, nws_v.cell(r, c).value, tol=0.01
+                    ):
+                        diffs.append(f"{sheet}!{get_column_letter(c)}{r}:cached")
+                    if len(diffs) >= 20:
+                        break
+                if len(diffs) >= 20:
+                    break
+            if len(diffs) >= 20:
+                break
+        if diffs:
+            raise MissingDataError(
+                what="Raw sheets changed outside GP / Sales by cust",
+                where=str(new_path),
+                why=f"Diffs: {diffs[:10]}",
+                fix_hint="Restore raw backup and inspect flatten script.",
+            )
+        # New GP / Sales layout, formulas, and detail values
+        gp_ws_f, gp_ws_v = wb_n_f["GP"], wb_n_v["GP"]
+        sales_ws_f, sales_ws_v = wb_n_f["Sales by cust"], wb_n_v["Sales by cust"]
+        gp_headers = [gp_ws_f.cell(1, c).value for c in range(1, 13)]
+        sales_headers = [sales_ws_f.cell(1, c).value for c in range(1, 17)]
+        if (
+            gp_headers != GP_HEADERS
+            or sales_headers != SALES_HEADERS
+            or gp_ws_f.max_column != 12
+            or sales_ws_f.max_column != 16
+            or gp_ws_f.max_row != 1 + len(old_gp)
+            or sales_ws_f.max_row != 1 + len(old_sales)
+        ):
+            raise MissingDataError(
+                what="Flattened raw layout invalid",
+                where=str(new_path),
+                why=(
+                    f"GP {gp_ws_f.max_row}x{gp_ws_f.max_column} headers={gp_headers}; "
+                    f"Sales {sales_ws_f.max_row}x{sales_ws_f.max_column} headers={sales_headers}"
+                ),
+                fix_hint="Restore raw backup and inspect flatten script.",
+            )
+        if not all(
+            any(
+                gp_ws_v.cell(r, c).value not in (None, "")
+                for r in range(1, gp_ws_v.max_row + 1)
+            )
+            for c in range(1, 13)
+        ) or not all(
+            any(gp_ws_v.cell(r, c).value not in (None, "") for c in range(1, 13))
+            for r in range(1, gp_ws_v.max_row + 1)
+        ):
+            raise MissingDataError(
+                what="Blank row/column in flattened raw GP",
+                where=str(new_path),
+                why="Flattened GP must not contain fully blank rows or columns.",
+                fix_hint="Inspect flatten script output.",
+            )
+        if not all(
+            any(
+                sales_ws_v.cell(r, c).value not in (None, "")
+                for r in range(1, sales_ws_v.max_row + 1)
+            )
+            for c in range(1, 17)
+        ) or not all(
+            any(sales_ws_v.cell(r, c).value not in (None, "") for c in range(1, 17))
+            for r in range(1, sales_ws_v.max_row + 1)
+        ):
+            raise MissingDataError(
+                what="Blank row/column in flattened raw Sales by cust",
+                where=str(new_path),
+                why="Flattened Sales must not contain fully blank rows or columns.",
+                fix_hint="Inspect flatten script output.",
+            )
+        gp_data_new = _extract_gp(gp_ws_v, require_occurrence=True)
+        sales_data_new = _extract_sales(sales_ws_v, require_occurrence=True)
+        if len(gp_data_new["rows"]) != len(old_gp) or len(
+            sales_data_new["rows"]
+        ) != len(old_sales):
+            raise MissingDataError(
+                what="Flattened detail row count mismatch",
+                where=str(new_path),
+                why=f"GP {len(gp_data_new['rows'])}/{len(old_gp)}; Sales {len(sales_data_new['rows'])}/{len(old_sales)}",
+                fix_hint="Restore raw backup and inspect flatten script.",
+            )
+        fields_gp = [
+            "name",
+            "type",
+            "date",
+            "num",
+            "memo",
+            "account",
+            "split",
+            "debit",
+            "credit",
+            "balance",
+            "key",
+            "occ",
+        ]
+        fields_sales = [
+            "customer",
+            "type",
+            "date",
+            "num",
+            "memo",
+            "item",
+            "qty",
+            "uom",
+            "price",
+            "amount",
+            "balance",
+            "key",
+            "occ",
+        ]
+        value_diffs: list[str] = []
+        for i, (old, new) in enumerate(zip(old_gp, gp_data_new["rows"]), start=2):
+            for f in fields_gp:
+                if not _same_raw_cell(old.get(f), new.get(f), tol=0.01):
+                    value_diffs.append(f"GP row {i} field {f}")
+        for i, (old, new) in enumerate(zip(old_sales, sales_data_new["rows"]), start=2):
+            for f in fields_sales:
+                if not _same_raw_cell(old.get(f), new.get(f), tol=0.01):
+                    value_diffs.append(f"Sales row {i} field {f}")
+        if value_diffs:
+            raise MissingDataError(
+                what="Flattened raw detail values changed",
+                where=str(new_path),
+                why=f"Diff count={len(value_diffs)} sample={value_diffs[:8]}",
+                fix_hint="Restore raw backup and inspect flatten script.",
+            )
+        # Verify exact formulas + cached values (Key/Occurrence/Total cost/Gross profit)
+        gp_last_row = 1 + len(old_gp)
+        for idx in range(2, gp_ws_f.max_row + 1):
+            old = old_gp[idx - 2]
+            exp_key_f = _gp_key_formula(idx)
+            exp_occ_f = _occurrence_formula(
+                idx,
+                type_col="B",
+                date_col="C",
+                num_col="D",
+                memo_col="E",
+                account_col="F",
+            )
+            key_f = gp_ws_f.cell(idx, 11).value
+            occ_f = gp_ws_f.cell(idx, 12).value
+            cached_key = _cell_str(gp_ws_v.cell(idx, 11).value)
+            cached_occ = _parse_occurrence(
+                gp_ws_v.cell(idx, 12).value,
+                f"sheet 'GP'!L{idx}",
+            )
+            if (
+                key_f != exp_key_f
+                or occ_f != exp_occ_f
+                or cached_key != old["key"]
+                or cached_occ != int(old["occ"])
+            ):
+                raise MissingDataError(
+                    what="GP flatten formula/cached mismatch",
+                    where=f"sheet 'GP' row {idx}",
+                    why=(
+                        f"formula K={key_f!r}/{exp_key_f!r} L={occ_f!r}/{exp_occ_f!r}; "
+                        f"cached key={cached_key!r}/{old['key']!r} occ={cached_occ}/{old['occ']}"
+                    ),
+                    fix_hint="Re-run flatten tool.",
+                )
+        for idx in range(2, sales_ws_f.max_row + 1):
+            old = old_sales[idx - 2]
+            exp_cost_f = _sales_total_cost_formula(idx, gp_last_row)
+            exp_gp_f = f"=K{idx}-M{idx}"
+            exp_key_f = _sales_key_formula(idx)
+            exp_occ_f = _occurrence_formula(
+                idx,
+                type_col="B",
+                date_col="C",
+                num_col="D",
+                memo_col="E",
+            )
+            cost_f = sales_ws_f.cell(idx, 13).value
+            gp_f = sales_ws_f.cell(idx, 14).value
+            key_f = sales_ws_f.cell(idx, 15).value
+            occ_f = sales_ws_f.cell(idx, 16).value
+            cached_key = _cell_str(sales_ws_v.cell(idx, 15).value)
+            cached_occ = _parse_occurrence(
+                sales_ws_v.cell(idx, 16).value,
+                f"sheet 'Sales by cust'!P{idx}",
+            )
+            cached_cost = _parse_decimal_or_none(sales_ws_v.cell(idx, 13).value)
+            cached_gp = _parse_decimal_or_none(sales_ws_v.cell(idx, 14).value)
+            exp_cost = _to_decimal(old["total_cost"])
+            exp_gp = _to_decimal(old["gross_profit"])
+            if (
+                cost_f != exp_cost_f
+                or gp_f != exp_gp_f
+                or key_f != exp_key_f
+                or occ_f != exp_occ_f
+                or cached_key != old["key"]
+                or cached_occ != int(old["occ"])
+                or cached_cost is None
+                or abs(cached_cost - exp_cost) > MONEY_TOL
+                or cached_gp is None
+                or abs(cached_gp - exp_gp) > MONEY_TOL
+            ):
+                raise MissingDataError(
+                    what="Sales flatten formula/cached mismatch",
+                    where=f"sheet 'Sales by cust' row {idx}",
+                    why=(
+                        f"formula M={cost_f!r}/{exp_cost_f!r} N={gp_f!r}/{exp_gp_f!r} "
+                        f"O={key_f!r}/{exp_key_f!r} P={occ_f!r}/{exp_occ_f!r}; "
+                        f"cached key={cached_key!r}/{old['key']!r} occ={cached_occ}/{old['occ']} "
+                        f"cost={cached_cost}/{exp_cost} gp={cached_gp}/{exp_gp}"
+                    ),
+                    fix_hint="Re-run flatten tool.",
+                )
+        # No Excel formula error strings
+        errors = _scan_formula_errors(wb_n_v)
+        if errors:
+            raise MissingDataError(
+                what="Formula errors after raw flatten",
+                where=str(new_path),
+                why=f"errors={errors[:8]}",
+                fix_hint="Restore raw backup and inspect flatten tool.",
+            )
+        return {
+            "gp_rows": len(gp_data_new["rows"]),
+            "sales_rows": len(sales_data_new["rows"]),
+            "other_sheets_unchanged": True,
+            "formulas_and_cached_values": True,
+        }
+    finally:
+        wb_b_f.close()
+        wb_b_v.close()
+        wb_n_f.close()
+        wb_n_v.close()
+
+
+def _verify_flat_raw_integrity(raw_path: Path) -> dict[str, Any]:
+    """Verify an already-flattened raw workbook: layout, formulas, cached values, detail data."""
+    wb_f = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
+    wb_v = openpyxl.load_workbook(raw_path, data_only=True, read_only=False)
+    try:
+        gp_ws_f, gp_ws_v = wb_f["GP"], wb_v["GP"]
+        sales_ws_f, sales_ws_v = wb_f["Sales by cust"], wb_v["Sales by cust"]
+        if (
+            [gp_ws_f.cell(1, c).value for c in range(1, 13)] != GP_HEADERS
+            or [sales_ws_f.cell(1, c).value for c in range(1, 17)] != SALES_HEADERS
+            or gp_ws_f.max_column != 12
+            or sales_ws_f.max_column != 16
+        ):
+            raise MissingDataError(
+                what="Flattened raw headers invalid",
+                where=str(raw_path),
+                why="GP must be 12 cols and Sales by cust 16 cols with clean headers.",
+                fix_hint="Restore raw backup and re-run flatten tool.",
+            )
+        gp_data = _extract_gp(gp_ws_v, require_occurrence=True)
+        sales_data = _extract_sales(sales_ws_v, require_occurrence=True)
+        alloc = _resolve_cogs(sales_data["rows"], gp_data["cogs_by_base_key"])
+        if alloc["unmatched_cogs_keys"]:
+            raise MissingDataError(
+                what="Flattened raw has unmatched GP COGS keys",
+                where=str(raw_path),
+                why=f"{len(alloc['unmatched_cogs_keys'])} unmatched keys.",
+                fix_hint="Restore raw backup and re-run flatten tool.",
+            )
+        if gp_ws_f.max_row != 1 + len(gp_data["rows"]) or sales_ws_f.max_row != 1 + len(
+            sales_data["rows"]
+        ):
+            raise MissingDataError(
+                what="Flattened raw has extra/blank rows",
+                where=str(raw_path),
+                why=f"GP rows={gp_ws_f.max_row} details={len(gp_data['rows'])}; Sales rows={sales_ws_f.max_row} details={len(sales_data['rows'])}",
+                fix_hint="Restore raw backup and re-run flatten tool.",
+            )
+        gp_last_row = 1 + len(gp_data["rows"])
+        for i, row in enumerate(gp_data["rows"], start=2):
+            exp_key_f = _gp_key_formula(i)
+            exp_occ_f = _occurrence_formula(
+                i,
+                type_col="B",
+                date_col="C",
+                num_col="D",
+                memo_col="E",
+                account_col="F",
+            )
+            if (
+                gp_ws_f.cell(i, 11).value != exp_key_f
+                or gp_ws_f.cell(i, 12).value != exp_occ_f
+                or _cell_str(gp_ws_v.cell(i, 11).value) != row["key"]
+                or _parse_occurrence(gp_ws_v.cell(i, 12).value, f"GP!L{i}")
+                != int(row["occ"])
+            ):
+                raise MissingDataError(
+                    what="Flattened raw GP formula/cached mismatch",
+                    where=f"sheet 'GP' row {i}",
+                    why=f"key={gp_ws_v.cell(i, 11).value!r} expected={row['key']!r}",
+                    fix_hint="Restore raw backup and re-run flatten tool.",
+                )
+        for i, row in enumerate(sales_data["rows"], start=2):
+            exp_cost_f = _sales_total_cost_formula(i, gp_last_row)
+            exp_gp_f = f"=K{i}-M{i}"
+            exp_key_f = _sales_key_formula(i)
+            exp_occ_f = _occurrence_formula(
+                i,
+                type_col="B",
+                date_col="C",
+                num_col="D",
+                memo_col="E",
+            )
+            cached_cost = _parse_decimal_or_none(sales_ws_v.cell(i, 13).value)
+            cached_gp = _parse_decimal_or_none(sales_ws_v.cell(i, 14).value)
+            exp_cost = _to_decimal(row["total_cost"])
+            exp_gp = _to_decimal(row["gross_profit"])
+            if (
+                sales_ws_f.cell(i, 13).value != exp_cost_f
+                or sales_ws_f.cell(i, 14).value != exp_gp_f
+                or sales_ws_f.cell(i, 15).value != exp_key_f
+                or sales_ws_f.cell(i, 16).value != exp_occ_f
+                or _cell_str(sales_ws_v.cell(i, 15).value) != row["key"]
+                or _parse_occurrence(sales_ws_v.cell(i, 16).value, f"Sales!P{i}")
+                != int(row["occ"])
+                or cached_cost is None
+                or abs(cached_cost - exp_cost) > MONEY_TOL
+                or cached_gp is None
+                or abs(cached_gp - exp_gp) > MONEY_TOL
+            ):
+                raise MissingDataError(
+                    what="Flattened raw Sales formula/cached mismatch",
+                    where=f"sheet 'Sales by cust' row {i}",
+                    why=f"M={sales_ws_v.cell(i, 13).value!r} N={sales_ws_v.cell(i, 14).value!r} O={sales_ws_v.cell(i, 15).value!r} P={sales_ws_v.cell(i, 16).value!r}",
+                    fix_hint="Restore raw backup and re-run flatten tool.",
+                )
+        errors = _scan_formula_errors(wb_v)
+        if errors:
+            raise MissingDataError(
+                what="Formula errors in flattened raw",
+                where=str(raw_path),
+                why=f"errors={errors[:8]}",
+                fix_hint="Restore raw backup and re-run flatten tool.",
+            )
+        return {
+            "gp_rows": len(gp_data["rows"]),
+            "sales_rows": len(sales_data["rows"]),
+            "formulas_and_cached_values": True,
+        }
+    finally:
+        wb_f.close()
+        wb_v.close()
+
+
+def _parse_decimal_or_none(value: Any) -> Decimal | None:
+    if value is None or (isinstance(value, str) and value.strip() == ""):
+        return None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float, Decimal)):
+        return Decimal(str(value))
+    try:
+        return Decimal(str(value).strip().replace(",", ""))
+    except Exception:  # noqa: BLE001 - invalid numeric text
+        return None
+
+
+def flatten_raw_gp_sales(
+    raw_path: Path,
+    backup_dir: Path,
+    *,
+    dry_run: bool = False,
+    timeout_s: int = 180,
+) -> dict[str, Any]:
+    """Flatten raw GP / Sales by cust to clean 12/16-col schema with Excel formulas."""
+    raw_path = Path(raw_path).resolve()
+    backup_dir = Path(backup_dir).resolve()
+    if not raw_path.is_file():
+        raise MissingDataError(
+            what=f"Raw workbook not found: {raw_path}",
+            where=str(raw_path),
+            why="Cannot flatten a missing raw workbook.",
+            fix_hint="Verify --raw path.",
+        )
+    lock_paths = _raw_lock_candidates(raw_path)
+    if lock_paths:
+        raise MissingDataError(
+            what="Raw workbook appears to be open in Excel",
+            where=str(lock_paths[0]),
+            why="Excel lock file exists next to the raw workbook.",
+            fix_hint="Close the raw workbook in Excel, then re-run.",
+        )
+    wb_check = openpyxl.load_workbook(raw_path, data_only=False, read_only=False)
+    try:
+        already = (
+            [wb_check["GP"].cell(1, c).value for c in range(1, 13)] == GP_HEADERS
+            and [wb_check["Sales by cust"].cell(1, c).value for c in range(1, 17)]
+            == SALES_HEADERS
+            and wb_check["GP"].max_column == 12
+            and wb_check["Sales by cust"].max_column == 16
+        )
+    finally:
+        wb_check.close()
+    if already:
+        verification = _verify_flat_raw_integrity(raw_path)
+        plan_data = _extract_flatten_plan(raw_path)
+        summary = _flattened_raw_summary(raw_path, plan_data)
+        summary["status"] = "ALREADY_FLATTENED"
+        summary["raw_sha256"] = _sha256(raw_path)
+        summary["verification"] = verification
+        return summary
+    plan_data = _extract_flatten_plan(raw_path)
+    summary = _flattened_raw_summary(raw_path, plan_data)
+    summary["status"] = "PLANNED"
+    summary["raw_sha256_before"] = _sha256(raw_path)
+    summary["backup_path"] = None
+    summary["recalc_seconds"] = None
+    if dry_run:
+        summary["status"] = "DRY_RUN"
+        return summary
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+    backup_path = backup_dir / f"{raw_path.stem}_pre_flatten_{stamp}{raw_path.suffix}"
+    counter = 1
+    while backup_path.exists():
+        backup_path = (
+            backup_dir
+            / f"{raw_path.stem}_pre_flatten_{stamp}_{counter}{raw_path.suffix}"
+        )
+        counter += 1
+    shutil.copy2(raw_path, backup_path)
+    staging_dir = REPO_ROOT_PATH / "tmp"
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    tmp_path = staging_dir / f"raw_flatten_{raw_path.stem}_{stamp}.xlsx"
+    wb_new = None
+    try:
+        wb_new = _build_flattened_raw_workbook(
+            raw_path, plan_data["gp_rows"], plan_data["sales_rows"]
+        )
+        wb_new.save(tmp_path)
+        wb_new.close()
+        wb_new = None
+        elapsed = recalculate_with_excel(tmp_path, timeout_s=timeout_s)
+        verification = _verify_flattened_raw(backup_path, tmp_path, plan_data)
+        os.replace(tmp_path, raw_path)
+        tmp_path = None
+        summary["status"] = "FLATTENED"
+        summary["backup_path"] = str(backup_path)
+        summary["recalc_seconds"] = round(elapsed, 2)
+        summary["raw_sha256_after"] = _sha256(raw_path)
+        summary["verification"] = verification
+        return summary
+    except Exception:
+        if wb_new is not None:
+            try:
+                wb_new.close()
+            except Exception:
+                pass
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+        # Raw is only replaced after successful verification; backup stays.
+        raise
+
+
 def _raw_lock_candidates(raw_path: Path) -> list[Path]:
     """Return Excel owner/lock files that may exist for this raw workbook name."""
     name = raw_path.name
@@ -2220,13 +2872,27 @@ def _occurrence_column_errors(
     return errors
 
 
+def _gp_total_row_errors(gp_rows: list[tuple[Any, ...]]) -> list[int]:
+    """Flag true total rows only, preserving legitimate customers named 'Total ...'."""
+    bad: list[int] = []
+    for i, r in enumerate(gp_rows):
+        name = _cell_str(r[0] if len(r) > 0 else "").strip()
+        low = name.casefold()
+        has_identity = any(
+            _cell_str(r[c]) if len(r) > c else "" for c in (1, 2, 3, 4, 5)
+        )
+        if low == "total" or (low.startswith("total") and not has_identity):
+            bad.append(i + 2)
+    return bad
+
+
 def _gp_occurrence_sequence_errors(
     gp_rows: list[tuple[Any, ...]],
 ) -> tuple[int, int, int]:
     groups: dict[tuple[str, str], list[int]] = defaultdict(list)
     key_bad = 0
     for r in gp_rows:
-        occ_val = _occurrence_int(r[12]) if len(r) > 12 else None
+        occ_val = _occurrence_int(r[11]) if len(r) > 11 else None
         base = "|".join(_cell_str(r[c]) for c in (1, 2, 3, 4))
         account = _cell_str(r[5])
         label = (
@@ -2235,7 +2901,7 @@ def _gp_occurrence_sequence_errors(
             else (account or "No Account")
         )
         groups[(base, _norm_text(label))].append(occ_val or 0)
-        if _cell_str(r[11]) != f"{base}|{label}|#{occ_val}":
+        if _cell_str(r[10]) != f"{base}|{label}|#{occ_val}":
             key_bad += 1
     seq_bad = sum(
         1 for values in groups.values() if values != list(range(1, len(values) + 1))
@@ -2249,10 +2915,10 @@ def _sales_occurrence_sequence_errors(
     groups: dict[str, list[int]] = defaultdict(list)
     key_bad = 0
     for r in sales_rows:
-        occ_val = _occurrence_int(r[17]) if len(r) > 17 else None
+        occ_val = _occurrence_int(r[15]) if len(r) > 15 else None
         base = "|".join(_cell_str(r[c]) for c in (1, 2, 3, 4))
         groups[base].append(occ_val or 0)
-        if _cell_str(r[16]) != f"{base}|Cost of Goods Sold|#{occ_val}":
+        if _cell_str(r[14]) != f"{base}|Cost of Goods Sold|#{occ_val}":
             key_bad += 1
     seq_bad = sum(
         1 for values in groups.values() if values != list(range(1, len(values) + 1))
@@ -2269,13 +2935,13 @@ def _sales_cogs_mismatches(
         if _norm_text(r[5]) != "cost of goods sold":
             continue
         base = "|".join(_cell_str(r[c]) for c in (1, 2, 3, 4))
-        debit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
-        credit = _to_decimal(r[9]) if r[9] not in (None, "") else Decimal("0")
-        gp_groups[base].append((_cell_str(r[11]), debit - credit))
+        debit = _to_decimal(r[7]) if r[7] not in (None, "") else Decimal("0")
+        credit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
+        gp_groups[base].append((_cell_str(r[10]), debit - credit))
     sales_groups: dict[str, list[tuple[str, Decimal]]] = defaultdict(list)
     for r in sales_rows:
         base = "|".join(_cell_str(r[c]) for c in (1, 2, 3, 4))
-        sales_groups[base].append((_cell_str(r[16]), _to_decimal(r[12])))
+        sales_groups[base].append((_cell_str(r[14]), _to_decimal(r[12])))
     mismatches: list[str] = []
     for base in sorted(set(gp_groups) | set(sales_groups)):
         sales = sales_groups.get(base, [])
@@ -2289,47 +2955,11 @@ def _sales_cogs_mismatches(
                 skey == gkey and abs(scost - gamount) <= MONEY_TOL
                 for (skey, scost), (gkey, gamount) in zip(sales, gp)
             )
-        elif len(sales) == 1 and len(gp) > 1:
-            gp_total = sum((amount for _, amount in gp), Decimal("0"))
-            ok = sales[0][0] == gp[0][0] and abs(sales[0][1] - gp_total) <= MONEY_TOL
         else:
             ok = False
         if not ok:
             mismatches.append(base)
     return mismatches
-
-
-def _trailing_total_mismatches(
-    ws_f: Worksheet,
-    ws_v: Worksheet,
-    sales_rows: list[tuple[Any, ...]],
-) -> list[str]:
-    """Verify optional trailing total rows equal sums of the current detail rows."""
-    last_detail_row = 1 + len(sales_rows)
-    sums = {
-        11: sum((_to_decimal(r[10]) for r in sales_rows), Decimal("0")),
-        13: sum((_to_decimal(r[12]) for r in sales_rows), Decimal("0")),
-        14: sum((_to_decimal(r[13]) for r in sales_rows), Decimal("0")),
-    }
-    bad: list[str] = []
-    for r in range(last_detail_row + 1, ws_v.max_row + 1):
-        has_any = any(
-            ws_f.cell(r, c).value not in (None, "")
-            for c in range(1, ws_f.max_column + 1)
-        )
-        if not has_any:
-            continue
-        for c, expected in sums.items():
-            fval = ws_f.cell(r, c).value
-            if fval in (None, ""):
-                continue
-            vval = ws_v.cell(r, c).value
-            if not isinstance(vval, (int, float)) or isinstance(vval, bool):
-                bad.append(f"R{r}C{c}:non_numeric")
-                continue
-            if abs(Decimal(str(vval)) - expected) > MONEY_TOL:
-                bad.append(f"R{r}C{c}:mismatch")
-    return bad
 
 
 def validate_output(
@@ -2429,29 +3059,61 @@ def validate_output(
             f"diffs={tpl_diffs[:8]}",
         )
 
-        # GP
+        # GP clean layout (12 cols)
         gp_ws = wb_v["GP"]
-        gp_rows = [r for r in _rows_of(gp_ws, 13)[1:] if r[0] not in (None, "")]
+        gp_ws_f = wb_f["GP"]
+        gp_headers = [gp_ws_f.cell(1, c).value for c in range(1, 13)]
+        gp_rows = [r for r in _rows_of(gp_ws, 12)[1:] if r[0] not in (None, "")]
         expected_gp = len(raw_stats["gp"]["rows"])
+        gp_cols_nonempty = all(
+            any(
+                gp_ws.cell(r, c).value not in (None, "")
+                for r in range(1, gp_ws.max_row + 1)
+            )
+            for c in range(1, 13)
+        )
+        gp_no_blank_rows = all(
+            any(gp_ws.cell(r, c).value not in (None, "") for c in range(1, 13))
+            for r in range(1, gp_ws.max_row + 1)
+        )
+        _add(
+            "gp.layout_clean",
+            gp_headers == GP_HEADERS
+            and gp_ws.max_column == 12
+            and gp_ws.max_row == expected_gp + 1
+            and gp_cols_nonempty
+            and gp_no_blank_rows,
+            f"headers_ok={gp_headers == GP_HEADERS} cols={gp_ws.max_column} rows={gp_ws.max_row} no_blank_cols={gp_cols_nonempty} no_blank_rows={gp_no_blank_rows}",
+        )
         _add(
             "gp.row_count",
             len(gp_rows) == expected_gp,
             f"gp detail rows={len(gp_rows)} expected={expected_gp}",
         )
-        total_bad = [
-            i + 2
-            for i, r in enumerate(gp_rows)
-            if "total" in str(r[0] or "").casefold()
-        ]
+        total_bad = _gp_total_row_errors(gp_rows)
         _add("gp.no_total_rows", not total_bad, f"bad rows={total_bad[:5]}")
+        gp_keys = [r[10] for r in gp_rows]
+        _add(
+            "gp.keys_unique",
+            all(gp_keys) and len(set(gp_keys)) == len(gp_keys),
+            f"rows={len(gp_keys)} unique={len(set(gp_keys))}",
+        )
         gp_cogs = Decimal("0")
         gp_cogs_count = 0
-        for r in gp_rows:
-            debit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
-            credit = _to_decimal(r[9]) if r[9] not in (None, "") else Decimal("0")
+        cogs_credit_bad: list[int] = []
+        for i, r in enumerate(gp_rows):
+            debit = _to_decimal(r[7]) if r[7] not in (None, "") else Decimal("0")
+            credit = _to_decimal(r[8]) if r[8] not in (None, "") else Decimal("0")
             if _norm_text(r[5]) == "cost of goods sold":
                 gp_cogs += debit - credit
                 gp_cogs_count += 1
+                if abs(credit) > MONEY_TOL:
+                    cogs_credit_bad.append(i + 2)
+        _add(
+            "gp.cogs_credit_zero",
+            not cogs_credit_bad,
+            f"nonzero_credit_rows={cogs_credit_bad[:5]}",
+        )
         _add(
             "gp.cogs_line_count",
             gp_cogs_count == raw_stats["gp"]["cogs_lines"],
@@ -2463,10 +3125,32 @@ def validate_output(
             f"gp cogs={gp_cogs} expected={raw_stats['gp']['cogs_total']}",
         )
 
-        # Sales by cust
+        # Sales by cust clean layout (16 cols)
         sales_ws = wb_v["Sales by cust"]
-        sales_rows = [r for r in _rows_of(sales_ws, 18)[1:] if r[5] not in (None, "")]
+        sales_ws_f = wb_f["Sales by cust"]
+        sales_headers = [sales_ws_f.cell(1, c).value for c in range(1, 17)]
+        sales_rows = [r for r in _rows_of(sales_ws, 16)[1:] if r[5] not in (None, "")]
         expected_sales = raw_stats["sales"]["rows"]
+        sales_cols_nonempty = all(
+            any(
+                sales_ws.cell(r, c).value not in (None, "")
+                for r in range(1, sales_ws.max_row + 1)
+            )
+            for c in range(1, 17)
+        )
+        sales_no_blank_rows = all(
+            any(sales_ws.cell(r, c).value not in (None, "") for c in range(1, 17))
+            for r in range(1, sales_ws.max_row + 1)
+        )
+        _add(
+            "sales.layout_clean",
+            sales_headers == SALES_HEADERS
+            and sales_ws.max_column == 16
+            and sales_ws.max_row == expected_sales + 1
+            and sales_cols_nonempty
+            and sales_no_blank_rows,
+            f"headers_ok={sales_headers == SALES_HEADERS} cols={sales_ws.max_column} rows={sales_ws.max_row} no_blank_cols={sales_cols_nonempty} no_blank_rows={sales_no_blank_rows}",
+        )
         _add(
             "sales.row_count",
             len(sales_rows) == expected_sales,
@@ -2493,19 +3177,13 @@ def validate_output(
             abs(sales_gp - exp_gp) <= MONEY_TOL,
             f"sum Gross profit={sales_gp} expected={exp_gp}",
         )
-        missing_keys = [i + 2 for i, r in enumerate(sales_rows) if not r[16]]
+        missing_keys = [i + 2 for i, r in enumerate(sales_rows) if not r[14]]
         _add(
             "sales.keys_present",
             not missing_keys,
             f"missing keys rows={missing_keys[:5]}",
         )
-        gp_keys = [r[11] for r in gp_rows]
-        _add(
-            "gp.keys_unique",
-            all(gp_keys) and len(set(gp_keys)) == len(gp_keys),
-            f"rows={len(gp_keys)} unique={len(set(gp_keys))}",
-        )
-        sales_keys = [r[16] for r in sales_rows]
+        sales_keys = [r[14] for r in sales_rows]
         _add(
             "sales.keys_unique",
             all(sales_keys) and len(set(sales_keys)) == len(sales_keys),
@@ -2518,34 +3196,39 @@ def validate_output(
             f"mismatched bases={len(cogs_mismatch)}",
         )
 
-        # Occurrence verification column: GP (col M) + Sales by cust (col R)
+        # Occurrence verification column: GP L (index 11) + Sales P (index 15)
         gp_expected = raw_stats["gp"]["rows"]
         gp_occ_bad = _occurrence_column_errors(
             gp_rows,
             gp_expected,
-            occ_index=12,
-            key_index=11,
-            header=gp_ws.cell(1, 13).value,
+            occ_index=11,
+            key_index=10,
+            header=gp_ws_f.cell(1, 12).value,
         )
         _add(
             "gp.occurrence_column",
             not gp_occ_bad,
             f"mismatches={gp_occ_bad[:5]}",
         )
-        gp_rows_f = [r for r in _rows_of(wb_f["GP"], 13)[1:] if r[0] not in (None, "")]
+        gp_rows_f = [r for r in _rows_of(gp_ws_f, 12)[1:] if r[0] not in (None, "")]
+        gp_formula_errs = {
+            i + 2: _gp_formula_errors(i + 2, r) for i, r in enumerate(gp_rows_f)
+        }
         gp_formula_bad = [
-            i + 2
-            for i, r in enumerate(gp_rows_f)
-            if not (
-                isinstance(r[12], str)
-                and r[12].startswith("=")
-                and "SUMPRODUCT" in r[12]
-            )
+            row for row, errs in gp_formula_errs.items() if "occurrence" in errs
+        ]
+        gp_key_formula_bad = [
+            row for row, errs in gp_formula_errs.items() if "key" in errs
         ]
         _add(
             "gp.occurrence_formula",
             len(gp_rows_f) == len(gp_rows) and not gp_formula_bad,
             f"non_formula_rows={gp_formula_bad[:5]}",
+        )
+        _add(
+            "gp.key_formula",
+            len(gp_rows_f) == len(gp_rows) and not gp_key_formula_bad,
+            f"non_formula_rows={gp_key_formula_bad[:5]}",
         )
         gp_groups_n, gp_seq_bad, gp_occ_key_bad = _gp_occurrence_sequence_errors(
             gp_rows
@@ -2560,9 +3243,9 @@ def validate_output(
         sales_occ_bad = _occurrence_column_errors(
             sales_rows,
             sales_expected,
-            occ_index=17,
-            key_index=16,
-            header=sales_ws.cell(1, 18).value,
+            occ_index=15,
+            key_index=14,
+            header=sales_ws_f.cell(1, 16).value,
         )
         _add(
             "sales.occurrence_column",
@@ -2570,21 +3253,43 @@ def validate_output(
             f"mismatches={sales_occ_bad[:5]}",
         )
         sales_rows_f = [
-            r for r in _rows_of(wb_f["Sales by cust"], 18)[1:] if r[5] not in (None, "")
+            r for r in _rows_of(sales_ws_f, 16)[1:] if r[5] not in (None, "")
         ]
-        sales_formula_bad = [
-            i + 2
+        sales_formula_errs = {
+            i + 2: _sales_formula_errors(i + 2, r, len(gp_rows) + 1)
             for i, r in enumerate(sales_rows_f)
-            if not (
-                isinstance(r[17], str)
-                and r[17].startswith("=")
-                and "SUMPRODUCT" in r[17]
-            )
+        }
+        sales_formula_bad = [
+            row for row, errs in sales_formula_errs.items() if "occurrence" in errs
+        ]
+        sales_key_formula_bad = [
+            row for row, errs in sales_formula_errs.items() if "key" in errs
+        ]
+        sales_cost_formula_bad = [
+            row for row, errs in sales_formula_errs.items() if "total_cost" in errs
+        ]
+        sales_gp_formula_bad = [
+            row for row, errs in sales_formula_errs.items() if "gross_profit" in errs
         ]
         _add(
             "sales.occurrence_formula",
             len(sales_rows_f) == len(sales_rows) and not sales_formula_bad,
             f"non_formula_rows={sales_formula_bad[:5]}",
+        )
+        _add(
+            "sales.key_formula",
+            len(sales_rows_f) == len(sales_rows) and not sales_key_formula_bad,
+            f"non_formula_rows={sales_key_formula_bad[:5]}",
+        )
+        _add(
+            "sales.total_cost_formula",
+            len(sales_rows_f) == len(sales_rows) and not sales_cost_formula_bad,
+            f"non_formula_rows={sales_cost_formula_bad[:5]}",
+        )
+        _add(
+            "sales.gross_profit_formula",
+            len(sales_rows_f) == len(sales_rows) and not sales_gp_formula_bad,
+            f"non_formula_rows={sales_gp_formula_bad[:5]}",
         )
         sales_groups_n, sales_seq_bad, sales_occ_key_bad = (
             _sales_occurrence_sequence_errors(sales_rows)
@@ -2593,14 +3298,6 @@ def validate_output(
             "sales.occurrence_sequence",
             sales_seq_bad == 0 and sales_occ_key_bad == 0,
             f"groups={sales_groups_n} bad_groups={sales_seq_bad} key_mismatch={sales_occ_key_bad}",
-        )
-        trailing_bad = _trailing_total_mismatches(
-            wb_f["Sales by cust"], sales_ws, sales_rows
-        )
-        _add(
-            "sales.trailing_totals",
-            not trailing_bad,
-            f"mismatches={trailing_bad[:5]}",
         )
 
         # Summary + DOAU month column
@@ -2762,8 +3459,8 @@ def validate_output(
                     (89, target_col),
                     (237, target_col),
                 ],
-                "Sales by cust": [(2, 14), (2, 17), (2, 18)],
-                "GP": [(2, 12), (2, 13)],
+                "Sales by cust": [(2, 13), (2, 14), (2, 15), (2, 16)],
+                "GP": [(2, 11), (2, 12)],
                 "AR": [(ar_total_row, 8)],
                 "AP": [(ap_total_row, 8)],
                 "CF": [(38, 3), (39, 3)],
@@ -3032,12 +3729,13 @@ def build_workbook(
         _build_aging_sheet(raw_ar, wb_out, "AR")
         _build_aging_sheet(raw_ap, wb_out, "AP")
 
-        # GP / Sales cleaned; preserve trailing non-detail rows (e.g. user total row)
+        # GP 12 cols / Sales 16 cols clean layout (no trailing total row)
         _write_gp_sheet(wb_out, stats["gp"]["rows"])
-        extra_sales_rows: list[tuple[int, dict[int, dict[str, Any]]]] = []
-        if "Sales by cust" in wb_out.sheetnames:
-            extra_sales_rows = _capture_trailing_rows(wb_out["Sales by cust"])
-        _write_sales_sheet(wb_out, stats["sales"]["rows_data"], extra_sales_rows)
+        _write_sales_sheet(
+            wb_out,
+            stats["sales"]["rows_data"],
+            gp_last_row=1 + len(stats["gp"]["rows"]),
+        )
 
         # Summary + DOAU month column
         summary_index = (

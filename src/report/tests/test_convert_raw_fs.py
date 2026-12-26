@@ -6,6 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import openpyxl
@@ -262,7 +263,7 @@ def test_resolve_cogs_raises_when_duplicate_counts_mismatch() -> None:
         _resolve_cogs(rows, gp_cogs)
 
 
-def test_resolve_cogs_one_sales_multiple_cogs_sums_total() -> None:
+def test_resolve_cogs_rejects_one_sales_multiple_cogs_strict_5a() -> None:
     rows = [
         {
             "base_key": "K1",
@@ -276,11 +277,8 @@ def test_resolve_cogs_one_sales_multiple_cogs_sums_total() -> None:
             ("K1|Cost of Goods Sold|#2", Decimal("20.00")),
         ]
     }
-    result = _resolve_cogs(rows, gp_cogs)
-    assert rows[0]["total_cost"] == Decimal("50.00")
-    assert rows[0]["gross_profit"] == Decimal("50.00")
-    assert result["duplicate_keys"][0]["match_type"] == "one_sales_multi_cogs"
-    assert result["duplicate_keys"][0]["cogs_lines"] == 2
+    with pytest.raises(MissingDataError):
+        _resolve_cogs(rows, gp_cogs)
 
 
 def test_compute_summary_alias_consume_once_and_override() -> None:
@@ -437,14 +435,13 @@ def test_write_gp_and_sales_sheets_structure() -> None:
         }
     ]
     gp = _write_gp_sheet(wb, gp_rows)
-    assert [gp.cell(1, c).value for c in range(1, 14)] == [
+    assert [gp.cell(1, c).value for c in range(1, 13)] == [
         "Name",
         "Type",
         "Date",
         "Num",
         "Memo",
         "Account",
-        "Clr",
         "Split",
         "Debit",
         "Credit",
@@ -453,23 +450,12 @@ def test_write_gp_and_sales_sheets_structure() -> None:
         "Occurrence",
     ]
     assert gp["A2"].value == "Cust A"
-    assert gp["L2"].value == "Invoice|30/11/2026|80371|Packing X|Cost of Goods Sold|#1"
-    assert gp["M2"].value == converter._occurrence_formula(
+    assert gp["K2"].value == converter._gp_key_formula(2)
+    assert gp["L2"].value == converter._occurrence_formula(
         2, type_col="B", date_col="C", num_col="D", memo_col="E", account_col="F"
     )
-    assert gp["M2"].value.startswith("=IF(OR(") and "SUMPRODUCT" in gp["M2"].value
-    # Trailing total/formula rows from template are preserved after detail rows.
-    wb_tpl = openpyxl.Workbook()
-    ws_tpl = wb_tpl.active
-    ws_tpl.title = "Sales by cust"
-    ws_tpl["F2"] = "Cust A"
-    ws_tpl["K3"] = "=SUM(K2:K2)"
-    ws_tpl["M3"] = "=SUM(M2:M2)"
-    ws_tpl["N3"] = "=SUM(N2:N2)"
-    extra = converter._capture_trailing_rows(ws_tpl)
-    wb_tpl.close()
-    assert len(extra) == 1 and extra[0][0] == 1
-    assert extra[0][1][11]["value"] == "=SUM(K2:K2)"
+    assert gp["L2"].value.startswith("=IF(OR(") and "SUMPRODUCT" in gp["L2"].value
+    assert gp.max_column == 12 and gp.max_row == 2
 
     sales_rows = [
         {
@@ -489,21 +475,34 @@ def test_write_gp_and_sales_sheets_structure() -> None:
             "occ": 1,
         }
     ]
-    sales = _write_sales_sheet(wb, sales_rows, extra)
-    assert sales["R1"].value == "Occurrence"
+    sales = _write_sales_sheet(wb, sales_rows, gp_last_row=407)
+    assert [sales.cell(1, c).value for c in range(1, 17)] == [
+        "Name",
+        "Type",
+        "Date",
+        "Num",
+        "Memo",
+        "Name",
+        "Item",
+        "Qty",
+        "U/M",
+        "Sales Price",
+        "Amount",
+        "Balance",
+        "Total cost",
+        "Gross profit",
+        "key",
+        "Occurrence",
+    ]
+    assert sales.max_column == 16 and sales.max_row == 2
     assert sales["A2"].value == "Cust A" and sales["F2"].value == "Cust A"
-    assert sales["M2"].value == 83.34
+    assert sales["M2"].value == "=SUMIFS(GP!$H$2:$H$407,GP!$K$2:$K$407,$O2)"
     assert sales["N2"].value == "=K2-M2"
-    assert (
-        sales["Q2"].value == "Invoice|30/11/2026|80371|Packing X|Cost of Goods Sold|#1"
-    )
-    assert sales["R2"].value == converter._occurrence_formula(
+    assert sales["O2"].value == converter._sales_key_formula(2)
+    assert sales["P2"].value == converter._occurrence_formula(
         2, type_col="B", date_col="C", num_col="D", memo_col="E"
     )
-    assert sales["R2"].value.startswith("=IF(OR(") and "SUMPRODUCT" in sales["R2"].value
-    assert sales["K3"].value == "=SUM(K2:K2)"
-    assert sales["M3"].value == "=SUM(M2:M2)"
-    assert sales["N3"].value == "=SUM(N2:N2)"
+    assert sales["P2"].value.startswith("=IF(OR(") and "SUMPRODUCT" in sales["P2"].value
 
 
 def test_refresh_cf_updates_title_ytd_and_closing_to_doau_column() -> None:
@@ -1032,7 +1031,6 @@ def _gp_gate_row(
         "Cust",
         *base,
         account,
-        None,
         "AR",
         debit,
         credit,
@@ -1057,19 +1055,17 @@ def _sales_gate_row(
         "Item",
         1,
         "ea",
-        amount,
+        100.0,
         amount,
         amount,
         cost,
         amount - cost,
-        None,
-        None,
         key,
         occ,
     )
 
 
-def test_sales_cogs_gate_matches_occurrence_rules() -> None:
+def test_sales_cogs_gate_matches_occurrence_rules_strict_5a() -> None:
     base = ("Invoice", "06/11/2026", "80305", "Memo")
     prefix = "|".join(base) + "|Cost of Goods Sold|"
     gp = [
@@ -1077,21 +1073,67 @@ def test_sales_cogs_gate_matches_occurrence_rules() -> None:
         _gp_gate_row(base=base, debit=20.0, key=prefix + "#2", occ=2),
     ]
     one_sales_multi = [_sales_gate_row(base=base, cost=50.0, key=prefix + "#1", occ=1)]
-    assert converter._sales_cogs_mismatches(gp, one_sales_multi) == []
+    assert converter._sales_cogs_mismatches(gp, one_sales_multi) == ["|".join(base)]
 
     wrong_sum = [_sales_gate_row(base=base, cost=40.0, key=prefix + "#1", occ=1)]
     assert converter._sales_cogs_mismatches(gp, wrong_sum) == ["|".join(base)]
 
-    two_sales_one_gp = [
+    matched_two = [
         _sales_gate_row(base=base, cost=30.0, key=prefix + "#1", occ=1),
         _sales_gate_row(base=base, cost=20.0, key=prefix + "#2", occ=2),
     ]
-    assert converter._sales_cogs_mismatches(gp[:1], two_sales_one_gp) == [
-        "|".join(base)
-    ]
+    assert converter._sales_cogs_mismatches(gp, matched_two) == []
 
     no_gp_sales = [_sales_gate_row(base=base, cost=0.0, key=prefix + "#1", occ=1)]
     assert converter._sales_cogs_mismatches([], no_gp_sales) == []
+
+
+def test_gp_total_row_gate_keeps_legitimate_total_foods_customer() -> None:
+    detail = (
+        "Total Foods",
+        "Invoice",
+        "06/11/2026",
+        "90001",
+        "Some item",
+        "Cost of Goods Sold",
+        "AR",
+        10.0,
+        None,
+        10.0,
+        "key",
+        1,
+    )
+    assert converter._gp_total_row_errors([detail]) == []
+    total_customer = (
+        "Total Total Foods",
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        10.0,
+        None,
+        10.0,
+        None,
+        None,
+    )
+    assert converter._gp_total_row_errors([total_customer]) == [2]
+    exact_total = (
+        "TOTAL",
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        10.0,
+        None,
+        None,
+    )
+    assert converter._gp_total_row_errors([exact_total]) == [2]
 
 
 def test_occurrence_gate_helpers_detect_mismatch_sequence_and_header() -> None:
@@ -1104,16 +1146,16 @@ def test_occurrence_gate_helpers_detect_mismatch_sequence_and_header() -> None:
     expected = [{"key": prefix + "#1", "occ": 1}, {"key": prefix + "#2", "occ": 2}]
     assert (
         converter._occurrence_column_errors(
-            gp_rows, expected, occ_index=12, key_index=11, header="Occurrence"
+            gp_rows, expected, occ_index=11, key_index=10, header="Occurrence"
         )
         == []
     )
     assert converter._occurrence_column_errors(
-        gp_rows, expected, occ_index=12, key_index=11, header="Wrong"
+        gp_rows, expected, occ_index=11, key_index=10, header="Wrong"
     )
     bad_occ = [gp_rows[0], _gp_gate_row(base=base, key=prefix + "#1", occ=1)]
     assert converter._occurrence_column_errors(
-        bad_occ, expected, occ_index=12, key_index=11, header="Occurrence"
+        bad_occ, expected, occ_index=11, key_index=10, header="Occurrence"
     )
     assert converter._gp_occurrence_sequence_errors(gp_rows) == (1, 0, 0)
     assert converter._gp_occurrence_sequence_errors(bad_occ)[1] > 0
@@ -1127,93 +1169,14 @@ def test_occurrence_gate_helpers_detect_mismatch_sequence_and_header() -> None:
     assert converter._sales_occurrence_sequence_errors(sales_bad_key)[2] == 1
 
 
-def test_trailing_total_gate_detects_stale_or_missing_cache() -> None:
+def test_gp_occurrence_sequence_errors_detect_wrong_key() -> None:
+    base = ("Invoice", "06/11/2026", "80305", "Memo")
+    prefix = "|".join(base) + "|Cost of Goods Sold|"
     rows = [
-        _sales_gate_row(amount=100.0),
-        _sales_gate_row(amount=50.0),
+        _gp_gate_row(base=base, key=prefix + "#1", occ=1),
+        _gp_gate_row(base=base, key="wrong", occ=2),
     ]
-    wb_f = openpyxl.Workbook()
-    wf = wb_f.active
-    wb_v = openpyxl.Workbook()
-    wv = wb_v.active
-    for r in (2, 3):
-        wf.cell(r, 6, "Cust")
-        wv.cell(r, 6, "Cust")
-    wf["K4"] = "=SUM(K2:K3)"
-    wf["M4"] = "=SUM(M2:M3)"
-    wf["N4"] = "=SUM(N2:N3)"
-    wv["K4"], wv["M4"], wv["N4"] = 150.0, 0.0, 150.0
-    assert converter._trailing_total_mismatches(wf, wv, rows) == []
-    wv["K4"] = 100.0
-    bad = converter._trailing_total_mismatches(wf, wv, rows)
-    assert bad == ["R4C11:mismatch"]
-    wv["M4"] = None
-    assert "R4C13:non_numeric" in converter._trailing_total_mismatches(wf, wv, rows)
-    wb_f.close()
-    wb_v.close()
-
-
-def test_rebase_trailing_formula_for_changed_detail_count() -> None:
-    assert converter._rebase_trailing_formula("=SUM(K2:K253)", 253, 3) == "=SUM(K2:K3)"
-    assert (
-        converter._rebase_trailing_formula("=SUM($M$2:$M$253)+N253", 253, 5)
-        == "=SUM($M$2:$M$5)+N5"
-    )
-    assert converter._rebase_trailing_formula("=A1+1", 2, 4) == "=A1+1"
-    assert converter._rebase_trailing_formula("plain", 2, 4) == "plain"
-
-
-def test_write_sales_sheet_rebases_copied_total_formula_for_new_count() -> None:
-    tpl = openpyxl.Workbook()
-    ws_tpl = tpl.active
-    ws_tpl.title = "Sales by cust"
-    ws_tpl["F2"] = "Cust A"
-    ws_tpl["K3"] = "=SUM(K2:K2)"
-    ws_tpl["M3"] = "=SUM(M2:M2)"
-    ws_tpl["N3"] = "=SUM(N2:N2)"
-    extra = converter._capture_trailing_rows(ws_tpl)
-    tpl.close()
-    rows = [
-        {
-            "customer": "Cust A",
-            "type": "Invoice",
-            "date": "06/11/2026",
-            "num": "1",
-            "memo": "M",
-            "item": "I",
-            "qty": 1,
-            "uom": "ea",
-            "price": 10.0,
-            "amount": 10.0,
-            "balance": 10.0,
-            "total_cost": Decimal("5.00"),
-            "key": "K#1",
-            "occ": 1,
-        },
-        {
-            "customer": "Cust A",
-            "type": "Invoice",
-            "date": "06/11/2026",
-            "num": "2",
-            "memo": "M",
-            "item": "I",
-            "qty": 1,
-            "uom": "ea",
-            "price": 20.0,
-            "amount": 20.0,
-            "balance": 30.0,
-            "total_cost": Decimal("10.00"),
-            "key": "K#2",
-            "occ": 1,
-        },
-    ]
-    wb = openpyxl.Workbook()
-    wb.remove(wb.active)
-    ws = converter._write_sales_sheet(wb, rows, extra)
-    assert ws["K4"].value == "=SUM(K2:K3)"
-    assert ws["M4"].value == "=SUM(M2:M3)"
-    assert ws["N4"].value == "=SUM(N2:N3)"
-    wb.close()
+    assert converter._gp_occurrence_sequence_errors(rows)[2] == 1
 
 
 def test_compare_with_golden_and_report_redact_raw_values(tmp_path) -> None:
@@ -1397,6 +1360,250 @@ def test_raw_lock_candidates_detect_shortened_excel_lock_name(tmp_path) -> None:
     assert converter._raw_lock_candidates(raw) == []
     sibling_lock.unlink()
     other.unlink()
+
+
+def test_flatten_raw_gp_sales_dry_run_and_flat_layout(tmp_path) -> None:
+    raw = tmp_path / "raw.xlsx"
+    _make_minimal_raw_workbook(raw)
+    before = raw.read_bytes()
+    archive = tmp_path / "archive"
+    dry = converter.flatten_raw_gp_sales(raw, archive, dry_run=True)
+    assert dry["status"] == "DRY_RUN"
+    assert dry["gp_rows"] == 2 and dry["sales_rows"] == 2
+    assert dry["cogs_total"] == "30.0"
+    assert raw.read_bytes() == before
+    assert not archive.exists()
+
+    plan_data = converter._extract_flatten_plan(raw)
+    wb = converter._build_flattened_raw_workbook(
+        raw, plan_data["gp_rows"], plan_data["sales_rows"]
+    )
+    gp = wb["GP"]
+    sales = wb["Sales by cust"]
+    assert [gp.cell(1, c).value for c in range(1, 13)] == converter.GP_HEADERS
+    assert [sales.cell(1, c).value for c in range(1, 17)] == converter.SALES_HEADERS
+    assert gp.max_row == 3 and gp.max_column == 12
+    assert sales.max_row == 3 and sales.max_column == 16
+    assert gp["K3"].value == converter._gp_key_formula(3)
+    assert gp["L3"].value == converter._occurrence_formula(
+        3, type_col="B", date_col="C", num_col="D", memo_col="E", account_col="F"
+    )
+    assert sales["M3"].value == converter._sales_total_cost_formula(3, 3)
+    assert sales["N3"].value == "=K3-M3"
+    assert sales["O3"].value == converter._sales_key_formula(3)
+    assert sales["P3"].value == converter._occurrence_formula(
+        3, type_col="B", date_col="C", num_col="D", memo_col="E"
+    )
+    # Original detail values preserved (blank fields remain blank)
+    assert gp["A2"].value == "Cust A" and gp["B2"].value == "Invoice"
+    assert gp["C2"].value == "06/11/2026" and gp["H2"].value == 10.0
+    assert gp["H3"].value == 20.0
+    assert sales["A2"].value == "Cust A" and sales["K2"].value == 100.0
+    assert sales["I2"].value is None and sales["K3"].value == 200.0
+    wb.close()
+
+
+def _patch_cached_cells(path, updates) -> None:
+    import re
+    import zipfile
+    from xml.sax.saxutils import escape
+
+    wb = openpyxl.load_workbook(path, read_only=True)
+    sheet_order = list(wb.sheetnames)
+    wb.close()
+    tmp = path.with_suffix(".patched.xlsx")
+    by_sheet = {}
+    for (sheet_name, cell_ref), value in updates.items():
+        by_sheet.setdefault(sheet_order.index(sheet_name) + 1, {})[cell_ref] = value
+    with (
+        zipfile.ZipFile(path) as zin,
+        zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout,
+    ):
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            m = re.search(r"xl/worksheets/sheet(\d+)\.xml$", item.filename)
+            if m and int(m.group(1)) in by_sheet:
+                sheet_updates = by_sheet[int(m.group(1))]
+                text = data.decode("utf-8")
+                for ref, value in sheet_updates.items():
+                    pat = re.compile(
+                        r'(<c r="'
+                        + ref
+                        + r'"[^>]*>)(<f>.*?</f>)(?:<v></v>|<v>[^<]*</v>)?(</c>)'
+                    )
+                    esc = escape(str(value))
+                    is_str = isinstance(value, str)
+
+                    def _repl(mm, e=esc, text_value=is_str):
+                        open_tag = mm.group(1)
+                        if text_value and ' t="' not in open_tag:
+                            open_tag = open_tag[:-1] + ' t="str">'
+                        return f"{open_tag}{mm.group(2)}<v>{e}</v>{mm.group(3)}"
+
+                    text, count = pat.subn(_repl, text, count=1)
+                    assert count == 1, (ref, text[:300])
+                data = text.encode("utf-8")
+            zout.writestr(item, data)
+    tmp.replace(path)
+
+
+def test_formula_gate_helpers_reject_credit_or_wrong_columns() -> None:
+    gp_row = [None] * 12
+    gp_row[10] = converter._gp_key_formula(2)
+    gp_row[11] = converter._occurrence_formula(
+        2, type_col="B", date_col="C", num_col="D", memo_col="E", account_col="F"
+    )
+    assert converter._gp_formula_errors(2, tuple(gp_row)) == []
+    bad_gp = list(gp_row)
+    bad_gp[11] = bad_gp[11].replace("SUMPRODUCT", "COUNTIFS")
+    assert "occurrence" in converter._gp_formula_errors(2, tuple(bad_gp))
+    bad_gp2 = list(gp_row)
+    bad_gp2[10] = "=B2"
+    assert "key" in converter._gp_formula_errors(2, tuple(bad_gp2))
+
+    sales_row = [None] * 16
+    sales_row[12] = converter._sales_total_cost_formula(2, 407)
+    sales_row[13] = "=K2-M2"
+    sales_row[14] = converter._sales_key_formula(2)
+    sales_row[15] = converter._occurrence_formula(
+        2, type_col="B", date_col="C", num_col="D", memo_col="E"
+    )
+    assert converter._sales_formula_errors(2, tuple(sales_row), 407) == []
+    credit_formula = "=SUMIFS(GP!$I$2:$I$407,GP!$K$2:$K$407,$O2)"
+    bad_credit = list(sales_row)
+    bad_credit[12] = credit_formula
+    assert "total_cost" in converter._sales_formula_errors(2, tuple(bad_credit), 407)
+    net_formula = (
+        "=SUMIFS(GP!$H$2:$H$407,GP!$K$2:$K$407,$O2)"
+        "-SUMIFS(GP!$I$2:$I$407,GP!$K$2:$K$407,$O2)"
+    )
+    bad_net = list(sales_row)
+    bad_net[12] = net_formula
+    assert "total_cost" in converter._sales_formula_errors(2, tuple(bad_net), 407)
+    bad_ref = list(sales_row)
+    bad_ref[12] = "=SUMIFS(GP!$I$2:$I$407,GP!$K$2:$K$407,$O2)"
+    assert "total_cost" in converter._sales_formula_errors(2, tuple(bad_ref), 407)
+    bad_key = list(sales_row)
+    bad_key[14] = "=B2"
+    assert "key" in converter._sales_formula_errors(2, tuple(bad_key), 407)
+
+
+def test_verify_flattened_raw_cached_key_and_sheet_drift(tmp_path) -> None:
+    raw = tmp_path / "raw.xlsx"
+    _make_minimal_raw_workbook(raw)
+    wb = openpyxl.load_workbook(raw)
+    wb.create_sheet("PL")["A1"] = 1
+    wb.save(raw)
+    wb.close()
+    backup = tmp_path / "backup.xlsx"
+    shutil.copy2(raw, backup)
+    plan_data = converter._extract_flatten_plan(raw)
+    wb = converter._build_flattened_raw_workbook(
+        raw, plan_data["gp_rows"], plan_data["sales_rows"]
+    )
+    flat = tmp_path / "flat.xlsx"
+    wb.save(flat)
+    wb.close()
+    updates = {}
+    for i, row in enumerate(plan_data["gp_rows"], start=2):
+        updates[("GP", f"K{i}")] = row["key"]
+        updates[("GP", f"L{i}")] = row["occ"]
+    for i, row in enumerate(plan_data["sales_rows"], start=2):
+        updates[("Sales by cust", f"M{i}")] = row["total_cost"]
+        updates[("Sales by cust", f"N{i}")] = row["gross_profit"]
+        updates[("Sales by cust", f"O{i}")] = row["key"]
+        updates[("Sales by cust", f"P{i}")] = row["occ"]
+    _patch_cached_cells(flat, updates)
+    ver = converter._verify_flattened_raw(backup, flat, plan_data)
+    assert ver["other_sheets_unchanged"] and ver["formulas_and_cached_values"]
+    flat_ver = converter._verify_flat_raw_integrity(flat)
+    assert flat_ver["gp_rows"] == 2 and flat_ver["sales_rows"] == 2
+
+    drift = tmp_path / "flat_sheet_drift.xlsx"
+    shutil.copy2(flat, drift)
+    wb = openpyxl.load_workbook(drift)
+    wb["PL"]["A1"] = 99
+    wb.save(drift)
+    wb.close()
+    with pytest.raises(MissingDataError):
+        converter._verify_flattened_raw(backup, drift, plan_data)
+
+    wrong_key = tmp_path / "flat_wrong_key.xlsx"
+    shutil.copy2(flat, wrong_key)
+    _patch_cached_cells(wrong_key, {("Sales by cust", "O2"): "WRONG_KEY"})
+    with pytest.raises(MissingDataError):
+        converter._verify_flattened_raw(backup, wrong_key, plan_data)
+    with pytest.raises(MissingDataError):
+        converter._verify_flat_raw_integrity(wrong_key)
+
+
+def test_flatten_rejects_unknown_nonempty_dropped_column(tmp_path) -> None:
+    raw = tmp_path / "raw.xlsx"
+    _make_minimal_raw_workbook(raw)
+    wb = openpyxl.load_workbook(raw)
+    wb["GP"]["X5"] = "user data"
+    wb.save(raw)
+    wb.close()
+    with pytest.raises(MissingDataError):
+        converter.flatten_raw_gp_sales(raw, tmp_path / "archive", dry_run=True)
+
+
+def test_gp_group_header_starting_with_total_keeps_customer() -> None:
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "GP"
+    for col, value in {
+        "E": "Type",
+        "G": "Date",
+        "I": "Num",
+        "K": "Memo",
+        "M": "Account",
+        "Q": "Split",
+        "S": "Debit",
+        "U": "Credit",
+        "W": "Balance",
+    }.items():
+        ws[f"{col}1"] = value
+    ws["B2"] = "Total Foods"  # legitimate customer name starting with "Total"
+    ws["E3"], ws["G3"], ws["I3"], ws["K3"], ws["M3"], ws["Q3"], ws["S3"], ws["W3"] = (
+        "Invoice",
+        datetime(2026, 11, 6),
+        "90001",
+        "Some item",
+        "Cost of Goods Sold",
+        "AR",
+        10.0,
+        10.0,
+    )
+    ws["B4"] = "Total Total Foods"
+    ws["S4"], ws["W4"] = 10.0, 10.0
+    gp = converter._extract_gp(ws)
+    assert len(gp["rows"]) == 1
+    assert gp["rows"][0]["name"] == "Total Foods"
+    assert gp["cogs_total"] == Decimal("10.0")
+    wb.close()
+
+
+def test_flat_raw_extraction_reads_new_layout(tmp_path) -> None:
+    raw = tmp_path / "raw.xlsx"
+    _make_minimal_raw_workbook(raw)
+    plan_data = converter._extract_flatten_plan(raw)
+    wb = converter._build_flattened_raw_workbook(
+        raw, plan_data["gp_rows"], plan_data["sales_rows"]
+    )
+    out = tmp_path / "flat.xlsx"
+    wb.save(out)
+    wb.close()
+    wb = openpyxl.load_workbook(out, data_only=True)
+    gp = converter._extract_gp(wb["GP"], ignore_occurrence=True)
+    sales = converter._extract_sales(wb["Sales by cust"], ignore_occurrence=True)
+    assert len(gp["rows"]) == 2 and len(sales["rows"]) == 2
+    assert gp["cogs_total"] == Decimal("30.0")
+    assert [r["key"] for r in sales["rows"]] == [
+        "Invoice|06/11/2026|80305|Cashew|Cost of Goods Sold|#1",
+        "Invoice|06/11/2026|80305|Cashew|Cost of Goods Sold|#2",
+    ]
+    wb.close()
 
 
 def test_gp_and_sales_keep_detail_rows_with_total_prefixed_name() -> None:
