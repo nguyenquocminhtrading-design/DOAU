@@ -1,0 +1,454 @@
+{
+  "period": "2026-11",
+  "generated": "2026-12-25 17:01",
+  "gate": "PASS",
+  "expected_slides": 15,
+  "thresholds": {
+    "min_content_fill_pct": 75.0,
+    "warn_content_fill_pct": 65.0,
+    "min_visual_share_pct": 55.0,
+    "warn_visual_share_pct": 45.0,
+    "max_bottom_gap_pct": 8.0,
+    "warn_bottom_gap_pct": 15.0,
+    "max_takeaway_share_pct": 22.0,
+    "warn_takeaway_share_pct": 30.0,
+    "min_chart_height_px": 300.0,
+    "warn_chart_height_px": 240.0
+  },
+  "slides": [
+    {
+      "slide": 1,
+      "title": "",
+      "kind": "cover",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": true,
+        "title": "",
+        "cover_svg_count": 0
+      }
+    },
+    {
+      "slide": 2,
+      "title": "Table of Contents",
+      "kind": "control",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Table of Contents",
+        "content_fill_pct": 85.5,
+        "visual_share_pct": 0,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 0,
+        "chart_count": 0,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": null,
+        "min_bullet_font_px": null,
+        "takeaway_texts": []
+      }
+    },
+    {
+      "slide": 3,
+      "title": "Executive Summary",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Executive Summary",
+        "content_fill_pct": 77.7,
+        "visual_share_pct": 60.6,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 386,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 18.21,
+        "min_bullet_font_px": 15.77,
+        "takeaway_texts": [
+          "Top-line: Nov 2026 revenue hit $2.60M (+91.4% MoM vs Oct), but YTD sales remain -17.9% YoY.",
+          "Margin: Nov 2026 GM at -2.8% vs YTD -4.8%; reprice negative-GM SKUs and defend COGS.",
+          "Liquidity (30 Nov 2026): BS cash $663K, NWC $3.34M, Current Ratio 1.90x; target remains unconfirmed."
+        ]
+      }
+    },
+    {
+      "slide": 4,
+      "title": "Quarterly Run-Rate",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Quarterly Run-Rate",
+        "content_fill_pct": 77.2,
+        "visual_share_pct": 56.8,
+        "bottom_gap_pct": 3.7,
+        "takeaway_share_pct": 12.2,
+        "chart_max_height_px": 396,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": null,
+        "min_bullet_font_px": 17.93,
+        "takeaway_texts": [
+          "Quarterly trend: Revenue $2.40M (Q1) to $3.96M (Q4 QTD); highest $3.96M (Q4 QTD).",
+          "EBITDA gap: Negative in 4 of 4 periods; worst ($489K) in Q2.",
+          "YTD check: Revenue $12.68M with EBITDA ($1.57M); pricing is the swing factor."
+        ]
+      }
+    },
+    {
+      "slide": 5,
+      "title": "Monthly Revenue Trajectory",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Monthly Revenue Trajectory",
+        "content_fill_pct": 79,
+        "visual_share_pct": 64.6,
+        "bottom_gap_pct": 3.7,
+        "takeaway_share_pct": 8.8,
+        "chart_max_height_px": 450,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": null,
+        "min_bullet_font_px": 17.04,
+        "takeaway_texts": [
+          "Rebound: Nov revenue $2.60M (+91.4% MoM) vs Oct $1.36M.",
+          "YTD gap: YTD sales $12.68M trail prior year by 17.9% (change ($2.77M)).",
+          "Run-rate: Q4 QTD $3.96M (partial quarter) vs Q3 total $3.65M — not like-for-like."
+        ]
+      }
+    },
+    {
+      "slide": 6,
+      "title": "Sales by SKU",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Sales by SKU",
+        "content_fill_pct": 78.6,
+        "visual_share_pct": 60.5,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 346,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 15.55,
+        "min_bullet_font_px": 17.55,
+        "takeaway_texts": [
+          "Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 94.8% GM.",
+          "Margin mix: 1 of top 8 SKUs sit below 10% GM (1 negative) — reprice or de-prioritise.",
+          "Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines."
+        ]
+      }
+    },
+    {
+      "slide": 7,
+      "title": "Sales by Customer",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Sales by Customer",
+        "content_fill_pct": 78.6,
+        "visual_share_pct": 61.6,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 361,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 15.55,
+        "min_bullet_font_px": 15.77,
+        "takeaway_texts": [
+          "Third-party buyer concentration: top 2 accounts = 40.9% of Nov Total Revenue; Long An Food Processing Export Joint Stoc alone 34.4%.",
+          "Margin alert: negative GM at Wal-Mart Stores — renegotiate rebates and freight terms.",
+          "Action: cap single-buyer dependency and reprice accounts below the 15% GM threshold."
+        ]
+      }
+    },
+    {
+      "slide": 8,
+      "title": "Monthly & YTD P&L",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Monthly & YTD P&L",
+        "content_fill_pct": 79.9,
+        "visual_share_pct": 69.4,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 444,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 19.1,
+        "min_bullet_font_px": 15.77,
+        "takeaway_texts": [
+          "SG&A control: Nov OPEX $90K fell $18K MoM vs Oct $109K.",
+          "Cost structure: YTD COGS $13.28M vs revenue $12.68M leaves gross profit ($603K); margin recovery needs COGS/pricing action."
+        ]
+      }
+    },
+    {
+      "slide": 9,
+      "title": "OPEX Deep-Dive",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "OPEX Deep-Dive",
+        "content_fill_pct": 78.3,
+        "visual_share_pct": 68.4,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 5.6,
+        "chart_max_height_px": 481,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 12,
+        "min_bullet_font_px": 13.5,
+        "takeaway_texts": [
+          "Top driver: Total Payroll Expenses is 35.2% of Nov OPEX ($32K), down $5K vs Oct ($37K).",
+          "Watch item: Bad Debts Expense at $11K (12.3% of OPEX), vs Oct $11K; AR 61+ DPD net $199K — see AR Aging."
+        ]
+      }
+    },
+    {
+      "slide": 10,
+      "title": "COGS Structure",
+      "kind": "data",
+      "status": "WARN",
+      "fails": [],
+      "warns": [
+        "content_fill 72.3% < target 75%"
+      ],
+      "metrics": {
+        "is_cover": false,
+        "title": "COGS Structure",
+        "content_fill_pct": 72.3,
+        "visual_share_pct": 59.1,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 345,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 12.2,
+        "min_bullet_font_px": 13,
+        "takeaway_texts": [
+          "YTD DL + OH: $2.72M vs $2.73M in 2025 (down $4K); Factory OH is 2.0x Direct Labor.",
+          "YTD mix: Factory OH $1.80M (66.1% of DL + OH) and Direct Labor $0.92M (33.9%).",
+          "11-month trend: Factory OH peaks at $218K (Jul); Direct Labor peaks at $92K (Oct)."
+        ]
+      }
+    },
+    {
+      "slide": 11,
+      "title": "Inventory Valuation",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Inventory Valuation",
+        "content_fill_pct": 79.9,
+        "visual_share_pct": 65.8,
+        "bottom_gap_pct": 3.6,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 399,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 17.32,
+        "min_bullet_font_px": 14.88,
+        "takeaway_texts": [
+          "Total inventory: $2.80M tied up; Raw Nuts = 56.7% of the balance.",
+          "Concentration: Raw Nuts + Packaging = 75.1% of inventory — reorder discipline matters most here.",
+          "Data gap: expiry/shelf-life and SKU aging are not available — obtain SKU-level expiry and aging reports before concluding on obsolescence."
+        ]
+      }
+    },
+    {
+      "slide": 12,
+      "title": "AR Aging",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "AR Aging",
+        "content_fill_pct": 80.7,
+        "visual_share_pct": 70.6,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 547,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 14.66,
+        "min_bullet_font_px": 13,
+        "takeaway_texts": [
+          "Concentration: Current and 1–30 DPD = 87.3% of net ex-intercompany AR ($2.27M).",
+          "Overdue risk: net 61+ DPD = $199K (8.8%) across 61–90 and >90 buckets — enforce credit holds.",
+          "Action: accelerate 1–30 DPD collections ($1.25M) to release working capital."
+        ]
+      }
+    },
+    {
+      "slide": 13,
+      "title": "AP Aging",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "AP Aging",
+        "content_fill_pct": 80.7,
+        "visual_share_pct": 65.4,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 545,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 15.55,
+        "min_bullet_font_px": 15.65,
+        "takeaway_texts": [
+          "Net AP position: ex-intercompany AP nets ($2.51M) — $2.08M near-term payables (current $1.22M) offset by ($4.59M) of >90 DPD supplier credits/advances.",
+          ">90 DPD credits: ($4.59M) credit balance needs supplier-level reconciliation; large vendors warrant reputation/supply-continuity review.",
+          "Action: net supplier advances against open payables and align current AP runs with 1–30 DPD AR collections."
+        ]
+      }
+    },
+    {
+      "slide": 14,
+      "title": "Balance Sheet & Cash Flow",
+      "kind": "data",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Balance Sheet & Cash Flow",
+        "content_fill_pct": 80.1,
+        "visual_share_pct": 66.6,
+        "bottom_gap_pct": 2.2,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 474,
+        "chart_count": 1,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": 13,
+        "min_bullet_font_px": null,
+        "takeaway_texts": []
+      }
+    },
+    {
+      "slide": 15,
+      "title": "Thank You",
+      "kind": "closing",
+      "status": "PASS",
+      "fails": [],
+      "warns": [],
+      "metrics": {
+        "is_cover": false,
+        "title": "Thank You",
+        "content_fill_pct": 1.1,
+        "visual_share_pct": 0,
+        "bottom_gap_pct": 32.7,
+        "takeaway_share_pct": 0,
+        "chart_max_height_px": 0,
+        "chart_count": 0,
+        "text_clip_count": 0,
+        "text_clip_details": [],
+        "overlap_count": 0,
+        "overlap_details": [],
+        "overflow_count": 0,
+        "min_table_font_px": null,
+        "min_bullet_font_px": null,
+        "takeaway_texts": []
+      }
+    }
+  ],
+  "pptx_check": {
+    "ok": true,
+    "issues": [],
+    "slide_count": 15,
+    "cover_pictures": 1,
+    "cover_text_shapes": 7,
+    "cover_shapes": 11,
+    "embedded_fonts": [
+      "ppt/fonts/font1.fntdata",
+      "ppt/fonts/font2.fntdata"
+    ],
+    "checked_at": "2026-12-25 17:01"
+  }
+}

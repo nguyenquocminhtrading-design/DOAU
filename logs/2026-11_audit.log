@@ -1,0 +1,28 @@
+2026-12-25 23:35:24 | INFO    | doau.audit.2026-11 | Auditing FS: C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-25 23:35:25 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-25 23:35:25 | INFO    | doau.audit.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | audit_workbook_integrity): OK=24 | WARN=0 | MISSING=0 | ERROR=1
+2026-12-25 23:35:25 | ERROR   | doau.audit.2026-11 | [ERROR] [Column] GP (Cols H/I) -> Non-numeric text in Debit/Credit columns (Cols H/I): R2 Col H='Allowance for doubtful debts'; R3 Col H='Accounts Receivable'; R4 Col H='Accounts Receivable'; R5 Col H='Accounts Receivable'; R6 Col H='Accounts Receivable'; R7 Col H='Accounts Receivable'; R8 Col H='Accounts Receivable'; R9 Col H='Accounts Receivable'. Headers=['Name', 'Type', 'Date', 'Num', 'Memo', 'Account', 'Clr', 'Split', 'Debit', 'Credit', 'Balance']
+2026-12-25 23:35:25 | ERROR   | doau.audit.2026-11 |     [FIX HINT] Filter out non-numeric/section header rows in build_viz_workbook.py or fix GP columns.
+2026-12-25 23:35:25 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-25 23:35:25 | INFO    | doau.audit.2026-11 | Sheet Audit Report: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\sheet_audit_2026-11.md
+2026-12-25 23:35:45 | INFO    | doau.audit.2026-11 | Auditing FS: C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-25 23:35:54 | INFO    | doau.audit.2026-11 | Auditing FS: C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-25 23:35:56 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-25 23:35:56 | INFO    | doau.audit.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | audit_workbook_integrity): OK=25 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-25 23:35:56 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-25 23:35:56 | INFO    | doau.audit.2026-11 | Sheet Audit Report: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\sheet_audit_2026-11.md
+2026-12-26 01:18:25 | INFO    | doau.audit.2026-11 | Auditing FS: C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-26 01:18:26 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-26 01:18:26 | INFO    | doau.audit.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | audit_workbook_integrity): OK=25 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-26 01:18:26 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-26 01:18:26 | INFO    | doau.audit.2026-11 | Sheet Audit Report: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\sheet_audit_2026-11.md
+2026-12-26 10:14:27 | INFO    | doau.audit.2026-11 | Auditing FS: C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-26 10:14:28 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-26 10:14:28 | INFO    | doau.audit.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | audit_workbook_integrity): OK=25 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-26 10:14:28 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-26 10:14:28 | INFO    | doau.audit.2026-11 | Sheet Audit Report: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\sheet_audit_2026-11.md
+2026-12-26 13:43:16 | INFO    | doau.audit.2026-11 | Auditing FS: C:\Users\Acer\Desktop\Dan on food\DOAU\02_inputs\2026\2026-11_FS.xlsx
+2026-12-26 13:43:17 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-26 13:43:17 | INFO    | doau.audit.2026-11 | PRE-FLIGHT SUMMARY (2026-11 | audit_workbook_integrity): OK=25 | WARN=0 | MISSING=0 | ERROR=0
+2026-12-26 13:43:17 | INFO    | doau.audit.2026-11 | ----------------------------------------------------------------------
+2026-12-26 13:43:17 | INFO    | doau.audit.2026-11 | Sheet Audit Report: C:\Users\Acer\Desktop\Dan on food\DOAU\03_audit_check\2026-11\sheet_audit_2026-11.md

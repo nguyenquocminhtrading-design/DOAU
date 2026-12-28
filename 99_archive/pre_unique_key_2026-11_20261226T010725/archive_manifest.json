@@ -1,0 +1,260 @@
+{
+  "created_at": "2026-12-26 01:07:25",
+  "reason": "Archive current 03_audit_check/04_reports before promoting unique-key fixed FS input",
+  "items": {
+    "audit_check": {
+      "source": "03_audit_check/2026-11",
+      "files": 4,
+      "bytes": 320937,
+      "entries": [
+        {
+          "path": "DOAU_Viz_2026-11.xlsx",
+          "bytes": 163776,
+          "sha256": "5b55b548b05e0874b5de999ec7049865f2c3950830fd6bae0cde1448bdd4913a"
+        },
+        {
+          "path": "extracted_data.json",
+          "bytes": 152938,
+          "sha256": "2ff6e19800cae51b909a4c3b9593e11af60a942a5430bcda9b31972d408ac51b"
+        },
+        {
+          "path": "preflight_check_2026-11.md",
+          "bytes": 1678,
+          "sha256": "8579b062243047593eb959cae71ff51e94aa55a90313279f207159c2a07a7a02"
+        },
+        {
+          "path": "sheet_audit_2026-11.md",
+          "bytes": 2545,
+          "sha256": "b3647f587f46044e1ab64d3e451ec0e5364a19ee6c8c89a43de989639f731e10"
+        }
+      ]
+    },
+    "reports": {
+      "source": "04_reports/2026-11",
+      "files": 44,
+      "bytes": 8976654,
+      "entries": [
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_01.svg",
+          "bytes": 5630,
+          "sha256": "94d187cd4a5bafd0e23b225c30286012a96e85e90323e2633348613c454de8f0"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_02.svg",
+          "bytes": 4548,
+          "sha256": "f785cd5e1d266bc764b6e5b7ddd3b1546da6fa3eb7e1675aa60bed25f40a3c40"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_03.svg",
+          "bytes": 8265,
+          "sha256": "a7c3ce3778c8aee40a4719b030d2ee1c959e4dc4f9ad7691392fce1e522d5214"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_04.svg",
+          "bytes": 4218,
+          "sha256": "9623ddb7f3a46af997998d1efabef1772f551c191b798153e5d2183f204b8780"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_05.svg",
+          "bytes": 3647,
+          "sha256": "67fe93dfd1897a4ab2c21461a9b63e5c288ab9df8c307fe1e53c66cabb9f16e9"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_06.svg",
+          "bytes": 6188,
+          "sha256": "d75fc5d7f5c516d3158d4bbe7799c38714ef148e7cddca22c5ba370b7c3053e2"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_07.svg",
+          "bytes": 8200,
+          "sha256": "9cc9093a943f09d390eb6c709cbd4ceeb0f23027236626c848bfdf907cfb8c41"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_08.svg",
+          "bytes": 8132,
+          "sha256": "23582ad059a323eda53ca58bedf8b24e0b885228d174740f46fb9e72c392ca1b"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_09.svg",
+          "bytes": 3030,
+          "sha256": "9f28f013b37062e0161c01a009589fffc5285f6989c9f7387dfb4422e9d34fc6"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_10.svg",
+          "bytes": 3813,
+          "sha256": "284fb4e571cdcd3c068ea53f69f2f7f034887a421207f8edd5f64bee66ed1375"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_11.svg",
+          "bytes": 3783,
+          "sha256": "00bd4ef8af8baf95450968ccefdf75893906a0de88b5e5ed8cfb0603224be0df"
+        },
+        {
+          "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_12.svg",
+          "bytes": 8112,
+          "sha256": "7b0811f7a445256c84b0e4f7a534ac2812dd3de95cce88241012e65359293334"
+        },
+        {
+          "path": "DOAU_Exco_Report_2026-11.html",
+          "bytes": 328003,
+          "sha256": "e8b38ac4006e3635c2cb9038031fbd2ca7b463bf5c7e4d95c3d258813aa8a253"
+        },
+        {
+          "path": "DOAU_Exco_Report_2026-11.pptx",
+          "bytes": 2201809,
+          "sha256": "78b0aff2a0c13e3a328dc2fa90c0afde9528065dd2a40b635fa28a4fd49fbd53"
+        },
+        {
+          "path": "exco_visual_review.json",
+          "bytes": 14532,
+          "sha256": "378f39c57aadb06bd18988188f0f479a3ad34d4f48c0a2b45e2d0beac5828e2f"
+        },
+        {
+          "path": "exco_visual_review.md",
+          "bytes": 9540,
+          "sha256": "1cdd12921848850c70334b67c192658d11bc199f89c2b45697f1d99ba8f420fa"
+        },
+        {
+          "path": "plotly_charts/chart_manifest.json",
+          "bytes": 3604,
+          "sha256": "8794b2869c715478312b122324165578316c7cbd55306b68d6b79239367d9cef"
+        },
+        {
+          "path": "plotly_charts/slide_03_column_1.png",
+          "bytes": 43347,
+          "sha256": "b993226cf64ed37e06229b0cf77ea91fae2b8157d75f55bcddba6ace4bae2b20"
+        },
+        {
+          "path": "plotly_charts/slide_04_column_1.png",
+          "bytes": 52757,
+          "sha256": "0418e1053f4bebb94e6539a8c98164a70009640313e4d2a19a8e0a635222646d"
+        },
+        {
+          "path": "plotly_charts/slide_05_column_1.png",
+          "bytes": 88707,
+          "sha256": "9bae13cd002185f4701ca418d2974a724ee3d4ed0be0ba661b2348cb2b3280b5"
+        },
+        {
+          "path": "plotly_charts/slide_06_bar_1.png",
+          "bytes": 75894,
+          "sha256": "98f71dba1412a2244c431183ccd7646cd696a4a8c5647d4dd97b55a7009e12ca"
+        },
+        {
+          "path": "plotly_charts/slide_07_bar_1.png",
+          "bytes": 54330,
+          "sha256": "9125fb9e904a7028dd4238b190873353bffe28eb1c9c99329dad030ab5ad6886"
+        },
+        {
+          "path": "plotly_charts/slide_08_waterfall_1.png",
+          "bytes": 25597,
+          "sha256": "50e39d42c9e2f1ee9cda57caae0833fac1e8ba4f82dbca0bc2dd779e3ef6d3bf"
+        },
+        {
+          "path": "plotly_charts/slide_09_column_1.png",
+          "bytes": 42358,
+          "sha256": "dd5180a325879fab3e167cf02c0005235f06a7648a312c6c5e43d43a706b0116"
+        },
+        {
+          "path": "plotly_charts/slide_10_column_1.png",
+          "bytes": 72972,
+          "sha256": "a0771a83e1aa2474d9131efa96130223660e0f712c29c9777603286b0862ad5a"
+        },
+        {
+          "path": "plotly_charts/slide_11_bar_1.png",
+          "bytes": 44514,
+          "sha256": "a77e6a256a116b597afb819f1e35a3f5d9ae62e24a5b919c4a3aefb3b411bc0c"
+        },
+        {
+          "path": "plotly_charts/slide_12_column_1.png",
+          "bytes": 28117,
+          "sha256": "e56669e3a6ffdf57fd4d4bf542c1d4efcf2b760ea1138186956d55325cbacdc3"
+        },
+        {
+          "path": "plotly_charts/slide_13_column_1.png",
+          "bytes": 25053,
+          "sha256": "575137f916d354f767f4424104525e1b50b50efaf6de925a1ebdab51c705618f"
+        },
+        {
+          "path": "plotly_charts/slide_14_waterfall_1.png",
+          "bytes": 28865,
+          "sha256": "1d81c372376c6291d2411d15eb7e3f81df59c22a19fd3958ada2b7caed156255"
+        },
+        {
+          "path": "rendered_pages/exco_slide_01.png",
+          "bytes": 1426299,
+          "sha256": "6275cc86504689238b75b1f3c0f28898a47af1be88d2e1fb04942f35ccc10ace"
+        },
+        {
+          "path": "rendered_pages/exco_slide_02.png",
+          "bytes": 212132,
+          "sha256": "54eec549784a3c5eedf83952b95e64dbb0fb8971c3f3acf7f52a3927a45eafc6"
+        },
+        {
+          "path": "rendered_pages/exco_slide_03.png",
+          "bytes": 323007,
+          "sha256": "f44f47e5111b82f8a3feca3dd535f8d1cf6f99ec804be6a3dbe7ba5df8ea5034"
+        },
+        {
+          "path": "rendered_pages/exco_slide_04.png",
+          "bytes": 225782,
+          "sha256": "da993ed225879713255ff9e2b291f769b669aa4be8f3a5efb4ec88660aeb56c1"
+        },
+        {
+          "path": "rendered_pages/exco_slide_05.png",
+          "bytes": 226825,
+          "sha256": "bd03048c354599953140d43c92ff56f46e1e32b0b8c2b4015b6d411e53e570dc"
+        },
+        {
+          "path": "rendered_pages/exco_slide_06.png",
+          "bytes": 389134,
+          "sha256": "78a7f99427e31379fefabf87eac2d0941f50822b4f2a4218825ec07d6943658f"
+        },
+        {
+          "path": "rendered_pages/exco_slide_07.png",
+          "bytes": 317496,
+          "sha256": "18e244b51c1b96ee89829c142e0f47b6ca9b7d836f46ff31ddeecc74772e4d15"
+        },
+        {
+          "path": "rendered_pages/exco_slide_08.png",
+          "bytes": 246760,
+          "sha256": "feff87f8423d0c74449b660325e8eeb33686b91bc76ac6a896238dc0f43a4a2f"
+        },
+        {
+          "path": "rendered_pages/exco_slide_09.png",
+          "bytes": 253240,
+          "sha256": "1d068ee9017542fac1d29ac6ee12f978e5159a099c3261e69cab153c5a9798da"
+        },
+        {
+          "path": "rendered_pages/exco_slide_10.png",
+          "bytes": 250440,
+          "sha256": "6cd32b2f76ebf8961fc0756444bc52a2f153f617a0e6edf29c65c83b582692c2"
+        },
+        {
+          "path": "rendered_pages/exco_slide_11.png",
+          "bytes": 249310,
+          "sha256": "939137609cab3380a7de2c29a78d1bd02447f1718fe4ef7e1def24e2a6ed8672"
+        },
+        {
+          "path": "rendered_pages/exco_slide_12.png",
+          "bytes": 216781,
+          "sha256": "2edcefb4485f414af0cb5be2db6b1ab1aeb1f8aa058443789e63d5e831204855"
+        },
+        {
+          "path": "rendered_pages/exco_slide_13.png",
+          "bytes": 277769,
+          "sha256": "036ed54b0c8fe52806f22067ffede56b052bc029b5d6c19b2ddd9c0f6f5e3e00"
+        },
+        {
+          "path": "rendered_pages/exco_slide_14.png",
+          "bytes": 243500,
+          "sha256": "c497b203df21b57b663cf9c1de7748f1348bb12eeffb89c0c8d43a60a6d8bef4"
+        },
+        {
+          "path": "rendered_pages/exco_slide_15.png",
+          "bytes": 910614,
+          "sha256": "9ba234336f168372d5cef46fb58153e956631479d9e5bba1d68e1543174b232f"
+        }
+      ]
+    }
+  }
+}

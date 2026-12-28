@@ -1,0 +1,267 @@
+{
+  "status": "PASS",
+  "period": "2026-11",
+  "raw_path": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\01_raw_drop\\2026-11\\FS DOAU Nov 26 Adjusted.xlsx",
+  "template_path": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\02_inputs\\2026\\2026-11_FS.xlsx",
+  "output_path": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\02_inputs\\2026\\2026-11_FS.xlsx",
+  "to_inputs": true,
+  "backup_path": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\99_archive\\inputs\\2026-11_FS_pre_raw_conversion_20261226T134243.xlsx",
+  "recalc_seconds": 2.25,
+  "generated_at": "2026-12-26 13:42:43",
+  "metrics": {
+    "gp_rows": 406,
+    "gp_cogs_lines": 126,
+    "cogs_total": "2290268.10",
+    "sales_rows": 252,
+    "sales_amount_total": "2614644.12",
+    "sales_cogs_total": "2290268.10",
+    "sales_gross_profit_total": "324376.02",
+    "duplicate_keys": {
+      "count": 1,
+      "total_rows": 2,
+      "total_cogs_lines": 2,
+      "cogs_total": "40769.24",
+      "match_types": [
+        "occurrence_1to1"
+      ]
+    },
+    "summary_totals": {
+      "revenue": 2600806.11,
+      "cogs": 2672384.14,
+      "gross_profit": -71578.03,
+      "net_income": -199329.65,
+      "total_assets": 10125846.70864,
+      "total_le": 10125846.70864,
+      "balance_check": 0.0
+    }
+  },
+  "checks": [
+    {
+      "name": "sheets.exact",
+      "status": "PASS",
+      "detail": "sheets=15 missing=[] extra=[]"
+    },
+    {
+      "name": "formulas.zero_errors",
+      "status": "PASS",
+      "detail": "errors=[]"
+    },
+    {
+      "name": "sheets.raw_derived_unchanged",
+      "status": "PASS",
+      "detail": "diffs=[]"
+    },
+    {
+      "name": "sheets.template_history_unchanged",
+      "status": "PASS",
+      "detail": "diffs=[]"
+    },
+    {
+      "name": "gp.layout_clean",
+      "status": "PASS",
+      "detail": "headers_ok=True cols=12 rows=407 no_blank_cols=True no_blank_rows=True"
+    },
+    {
+      "name": "gp.row_count",
+      "status": "PASS",
+      "detail": "gp detail rows=406 expected=406"
+    },
+    {
+      "name": "gp.no_total_rows",
+      "status": "PASS",
+      "detail": "bad rows=[]"
+    },
+    {
+      "name": "gp.keys_unique",
+      "status": "PASS",
+      "detail": "rows=406 unique=406"
+    },
+    {
+      "name": "gp.cogs_credit_zero",
+      "status": "PASS",
+      "detail": "nonzero_credit_rows=[]"
+    },
+    {
+      "name": "gp.cogs_line_count",
+      "status": "PASS",
+      "detail": "cogs_lines=126 expected=126"
+    },
+    {
+      "name": "gp.cogs_total",
+      "status": "PASS",
+      "detail": "gp cogs=2290268.10 expected=2290268.10"
+    },
+    {
+      "name": "sales.layout_clean",
+      "status": "PASS",
+      "detail": "headers_ok=True cols=16 rows=253 no_blank_cols=True no_blank_rows=True"
+    },
+    {
+      "name": "sales.row_count",
+      "status": "PASS",
+      "detail": "sales rows=252 expected=252"
+    },
+    {
+      "name": "sales.amount_total",
+      "status": "PASS",
+      "detail": "sum Amount=2614644.12 expected=2614644.12"
+    },
+    {
+      "name": "sales.cogs_total",
+      "status": "PASS",
+      "detail": "sum Total cost=2290268.10 expected=2290268.10"
+    },
+    {
+      "name": "sales.gross_profit_total",
+      "status": "PASS",
+      "detail": "sum Gross profit=324376.020000000041214 expected=324376.02"
+    },
+    {
+      "name": "sales.keys_present",
+      "status": "PASS",
+      "detail": "missing keys rows=[]"
+    },
+    {
+      "name": "sales.keys_unique",
+      "status": "PASS",
+      "detail": "rows=252 unique=252"
+    },
+    {
+      "name": "sales.cogs_by_key",
+      "status": "PASS",
+      "detail": "mismatched bases=0"
+    },
+    {
+      "name": "gp.occurrence_column",
+      "status": "PASS",
+      "detail": "mismatches=[]"
+    },
+    {
+      "name": "gp.occurrence_formula",
+      "status": "PASS",
+      "detail": "non_formula_rows=[]"
+    },
+    {
+      "name": "gp.key_formula",
+      "status": "PASS",
+      "detail": "non_formula_rows=[]"
+    },
+    {
+      "name": "gp.occurrence_sequence",
+      "status": "PASS",
+      "detail": "groups=388 bad_groups=0 key_mismatch=0"
+    },
+    {
+      "name": "sales.occurrence_column",
+      "status": "PASS",
+      "detail": "mismatches=[]"
+    },
+    {
+      "name": "sales.occurrence_formula",
+      "status": "PASS",
+      "detail": "non_formula_rows=[]"
+    },
+    {
+      "name": "sales.key_formula",
+      "status": "PASS",
+      "detail": "non_formula_rows=[]"
+    },
+    {
+      "name": "sales.total_cost_formula",
+      "status": "PASS",
+      "detail": "non_formula_rows=[]"
+    },
+    {
+      "name": "sales.gross_profit_formula",
+      "status": "PASS",
+      "detail": "non_formula_rows=[]"
+    },
+    {
+      "name": "sales.occurrence_sequence",
+      "status": "PASS",
+      "detail": "groups=251 bad_groups=0 key_mismatch=0"
+    },
+    {
+      "name": "summary.values",
+      "status": "PASS",
+      "detail": "diffs=[]"
+    },
+    {
+      "name": "doau.month_column",
+      "status": "PASS",
+      "detail": "col=Q diffs=[]"
+    },
+    {
+      "name": "doau.raw_totals",
+      "status": "PASS",
+      "detail": "diffs=[]"
+    },
+    {
+      "name": "doau.balance_check",
+      "status": "PASS",
+      "detail": "check=0"
+    },
+    {
+      "name": "doau004.total_assets",
+      "status": "PASS",
+      "detail": "row_280=82 O=266051559346.16168 expected=266051559346.16168"
+    },
+    {
+      "name": "ar.matches_raw",
+      "status": "PASS",
+      "detail": "diffs=[]"
+    },
+    {
+      "name": "ar.row_count",
+      "status": "PASS",
+      "detail": "rows=66 expected=66"
+    },
+    {
+      "name": "ar.total_value",
+      "status": "PASS",
+      "detail": "total=3553228.86 expected=3553228.86"
+    },
+    {
+      "name": "ap.matches_raw",
+      "status": "PASS",
+      "detail": "diffs=[]"
+    },
+    {
+      "name": "ap.row_count",
+      "status": "PASS",
+      "detail": "rows=103 expected=103"
+    },
+    {
+      "name": "ap.total_value",
+      "status": "PASS",
+      "detail": "total=2259350.34 expected=2259350.34"
+    },
+    {
+      "name": "cf.title",
+      "status": "PASS",
+      "detail": "title='STATEMENT OF CASH FLOWS (Indirect Method) – Jan to Nov 2026'"
+    },
+    {
+      "name": "cf.reconciliation",
+      "status": "PASS",
+      "detail": "reconciliation=0"
+    },
+    {
+      "name": "cf.closing_cash",
+      "status": "PASS",
+      "detail": "closing=663203.92 doau_cash=663203.92"
+    },
+    {
+      "name": "formulas.cached_values",
+      "status": "PASS",
+      "detail": "missing cache=[]"
+    }
+  ],
+  "golden_compare": null,
+  "warnings": [],
+  "source_sha256": {
+    "raw": "2c721c784d9b378e8573f9ccafa28994f9aeebfd7629255d98eb1c7f7b9c08f2",
+    "template": "61e3d1ab7f8f55461b778ddf1cc7c2fdea56aa07ce03e017c91c5ec60701b616"
+  },
+  "output_sha256": "952c4f5699c0ead87eacb533dc16a528fb00165c8a7b6118a9bb19ec6ca1612a"
+}
