@@ -1,0 +1,278 @@
+{
+  "run_id": "2026-11_20261225T002110_15192",
+  "period": "2026-11",
+  "status": "PASS",
+  "branch": "fix/workflow-pipeline-hardening",
+  "started_at": "2026-12-25T00:21:10",
+  "finished_at": "2026-12-25T00:21:47",
+  "inputs": [
+    {
+      "role": "fs",
+      "path": "2026-11_FS.xlsx",
+      "bytes": 725763,
+      "sha256": "801a42faf2cdbe9ffd37c7880d85eb4639fd61bbf794db482fd0fea900a08611"
+    },
+    {
+      "role": "cf",
+      "path": "2026-11_FS.xlsx",
+      "bytes": 725763,
+      "sha256": "801a42faf2cdbe9ffd37c7880d85eb4639fd61bbf794db482fd0fea900a08611",
+      "same_as_role": "fs"
+    },
+    {
+      "role": "baseline",
+      "path": null,
+      "missing": true
+    }
+  ],
+  "stages": [
+    {
+      "name": "resolve_inputs",
+      "status": "OK",
+      "duration_s": 0.34
+    },
+    {
+      "name": "build_viz",
+      "status": "OK",
+      "duration_s": 6.29
+    },
+    {
+      "name": "extract_reconcile",
+      "status": "OK",
+      "duration_s": 0.22
+    },
+    {
+      "name": "generate_render_exco",
+      "status": "OK",
+      "duration_s": 30.37
+    },
+    {
+      "name": "promote",
+      "status": "OK",
+      "duration_s": 0.52
+    }
+  ],
+  "gates": {
+    "reconcile": "PASS",
+    "visual_review": "PASS",
+    "pptx_structure": "PASS"
+  },
+  "audit_artifacts": [
+    {
+      "path": "DOAU_Viz_2026-11.xlsx",
+      "bytes": 169607,
+      "sha256": "d571ba8570f5df7ab52d156ca027f940ec2a9bde776996a35a62a3e862034aba"
+    },
+    {
+      "path": "extracted_data.json",
+      "bytes": 150483,
+      "sha256": "5370863b9727927f58c7b9d5934372c30c226b02738f8ce54c929f1f56b15221"
+    },
+    {
+      "path": "preflight_check_2026-11.md",
+      "bytes": 2007,
+      "sha256": "94ccc135f4f410d6a2b9b509a414b1b9afa9950c3ec98433f7a8cba075056627"
+    }
+  ],
+  "report_artifacts": [
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_01.svg",
+      "bytes": 3881,
+      "sha256": "3a0afc7c8097d3858a6235f375aaea8e6c4c819be24be5689688cb030e95616e"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_02.svg",
+      "bytes": 4460,
+      "sha256": "624650c9f74ba04e0019c742facaf247407614350a1215a0750174df809f1a22"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_03.svg",
+      "bytes": 6578,
+      "sha256": "a27962d5357352f7624dbfa786021ea023e320dfa0a8b4d80bfc3da1e92eca17"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_04.svg",
+      "bytes": 4281,
+      "sha256": "c520516a7966779b8d9bf2dd2d62f9cf6caca1cc1d656683dd49c0b4eacd7e14"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_05.svg",
+      "bytes": 3651,
+      "sha256": "4f09a44e498ee942f14220fd7e096df8535bed8cedc878f6b8718c2ef3e2ecfb"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_06.svg",
+      "bytes": 6188,
+      "sha256": "d75fc5d7f5c516d3158d4bbe7799c38714ef148e7cddca22c5ba370b7c3053e2"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_07.svg",
+      "bytes": 5142,
+      "sha256": "2b8286b75c67d457d7612c69d964286e11e9f4a7a14e0504ea351abdda936ba8"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_08.svg",
+      "bytes": 3030,
+      "sha256": "9f28f013b37062e0161c01a009589fffc5285f6989c9f7387dfb4422e9d34fc6"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_09.svg",
+      "bytes": 3703,
+      "sha256": "cb9e68792a857e1a675137cd56fcbc939765ae91a6f3f05b338104edbc144c81"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_10.svg",
+      "bytes": 3673,
+      "sha256": "39cc72edc2932778f8db595cc76b5059ae8f5267e437d7cab91c486137edcc11"
+    },
+    {
+      "path": "chart_assets/DOAU_Exco_Report_2026-11_chart_11.svg",
+      "bytes": 4659,
+      "sha256": "825f6dc35734065afa3639ef5ca99fdcf21dbb21639bc20f93b13baf95835f39"
+    },
+    {
+      "path": "DOAU_Exco_Report_2026-11.html",
+      "bytes": 277216,
+      "sha256": "05cbe68a8bcc97ff9171ad2b10f5dc29ecc3cb956d235cbfba29ebe8bcf640c0"
+    },
+    {
+      "path": "DOAU_Exco_Report_2026-11.pptx",
+      "bytes": 2815756,
+      "sha256": "a24a87326b85551aec5cd04ddc68063f235eaae1bff287be027a1868e931cf77"
+    },
+    {
+      "path": "exco_visual_review.json",
+      "bytes": 13882,
+      "sha256": "7f415bfa080099e8182ad43715a8d4ee8e6b6467e69dc6e0eb0d1c1394153915"
+    },
+    {
+      "path": "exco_visual_review.md",
+      "bytes": 9470,
+      "sha256": "028399f7f67c12a6baa23dec91dd99e564930f30a607cdd2a8a0ed9b4d2cce90"
+    },
+    {
+      "path": "plotly_charts/slide_03_column_1.png",
+      "bytes": 87686,
+      "sha256": "1751dc0e7d171d37d4fb098624daebe7c786efd43832baa7505f63dd6f1d9abb"
+    },
+    {
+      "path": "plotly_charts/slide_04_column_1.png",
+      "bytes": 184694,
+      "sha256": "de08979d3319dd60d1544dc40325e0152e7ed1f4f33702ab86f7c29aa0423f74"
+    },
+    {
+      "path": "plotly_charts/slide_05_column_1.png",
+      "bytes": 204648,
+      "sha256": "47994e6ee5cba680301c027897934a0d01ba69e2ee44dfc1d1311323055ce816"
+    },
+    {
+      "path": "plotly_charts/slide_06_bar_1.png",
+      "bytes": 204778,
+      "sha256": "f57db2d86032d5179c19c3580008f968c6ea48ea64c57ae440d4bb8aa8a9cdae"
+    },
+    {
+      "path": "plotly_charts/slide_07_bar_1.png",
+      "bytes": 167382,
+      "sha256": "3cd1729323d91940b137e1289ab949a514d4e660f1639a6f1209eff548c7f1f0"
+    },
+    {
+      "path": "plotly_charts/slide_08_waterfall_1.png",
+      "bytes": 126769,
+      "sha256": "29b3b7ba789d7d7856e77283a4cd09f2687da37d11bb26daee89339e2654dda7"
+    },
+    {
+      "path": "plotly_charts/slide_09_column_1.png",
+      "bytes": 106437,
+      "sha256": "c605ad127ff52209103024ec2d73738369045c7b9f6be38ebd6dca54a80cfaee"
+    },
+    {
+      "path": "plotly_charts/slide_10_bar_1.png",
+      "bytes": 139664,
+      "sha256": "8fd0100ac0eeaca9b9fc53ca68db7271a73cfa9d787becdf9b67fdbe50294d66"
+    },
+    {
+      "path": "plotly_charts/slide_11_column_1.png",
+      "bytes": 129457,
+      "sha256": "0a8971e0b2315825f91f7095ad75e44ff44d2239168aa08191e67f35510e0d6b"
+    },
+    {
+      "path": "plotly_charts/slide_12_column_1.png",
+      "bytes": 115409,
+      "sha256": "76102b9c250bf5d0e3217abe4e20b2f593fe1d52754985ff3c9dd3e02f2ea148"
+    },
+    {
+      "path": "plotly_charts/slide_13_waterfall_1.png",
+      "bytes": 112736,
+      "sha256": "89264a45e9ec92d913d2e334b49dd8599eb23b590902f63ff62d320da23d7438"
+    },
+    {
+      "path": "rendered_pages/exco_slide_01.png",
+      "bytes": 1426299,
+      "sha256": "6275cc86504689238b75b1f3c0f28898a47af1be88d2e1fb04942f35ccc10ace"
+    },
+    {
+      "path": "rendered_pages/exco_slide_02.png",
+      "bytes": 212274,
+      "sha256": "24fc4a89f4ba1a2ce518b36766c7572e4715eff1be38695ffc7d73c9d4ac7f4f"
+    },
+    {
+      "path": "rendered_pages/exco_slide_03.png",
+      "bytes": 310461,
+      "sha256": "c14e5196a3601d9d9d3c0d5b957412c61afd84fa1f014543c0b24ea90c22386c"
+    },
+    {
+      "path": "rendered_pages/exco_slide_04.png",
+      "bytes": 213000,
+      "sha256": "5e70d775a8d8cde77624b785d8edb40ec30e7265c75cb7bf9bc7125dfa1f41af"
+    },
+    {
+      "path": "rendered_pages/exco_slide_05.png",
+      "bytes": 216998,
+      "sha256": "5f9b233e45a03ae13237a75d8abd2310c670ff1c225ac3aead47587581ed8fb7"
+    },
+    {
+      "path": "rendered_pages/exco_slide_06.png",
+      "bytes": 354672,
+      "sha256": "ec95471fd33456e6f86083194f2b03dd3a5bfa1a79ad6ef5b13e3602d03e8b71"
+    },
+    {
+      "path": "rendered_pages/exco_slide_07.png",
+      "bytes": 300655,
+      "sha256": "58108937da3f0863b236f7d0152ad5f39220b7a55e4dabe321329955a6c04ce2"
+    },
+    {
+      "path": "rendered_pages/exco_slide_08.png",
+      "bytes": 260722,
+      "sha256": "2fadffdb1cb8608fc9e6d4ca207e800fe2172f92c23e36eace284ac6413bd4f6"
+    },
+    {
+      "path": "rendered_pages/exco_slide_09.png",
+      "bytes": 299889,
+      "sha256": "cb6dd625b42379e1c4955f329ec1a2c1966835a3c62e28cd9db89bb24016239f"
+    },
+    {
+      "path": "rendered_pages/exco_slide_10.png",
+      "bytes": 257031,
+      "sha256": "52044e9502de6eeaac201b42d350b8d5881783031ef60b1ef2d87eb67ad0eb9f"
+    },
+    {
+      "path": "rendered_pages/exco_slide_11.png",
+      "bytes": 204651,
+      "sha256": "cd8a2e7c88a04f6cd6362d7b315d74f6c890658a23649d32daff8a30dcf21957"
+    },
+    {
+      "path": "rendered_pages/exco_slide_12.png",
+      "bytes": 268280,
+      "sha256": "763c05f588e215c1f8c1c3070fbdbf898bb2b4c1d432ed7bd00036a54873e1d1"
+    },
+    {
+      "path": "rendered_pages/exco_slide_13.png",
+      "bytes": 221208,
+      "sha256": "6819242f5467a49da009abd929db0120ea4e88270da489485b06c25b8d3bbfcf"
+    }
+  ],
+  "warnings": [],
+  "stage_count": 5,
+  "elapsed_s": 37.75,
+  "archive_path": "reports\\2026-11_pre_promote_2026-11_20261225T002110_15192"
+}

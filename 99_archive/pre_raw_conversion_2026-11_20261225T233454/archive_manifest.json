@@ -1,0 +1,15 @@
+{
+  "period": "2026-11",
+  "stamp": "20261225T233454",
+  "archive_root": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\99_archive\\pre_raw_conversion_2026-11_20261225T233454",
+  "moved": [
+    {
+      "from": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\03_audit_check\\2026-11",
+      "to": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\99_archive\\pre_raw_conversion_2026-11_20261225T233454\\audit_check"
+    },
+    {
+      "from": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\04_reports\\2026-11",
+      "to": "C:\\Users\\Acer\\Desktop\\Dan on food\\DOAU\\99_archive\\pre_raw_conversion_2026-11_20261225T233454\\reports"
+    }
+  ]
+}

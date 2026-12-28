@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-25 17:01 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
+> Generated: 2026-12-26 15:22 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
 
 ## Summary
 
@@ -65,8 +65,8 @@
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 17.6px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 94.8% GM.
-  - Margin mix: 1 of top 8 SKUs sit below 10% GM (1 negative) — reprice or de-prioritise.
+  - Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 1.7% GM.
+  - Margin mix: 1 of top 8 SKUs sit below 10% GM (0 negative) — reprice or de-prioritise.
   - Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines.
 
 ### Slide 07 — Sales by Customer
@@ -75,7 +75,7 @@
 - **Status:** PASS
 - **FA takeaway:**
   - Third-party buyer concentration: top 2 accounts = 40.9% of Nov Total Revenue; Long An Food Processing Export Joint Stoc alone 34.4%.
-  - Margin alert: negative GM at Wal-Mart Stores — renegotiate rebates and freight terms.
+  - Margin mix: no negative-GM account in the top 8; protect GM while diversifying buyers.
   - Action: cap single-buyer dependency and reprice accounts below the 15% GM threshold.
 
 ### Slide 08 — Monthly & YTD P&L

@@ -4,6 +4,25 @@ Automated, traceable reporting pipeline for **DOAU (Dan On Foods / Dan-D-Pak)**.
 
 ---
 
+## 0. Raw FS → Standardized FS Converter (Python replaces VBA)
+
+For a raw accounting export (9 sheets: `PL`, `PL YTD ...`, `BS`, `Inventory adjust`, `INV`, `AR Aging`, `AP Aging`, `GP`, `Sales by cust`), convert it directly into the step-2 input workbook with:
+
+```powershell
+# 1) Validate raw numbers without writing anything
+python -m src.report.convert_raw_fs --raw "01_raw_drop\2026-11\FS DOAU Nov 26 Adjusted.xlsx" --period 2026-11 --dry-run
+
+# 2) Stage to a new workbook + run validation gates (writes conversion report beside output)
+python -m src.report.convert_raw_fs --raw "01_raw_drop\2026-11\FS DOAU Nov 26 Adjusted.xlsx" --template "02_inputs\2026\2026-11_FS.xlsx" --period 2026-11 --out "tmp\raw_fs_conversion_2026-11\2026-11_FS.xlsx"
+
+# 3) Promote atomically to 02_inputs (backs up the previous FS to 99_archive/inputs first)
+python -m src.report.convert_raw_fs --raw "01_raw_drop\2026-11\FS DOAU Nov 26 Adjusted.xlsx" --template "02_inputs\2026\2026-11_FS.xlsx" --period 2026-11 --to-inputs
+```
+
+What it replaces/repairs vs the old manual VBA: keeps all GP detail rows (406/406 for 2026-11, not 381), canonical `Type|dd/mm/yyyy|Num|Memo` key on both GP and Sales, COGS lookup by key + `Account == "Cost of Goods Sold"` using `Debit - Credit` (not Balance), duplicate-key COGS allocation, `Summary`/`DOAU <year>` month column from the row map in `src/excel-vba/DOAU _v3.vb`, and CF YTD/closing refresh. Excel COM (`DispatchEx`) recalculates formulas so cached values are available for the pipeline.
+
+---
+
 ## 1. Monthly Quickstart (Quy trình chạy hàng tháng)
 
 For each new reporting month `YYYY-MM` (e.g. `2026-12`):

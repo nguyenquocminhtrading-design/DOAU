@@ -1,6 +1,6 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-25 17:01",
+  "generated": "2026-12-26 15:22",
   "gate": "PASS",
   "expected_slides": 15,
   "thresholds": {
@@ -169,8 +169,8 @@
         "min_table_font_px": 15.55,
         "min_bullet_font_px": 17.55,
         "takeaway_texts": [
-          "Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 94.8% GM.",
-          "Margin mix: 1 of top 8 SKUs sit below 10% GM (1 negative) — reprice or de-prioritise.",
+          "Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 1.7% GM.",
+          "Margin mix: 1 of top 8 SKUs sit below 10% GM (0 negative) — reprice or de-prioritise.",
           "Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines."
         ]
       }
@@ -200,7 +200,7 @@
         "min_bullet_font_px": 15.77,
         "takeaway_texts": [
           "Third-party buyer concentration: top 2 accounts = 40.9% of Nov Total Revenue; Long An Food Processing Export Joint Stoc alone 34.4%.",
-          "Margin alert: negative GM at Wal-Mart Stores — renegotiate rebates and freight terms.",
+          "Margin mix: no negative-GM account in the top 8; protect GM while diversifying buyers.",
           "Action: cap single-buyer dependency and reprice accounts below the 15% GM threshold."
         ]
       }
@@ -449,6 +449,6 @@
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-25 17:01"
+    "checked_at": "2026-12-26 15:22"
   }
 }
