@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-30 12:56 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 0
+> Generated: 2026-12-30 15:01 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 0
 
 ## Summary
 
@@ -11,8 +11,8 @@
 | 03 | Executive Summary | data | 79.9 | 66.4 | 3.6 | 0.0 | 405 | 0 | 0 | PASS |
 | 04 | Quarterly Run-Rate | data | 77.2 | 57.8 | 3.7 | 12.2 | 403 | 0 | 0 | PASS |
 | 05 | Monthly Revenue Trajectory | data | 79.0 | 64.6 | 3.7 | 8.8 | 450 | 0 | 0 | PASS |
-| 06 | Sales by SKU | data | 78.7 | 58.7 | 2.2 | 0.0 | 333 | 0 | 0 | PASS |
-| 07 | Sales by Customer | data | 78.7 | 59.8 | 2.2 | 0.0 | 348 | 0 | 0 | PASS |
+| 06 | Sales by SKU | data | 78.8 | 60.4 | 2.2 | 0.0 | 325 | 0 | 0 | PASS |
+| 07 | Sales by Customer | data | 78.8 | 61.4 | 2.2 | 0.0 | 340 | 0 | 0 | PASS |
 | 08 | Monthly & YTD P&L | data | 79.9 | 66.4 | 3.6 | 0.0 | 403 | 0 | 0 | PASS |
 | 09 | OPEX Deep-Dive | data | 78.3 | 68.3 | 2.2 | 5.6 | 479 | 0 | 0 | PASS |
 | 10 | COGS Structure | data | 75.8 | 60.2 | 3.6 | 0.0 | 359 | 0 | 0 | PASS |
@@ -61,22 +61,22 @@
   - Run-rate: Q4 QTD $3.96M (partial quarter) vs Q3 total $3.65M — not like-for-like.
 
 ### Slide 06 — Sales by SKU
-- **Layout:** fill 78.7% (target ≥ 75%) · visual share 58.7% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 333px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 17.6px.
+- **Layout:** fill 78.8% (target ≥ 75%) · visual share 60.4% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 325px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 12.5px · min bullet font 17.6px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 1.7% GM.
-  - Margin mix: 1 of top 8 SKUs sit below 10% GM (0 negative) — reprice or de-prioritise.
-  - Data gap: Nov 2025 prior-year sales detail not supplied — YoY mix comparison pending; renegotiate low-margin bulk lines.
+  - Mix shift: Almond, NP EXTRA #1 27/30 Unpasteurized gained 44.3pp of sales mix (0.0% → 44.3%) Nov 2025 vs Nov 2026.
+  - Concentration: 83 SKUs in mix (66 active in 2026); next movers: Peanuts, Butter Stock DR Honey Roasted Splits 30 lbs -14.7pp, Almond, Hickory Smoke 30 x 75g -14.5pp.
+  - Margin mix: 12 of 66 active 2026 SKUs sit below 10% GM (5 negative) — reprice or de-prioritise.
 
 ### Slide 07 — Sales by Customer
-- **Layout:** fill 78.7% (target ≥ 75%) · visual share 59.8% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 348px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 15.8px.
+- **Layout:** fill 78.8% (target ≥ 75%) · visual share 61.4% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 340px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 12.5px · min bullet font 15.8px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Third-party buyer concentration: top 2 accounts = 40.9% of Nov Total Revenue; Long An Food Processing Export Joint Stoc alone 34.4%.
-  - Margin mix: no negative-GM account in the top 8; protect GM while diversifying buyers.
-  - Data gap: Nov 2025 customer detail not supplied — YoY mix pending; cap dependency and reprice accounts below the 15% GM threshold.
+  - Customer mix shift: Long An Food Processing Export Joint Stoc gained 44.3pp of sales mix (0.0% → 44.3%) Nov 2025 vs Nov 2026.
+  - Concentration: 36 customers in mix (28 active in 2026); top 2 customers = 52.6% of third-party eligible sales; next movers: Falcon Trading Co., Inc. & SunRidge Farms -16.6pp, Dollarama -15.9pp.
+  - Action: cap single-buyer dependency and reprice accounts below the 15% GM threshold.
 
 ### Slide 08 — Monthly & YTD P&L
 - **Layout:** fill 79.9% (target ≥ 75%) · visual share 66.4% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 403px.
