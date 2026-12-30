@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-26 15:22 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 1
+> Generated: 2026-12-30 12:56 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 0
 
 ## Summary
 
@@ -8,18 +8,18 @@
 | :-: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | :-: | :-: | :---: |
 | 01 | Cover | cover | — | — | — | — | — | — | — | PASS |
 | 02 | Table of Contents | control | 85.5 | 0.0 | 2.2 | 0.0 | 0 | 0 | 0 | PASS |
-| 03 | Executive Summary | data | 77.7 | 60.6 | 3.6 | 0.0 | 386 | 0 | 0 | PASS |
-| 04 | Quarterly Run-Rate | data | 77.2 | 56.8 | 3.7 | 12.2 | 396 | 0 | 0 | PASS |
+| 03 | Executive Summary | data | 79.9 | 66.4 | 3.6 | 0.0 | 405 | 0 | 0 | PASS |
+| 04 | Quarterly Run-Rate | data | 77.2 | 57.8 | 3.7 | 12.2 | 403 | 0 | 0 | PASS |
 | 05 | Monthly Revenue Trajectory | data | 79.0 | 64.6 | 3.7 | 8.8 | 450 | 0 | 0 | PASS |
-| 06 | Sales by SKU | data | 78.6 | 60.5 | 2.2 | 0.0 | 346 | 0 | 0 | PASS |
-| 07 | Sales by Customer | data | 78.6 | 61.6 | 2.2 | 0.0 | 361 | 0 | 0 | PASS |
-| 08 | Monthly & YTD P&L | data | 79.9 | 69.4 | 3.6 | 0.0 | 444 | 0 | 0 | PASS |
-| 09 | OPEX Deep-Dive | data | 78.3 | 68.4 | 2.2 | 5.6 | 481 | 0 | 0 | PASS |
-| 10 | COGS Structure | data | 72.3 | 59.1 | 3.6 | 0.0 | 345 | 0 | 0 | WARN |
+| 06 | Sales by SKU | data | 78.7 | 58.7 | 2.2 | 0.0 | 333 | 0 | 0 | PASS |
+| 07 | Sales by Customer | data | 78.7 | 59.8 | 2.2 | 0.0 | 348 | 0 | 0 | PASS |
+| 08 | Monthly & YTD P&L | data | 79.9 | 66.4 | 3.6 | 0.0 | 403 | 0 | 0 | PASS |
+| 09 | OPEX Deep-Dive | data | 78.3 | 68.3 | 2.2 | 5.6 | 479 | 0 | 0 | PASS |
+| 10 | COGS Structure | data | 75.8 | 60.2 | 3.6 | 0.0 | 359 | 0 | 0 | PASS |
 | 11 | Inventory Valuation | data | 79.9 | 65.8 | 3.6 | 0.0 | 399 | 0 | 0 | PASS |
 | 12 | AR Aging | data | 80.7 | 70.6 | 2.2 | 0.0 | 547 | 0 | 0 | PASS |
 | 13 | AP Aging | data | 80.7 | 65.4 | 2.2 | 0.0 | 545 | 0 | 0 | PASS |
-| 14 | Balance Sheet & Cash Flow | data | 80.1 | 66.6 | 2.2 | 0.0 | 474 | 0 | 0 | PASS |
+| 14 | Cash Flow Snapshot | data | 80.0 | 68.4 | 2.2 | 0.0 | 487 | 0 | 0 | PASS |
 | 15 | Thank You | closing | 1.1 | 0.0 | 32.7 | 0.0 | 0 | 0 | 0 | PASS |
 
 ## Slide notes
@@ -34,22 +34,22 @@
 - **Status:** PASS
 
 ### Slide 03 — Executive Summary
-- **Layout:** fill 77.7% (target ≥ 75%) · visual share 60.6% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 386px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 18.2px · min bullet font 15.8px.
+- **Layout:** fill 79.9% (target ≥ 75%) · visual share 66.4% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 405px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 16.0px · min bullet font 15.4px.
 - **Status:** PASS
 - **FA takeaway:**
   - Top-line: Nov 2026 revenue hit $2.60M (+91.4% MoM vs Oct), but YTD sales remain -17.9% YoY.
-  - Margin: Nov 2026 GM at -2.8% vs YTD -4.8%; reprice negative-GM SKUs and defend COGS.
-  - Liquidity (30 Nov 2026): BS cash $663K, NWC $3.34M, Current Ratio 1.90x; target remains unconfirmed.
+  - Margin: Nov 2026 GM at -2.8% vs YTD -4.8%; YTD gross profit ($603K) vs $1.06M in 2025.
+  - Earnings: YTD EBITDA ($1.57M) vs $190K in 2025; operating cash flow YTD ($431K).
 
 ### Slide 04 — Quarterly Run-Rate
-- **Layout:** fill 77.2% (target ≥ 75%) · visual share 56.8% (target ≥ 55%) · bottom gap 3.7% (≤ 8%) · takeaway 12.2% (≤ 22%) · chart max 396px.
+- **Layout:** fill 77.2% (target ≥ 75%) · visual share 57.8% (target ≥ 55%) · bottom gap 3.7% (≤ 8%) · takeaway 12.2% (≤ 22%) · chart max 403px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font n/a · min bullet font 17.9px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Quarterly trend: Revenue $2.40M (Q1) to $3.96M (Q4 QTD); highest $3.96M (Q4 QTD).
-  - EBITDA gap: Negative in 4 of 4 periods; worst ($489K) in Q2.
-  - YTD check: Revenue $12.68M with EBITDA ($1.57M); pricing is the swing factor.
+  - Cumulative revenue: YTD $12.68M vs $15.45M in prior year (-17.9%); Q1 YTD $2.40M vs $4.57M.
+  - Cumulative EBITDA: YTD ($1.57M) vs $190K in prior year (swung negative YoY); gap widened materially.
+  - Quarterly trend: Revenue $2.40M (Q1) to $3.96M (Q4 QTD); worst EBITDA ($489K) in Q2.
 
 ### Slide 05 — Monthly Revenue Trajectory
 - **Layout:** fill 79.0% (target ≥ 75%) · visual share 64.6% (target ≥ 55%) · bottom gap 3.7% (≤ 8%) · takeaway 8.8% (≤ 22%) · chart max 450px.
@@ -61,47 +61,48 @@
   - Run-rate: Q4 QTD $3.96M (partial quarter) vs Q3 total $3.65M — not like-for-like.
 
 ### Slide 06 — Sales by SKU
-- **Layout:** fill 78.6% (target ≥ 75%) · visual share 60.5% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 346px.
+- **Layout:** fill 78.7% (target ≥ 75%) · visual share 58.7% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 333px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 17.6px.
 - **Status:** PASS
 - **FA takeaway:**
   - Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 1.7% GM.
   - Margin mix: 1 of top 8 SKUs sit below 10% GM (0 negative) — reprice or de-prioritise.
-  - Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines.
+  - Data gap: Nov 2025 prior-year sales detail not supplied — YoY mix comparison pending; renegotiate low-margin bulk lines.
 
 ### Slide 07 — Sales by Customer
-- **Layout:** fill 78.6% (target ≥ 75%) · visual share 61.6% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 361px.
+- **Layout:** fill 78.7% (target ≥ 75%) · visual share 59.8% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 348px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 15.6px · min bullet font 15.8px.
 - **Status:** PASS
 - **FA takeaway:**
   - Third-party buyer concentration: top 2 accounts = 40.9% of Nov Total Revenue; Long An Food Processing Export Joint Stoc alone 34.4%.
   - Margin mix: no negative-GM account in the top 8; protect GM while diversifying buyers.
-  - Action: cap single-buyer dependency and reprice accounts below the 15% GM threshold.
+  - Data gap: Nov 2025 customer detail not supplied — YoY mix pending; cap dependency and reprice accounts below the 15% GM threshold.
 
 ### Slide 08 — Monthly & YTD P&L
-- **Layout:** fill 79.9% (target ≥ 75%) · visual share 69.4% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 444px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 19.1px · min bullet font 15.8px.
+- **Layout:** fill 79.9% (target ≥ 75%) · visual share 66.4% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 403px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 12.5px · min bullet font 15.8px.
 - **Status:** PASS
 - **FA takeaway:**
-  - SG&A control: Nov OPEX $90K fell $18K MoM vs Oct $109K.
-  - Cost structure: YTD COGS $13.28M vs revenue $12.68M leaves gross profit ($603K); margin recovery needs COGS/pricing action.
+  - YTD revenue & margin: Revenue $12.68M vs $15.45M (-17.9%); gross profit ($603K) vs $1.06M; GM -4.8% vs 6.8%.
+  - YTD cost & EBITDA: OPEX $1.35M vs $1.24M ($113K); EBITDA ($1.57M) vs $190K.
+  - Month margin: Nov GM -2.8% vs 0.2% prior year; YTD gross profit swings on COGS/pricing action.
 
 ### Slide 09 — OPEX Deep-Dive
-- **Layout:** fill 78.3% (target ≥ 75%) · visual share 68.4% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 5.6% (≤ 22%) · chart max 481px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 12.0px · min bullet font 13.5px.
+- **Layout:** fill 78.3% (target ≥ 75%) · visual share 68.3% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 5.6% (≤ 22%) · chart max 479px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 11.5px · min bullet font 13.5px.
 - **Status:** PASS
 - **FA takeaway:**
-  - Top driver: Total Payroll Expenses is 35.2% of Nov OPEX ($32K), down $5K vs Oct ($37K).
-  - Watch item: Bad Debts Expense at $11K (12.3% of OPEX), vs Oct $11K; AR 61+ DPD net $199K — see AR Aging.
+  - Top driver: Total Payroll Expenses is 35.2% of Nov OPEX ($32K), down $5K (-13.4%) YoY vs Nov 2025 ($37K).
+  - Watch item: Bad Debts Expense at $11K (12.3% of OPEX), +0.0% YoY vs $11K; AR 61+ DPD net $199K — see AR Aging.
 
 ### Slide 10 — COGS Structure
-- **Layout:** fill 72.3% (target ≥ 75%) · visual share 59.1% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 345px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 12.2px · min bullet font 13.0px.
-- **Status:** WARN — WARN: content_fill 72.3% < target 75%
+- **Layout:** fill 75.8% (target ≥ 75%) · visual share 60.2% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 359px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 11.8px · min bullet font 13.0px.
+- **Status:** PASS
 - **FA takeaway:**
-  - YTD DL + OH: $2.72M vs $2.73M in 2025 (down $4K); Factory OH is 2.0x Direct Labor.
-  - YTD mix: Factory OH $1.80M (66.1% of DL + OH) and Direct Labor $0.92M (33.9%).
-  - 11-month trend: Factory OH peaks at $218K (Jul); Direct Labor peaks at $92K (Oct).
+  - YTD DL + OH: $2.72M vs $2.73M in 2025 (down $4K); Factory OH is 2.0x Direct Labor and total DL + OH represents 20.5% of YTD COGS.
+  - YTD mix shift: Factory OH $1.80M (66.1% vs 61.0% in 2025) and Direct Labor $0.92M (33.9% vs 39.0%).
+  - Monthly trend: 2026 peak DL + OH $307K (Jul) vs $392K in Apr 2025; Factory OH 2026 peak $218K (Jul) keeps the cost base above prior-year monthly peaks.
 
 ### Slide 11 — Inventory Valuation
 - **Layout:** fill 79.9% (target ≥ 75%) · visual share 65.8% (target ≥ 55%) · bottom gap 3.6% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 399px.
@@ -130,8 +131,8 @@
   - >90 DPD credits: ($4.59M) credit balance needs supplier-level reconciliation; large vendors warrant reputation/supply-continuity review.
   - Action: net supplier advances against open payables and align current AP runs with 1–30 DPD AR collections.
 
-### Slide 14 — Balance Sheet & Cash Flow
-- **Layout:** fill 80.1% (target ≥ 75%) · visual share 66.6% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 474px.
+### Slide 14 — Cash Flow Snapshot
+- **Layout:** fill 80.0% (target ≥ 75%) · visual share 68.4% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 487px.
 - **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 13.0px · min bullet font n/a.
 - **Status:** PASS
 
@@ -142,5 +143,5 @@
 
 ## PPTX structural check — PASS
 
-- Slides: 15 · cover pictures: 1 · cover text shapes: 7 · cover total shapes: 11.
+- Slides: 15 · cover pictures: 2 · cover text shapes: 7 · cover total shapes: 12.
 - Issues: none.

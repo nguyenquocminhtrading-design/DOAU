@@ -1,6 +1,6 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-26 15:22",
+  "generated": "2026-12-30 12:56",
   "gate": "PASS",
   "expected_slides": 15,
   "thresholds": {
@@ -65,23 +65,23 @@
       "metrics": {
         "is_cover": false,
         "title": "Executive Summary",
-        "content_fill_pct": 77.7,
-        "visual_share_pct": 60.6,
+        "content_fill_pct": 79.9,
+        "visual_share_pct": 66.4,
         "bottom_gap_pct": 3.6,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 386,
+        "chart_max_height_px": 405,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
         "overlap_count": 0,
         "overlap_details": [],
         "overflow_count": 0,
-        "min_table_font_px": 18.21,
-        "min_bullet_font_px": 15.77,
+        "min_table_font_px": 16,
+        "min_bullet_font_px": 15.4,
         "takeaway_texts": [
           "Top-line: Nov 2026 revenue hit $2.60M (+91.4% MoM vs Oct), but YTD sales remain -17.9% YoY.",
-          "Margin: Nov 2026 GM at -2.8% vs YTD -4.8%; reprice negative-GM SKUs and defend COGS.",
-          "Liquidity (30 Nov 2026): BS cash $663K, NWC $3.34M, Current Ratio 1.90x; target remains unconfirmed."
+          "Margin: Nov 2026 GM at -2.8% vs YTD -4.8%; YTD gross profit ($603K) vs $1.06M in 2025.",
+          "Earnings: YTD EBITDA ($1.57M) vs $190K in 2025; operating cash flow YTD ($431K)."
         ]
       }
     },
@@ -96,10 +96,10 @@
         "is_cover": false,
         "title": "Quarterly Run-Rate",
         "content_fill_pct": 77.2,
-        "visual_share_pct": 56.8,
+        "visual_share_pct": 57.8,
         "bottom_gap_pct": 3.7,
         "takeaway_share_pct": 12.2,
-        "chart_max_height_px": 396,
+        "chart_max_height_px": 403,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
@@ -109,9 +109,9 @@
         "min_table_font_px": null,
         "min_bullet_font_px": 17.93,
         "takeaway_texts": [
-          "Quarterly trend: Revenue $2.40M (Q1) to $3.96M (Q4 QTD); highest $3.96M (Q4 QTD).",
-          "EBITDA gap: Negative in 4 of 4 periods; worst ($489K) in Q2.",
-          "YTD check: Revenue $12.68M with EBITDA ($1.57M); pricing is the swing factor."
+          "Cumulative revenue: YTD $12.68M vs $15.45M in prior year (-17.9%); Q1 YTD $2.40M vs $4.57M.",
+          "Cumulative EBITDA: YTD ($1.57M) vs $190K in prior year (swung negative YoY); gap widened materially.",
+          "Quarterly trend: Revenue $2.40M (Q1) to $3.96M (Q4 QTD); worst EBITDA ($489K) in Q2."
         ]
       }
     },
@@ -155,11 +155,11 @@
       "metrics": {
         "is_cover": false,
         "title": "Sales by SKU",
-        "content_fill_pct": 78.6,
-        "visual_share_pct": 60.5,
+        "content_fill_pct": 78.7,
+        "visual_share_pct": 58.7,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 346,
+        "chart_max_height_px": 333,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
@@ -171,7 +171,7 @@
         "takeaway_texts": [
           "Third-party SKU concentration: top SKU (Almond, NP EXTRA #1 27/30 Unpasteurized) drives 34.4% of Nov Total Revenue at 1.7% GM.",
           "Margin mix: 1 of top 8 SKUs sit below 10% GM (0 negative) — reprice or de-prioritise.",
-          "Action: shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines."
+          "Data gap: Nov 2025 prior-year sales detail not supplied — YoY mix comparison pending; renegotiate low-margin bulk lines."
         ]
       }
     },
@@ -185,11 +185,11 @@
       "metrics": {
         "is_cover": false,
         "title": "Sales by Customer",
-        "content_fill_pct": 78.6,
-        "visual_share_pct": 61.6,
+        "content_fill_pct": 78.7,
+        "visual_share_pct": 59.8,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 361,
+        "chart_max_height_px": 348,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
@@ -201,7 +201,7 @@
         "takeaway_texts": [
           "Third-party buyer concentration: top 2 accounts = 40.9% of Nov Total Revenue; Long An Food Processing Export Joint Stoc alone 34.4%.",
           "Margin mix: no negative-GM account in the top 8; protect GM while diversifying buyers.",
-          "Action: cap single-buyer dependency and reprice accounts below the 15% GM threshold."
+          "Data gap: Nov 2025 customer detail not supplied — YoY mix pending; cap dependency and reprice accounts below the 15% GM threshold."
         ]
       }
     },
@@ -216,21 +216,22 @@
         "is_cover": false,
         "title": "Monthly & YTD P&L",
         "content_fill_pct": 79.9,
-        "visual_share_pct": 69.4,
+        "visual_share_pct": 66.4,
         "bottom_gap_pct": 3.6,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 444,
+        "chart_max_height_px": 403,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
         "overlap_count": 0,
         "overlap_details": [],
         "overflow_count": 0,
-        "min_table_font_px": 19.1,
+        "min_table_font_px": 12.5,
         "min_bullet_font_px": 15.77,
         "takeaway_texts": [
-          "SG&A control: Nov OPEX $90K fell $18K MoM vs Oct $109K.",
-          "Cost structure: YTD COGS $13.28M vs revenue $12.68M leaves gross profit ($603K); margin recovery needs COGS/pricing action."
+          "YTD revenue & margin: Revenue $12.68M vs $15.45M (-17.9%); gross profit ($603K) vs $1.06M; GM -4.8% vs 6.8%.",
+          "YTD cost & EBITDA: OPEX $1.35M vs $1.24M ($113K); EBITDA ($1.57M) vs $190K.",
+          "Month margin: Nov GM -2.8% vs 0.2% prior year; YTD gross profit swings on COGS/pricing action."
         ]
       }
     },
@@ -245,21 +246,21 @@
         "is_cover": false,
         "title": "OPEX Deep-Dive",
         "content_fill_pct": 78.3,
-        "visual_share_pct": 68.4,
+        "visual_share_pct": 68.3,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 5.6,
-        "chart_max_height_px": 481,
+        "chart_max_height_px": 479,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
         "overlap_count": 0,
         "overlap_details": [],
         "overflow_count": 0,
-        "min_table_font_px": 12,
+        "min_table_font_px": 11.5,
         "min_bullet_font_px": 13.5,
         "takeaway_texts": [
-          "Top driver: Total Payroll Expenses is 35.2% of Nov OPEX ($32K), down $5K vs Oct ($37K).",
-          "Watch item: Bad Debts Expense at $11K (12.3% of OPEX), vs Oct $11K; AR 61+ DPD net $199K — see AR Aging."
+          "Top driver: Total Payroll Expenses is 35.2% of Nov OPEX ($32K), down $5K (-13.4%) YoY vs Nov 2025 ($37K).",
+          "Watch item: Bad Debts Expense at $11K (12.3% of OPEX), +0.0% YoY vs $11K; AR 61+ DPD net $199K — see AR Aging."
         ]
       }
     },
@@ -267,31 +268,29 @@
       "slide": 10,
       "title": "COGS Structure",
       "kind": "data",
-      "status": "WARN",
+      "status": "PASS",
       "fails": [],
-      "warns": [
-        "content_fill 72.3% < target 75%"
-      ],
+      "warns": [],
       "metrics": {
         "is_cover": false,
         "title": "COGS Structure",
-        "content_fill_pct": 72.3,
-        "visual_share_pct": 59.1,
+        "content_fill_pct": 75.8,
+        "visual_share_pct": 60.2,
         "bottom_gap_pct": 3.6,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 345,
+        "chart_max_height_px": 359,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
         "overlap_count": 0,
         "overlap_details": [],
         "overflow_count": 0,
-        "min_table_font_px": 12.2,
+        "min_table_font_px": 11.8,
         "min_bullet_font_px": 13,
         "takeaway_texts": [
-          "YTD DL + OH: $2.72M vs $2.73M in 2025 (down $4K); Factory OH is 2.0x Direct Labor.",
-          "YTD mix: Factory OH $1.80M (66.1% of DL + OH) and Direct Labor $0.92M (33.9%).",
-          "11-month trend: Factory OH peaks at $218K (Jul); Direct Labor peaks at $92K (Oct)."
+          "YTD DL + OH: $2.72M vs $2.73M in 2025 (down $4K); Factory OH is 2.0x Direct Labor and total DL + OH represents 20.5% of YTD COGS.",
+          "YTD mix shift: Factory OH $1.80M (66.1% vs 61.0% in 2025) and Direct Labor $0.92M (33.9% vs 39.0%).",
+          "Monthly trend: 2026 peak DL + OH $307K (Jul) vs $392K in Apr 2025; Factory OH 2026 peak $218K (Jul) keeps the cost base above prior-year monthly peaks."
         ]
       }
     },
@@ -387,19 +386,19 @@
     },
     {
       "slide": 14,
-      "title": "Balance Sheet & Cash Flow",
+      "title": "Cash Flow Snapshot",
       "kind": "data",
       "status": "PASS",
       "fails": [],
       "warns": [],
       "metrics": {
         "is_cover": false,
-        "title": "Balance Sheet & Cash Flow",
-        "content_fill_pct": 80.1,
-        "visual_share_pct": 66.6,
+        "title": "Cash Flow Snapshot",
+        "content_fill_pct": 80,
+        "visual_share_pct": 68.4,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 474,
+        "chart_max_height_px": 487,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
@@ -442,13 +441,13 @@
     "ok": true,
     "issues": [],
     "slide_count": 15,
-    "cover_pictures": 1,
+    "cover_pictures": 2,
     "cover_text_shapes": 7,
-    "cover_shapes": 11,
+    "cover_shapes": 12,
     "embedded_fonts": [
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-26 15:22"
+    "checked_at": "2026-12-30 12:56"
   }
 }

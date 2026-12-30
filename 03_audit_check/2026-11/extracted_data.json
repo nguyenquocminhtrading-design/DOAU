@@ -264,51 +264,171 @@
   "monthly_trend_2025": [
     {
       "month": "Jan 2025",
-      "revenue": 1783645.97
+      "revenue": 1783645.97,
+      "cogs": 1629782.51,
+      "gross_profit": 153863.46,
+      "gm_pct": 0.08626345283083278,
+      "admin_exp": 79317.62,
+      "sales_exp": 36239.82,
+      "total_opex": 115557.44,
+      "net_operating_income": 38306.02,
+      "interest": 25063.22,
+      "depreciation": 33951.96,
+      "ebitda": 72260.59
     },
     {
       "month": "Feb 2025",
-      "revenue": 1304451.41
+      "revenue": 1304451.41,
+      "cogs": 1191483.91,
+      "gross_profit": 112967.5,
+      "gm_pct": 0.08660153926316044,
+      "admin_exp": 49700.05,
+      "sales_exp": 18142.19,
+      "total_opex": 67842.24,
+      "net_operating_income": 45125.26,
+      "interest": 25545.56,
+      "depreciation": 33951.96,
+      "ebitda": 79077.22
     },
     {
       "month": "Mar 2025",
-      "revenue": 1479107.33
+      "revenue": 1479107.33,
+      "cogs": 1299639.83,
+      "gross_profit": 179467.5,
+      "gm_pct": 0.12133500819037925,
+      "admin_exp": 58684.03,
+      "sales_exp": 47928.24,
+      "total_opex": 106612.27,
+      "net_operating_income": 72855.23,
+      "interest": 27563.22,
+      "depreciation": 33951.96,
+      "ebitda": 106807.19
     },
     {
       "month": "Apr 2025",
-      "revenue": 1663481.1
+      "revenue": 1663481.1,
+      "cogs": 1660790.49,
+      "gross_profit": 2690.61,
+      "gm_pct": 0.0016174575112395326,
+      "admin_exp": 106638.56,
+      "sales_exp": 39461.84,
+      "total_opex": 146100.4,
+      "net_operating_income": -143409.79,
+      "interest": 27132.67,
+      "depreciation": 33951.96,
+      "ebitda": -113107.94000000003
     },
     {
       "month": "May 2025",
-      "revenue": 1458575.53
+      "revenue": 1458575.53,
+      "cogs": 1376659.17,
+      "gross_profit": 81916.36,
+      "gm_pct": 0.0561618910472192,
+      "admin_exp": 77473.89,
+      "sales_exp": 67131.33,
+      "total_opex": 144605.22,
+      "net_operating_income": -62688.86,
+      "interest": 17362.0,
+      "depreciation": 33951.96,
+      "ebitda": -29053.93
     },
     {
       "month": "Jun 2025",
-      "revenue": 1562664.92
+      "revenue": 1562664.92,
+      "cogs": 1444839.69,
+      "gross_profit": 117825.23,
+      "gm_pct": 0.07540018880055233,
+      "admin_exp": 66385.64,
+      "sales_exp": 17484.94,
+      "total_opex": 83870.58,
+      "net_operating_income": 33954.65,
+      "interest": 27563.22,
+      "depreciation": 33951.96,
+      "ebitda": 77530.08
     },
     {
       "month": "Jul 2025",
-      "revenue": 1538637.79
+      "revenue": 1538637.79,
+      "cogs": 1449318.26805,
+      "gross_profit": 89319.52195,
+      "gm_pct": 0.05805103873732361,
+      "admin_exp": 69020.45,
+      "sales_exp": 23354.77,
+      "total_opex": 92375.22,
+      "net_operating_income": -3055.69805,
+      "interest": 40479.89,
+      "depreciation": 33951.96,
+      "ebitda": 30896.26195
     },
     {
       "month": "Aug 2025",
-      "revenue": 1370509.7
+      "revenue": 1370509.7,
+      "cogs": 1266992.42693,
+      "gross_profit": 103517.27307,
+      "gm_pct": 0.07553195214160104,
+      "admin_exp": 68262.47,
+      "sales_exp": 30398.15,
+      "total_opex": 98660.62,
+      "net_operating_income": 4856.65307,
+      "interest": 27563.22,
+      "depreciation": 33951.96,
+      "ebitda": 38959.08307
     },
     {
       "month": "Sep 2025",
-      "revenue": 1315517.04
+      "revenue": 1315517.04,
+      "cogs": 1227245.06027,
+      "gross_profit": 88271.97973,
+      "gm_pct": 0.06710059774672322,
+      "admin_exp": 101645.53,
+      "sales_exp": 52392.99,
+      "total_opex": 154038.52,
+      "net_operating_income": -65766.54027,
+      "interest": 26966.0,
+      "depreciation": 33951.96,
+      "ebitda": -39558.58027
     },
     {
       "month": "Oct 2025",
-      "revenue": 1249341.7
+      "revenue": 1249341.7,
+      "cogs": 1125198.09488,
+      "gross_profit": 124143.60512,
+      "gm_pct": 0.09936721484602651,
+      "admin_exp": 80766.42,
+      "sales_exp": 58232.84,
+      "total_opex": 138999.26,
+      "net_operating_income": -14855.65488,
+      "interest": 27132.67,
+      "depreciation": 33951.96,
+      "ebitda": 19096.305119999997
     },
     {
       "month": "Nov 2025",
-      "revenue": 726508.86
+      "revenue": 726508.86,
+      "cogs": 725247.37872,
+      "gross_profit": 1261.48128,
+      "gm_pct": 0.0017363604898087547,
+      "admin_exp": 72328.71,
+      "sales_exp": 15650.04,
+      "total_opex": 87978.75,
+      "net_operating_income": -86717.26872,
+      "interest": 26285.44,
+      "depreciation": 33951.96,
+      "ebitda": -52765.30871999999
     },
     {
       "month": "Dec 2025",
-      "revenue": 1030330.38
+      "revenue": 1030330.38,
+      "cogs": 1078795.73114,
+      "gross_profit": -48465.35114,
+      "gm_pct": -0.04703865098105716,
+      "admin_exp": 84900.47,
+      "sales_exp": 32225.0,
+      "total_opex": 117125.47,
+      "net_operating_income": -165590.82114,
+      "interest": 26424.34,
+      "depreciation": 33951.96,
+      "ebitda": 3161.138859999988
     }
   ],
   "cogs_monthly": [
@@ -316,67 +436,254 @@
       "month": "Jan 2026",
       "direct_labor": 79324.51,
       "factory_oh": 135250.92,
-      "total_cogs": 1007561.48
+      "total_cogs": 1007561.48,
+      "direct_labor_2025": 110639.95,
+      "factory_oh_2025": 158358.95,
+      "direct_labor_2026": 79324.51,
+      "factory_oh_2026": 135250.92,
+      "total_dl_oh_2025": 268998.9,
+      "total_dl_oh_2026": 214575.43
     },
     {
       "month": "Feb 2026",
       "direct_labor": 77644.3,
       "factory_oh": 148678.75,
-      "total_cogs": 741373.42468
+      "total_cogs": 741373.42468,
+      "direct_labor_2025": 59364.05,
+      "factory_oh_2025": 134811.21,
+      "direct_labor_2026": 77644.3,
+      "factory_oh_2026": 148678.75,
+      "total_dl_oh_2025": 194175.26,
+      "total_dl_oh_2026": 226323.05
     },
     {
       "month": "Mar 2026",
       "direct_labor": 87992.71,
       "factory_oh": 163784.48,
-      "total_cogs": 724003.25743
+      "total_cogs": 724003.25743,
+      "direct_labor_2025": 49382.53,
+      "factory_oh_2025": 150930.11,
+      "direct_labor_2026": 87992.71,
+      "factory_oh_2026": 163784.48,
+      "total_dl_oh_2025": 200312.63999999998,
+      "total_dl_oh_2026": 251777.19
     },
     {
       "month": "Apr 2026",
       "direct_labor": 90528.5,
       "factory_oh": 144629.7,
-      "total_cogs": 993008.59
+      "total_cogs": 993008.59,
+      "direct_labor_2025": 199718.59,
+      "factory_oh_2025": 192508.95,
+      "direct_labor_2026": 90528.5,
+      "factory_oh_2026": 144629.7,
+      "total_dl_oh_2025": 392227.54000000004,
+      "total_dl_oh_2026": 235158.2
     },
     {
       "month": "May 2026",
       "direct_labor": 76192.72,
       "factory_oh": 150458.6,
-      "total_cogs": 901431.87294
+      "total_cogs": 901431.87294,
+      "direct_labor_2025": 113379.69,
+      "factory_oh_2025": 171962.39,
+      "direct_labor_2026": 76192.72,
+      "factory_oh_2026": 150458.6,
+      "total_dl_oh_2025": 285342.08,
+      "total_dl_oh_2026": 226651.32
     },
     {
       "month": "Jun 2026",
       "direct_labor": 84869.89,
       "factory_oh": 160650.5,
-      "total_cogs": 971270.54428
+      "total_cogs": 971270.54428,
+      "direct_labor_2025": 98661.09,
+      "factory_oh_2025": 142272.3,
+      "direct_labor_2026": 84869.89,
+      "factory_oh_2026": 160650.5,
+      "total_dl_oh_2025": 240933.38999999998,
+      "total_dl_oh_2026": 245520.39
     },
     {
       "month": "Jul 2026",
       "direct_labor": 89768.87,
       "factory_oh": 217686.22,
-      "total_cogs": 1319006.91604
+      "total_cogs": 1319006.91604,
+      "direct_labor_2025": 97346.62,
+      "factory_oh_2025": 172983.12,
+      "direct_labor_2026": 89768.87,
+      "factory_oh_2026": 217686.22,
+      "total_dl_oh_2025": 270329.74,
+      "total_dl_oh_2026": 307455.08999999997
     },
     {
       "month": "Aug 2026",
       "direct_labor": 73863.17,
       "factory_oh": 171933.98,
-      "total_cogs": 1027757.73736
+      "total_cogs": 1027757.73736,
+      "direct_labor_2025": 86694.83,
+      "factory_oh_2025": 122631.11,
+      "direct_labor_2026": 73863.17,
+      "factory_oh_2026": 171933.98,
+      "total_dl_oh_2025": 209325.94,
+      "total_dl_oh_2026": 245797.15000000002
     },
     {
       "month": "Sep 2026",
       "direct_labor": 80643.83,
       "factory_oh": 180684.01,
-      "total_cogs": 1477844.7
+      "total_cogs": 1477844.7,
+      "direct_labor_2025": 83545.96,
+      "factory_oh_2025": 114017.5,
+      "direct_labor_2026": 80643.83,
+      "factory_oh_2026": 180684.01,
+      "total_dl_oh_2025": 197563.46000000002,
+      "total_dl_oh_2026": 261327.84000000003
     },
     {
       "month": "Oct 2026",
       "direct_labor": 92254.58,
       "factory_oh": 179144.07,
-      "total_cogs": 1447714.98
+      "total_cogs": 1447714.98,
+      "direct_labor_2025": 95259.53,
+      "factory_oh_2025": 147841.44,
+      "direct_labor_2026": 92254.58,
+      "factory_oh_2026": 179144.07,
+      "total_dl_oh_2025": 243100.97,
+      "total_dl_oh_2026": 271398.65
     },
     {
       "month": "Nov 2026",
       "direct_labor": 89350.29,
       "factory_oh": 149642.1,
-      "total_cogs": 2672384.14
+      "total_cogs": 2672384.14,
+      "direct_labor_2025": 70051.93,
+      "factory_oh_2025": 156772.63,
+      "direct_labor_2026": 89350.29,
+      "factory_oh_2026": 149642.1,
+      "total_dl_oh_2025": 226824.56,
+      "total_dl_oh_2026": 238992.39
+    }
+  ],
+  "quarterly_yoy": [
+    {
+      "period": "Q1",
+      "revenue_2025": 4567204.71,
+      "revenue_2026": 2401749.04,
+      "revenue_delta": -2165455.67,
+      "revenue_delta_pct": -0.4741315109565124,
+      "gross_profit_2025": 446298.45999999996,
+      "gross_profit_2026": -71189.12211,
+      "ebitda_2025": 258145.0,
+      "ebitda_2026": -330464.61211,
+      "ebitda_delta": -588609.61211,
+      "ebitda_delta_pct": -2.280151124794205
+    },
+    {
+      "period": "Q2",
+      "revenue_2025": 4684721.55,
+      "revenue_2026": 2664818.64,
+      "revenue_delta": -2019902.9099999997,
+      "revenue_delta_pct": -0.4311681897080948,
+      "gross_profit_2025": 202432.2,
+      "gross_profit_2026": -200892.36722000001,
+      "ebitda_2025": -64631.79000000002,
+      "ebitda_2026": -488819.48722,
+      "ebitda_delta": -424187.69722,
+      "ebitda_delta_pct": 6.563143264638033
+    },
+    {
+      "period": "Q3",
+      "revenue_2025": 4224664.53,
+      "revenue_2026": 3653733.48,
+      "revenue_delta": -570931.0500000003,
+      "revenue_delta_pct": -0.13514233992917782,
+      "gross_profit_2025": 281108.77475,
+      "gross_profit_2026": -170875.8734,
+      "ebitda_2025": 30296.76475000001,
+      "ebitda_2026": -463073.8334,
+      "ebitda_delta": -493370.59815000003,
+      "ebitda_delta_pct": -16.284596795108293
+    },
+    {
+      "period": "Q4 QTD",
+      "revenue_2025": 1975850.56,
+      "revenue_2026": 3959736.19,
+      "revenue_delta": 1983885.63,
+      "revenue_delta_pct": 1.004066638521488,
+      "gross_profit_2025": 125405.0864,
+      "gross_profit_2026": -160362.93,
+      "ebitda_2025": -33669.0036,
+      "ebitda_2026": -291278.15,
+      "ebitda_delta": -257609.14640000003,
+      "ebitda_delta_pct": 7.651225722640633
+    },
+    {
+      "period": "YTD Nov",
+      "revenue_2025": 15452441.349999998,
+      "revenue_2026": 12680037.35,
+      "revenue_delta": -2772403.999999998,
+      "revenue_delta_pct": -0.1794152740790049,
+      "gross_profit_2025": 1055244.52115,
+      "gross_profit_2026": -603320.2927300001,
+      "ebitda_2025": 190140.97114999997,
+      "ebitda_2026": -1573636.0827300001,
+      "ebitda_delta": -1763777.05388,
+      "ebitda_delta_pct": -9.276154651006685
+    }
+  ],
+  "cumulative_yoy": [
+    {
+      "period": "Q1 YTD",
+      "revenue_2025": 4567204.71,
+      "revenue_2026": 2401749.04,
+      "revenue_delta": -2165455.67,
+      "revenue_delta_pct": -0.4741315109565124,
+      "gross_profit_2025": 446298.45999999996,
+      "gross_profit_2026": -71189.12211,
+      "ebitda_2025": 258145.0,
+      "ebitda_2026": -330464.61211,
+      "ebitda_delta": -588609.61211,
+      "ebitda_delta_pct": -2.280151124794205
+    },
+    {
+      "period": "H1 YTD",
+      "revenue_2025": 9251926.260000002,
+      "revenue_2026": 5066567.68,
+      "revenue_delta": -4185358.580000002,
+      "revenue_delta_pct": -0.4523769928966123,
+      "gross_profit_2025": 648730.6599999999,
+      "gross_profit_2026": -272081.48933,
+      "ebitda_2025": 193513.20999999996,
+      "ebitda_2026": -819284.0993300001,
+      "ebitda_delta": -1012797.3093300001,
+      "ebitda_delta_pct": -5.233737321240241
+    },
+    {
+      "period": "9M YTD",
+      "revenue_2025": 13476590.79,
+      "revenue_2026": 8720301.16,
+      "revenue_delta": -4756289.629999999,
+      "revenue_delta_pct": -0.3529297360226517,
+      "gross_profit_2025": 929839.4347499999,
+      "gross_profit_2026": -442957.36273000005,
+      "ebitda_2025": 223809.97474999996,
+      "ebitda_2026": -1282357.9327300002,
+      "ebitda_delta": -1506167.9074800003,
+      "ebitda_delta_pct": -6.729672835906526
+    },
+    {
+      "period": "YTD Nov",
+      "revenue_2025": 15452441.349999998,
+      "revenue_2026": 12680037.35,
+      "revenue_delta": -2772403.999999998,
+      "revenue_delta_pct": -0.1794152740790049,
+      "gross_profit_2025": 1055244.52115,
+      "gross_profit_2026": -603320.2927300001,
+      "ebitda_2025": 190140.97114999997,
+      "ebitda_2026": -1573636.0827300001,
+      "ebitda_delta": -1763777.05388,
+      "ebitda_delta_pct": -9.276154651006685
     }
   ],
   "ytd_summary": {
@@ -413,7 +720,11 @@
     "interest_exp_ytd26": 301683.77,
     "interest_exp_ytd25": 298657.11000000004,
     "net_income_ytd26": -13078506.178865887,
-    "net_income_ytd25": -1941994.427286597
+    "net_income_ytd25": -1941994.427286597,
+    "ebitda_ytd25": 190140.97114999997,
+    "ebitda_ytd26": -1573636.0827300001,
+    "gross_margin_ytd25": 0.06828982535824347,
+    "gross_margin_ytd26": -0.047580324574517135
   },
   "pl_oct": {
     "revenue_oct": 2600806.11,
@@ -618,157 +929,244 @@
       {
         "category": "Admin",
         "label": "Total Payroll Expenses",
-        "oct25": 36666.81,
-        "oct26": 31740.68,
+        "month_prior_year": 36666.81,
+        "month_current": 31740.68,
+        "delta": -4926.129999999997,
         "yoy_pct": -0.13434847481959836,
         "ytd25": 453341.69,
-        "ytd26": 438192.44999999995
+        "ytd26": 438192.44999999995,
+        "oct25": 36666.81,
+        "oct26": 31740.68
       },
       {
         "category": "Admin",
         "label": "Storage Expense",
-        "oct25": 7453.6,
-        "oct26": 6342.0,
+        "month_prior_year": 7453.6,
+        "month_current": 6342.0,
+        "delta": -1111.6000000000004,
         "yoy_pct": -0.1491359879789632,
         "ytd25": 71877.66,
-        "ytd26": 122311.12
+        "ytd26": 122311.12,
+        "oct25": 7453.6,
+        "oct26": 6342.0
       },
       {
         "category": "Admin",
         "label": "Bad Debts Expense",
-        "oct25": 11106.4,
-        "oct26": 11106.4,
+        "month_prior_year": 11106.4,
+        "month_current": 11106.4,
+        "delta": 0.0,
         "yoy_pct": 0.0,
         "ytd25": 44425.6,
-        "ytd26": 122170.39999999997
+        "ytd26": 122170.39999999997,
+        "oct25": 11106.4,
+        "oct26": 11106.4
       },
       {
         "category": "Admin",
         "label": "Computer and Internet Expenses",
-        "oct25": 2621.31,
-        "oct26": 4263.76,
+        "month_prior_year": 2621.31,
+        "month_current": 4263.76,
+        "delta": 1642.4500000000003,
         "yoy_pct": 0.6265760249646171,
         "ytd25": 29761.600000000002,
-        "ytd26": 41956.8
+        "ytd26": 41956.8,
+        "oct25": 2621.31,
+        "oct26": 4263.76
       },
       {
         "category": "Admin",
         "label": "Total Insurance Expense",
-        "oct25": 6270.73,
-        "oct26": 6504.18,
+        "month_prior_year": 6270.73,
+        "month_current": 6504.18,
+        "delta": 233.45000000000073,
         "yoy_pct": 0.03722852044339347,
         "ytd25": 74101.86,
-        "ytd26": 65336.600000000006
+        "ytd26": 65336.600000000006,
+        "oct25": 6270.73,
+        "oct26": 6504.18
       },
       {
         "category": "Admin",
         "label": "Business Tax",
-        "oct25": -6600.0,
-        "oct26": 0.0,
+        "month_prior_year": -6600.0,
+        "month_current": 0.0,
+        "delta": 6600.0,
         "yoy_pct": -1.0,
         "ytd25": 6857.379999999999,
-        "ytd26": 8073.45
+        "ytd26": 8073.45,
+        "oct25": -6600.0,
+        "oct26": 0.0
       },
       {
         "category": "Admin",
         "label": "Office Expenses",
-        "oct25": 10068.56999999981,
-        "oct26": 7022.969999999988,
+        "month_prior_year": 10068.56999999981,
+        "month_current": 7022.969999999988,
+        "delta": -3045.599999999822,
         "yoy_pct": -0.30248585449571086,
         "ytd25": 54137.13999999981,
-        "ytd26": 81378.29
+        "ytd26": 81378.29,
+        "oct25": 10068.56999999981,
+        "oct26": 7022.969999999988
       },
       {
         "category": "Sales",
         "label": "Domestic Shipping & Handling",
-        "oct25": 10431.14000000003,
-        "oct26": 5025.0,
+        "month_prior_year": 10431.14000000003,
+        "month_current": 5025.0,
+        "delta": -5406.14000000003,
         "yoy_pct": -0.5182693358539925,
         "ytd25": 242331.69000000003,
-        "ytd26": 118907.08000000003
+        "ytd26": 118907.08000000003,
+        "oct25": 10431.14000000003,
+        "oct26": 5025.0
       },
       {
         "category": "Sales",
         "label": "Export Shipping & Handling",
-        "oct25": 0.0,
-        "oct26": 6818.09,
+        "month_prior_year": 0.0,
+        "month_current": 6818.09,
+        "delta": 6818.09,
         "yoy_pct": 0.0,
         "ytd25": 20379.85,
-        "ytd26": 44336.399999999994
+        "ytd26": 44336.399999999994,
+        "oct25": 0.0,
+        "oct26": 6818.09
       },
       {
         "category": "Sales",
         "label": "Postage and Delivery Expense",
-        "oct25": 278.34,
-        "oct26": 745.72,
+        "month_prior_year": 278.34,
+        "month_current": 745.72,
+        "delta": 467.38000000000005,
         "yoy_pct": 1.6791693612129055,
         "ytd25": 2829.7299999999996,
-        "ytd26": 6967.3
+        "ytd26": 6967.3,
+        "oct25": 278.34,
+        "oct26": 745.72
       },
       {
         "category": "Sales",
         "label": "Commissions",
-        "oct25": 2870.0,
-        "oct26": 0.0,
+        "month_prior_year": 2870.0,
+        "month_current": 0.0,
+        "delta": -2870.0,
         "yoy_pct": -1.0,
         "ytd25": 92452.34,
-        "ytd26": 44437.32
+        "ytd26": 44437.32,
+        "oct25": 2870.0,
+        "oct26": 0.0
       },
       {
         "category": "Sales",
         "label": "EDI Fees",
-        "oct25": 185.14,
-        "oct26": 194.39,
+        "month_prior_year": 185.14,
+        "month_current": 194.39,
+        "delta": 9.25,
         "yoy_pct": 0.04996219077454899,
         "ytd25": 3023.8700000000003,
-        "ytd26": 2082.7899999999995
+        "ytd26": 2082.7899999999995,
+        "oct25": 185.14,
+        "oct26": 194.39
       }
     ],
     "top_drivers": [
       {
         "group": "Admin",
         "name": "Total Payroll Expenses",
-        "oct": 36666.81,
-        "nov": 31740.68,
+        "prior_year": 36666.81,
+        "current": 31740.68,
+        "delta": -4926.129999999997,
         "ytd25": 453341.69,
         "ytd26": 438192.44999999995,
-        "yoy_pct": -0.13434847481959836
+        "yoy_pct": -0.13434847481959836,
+        "oct": 36666.81,
+        "nov": 31740.68
       },
       {
         "group": "Admin",
         "name": "Storage Expense",
-        "oct": 7453.6,
-        "nov": 6342.0,
+        "prior_year": 7453.6,
+        "current": 6342.0,
+        "delta": -1111.6000000000004,
         "ytd25": 71877.66,
         "ytd26": 122311.12,
-        "yoy_pct": -0.1491359879789632
+        "yoy_pct": -0.1491359879789632,
+        "oct": 7453.6,
+        "nov": 6342.0
       },
       {
         "group": "Admin",
         "name": "Bad Debts Expense",
-        "oct": 11106.4,
-        "nov": 11106.4,
+        "prior_year": 11106.4,
+        "current": 11106.4,
+        "delta": 0.0,
         "ytd25": 44425.6,
         "ytd26": 122170.39999999997,
-        "yoy_pct": 0.0
+        "yoy_pct": 0.0,
+        "oct": 11106.4,
+        "nov": 11106.4
       },
       {
         "group": "Sales",
         "name": "Domestic Shipping & Handling",
-        "oct": 10431.14000000003,
-        "nov": 5025.0,
+        "prior_year": 10431.14000000003,
+        "current": 5025.0,
+        "delta": -5406.14000000003,
         "ytd25": 242331.69000000003,
         "ytd26": 118907.08000000003,
-        "yoy_pct": -0.5182693358539925
+        "yoy_pct": -0.5182693358539925,
+        "oct": 10431.14000000003,
+        "nov": 5025.0
       },
       {
         "group": "Admin",
         "name": "Office Expenses",
-        "oct": 10068.56999999981,
-        "nov": 7022.969999999988,
+        "prior_year": 10068.56999999981,
+        "current": 7022.969999999988,
+        "delta": -3045.599999999822,
         "ytd25": 54137.13999999981,
         "ytd26": 81378.29,
-        "yoy_pct": -0.30248585449571086
+        "yoy_pct": -0.30248585449571086,
+        "oct": 10068.56999999981,
+        "nov": 7022.969999999988
+      },
+      {
+        "group": "Admin",
+        "name": "Total Insurance Expense",
+        "prior_year": 6270.73,
+        "current": 6504.18,
+        "delta": 233.45000000000073,
+        "ytd25": 74101.86,
+        "ytd26": 65336.600000000006,
+        "yoy_pct": 0.03722852044339347,
+        "oct": 6270.73,
+        "nov": 6504.18
+      },
+      {
+        "group": "Sales",
+        "name": "Commissions",
+        "prior_year": 2870.0,
+        "current": 0.0,
+        "delta": -2870.0,
+        "ytd25": 92452.34,
+        "ytd26": 44437.32,
+        "yoy_pct": -1.0,
+        "oct": 2870.0,
+        "nov": 0.0
+      },
+      {
+        "group": "Sales",
+        "name": "Export Shipping & Handling",
+        "prior_year": 0.0,
+        "current": 6818.09,
+        "delta": 6818.09,
+        "ytd25": 20379.85,
+        "ytd26": 44336.399999999994,
+        "yoy_pct": 0.0,
+        "oct": 0.0,
+        "nov": 6818.09
       }
     ]
   },
@@ -5713,6 +6111,13 @@
   ],
   "inventory_sku_total": 2703412.709999999,
   "customers_2025_pivot": [],
+  "sales_mix_yoy": {
+    "available": false,
+    "reason": "prior_year_sales_detail_missing",
+    "items": [],
+    "customers": [],
+    "totals": {}
+  },
   "report_metadata": {
     "reporting_period": "Nov 2026",
     "viz_workbook": "DOAU_Viz_2026-11.xlsx",
@@ -5731,6 +6136,14 @@
     "cash_flow_source": {
       "workbook": "DOAU_Viz_2026-11.xlsx",
       "sheet": "Cash_Flow"
+    },
+    "yoy_source": {
+      "workbook": "DOAU_Viz_2026-11.xlsx",
+      "sheet": "YoY_Comparison"
+    },
+    "sales_mix_source": {
+      "workbook": "DOAU_Viz_2026-11.xlsx",
+      "sheet": "Sales_Mix_YoY"
     }
   },
   "data_quality": {
@@ -5744,6 +6157,8 @@
     "ap_aging_bs_difference": 0.0,
     "inventory_bs_difference": 92002.48864000104,
     "prior_year_monthly_comparison_available": true,
+    "prior_year_monthly_pnl_available": true,
+    "sales_mix_yoy_available": false,
     "cf_available": true,
     "headcount_data_available": false,
     "twelve_month_check": {
