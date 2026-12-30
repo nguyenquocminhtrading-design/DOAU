@@ -1040,15 +1040,12 @@ def quarterly_cumulative_yoy_svg(data: dict) -> str:
         else:
             cats.append(label or "YTD")
     keys = [
-        ("revenue_2025", "Revenue 2025 ($M)", BLUE, "#94A3B8"),
-        ("revenue_2026", "Revenue 2026 ($M)", BLUE, None),
-        ("ebitda_2025", "EBITDA 2025 ($M)", AMBER, None),
-        ("ebitda_2026", "EBITDA 2026 ($M)", RED, None),
+        ("ebitda_2025", "EBITDA 2025 ($M)", AMBER),
+        ("ebitda_2026", "EBITDA 2026 ($M)", RED),
     ]
-    # Revenue 2025 slate, Revenue 2026 blue, EBITDA 2025 amber, EBITDA 2026 red.
-    colors = [SLATE, BLUE, AMBER, RED]
+    # EBITDA 2025 amber, EBITDA 2026 red.
     series = []
-    for idx, (key, name, _c, _alt) in enumerate(keys):
+    for key, name, color in keys:
         vals = [round(float(r.get(key) or 0.0) / 1_000_000.0, 2) for r in rows]
         labels = [fmt_m(r.get(key)) for r in rows]
         series.append(
@@ -1056,12 +1053,12 @@ def quarterly_cumulative_yoy_svg(data: dict) -> str:
                 "name": name,
                 "values": vals,
                 "labels": labels,
-                "color": colors[idx],
+                "color": color,
             }
         )
     spec = {
         "kind": "column",
-        "title": "Cumulative YTD Revenue & EBITDA — 2025 vs 2026 ($M)",
+        "title": "Cumulative YTD EBITDA — 2025 vs 2026 ($M)",
         "categories": cats,
         "series": [
             {
@@ -1084,7 +1081,7 @@ def quarterly_cumulative_yoy_svg(data: dict) -> str:
         width=1160,
         height=420,
         tick_fmt=lambda v: _money_axis_label(v, "M", 1),
-        title="Cumulative YTD revenue and EBITDA 2025 vs 2026",
+        title="Cumulative YTD EBITDA 2025 vs 2026",
         label_font_size=8.5,
     )
 
@@ -1167,7 +1164,7 @@ def pl_yoy_svg(data: dict) -> str:
     cur = trend[-1]
     cur_short = short_month(cur.get("month"))
     py = prior_map.get(cur_short)
-    if not py or "gross_profit" not in py or "ebitda" not in py:
+    if not py or "gross_profit" not in py:
         return _empty_svg("Prior-year P&L detail unavailable")
     prior_ytd = prior_year_ytd_records(data)
     if not prior_ytd:
@@ -1176,31 +1173,23 @@ def pl_yoy_svg(data: dict) -> str:
     ytd26_rev = sum(float(m.get("revenue") or 0.0) for m in trend)
     ytd25_gp = sum(float(m.get("gross_profit") or 0.0) for m in prior_ytd)
     ytd26_gp = sum(float(m.get("gross_profit") or 0.0) for m in trend)
-    ytd25_eb = sum(float(m.get("ebitda") or 0.0) for m in prior_ytd)
-    ytd26_eb = sum(float(m.get("ebitda") or 0.0) for m in trend)
     cats = [
         f"Rev {cur_short}",
         "Rev YTD",
         f"GP {cur_short}",
         "GP YTD",
-        f"EBITDA {cur_short}",
-        "EBITDA YTD",
     ]
     v25 = [
         float(py.get("revenue") or 0.0),
         ytd25_rev,
         float(py.get("gross_profit") or 0.0),
         ytd25_gp,
-        float(py.get("ebitda") or 0.0),
-        ytd25_eb,
     ]
     v26 = [
         float(cur.get("revenue") or 0.0),
         ytd26_rev,
         float(cur.get("gross_profit") or 0.0),
         ytd26_gp,
-        float(cur.get("ebitda") or 0.0),
-        ytd26_eb,
     ]
     series = [
         {

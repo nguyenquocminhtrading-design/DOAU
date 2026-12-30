@@ -110,6 +110,41 @@ def test_cashflow_snapshot_has_no_balance_sheet_text_and_slide3_has_single_table
     assert "Closing Cash" in slide14 and "Net CFO" in slide14
 
 
+def test_requested_chart_table_and_thankyou_tweaks(tmp_path: Path):
+    data_path = _write_fixture(tmp_path)
+    report_path = tmp_path / "report.html"
+    generate_exco_report(str(data_path), str(report_path))
+    report = report_path.read_text(encoding="utf-8")
+    raw_slides = report.split('<div class="exco-slide-container')
+    slide4 = html.unescape(raw_slides[4])
+    slide8 = html.unescape(raw_slides[8])
+    slide10 = html.unescape(raw_slides[10])
+    slide15 = html.unescape(raw_slides[15])
+
+    assert "Cumulative YTD EBITDA — 2026 vs 2027" in slide4
+    assert "Cumulative YTD Revenue & EBITDA" not in slide4
+    spec4 = json.loads(
+        html.unescape(re.findall(r'data-chart-spec="([^"]+)"', raw_slides[4])[0])
+    )
+    assert len(spec4["series"]) == 2
+    assert all("EBITDA" in s["name"] for s in spec4["series"])
+    assert not any("Revenue" in s["name"] for s in spec4["series"])
+
+    spec8 = json.loads(
+        html.unescape(re.findall(r'data-chart-spec="([^"]+)"', raw_slides[8])[0])
+    )
+    assert spec8["categories"] == ["Rev Feb", "Rev YTD", "GP Feb", "GP YTD"]
+    assert not any("EBITDA" in c for c in spec8["categories"])
+
+    assert "Mix 25" not in slide10
+    assert "YTD mix shown in the table above" not in report
+
+    assert "thankyou-bg" in slide15
+    assert "thankyou-overlay" in slide15
+    assert "data:image/" in slide15
+    assert "Thank You" in slide15
+
+
 def test_mix_yoy_paths_render_tables_and_diverging_charts(tmp_path: Path):
     data = make_exco_data()
     data["sales_mix_yoy"] = {

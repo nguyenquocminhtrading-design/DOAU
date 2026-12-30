@@ -94,6 +94,8 @@ def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
         tables = [s for s in slide.shapes if getattr(s, "has_table", False)]
         if 4 <= idx <= 14:
             assert len(pics) == 2, f"slide {idx}: expected logo + chart picture"
+        if idx == 15:
+            assert len(pics) == 2, "slide 15: expected logo + background picture"
         if idx in chart_slides:
             chart_pic = pics[-1]
             with Image.open(io.BytesIO(chart_pic.image.blob)) as im:

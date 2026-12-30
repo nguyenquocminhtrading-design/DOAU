@@ -170,7 +170,10 @@ body { font-family: "Aptos", "Segoe UI", Calibri, Arial, sans-serif; background:
 .grow { flex: 1 1 0; min-height: 0; min-width: 0; }
 .exco-card { background: #FFFFFF; border: 1px solid #C8D9EA; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; min-height: 0; min-width: 0; box-shadow: 0 6px 18px rgba(30,58,95,0.07); }
 .cogs-top { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 12px; flex: 0 0 186px; min-height: 0; }
-.thankyou-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; background: linear-gradient(135deg, #142D4E 0%, #1E3A5F 62%, #2B5B84 100%); border-radius: 14px; color: #FFFFFF; padding: 48px; }
+.thankyou-body { position: relative; overflow: hidden; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #142D4E; border-radius: 14px; color: #FFFFFF; padding: 48px; }
+.thankyou-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0.30; }
+.thankyou-overlay { position: absolute; inset: 0; background: linear-gradient(105deg, rgba(20,45,78,0.94) 40%, rgba(43,91,132,0.58) 100%); }
+.thankyou-content { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
 .thankyou-body .stat-label { color: #BFDBFE; font-size: 18px; letter-spacing: 0.12em; }
 .thankyou-body .stat-value { color: #FFFFFF; font-size: 64px; line-height: 1.3; overflow: visible; width: 100%; white-space: normal; text-align: center; }
 .thankyou-body .master-footnote { color: #DBEAFE; font-size: 18px; }
@@ -700,7 +703,7 @@ def _slide_quarterly(ctx: dict) -> str:
         ]
     )
     chart = _chart_card(
-        esc(f"Cumulative YTD Revenue & EBITDA — {prior_year} vs {year}"),
+        esc(f"Cumulative YTD EBITDA — {prior_year} vs {year}"),
         quarterly_cumulative_yoy_svg(data),
         heading_size=18.66,
     )
@@ -713,7 +716,7 @@ def _slide_quarterly(ctx: dict) -> str:
     return _slide(
         4,
         "Quarterly Run-Rate",
-        f"Cumulative YTD Revenue &amp; EBITDA | {prior_year} vs {year}",
+        f"Cumulative YTD EBITDA | {prior_year} vs {year}",
         ctx["logo_uri"],
         body,
     )
@@ -1343,8 +1346,6 @@ def _slide_cogs(ctx: dict) -> str:
     ]:
         delta = v26 - v25
         delta_pct = f"{delta / v25 * 100:+.1f}%" if v25 else "?"
-        mix25 = f"{v25 / total25 * 100:.1f}%" if total25 else "?"
-        mix26 = f"{v26 / total26 * 100:.1f}%" if total26 else "?"
         cogs_rows.append(
             _tr(
                 [
@@ -1353,7 +1354,6 @@ def _slide_cogs(ctx: dict) -> str:
                     _td(fmt_m(v26), True),
                     _td(fmt_delta(delta), True, "neg" if delta < 0 else ""),
                     _td(delta_pct, True, "neg" if delta < 0 else ""),
-                    _td(f"{mix25} → {mix26}", True),
                 ],
                 cls="total-row" if is_total else "",
             )
@@ -1366,7 +1366,6 @@ def _slide_cogs(ctx: dict) -> str:
                 (f"YTD {ctx['year']}", True),
                 ("Δ $", True),
                 ("Δ %", True),
-                ("Mix 25 → 26", True),
             ]
         ),
         cogs_rows,
@@ -1383,7 +1382,7 @@ def _slide_cogs(ctx: dict) -> str:
         extra_cls="grow",
         heading_size=17.2,
         footnote=esc(
-            f"Monthly Direct Labor + Factory OH (Jan–{ctx['latest_short']} both years); USD ($K). YTD mix shown in the table above."
+            f"Monthly Direct Labor + Factory OH (Jan–{ctx['latest_short']} both years); USD ($K)."
         ),
     )
     body = f"{top}{chart}"
@@ -1678,14 +1677,22 @@ def data_cf(ctx: dict) -> dict:
 
 
 def _slide_thank_you(ctx: dict) -> str:
+    bg_style = (
+        f'background-image: url("{ctx["factory_uri"]}");'
+        if ctx.get("factory_uri")
+        else ""
+    )
     body = (
         '<div class="thankyou-body">'
+        f"<div class=\"thankyou-bg\" style='{bg_style}'></div>"
+        '<div class="thankyou-overlay"></div>'
+        '<div class="thankyou-content">'
         '<div class="stat-label">DOAU · MONTHLY EXCO REPORT</div>'
         '<div class="stat-value">Thank You</div>'
         '<div class="thankyou-rule"></div>'
         '<div class="master-footnote">Questions &amp; Discussion</div>'
         f'<div class="master-footnote">{esc(ctx["latest_month"])} · Internal | Unaudited</div>'
-        "</div>"
+        "</div></div>"
     )
     return _slide(
         TOTAL_SLIDES,
@@ -1813,6 +1820,9 @@ el => {
   };
   return {
     is_cover: !!el.querySelector('.cover-content'),
+    is_closing: !!el.querySelector('.thankyou-body'),
+    closing_bg: (() => { const e = el.querySelector('.thankyou-body'); return e ? rel(e) : null; })(),
+    closing_rule: (() => { const e = el.querySelector('.thankyou-rule'); return e ? rel(e) : null; })(),
     cards: [...el.querySelectorAll('.exco-card')].map(e => ({...rel(e), ...style(e), cls: e.className})),
     headings: [...el.querySelectorAll('.card-heading')].map(e => ({...rel(e), ...style(e), text: e.innerText})),
     tables: [...el.querySelectorAll('table')].map(t => ({
@@ -2104,6 +2114,29 @@ def export_exco_pptx(
                         "FFFFFF",
                     )
                 continue
+
+            if data.get("is_closing") and data.get("closing_bg"):
+                x, y, w, h = box(data["closing_bg"])
+                bg_path = Path(tmpdir) / f"slide_{i + 1:02d}_closing_bg.png"
+                slide_el.evaluate(
+                    "el => { const c = el.querySelector('.thankyou-content'); if (c) c.style.visibility = 'hidden'; }"
+                )
+                slide_el.locator(".thankyou-body").screenshot(
+                    path=str(bg_path), omit_background=True
+                )
+                slide_el.evaluate(
+                    "el => { const c = el.querySelector('.thankyou-content'); if (c) c.style.visibility = ''; }"
+                )
+                ppt_slide.shapes.add_picture(str(bg_path), x, y, width=w, height=h)
+                rule_v = data.get("closing_rule")
+                if rule_v:
+                    rx, ry, rw, rh = box(rule_v)
+                    rule = ppt_slide.shapes.add_shape(
+                        MSO_SHAPE.RECTANGLE, rx, ry, rw, rh
+                    )
+                    rule.fill.solid()
+                    rule.fill.fore_color.rgb = RGBColor.from_string("E11D48")
+                    rule.line.fill.background()
 
             for v in data["headers"]:
                 x, y, w, h = box(v)
