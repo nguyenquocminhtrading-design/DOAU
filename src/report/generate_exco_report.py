@@ -780,14 +780,14 @@ def _slide_sku(ctx: dict) -> str:
             _tr(
                 [
                     _td(esc(r.get("name"))),
-                    _td(fmt_k(r.get("sales_2025")), True),
-                    _td(fmt_k(r.get("sales_2026")), True),
-                    _td(pct(r.get("share_2025")), True),
-                    _td(pct(r.get("share_2026")), True),
+                    _td(_mix_money(r.get("sales_2025")), True),
+                    _td(_mix_money(r.get("sales_2026")), True),
+                    _td(_mix_share(r.get("share_2025"), r.get("sales_2025")), True),
+                    _td(_mix_share(r.get("share_2026"), r.get("sales_2026")), True),
                     _td(
-                        f"{float(r.get('delta_share_pp') or 0.0):+.1f}pp",
+                        _mix_delta_pp(r.get("delta_share_pp")),
                         True,
-                        "neg" if float(r.get("delta_share_pp") or 0.0) < 0 else "",
+                        "neg" if float(r.get("delta_share_pp") or 0.0) < -0.05 else "",
                     ),
                 ]
             )
@@ -816,9 +816,9 @@ def _slide_sku(ctx: dict) -> str:
             {
                 "label": r.get("name", ""),
                 "value": float(r.get("delta_share_pp") or 0.0),
-                "display": f"{float(r.get('delta_share_pp') or 0.0):+.1f}pp",
+                "display": _mix_delta_pp(r.get("delta_share_pp")),
                 "color": "#2B5B84"
-                if float(r.get("delta_share_pp") or 0.0) >= 0
+                if float(r.get("delta_share_pp") or 0.0) >= -0.05
                 else "#B91C1C",
             }
             for r in mix_items
@@ -829,9 +829,20 @@ def _slide_sku(ctx: dict) -> str:
             f"{_analysis_card(sku_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=17.5)}"
             "</div>"
         )
+        mix_source = (data.get("sales_mix_yoy") or {}).get("source") or {}
+        cov25 = (data.get("sales_mix_yoy") or {}).get("coverage_2025")
+        cov26 = (data.get("sales_mix_yoy") or {}).get("coverage_2026")
+        cov_txt = (
+            f" Coverage vs FS revenue: {cov25 * 100:.1f}% ({ctx['prior_year']}) / {cov26 * 100:.1f}% ({ctx['year']})."
+            if cov25 is not None and cov26 is not None
+            else ""
+        )
+        src_file = mix_source.get("file") or "DOAU (6).xlsx"
+        src_sheet = mix_source.get("sheet") or str(ctx["prior_year"])
         sku_note = (
-            f"Third-party eligible sales; shares computed on third-party eligible sales for {ctx['latest_short']} {ctx['prior_year']} and {ctx['latest_month']}; "
-            "intercompany and cost = 0 rows excluded; Δ pp = share change YoY."
+            f"Third-party eligible sales; share = % of eligible sales; intercompany and cost = 0 rows excluded; "
+            f"Δ pp = share change YoY; source: {src_file} sheet {src_sheet} ({ctx['latest_short']} {ctx['prior_year']})."
+            f"{cov_txt}"
         )
         body = (
             f'<div class="two-col">{left}{right}</div>'
@@ -938,14 +949,14 @@ def _slide_customer(ctx: dict) -> str:
             _tr(
                 [
                     _td(esc(r.get("name"))),
-                    _td(fmt_k(r.get("sales_2025")), True),
-                    _td(fmt_k(r.get("sales_2026")), True),
-                    _td(pct(r.get("share_2025")), True),
-                    _td(pct(r.get("share_2026")), True),
+                    _td(_mix_money(r.get("sales_2025")), True),
+                    _td(_mix_money(r.get("sales_2026")), True),
+                    _td(_mix_share(r.get("share_2025"), r.get("sales_2025")), True),
+                    _td(_mix_share(r.get("share_2026"), r.get("sales_2026")), True),
                     _td(
-                        f"{float(r.get('delta_share_pp') or 0.0):+.1f}pp",
+                        _mix_delta_pp(r.get("delta_share_pp")),
                         True,
-                        "neg" if float(r.get("delta_share_pp") or 0.0) < 0 else "",
+                        "neg" if float(r.get("delta_share_pp") or 0.0) < -0.05 else "",
                     ),
                 ]
             )
@@ -974,9 +985,9 @@ def _slide_customer(ctx: dict) -> str:
             {
                 "label": r.get("name", ""),
                 "value": float(r.get("delta_share_pp") or 0.0),
-                "display": f"{float(r.get('delta_share_pp') or 0.0):+.1f}pp",
+                "display": _mix_delta_pp(r.get("delta_share_pp")),
                 "color": "#2B5B84"
-                if float(r.get("delta_share_pp") or 0.0) >= 0
+                if float(r.get("delta_share_pp") or 0.0) >= -0.05
                 else "#B91C1C",
             }
             for r in mix_rows
@@ -987,9 +998,20 @@ def _slide_customer(ctx: dict) -> str:
             f"{_analysis_card(customer_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=17.5)}"
             "</div>"
         )
+        mix_source = (data.get("sales_mix_yoy") or {}).get("source") or {}
+        cov25 = (data.get("sales_mix_yoy") or {}).get("coverage_2025")
+        cov26 = (data.get("sales_mix_yoy") or {}).get("coverage_2026")
+        cov_txt = (
+            f" Coverage vs FS revenue: {cov25 * 100:.1f}% ({ctx['prior_year']}) / {cov26 * 100:.1f}% ({ctx['year']})."
+            if cov25 is not None and cov26 is not None
+            else ""
+        )
+        src_file = mix_source.get("file") or "DOAU (6).xlsx"
+        src_sheet = mix_source.get("sheet") or str(ctx["prior_year"])
         cust_note = (
-            f"Third-party eligible sales; shares computed on third-party eligible sales for {ctx['latest_short']} {ctx['prior_year']} and {ctx['latest_month']}; "
-            "intercompany and cost = 0 rows excluded; Δ pp = share change YoY."
+            f"Third-party eligible sales; share = % of eligible sales; intercompany and cost = 0 rows excluded; "
+            f"Δ pp = share change YoY; source: {src_file} sheet {src_sheet} ({ctx['latest_short']} {ctx['prior_year']})."
+            f"{cov_txt}"
         )
         body = (
             f'<div class="two-col">{left}{right}</div>'
@@ -1162,6 +1184,19 @@ def _same_month(series: list[dict], target_short: str) -> dict:
         if short_month(item.get("month")).lower() == target_short.lower():
             return item
     return series[-1] if series else {}
+
+
+def _mix_money(value: object) -> str:
+    return "—" if abs(float(value or 0.0)) < 0.5 else fmt_k(value)
+
+
+def _mix_share(share: object, sales: object) -> str:
+    return "—" if float(sales or 0.0) <= 0.0 else pct(share)
+
+
+def _mix_delta_pp(value: object) -> str:
+    num = float(value or 0.0)
+    return "0.0pp" if abs(num) < 0.05 else f"{num:+.1f}pp"
 
 
 def _slide_opex(ctx: dict) -> str:

@@ -1039,82 +1039,163 @@ def extract_from_viz(
         "items": [],
         "customers": [],
         "totals": {},
+        "reconciliation": [],
     }
     if "Sales_Mix_YoY" in wb.sheetnames:
         ws_mix = wb["Sales_Mix_YoY"]
         mix_status = str(ws_mix.cell(3, 2).value or "").strip()
         if mix_status and mix_status != "MISSING_PRIOR_YEAR_DETAIL":
-            sales_mix_yoy["available"] = True
-            sales_mix_yoy["status"] = mix_status
+            sales_mix_yoy = {
+                "available": True,
+                "status": mix_status,
+                "source": {
+                    "file": str(ws_mix.cell(4, 2).value or "").strip(),
+                    "sha256": str(ws_mix.cell(5, 2).value or "").strip(),
+                    "sheet": str(ws_mix.cell(6, 2).value or "").strip(),
+                    "prior_period": str(ws_mix.cell(7, 2).value or "").strip(),
+                },
+                "basis": str(ws_mix.cell(8, 2).value or "").strip(),
+                "totals": {
+                    "sales_2025": _num(ws_mix.cell(9, 2).value, "Sales_Mix_YoY!B9"),
+                    "sales_2026": _num(ws_mix.cell(10, 2).value, "Sales_Mix_YoY!B10"),
+                    "customers_2025": int(
+                        _num(ws_mix.cell(11, 2).value, "Sales_Mix_YoY!B11")
+                    ),
+                    "customers_2026": int(
+                        _num(ws_mix.cell(12, 2).value, "Sales_Mix_YoY!B12")
+                    ),
+                    "skus_2025": int(
+                        _num(ws_mix.cell(13, 2).value, "Sales_Mix_YoY!B13")
+                    ),
+                    "skus_2026": int(
+                        _num(ws_mix.cell(14, 2).value, "Sales_Mix_YoY!B14")
+                    ),
+                },
+                "coverage_note": str(ws_mix.cell(15, 2).value or "").strip(),
+                "reconciliation": [],
+                "items": [],
+                "customers": [],
+            }
             try:
-                items_sec = _find_section_row(ws_mix, "SKU Mix YoY")
-                ir = items_sec + 2
-                while ir <= ws_mix.max_row:
-                    nm = ws_mix.cell(ir, 1).value
+                recon_sec = _find_section_row(ws_mix, "Reconciliation & Basis")
+                rr = recon_sec + 2
+                while rr <= ws_mix.max_row:
+                    metric = ws_mix.cell(rr, 1).value
+                    if not metric:
+                        break
+                    raw_val = ws_mix.cell(rr, 2).value
+                    metric_txt = str(metric).strip()
+                    if metric_txt.startswith(
+                        "Eligible coverage vs FS Total Revenue"
+                    ) and isinstance(raw_val, (int, float)):
+                        if "2025" in metric_txt:
+                            sales_mix_yoy["coverage_2025"] = float(raw_val)
+                        elif "2026" in metric_txt:
+                            sales_mix_yoy["coverage_2026"] = float(raw_val)
+                    sales_mix_yoy["reconciliation"].append(
+                        {
+                            "metric": metric_txt,
+                            "value": raw_val
+                            if isinstance(raw_val, (int, float))
+                            else str(raw_val or ""),
+                            "rows": ws_mix.cell(rr, 3).value,
+                            "note": str(ws_mix.cell(rr, 4).value or "").strip(),
+                        }
+                    )
+                    rr += 1
+            except ValueError:
+                pass
+
+            def _parse_mix_rows(section_name: str) -> list[dict[str, Any]]:
+                out: list[dict[str, Any]] = []
+                try:
+                    sec = _find_section_row(ws_mix, section_name)
+                except ValueError:
+                    return out
+                row_i = sec + 2
+                while row_i <= ws_mix.max_row:
+                    nm = ws_mix.cell(row_i, 1).value
                     if not nm or str(nm).strip() == "TOTAL":
                         break
-                    sales_mix_yoy["items"].append(
+                    out.append(
                         {
                             "name": str(nm).strip(),
                             "sales_2025": _num(
-                                ws_mix.cell(ir, 2).value, f"Sales_Mix_YoY!B{ir}"
+                                ws_mix.cell(row_i, 2).value, f"Sales_Mix_YoY!B{row_i}"
                             ),
                             "share_2025": _num(
-                                ws_mix.cell(ir, 3).value, f"Sales_Mix_YoY!C{ir}"
+                                ws_mix.cell(row_i, 3).value, f"Sales_Mix_YoY!C{row_i}"
                             ),
                             "sales_2026": _num(
-                                ws_mix.cell(ir, 4).value, f"Sales_Mix_YoY!D{ir}"
+                                ws_mix.cell(row_i, 4).value, f"Sales_Mix_YoY!D{row_i}"
                             ),
                             "share_2026": _num(
-                                ws_mix.cell(ir, 5).value, f"Sales_Mix_YoY!E{ir}"
+                                ws_mix.cell(row_i, 5).value, f"Sales_Mix_YoY!E{row_i}"
                             ),
                             "delta_share_pp": _num(
-                                ws_mix.cell(ir, 6).value, f"Sales_Mix_YoY!F{ir}"
+                                ws_mix.cell(row_i, 6).value, f"Sales_Mix_YoY!F{row_i}"
                             ),
                             "gm_pct_2026": _num(
-                                ws_mix.cell(ir, 7).value, f"Sales_Mix_YoY!G{ir}"
+                                ws_mix.cell(row_i, 7).value, f"Sales_Mix_YoY!G{row_i}"
                             ),
+                            "gm_pct_2025": _num(
+                                ws_mix.cell(row_i, 8).value, f"Sales_Mix_YoY!H{row_i}"
+                            ),
+                            "delta_sales": _num(
+                                ws_mix.cell(row_i, 9).value, f"Sales_Mix_YoY!I{row_i}"
+                            ),
+                            "status": str(ws_mix.cell(row_i, 10).value or "").strip(),
+                            "code": str(ws_mix.cell(row_i, 11).value or "").strip(),
                         }
                     )
-                    ir += 1
-            except ValueError:
-                pass
-            try:
-                cust_sec = _find_section_row(ws_mix, "Customer Mix YoY")
-                cr = cust_sec + 2
-                while cr <= ws_mix.max_row:
-                    nm = ws_mix.cell(cr, 1).value
-                    if not nm or str(nm).strip() == "TOTAL":
-                        break
-                    sales_mix_yoy["customers"].append(
-                        {
-                            "name": str(nm).strip(),
-                            "sales_2025": _num(
-                                ws_mix.cell(cr, 2).value, f"Sales_Mix_YoY!B{cr}"
-                            ),
-                            "share_2025": _num(
-                                ws_mix.cell(cr, 3).value, f"Sales_Mix_YoY!C{cr}"
-                            ),
-                            "sales_2026": _num(
-                                ws_mix.cell(cr, 4).value, f"Sales_Mix_YoY!D{cr}"
-                            ),
-                            "share_2026": _num(
-                                ws_mix.cell(cr, 5).value, f"Sales_Mix_YoY!E{cr}"
-                            ),
-                            "delta_share_pp": _num(
-                                ws_mix.cell(cr, 6).value, f"Sales_Mix_YoY!F{cr}"
-                            ),
-                            "gm_pct_2026": _num(
-                                ws_mix.cell(cr, 7).value, f"Sales_Mix_YoY!G{cr}"
-                            ),
-                        }
-                    )
-                    cr += 1
-            except ValueError:
-                pass
+                    row_i += 1
+                return out
+
+            sales_mix_yoy["items"] = _parse_mix_rows("SKU Mix YoY")
+            sales_mix_yoy["customers"] = _parse_mix_rows("Customer Mix YoY")
             if not sales_mix_yoy["items"] and not sales_mix_yoy["customers"]:
-                sales_mix_yoy["available"] = False
-                sales_mix_yoy["reason"] = "prior_year_sales_detail_missing"
+                sales_mix_yoy = {
+                    "available": False,
+                    "reason": "prior_year_sales_detail_missing",
+                    "items": [],
+                    "customers": [],
+                    "totals": {},
+                    "reconciliation": [],
+                }
+    if sales_mix_yoy.get("available"):
+        totals = sales_mix_yoy["totals"]
+        for kind in ("items", "customers"):
+            rows = sales_mix_yoy[kind]
+            _require_reconciles(
+                f"Sales mix {kind} sales_2025 vs prior-year eligible total",
+                sum(float(r.get("sales_2025") or 0.0) for r in rows),
+                float(totals.get("sales_2025") or 0.0),
+            )
+            _require_reconciles(
+                f"Sales mix {kind} sales_2026 vs current-year eligible total",
+                sum(float(r.get("sales_2026") or 0.0) for r in rows),
+                float(totals.get("sales_2026") or 0.0),
+            )
+        for kind in ("items", "customers"):
+            rows = sales_mix_yoy[kind]
+            _require_reconciles(
+                f"Sales mix {kind} share_2025 sum vs 1",
+                sum(float(r.get("share_2025") or 0.0) for r in rows),
+                1.0,
+                tolerance=0.02,
+            )
+            _require_reconciles(
+                f"Sales mix {kind} share_2026 sum vs 1",
+                sum(float(r.get("share_2026") or 0.0) for r in rows),
+                1.0,
+                tolerance=0.02,
+            )
+            _require_reconciles(
+                f"Sales mix {kind} delta share pp sum vs 0",
+                sum(float(r.get("delta_share_pp") or 0.0) for r in rows),
+                0.0,
+                tolerance=0.1,
+            )
     data["sales_mix_yoy"] = sales_mix_yoy
 
     # ------------------------------------------------------------------

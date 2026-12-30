@@ -30,6 +30,11 @@ from src.report.aging_scope import (
 from src.report.diagnostics import MissingDataError
 from src.report.input_resolver import PeriodInputs, REPO_ROOT
 from src.report.paths import AUDIT_CHECK_DIR, get_period_dirs
+from src.report.sales_yoy import (
+    find_prior_year_sales_path,
+    load_prior_year_sales_month,
+    normalize_key,
+)
 
 OUTPUT_DIR = str(AUDIT_CHECK_DIR)
 
@@ -1910,7 +1915,9 @@ def build_viz_workbook(
     )
     cust_start = r
     cust_end = cust_start + len(sorted_custs) - 1
+    top_customer_rows: dict[str, int] = {}
     for cname, _vals in sorted_custs:
+        top_customer_rows[cname] = r
         ws_top.cell(r, 1, cname)
         ws_top.cell(
             r,
@@ -1955,7 +1962,9 @@ def build_viz_workbook(
     )
     item_start = r
     item_end = item_start + len(sorted_products) - 1
+    top_product_rows: dict[str, int] = {}
     for iname, _vals in sorted_products:
+        top_product_rows[iname] = r
         ws_top.cell(r, 1, iname)
         ws_top.cell(
             r,
@@ -3271,21 +3280,544 @@ def build_viz_workbook(
         ws_yoy.cell(yr, 7, f"=D{yr}+E{yr}").number_format = CURRENCY_FMT
         yr += 1
 
-    # Sales Mix YoY sheet — populated when prior-year Nov transaction detail exists.
+    # ------------------------------------------------------------------
+    # SHEETS 8C/8D: Raw_Sales_2025_Nov + Sales_Mix_YoY (prior-year sales)
+    # ------------------------------------------------------------------
     ws_mix = viz.create_sheet("Sales_Mix_YoY")
     ws_mix.cell(
         1,
         1,
         f"Sales Mix YoY — {latest_short} {period_inputs.year - 1} vs {latest_short} {period_inputs.year}",
     ).font = SECTION_FONT
-    ws_mix.cell(3, 1, "Status").font = BOLD_FONT
-    ws_mix.cell(3, 2, "MISSING_PRIOR_YEAR_DETAIL")
-    ws_mix.cell(4, 1, "Detail").font = BOLD_FONT
-    ws_mix.cell(
-        4,
-        2,
-        f"Prior-year Sales by cust / GP detail for {latest_short} {period_inputs.year - 1} is not available in inputs; product & customer mix comparison is pending that workbook.",
-    )
+    prior_year = period_inputs.year - 1
+    prior_month = period_inputs.month
+    prior_sales_path = find_prior_year_sales_path(period_inputs)
+    prior_sales = None
+    if prior_sales_path:
+        try:
+            prior_sales = load_prior_year_sales_month(
+                prior_sales_path, prior_year, prior_month
+            )
+        except Exception:
+            prior_sales = None
+
+    if not prior_sales:
+        ws_mix.cell(3, 1, "Status").font = BOLD_FONT
+        ws_mix.cell(3, 2, "MISSING_PRIOR_YEAR_DETAIL")
+        ws_mix.cell(4, 1, "Detail").font = BOLD_FONT
+        ws_mix.cell(
+            4,
+            2,
+            f"Prior-year sales detail for {latest_short} {prior_year} is not available in inputs; "
+            "product & customer mix comparison is pending that workbook.",
+        )
+    else:
+        source = prior_sales["source"]
+        recon = prior_sales["reconciliation"]
+        prior_records = prior_sales["records"]
+        raw_end = 3 + len(prior_records)
+
+        # --- Raw prior-year month extract (values snapshot with source row) ---
+        ws_raw_prior = viz.create_sheet("Raw_Sales_2025_Nov")
+        ws_raw_prior.cell(
+            1,
+            1,
+            f"Prior-Year Sales Extract — {source['month']} ({source['filename']} / {source['sheet']})",
+        ).font = SECTION_FONT
+        ws_raw_prior.cell(
+            2,
+            1,
+            f"Values snapshot with source_row provenance; source SHA-256 {source['sha256']}; "
+            "AutoFilter / hidden-row state intentionally ignored.",
+        ).font = REGULAR_FONT
+        raw_headers = [
+            "Source_Row",
+            "Type",
+            "Date",
+            "Num",
+            "Memo",
+            "Customer",
+            "Customer_Key",
+            "Item_Raw",
+            "Item_Code",
+            "Item_Description",
+            "Item_Key",
+            "Amount",
+            "COGS",
+            "GP",
+            "GM %",
+            "Interco",
+            "Month",
+            "Country",
+            "Group",
+            "Product Category",
+            "Eligible",
+        ]
+        _write_table_header(ws_raw_prior, 3, raw_headers)
+        rp = 4
+        for rec in prior_records:
+            date_val = rec.get("date")
+            if isinstance(date_val, datetime):
+                date_txt = date_val.strftime("%Y-%m-%d")
+            else:
+                date_txt = str(date_val or "")
+            ws_raw_prior.cell(rp, 1, rec["source_row"])
+            ws_raw_prior.cell(rp, 2, rec["type"])
+            ws_raw_prior.cell(rp, 3, date_txt)
+            ws_raw_prior.cell(rp, 4, rec["num"])
+            ws_raw_prior.cell(rp, 5, rec["memo"])
+            ws_raw_prior.cell(rp, 6, rec["customer"])
+            ws_raw_prior.cell(rp, 7, rec["customer_key"])
+            ws_raw_prior.cell(rp, 8, rec["item_raw"])
+            ws_raw_prior.cell(rp, 9, rec["item_code"])
+            ws_raw_prior.cell(rp, 10, rec["item_description"])
+            ws_raw_prior.cell(rp, 11, rec["item_key"])
+            ws_raw_prior.cell(rp, 12, rec["amount"]).number_format = CURRENCY_FMT
+            ws_raw_prior.cell(rp, 13, rec["cogs"]).number_format = CURRENCY_FMT
+            ws_raw_prior.cell(rp, 14, f"=L{rp}-M{rp}").number_format = CURRENCY_FMT
+            ws_raw_prior.cell(
+                rp, 15, f"=IFERROR(N{rp}/L{rp},0)"
+            ).number_format = PCT_FMT
+            ws_raw_prior.cell(rp, 16, rec["interco"])
+            ws_raw_prior.cell(rp, 17, source["month"])
+            ws_raw_prior.cell(rp, 18, rec["country"])
+            ws_raw_prior.cell(rp, 19, rec["group"])
+            ws_raw_prior.cell(rp, 20, rec["product_category"])
+            ws_raw_prior.cell(rp, 21, "Yes" if rec["eligible"] else "No")
+            rp += 1
+        record_audit(
+            "raw_sales_2025_nov_snapshot",
+            "Raw_Sales_2025_Nov",
+            4,
+            1,
+            str(prior_year),
+            source["path"],
+            source["sheet"],
+            f"Month={source['month']}; rows={len(prior_records)}; SHA256={source['sha256']}",
+            "source snapshot (row provenance in Source_Row)",
+            "SOURCE_SNAPSHOT_SHA256",
+        )
+
+        cust_total_26 = sum(float(v["sales"]) for v in cust_dict.values())
+        item_total_26 = sum(float(v["sales"]) for v in product_dict.values())
+        latest_rev_26 = float(ws_data.cell(r_rev, c_latest).value or 0.0)
+        fs25_col = col_oct25 if col_oct25 is not None else 17
+
+        def _fs25(row_key: str, fallback: int) -> float:
+            rr_src = row_map_25.get(row_key, fallback)
+            return (
+                float(ws_25.cell(rr_src, fs25_col).value or 0.0)
+                if ws_25 is not None
+                else 0.0
+            )
+
+        fs_sales_25 = _fs25("sales", 101)
+        fs_rev_25 = _fs25("total revenue", 103)
+        fs_cogs_25 = _fs25("total cogs", 156)
+        fs_gp_25 = _fs25("gross profit", 157)
+        coverage_25 = (prior_sales["eligible_total"] / fs_rev_25) if fs_rev_25 else 0.0
+        coverage_26 = (cust_total_26 / latest_rev_26) if latest_rev_26 else 0.0
+
+        meta_rows = [
+            (3, "Status", "READY"),
+            (4, "Source File", source["filename"]),
+            (5, "Source SHA256", source["sha256"]),
+            (6, "Prior Year Sheet", source["sheet"]),
+            (7, "Prior Period", source["month"]),
+            (
+                8,
+                "Basis",
+                "Third-party eligible sales (Interco=No, COGS!=0, Amount!=0, Type in Invoice/Credit Memo); share = % of eligible sales",
+            ),
+            (9, "Eligible Sales 2025", prior_sales["eligible_total"]),
+            (10, "Eligible Sales 2026", cust_total_26),
+            (11, "Eligible Customers 2025", len(prior_sales["customers"])),
+            (12, "Eligible Customers 2026", len(sorted_custs)),
+            (13, "Eligible SKUs 2025", len(prior_sales["items"])),
+            (14, "Eligible SKUs 2026", len(sorted_products)),
+            (
+                15,
+                "Coverage Note",
+                f"Eligible / FS Total Revenue = {coverage_25 * 100:.1f}% (2025) vs {coverage_26 * 100:.1f}% (2026); "
+                f"FS 2025: Sales {fs_sales_25:,.2f}, Total Revenue {fs_rev_25:,.2f}, COGS {fs_cogs_25:,.2f}, GP {fs_gp_25:,.2f}; "
+                f"workbook net {recon['month_net_amount']:,.2f} differs by basis (see Reconciliation & Basis).",
+            ),
+        ]
+        for row_i, key, value in meta_rows:
+            ws_mix.cell(row_i, 1, key).font = BOLD_FONT
+            cell = ws_mix.cell(row_i, 2, value)
+            if key.startswith("Eligible Sales"):
+                cell.number_format = CURRENCY_FMT
+            if key.startswith("Eligible Customers") or key.startswith("Eligible SKUs"):
+                cell.number_format = "#,##0"
+
+        # --- Reconciliation & Basis block ---
+        rr = 17
+        ws_mix.cell(rr, 1, "Reconciliation & Basis").font = SECTION_FONT
+        rr += 1
+        rr = _write_table_header(ws_mix, rr, ["Metric", "Value", "Rows", "Note"])
+        recon_rows = [
+            (
+                "Source rows — prior month (all)",
+                recon["month_rows"],
+                recon["month_rows"],
+                f"All rows in sheet '{source['sheet']}' with Month={source['month']} (hidden rows included)",
+                None,
+            ),
+            (
+                "Workbook net amount — prior month",
+                recon["month_net_amount"],
+                recon["month_rows"],
+                "Sum Amount of all source rows (includes intercompany & adjustments)",
+                "money",
+            ),
+            (
+                "Third-party eligible product sales (mix basis)",
+                recon["eligible_amount"],
+                recon["eligible_rows"],
+                "Interco=No, COGS!=0, Amount!=0, Type Invoice/Credit Memo",
+                "money",
+            ),
+            (
+                "Excluded — cost=0 invoices",
+                recon["excluded_cost_zero_invoice_amount"],
+                recon["excluded_cost_zero_invoice_rows"],
+                "Services / fees / pallets / lab fees etc. (COGS = 0)",
+                "money",
+            ),
+            (
+                "Excluded — credit memos (cost=0)",
+                recon["credit_memo_amount"],
+                recon["credit_memo_rows"],
+                "Credit Memo rows have COGS = 0",
+                "money",
+            ),
+            (
+                "Excluded — reconciliation adjustments",
+                recon["adjustment_amount"],
+                recon["adjustment_rows"],
+                "Blank Type rows (reconciliation adjustments)",
+                "money",
+            ),
+            (
+                "Excluded — intercompany invoices",
+                recon["intercompany_invoice_amount"],
+                recon["intercompany_invoice_rows"],
+                "Interco=Yes, Type Invoice",
+                "money",
+            ),
+            (
+                "Excluded — intercompany eliminations",
+                recon["intercompany_elimination_amount"],
+                recon["intercompany_elimination_rows"],
+                "Interco=Yes, blank Type elimination rows (net 0 with invoices)",
+                "money",
+            ),
+            (
+                "FS DOAU 2025 Nov — Sales",
+                fs_sales_25,
+                None,
+                "DOAU 2025 row Sales (Nov 2025)",
+                "money",
+            ),
+            (
+                "FS DOAU 2025 Nov — Total Revenue",
+                fs_rev_25,
+                None,
+                "DOAU 2025 row Total REVENUE (Nov 2025)",
+                "money",
+            ),
+            (
+                "FS DOAU 2025 Nov — COGS",
+                fs_cogs_25,
+                None,
+                "DOAU 2025 row Total COGS (Nov 2025)",
+                "money",
+            ),
+            (
+                "FS DOAU 2025 Nov — Gross Profit",
+                fs_gp_25,
+                None,
+                "DOAU 2025 row Gross Profit (Nov 2025)",
+                "money",
+            ),
+            (
+                "Eligible coverage vs FS Total Revenue — 2025",
+                coverage_25,
+                None,
+                "eligible 2025 / FS Total Revenue Nov 2025",
+                "pct",
+            ),
+            (
+                "Eligible coverage vs FS Total Revenue — 2026",
+                coverage_26,
+                None,
+                f"eligible 2026 / FS Total Revenue Nov 2026 ({latest_rev_26:,.2f})",
+                "pct",
+            ),
+            (
+                "Reconciliation note",
+                "",
+                None,
+                f"Workbook net {recon['month_net_amount']:,.2f} vs FS Sales {fs_sales_25:,.2f} "
+                f"(difference {fs_sales_25 - recon['month_net_amount']:,.2f}) — different basis: workbook includes "
+                "adjustments/credit memos/intercompany eliminations while FS includes other revenue/custom processing/discounts. "
+                "Mix comparison uses third-party eligible product sales only.",
+                None,
+            ),
+        ]
+        for metric, value, rows_cnt, note, fmt in recon_rows:
+            ws_mix.cell(rr, 1, metric)
+            cell = ws_mix.cell(rr, 2, value)
+            if fmt == "money":
+                cell.number_format = CURRENCY_FMT
+            elif fmt == "pct":
+                cell.number_format = PCT_FMT
+            if rows_cnt is not None:
+                ws_mix.cell(rr, 3, rows_cnt)
+            ws_mix.cell(rr, 4, note)
+            rr += 1
+
+        # --- Mix tables ---
+        def _write_mix_table(title: str, is_sku: bool) -> int:
+            nonlocal rr
+            rr += 1
+            ws_mix.cell(rr, 1, title).font = SECTION_FONT
+            rr += 1
+            rr = _write_table_header(
+                ws_mix,
+                rr,
+                [
+                    "Product / SKU" if is_sku else "Customer",
+                    "Sales 2025",
+                    "Share 2025",
+                    "Sales 2026",
+                    "Share 2026",
+                    "Δ Share pp",
+                    "GM % 2026",
+                    "GM % 2025",
+                    "Δ Sales $",
+                    "Status",
+                    "Item Code 2025",
+                    "Match_Key",
+                ],
+            )
+            if is_sku:
+                p25 = {it["key"]: it for it in prior_sales["items"]}
+                top_rows = top_product_rows
+                raw_key_col = "K"
+                list26 = sorted_products
+            else:
+                p25 = {c["key"]: c for c in prior_sales["customers"]}
+                top_rows = top_customer_rows
+                raw_key_col = "G"
+                list26 = sorted_custs
+            p26: dict[str, dict[str, Any]] = {}
+            for nm26, vals26 in list26:
+                k26 = normalize_key(nm26)
+                p26[k26] = {
+                    "name": nm26,
+                    "row": top_rows.get(nm26),
+                    "sales": float(vals26["sales"]),
+                }
+            union_keys = set(p25) | set(p26)
+            mix_rows = []
+            for key in union_keys:
+                e25 = p25.get(key)
+                e26 = p26.get(key)
+                mix_rows.append(
+                    {
+                        "key": key,
+                        "name": e26["name"] if e26 else e25["name"],
+                        "code": e25.get("code", "") if e25 else "",
+                        "sales_2025": float(e25["sales"]) if e25 else 0.0,
+                        "sales_2026": float(e26["sales"]) if e26 else 0.0,
+                        "row_2026": e26["row"] if e26 else None,
+                    }
+                )
+            mix_rows.sort(
+                key=lambda x: (-x["sales_2026"], -x["sales_2025"], x["name"].casefold())
+            )
+            start_row = rr
+            end_row = start_row + len(mix_rows) - 1
+            total_row = end_row + 1
+            amt_range = f"Raw_Sales_2025_Nov!$L$4:$L${raw_end}"
+            cogs_range = f"Raw_Sales_2025_Nov!$M$4:$M${raw_end}"
+            key_range = f"Raw_Sales_2025_Nov!${raw_key_col}$4:${raw_key_col}${raw_end}"
+            elig_range = f"Raw_Sales_2025_Nov!$U$4:$U${raw_end}"
+            for item in mix_rows:
+                key_ref = f"$L{rr}"
+                row26 = item["row_2026"]
+                ws_mix.cell(rr, 1, item["name"])
+                ws_mix.cell(
+                    rr,
+                    2,
+                    f'=SUMIFS({amt_range},{key_range},{key_ref},{elig_range},"Yes")',
+                ).number_format = CURRENCY_FMT
+                ws_mix.cell(
+                    rr, 3, f"=IFERROR(B{rr}/$B${total_row},0)"
+                ).number_format = PCT_FMT
+                if row26 is not None:
+                    ws_mix.cell(
+                        rr, 4, f"='Top_Customer_SKU'!B{row26}"
+                    ).number_format = CURRENCY_FMT
+                    ws_mix.cell(
+                        rr, 5, f"='Top_Customer_SKU'!F{row26}"
+                    ).number_format = PCT_FMT
+                    ws_mix.cell(
+                        rr, 7, f"='Top_Customer_SKU'!E{row26}"
+                    ).number_format = PCT_FMT
+                else:
+                    ws_mix.cell(rr, 4, 0).number_format = CURRENCY_FMT
+                    ws_mix.cell(rr, 5, 0).number_format = PCT_FMT
+                    ws_mix.cell(rr, 7, 0).number_format = PCT_FMT
+                ws_mix.cell(rr, 6, f"=(E{rr}-C{rr})*100").number_format = "0.0"
+                ws_mix.cell(
+                    rr,
+                    8,
+                    f'=IFERROR((B{rr}-SUMIFS({cogs_range},{key_range},{key_ref},{elig_range},"Yes"))/B{rr},0)',
+                ).number_format = PCT_FMT
+                ws_mix.cell(rr, 9, f"=D{rr}-B{rr}").number_format = CURRENCY_FMT
+                ws_mix.cell(
+                    rr,
+                    10,
+                    f'=IF(AND(B{rr}>0,D{rr}>0),"continued",IF(D{rr}>0,"new",IF(B{rr}>0,"exited","")))',
+                )
+                ws_mix.cell(rr, 11, item["code"])
+                ws_mix.cell(rr, 12, item["key"])
+                rr += 1
+            ws_mix.cell(total_row, 1, "TOTAL").font = BOLD_FONT
+            ws_mix.cell(
+                total_row, 2, f"=SUM(B{start_row}:B{end_row})"
+            ).number_format = CURRENCY_FMT
+            ws_mix.cell(
+                total_row, 3, f"=SUM(C{start_row}:C{end_row})"
+            ).number_format = PCT_FMT
+            ws_mix.cell(
+                total_row, 4, f"=SUM(D{start_row}:D{end_row})"
+            ).number_format = CURRENCY_FMT
+            ws_mix.cell(
+                total_row, 5, f"=SUM(E{start_row}:E{end_row})"
+            ).number_format = PCT_FMT
+            ws_mix.cell(
+                total_row, 6, f"=SUM(F{start_row}:F{end_row})"
+            ).number_format = "0.0"
+            ws_mix.cell(
+                total_row, 9, f"=SUM(I{start_row}:I{end_row})"
+            ).number_format = CURRENCY_FMT
+            record_audit(
+                "sales_mix_sku_total" if is_sku else "sales_mix_customer_total",
+                "Sales_Mix_YoY",
+                total_row,
+                2,
+                str(prior_year),
+                source["path"],
+                source["sheet"],
+                f"eligible rows ({prior_sales['eligible_rows']})",
+                f"=SUM(B{start_row}:B{end_row})",
+                "LIVE_SUMIFS",
+            )
+            rr = total_row + 1
+            return total_row
+
+        sku_total_row = _write_mix_table("SKU Mix YoY", True)
+        cust_total_row = _write_mix_table("Customer Mix YoY", False)
+        ws_mix.column_dimensions["L"].hidden = True
+
+        # --- 12M_Check additions for prior-year sales mix ---
+        mix_chk_r = ws_check.max_row + 2
+        ws_check.cell(
+            mix_chk_r,
+            1,
+            f"Prior-year sales mix checks ({latest_short} {prior_year} vs {latest_short} {period_inputs.year})",
+        ).font = SECTION_FONT
+        mix_chk_r += 1
+        for c_i, h in enumerate(
+            ["Check", "Value", "Expected", "Status / Note"], start=1
+        ):
+            ws_check.cell(mix_chk_r, c_i, h).font = BOLD_FONT
+        mix_chk_r += 1
+        mix_checks = [
+            (
+                "Prior-year eligible sales (customer table)",
+                f"='Sales_Mix_YoY'!B{cust_total_row}",
+                prior_sales["eligible_total"],
+            ),
+            (
+                "Current-year eligible sales (customer table)",
+                f"='Sales_Mix_YoY'!D{cust_total_row}",
+                cust_total_26,
+            ),
+            (
+                "Customer vs SKU table — 2025 diff",
+                f"='Sales_Mix_YoY'!B{cust_total_row}-'Sales_Mix_YoY'!B{sku_total_row}",
+                0.0,
+            ),
+            (
+                "Customer vs SKU table — 2026 diff",
+                f"='Sales_Mix_YoY'!D{cust_total_row}-'Sales_Mix_YoY'!D{sku_total_row}",
+                0.0,
+            ),
+            (
+                "Prior-year eligible rows",
+                f'=COUNTIF(Raw_Sales_2025_Nov!U4:U{raw_end},"Yes")',
+                float(prior_sales["eligible_rows"]),
+            ),
+            (
+                "Prior-year workbook net amount",
+                f"=SUM(Raw_Sales_2025_Nov!L4:L{raw_end})",
+                recon["month_net_amount"],
+            ),
+            (
+                "FS DOAU 2025 Nov Sales (reference)",
+                fs_sales_25,
+                fs_sales_25,
+            ),
+            (
+                "FS DOAU 2025 Nov Total Revenue (reference)",
+                fs_rev_25,
+                fs_rev_25,
+            ),
+        ]
+        for label, value_formula, expected in mix_checks:
+            ws_check.cell(mix_chk_r, 1, label)
+            if isinstance(value_formula, str) and value_formula.startswith("="):
+                ws_check.cell(mix_chk_r, 2, value_formula)
+            else:
+                ws_check.cell(mix_chk_r, 2, value_formula)
+            ws_check.cell(mix_chk_r, 2).number_format = CURRENCY_FMT
+            ws_check.cell(mix_chk_r, 3, expected).number_format = CURRENCY_FMT
+            ws_check.cell(
+                mix_chk_r,
+                4,
+                f'=IF(ABS(B{mix_chk_r}-C{mix_chk_r})<0.01,"PASS","FAIL")',
+            )
+            mix_chk_r += 1
+
+        # --- Figure_Calc audit rows for the two new Exco figures ---
+        fig_row = ws_fig.max_row + 1
+        for fig_id, fig_title, sheet_ref in [
+            ("EXCO-S6-F01", "Sales by SKU — Mix YoY table + chart", "Sales_Mix_YoY"),
+            (
+                "EXCO-S7-F01",
+                "Sales by Customer — Mix YoY table + chart",
+                "Sales_Mix_YoY",
+            ),
+        ]:
+            ws_fig.cell(fig_row, 1, fig_id)
+            ws_fig.cell(fig_row, 2, "Exco")
+            ws_fig.cell(fig_row, 3, "6" if fig_id.endswith("S6-F01") else "7")
+            ws_fig.cell(fig_row, 4, fig_title)
+            ws_fig.cell(fig_row, 5, sheet_ref)
+            ws_fig.cell(fig_row, 6, "SKU Mix YoY / Customer Mix YoY")
+            ws_fig.cell(fig_row, 7, "SUMIFS(Raw_Sales_2025_Nov) + Top_Customer_SKU")
+            ws_fig.cell(
+                fig_row,
+                8,
+                f"='Sales_Mix_YoY'!B{sku_total_row if fig_id.endswith('S6-F01') else cust_total_row}",
+            ).number_format = CURRENCY_FMT
+            ws_fig.cell(fig_row, 9, "LIVE")
+            fig_row += 1
 
     # ==================================================================
     # SHEET 9: Audit_Log

@@ -326,18 +326,19 @@ def sku_bullets(data: dict) -> list[str]:
         top_m = movers[0]
         delta = float(top_m.get("delta_share_pp") or 0.0)
         direction = "gained" if delta >= 0 else "lost"
-        low = [r for r in mix_items if float(r.get("gm_pct_2026") or 0.0) < LOW_GM]
-        negative = [r for r in mix_items if float(r.get("gm_pct_2026") or 0.0) < 0]
+        active_2026 = [r for r in mix_items if float(r.get("sales_2026") or 0.0) > 0]
+        low = [r for r in active_2026 if float(r.get("gm_pct_2026") or 0.0) < LOW_GM]
+        negative = [r for r in active_2026 if float(r.get("gm_pct_2026") or 0.0) < 0]
         return [
             f"<strong>Mix shift:</strong> {esc(top_m.get('name'))} {direction} {abs(delta):.1f}pp of sales mix "
             f"({pct(top_m.get('share_2025'))} → {pct(top_m.get('share_2026'))}) Nov 2025 vs Nov 2026.",
-            f"<strong>Concentration:</strong> {len(mix_items)} SKUs compared; next movers: "
+            f"<strong>Concentration:</strong> {len(mix_items)} SKUs in mix ({len(active_2026)} active in 2026); next movers: "
             + ", ".join(
                 f"{esc(m.get('name'))} {float(m.get('delta_share_pp') or 0.0):+.1f}pp"
                 for m in movers[1:3]
             )
             + ".",
-            f"<strong>Margin mix:</strong> {len(low)} of {len(mix_items)} tracked SKUs sit below {LOW_GM * 100:.0f}% GM "
+            f"<strong>Margin mix:</strong> {len(low)} of {len(active_2026)} active 2026 SKUs sit below {LOW_GM * 100:.0f}% GM "
             f"({len(negative)} negative) — reprice or de-prioritise.",
         ]
     if not items:
@@ -384,11 +385,25 @@ def customer_bullets(data: dict) -> list[str]:
         top_m = movers[0]
         delta = float(top_m.get("delta_share_pp") or 0.0)
         direction = "gained" if delta >= 0 else "lost"
-        top2_26 = sum(float(r.get("share_2026") or 0.0) for r in mix_customers[:2])
+        top2_26 = (
+            sum(
+                float(r.get("share_2026") or 0.0)
+                for r in sorted(
+                    mix_customers,
+                    key=lambda r: float(r.get("share_2026") or 0.0),
+                    reverse=True,
+                )[:2]
+            )
+            * 100.0
+        )
+        active_2026 = [
+            r for r in mix_customers if float(r.get("sales_2026") or 0.0) > 0
+        ]
         return [
             f"<strong>Customer mix shift:</strong> {esc(top_m.get('name'))} {direction} {abs(delta):.1f}pp of sales mix "
             f"({pct(top_m.get('share_2025'))} → {pct(top_m.get('share_2026'))}) Nov 2025 vs Nov 2026.",
-            f"<strong>Concentration:</strong> top 2 customers = {top2_26:.1f}% of third-party sales; next movers: "
+            f"<strong>Concentration:</strong> {len(mix_customers)} customers in mix ({len(active_2026)} active in 2026); "
+            f"top 2 customers = {top2_26:.1f}% of third-party eligible sales; next movers: "
             + ", ".join(
                 f"{esc(m.get('name'))} {float(m.get('delta_share_pp') or 0.0):+.1f}pp"
                 for m in movers[1:3]

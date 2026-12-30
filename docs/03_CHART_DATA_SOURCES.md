@@ -70,3 +70,14 @@ Tài liệu này truy vết **3 tầng** cho toàn bộ các biểu đồ (SVG F
 | **Fig 2. Cash Flow Statement Summary** | `cash_flow` (`net_income`, `da`, `wc_changes`, `net_cfo`, `net_cfi`, `net_cff`, `closing_cash`) | `Cash_Flow!C4:M16` | `CF` (cột C YTD & cột D–N Jan–Nov) |
 | **Fig 3. Monthly Cash Flow Trend (CFO / CFI / CFF)** | `cash_flow.monthly` | `Cash_Flow!D4:M16` | `CF` (cột D–N) |
 | **Fig 4. Long-Term Debt & Intercompany Financing** | `balance_sheet` (`lt_east_west_1/2`, `lt_dan_d_foods_ltd`, `lt_danway`, `lt_ddp_llc`, `lt_horseshoe`) | `AR_AP_BS!C31:C37` | `DOAU 2026` (dòng 71–80, cột Q) |
+
+---
+
+## Exco 2026-11 — Sales Mix YoY (Nov 2025 vs Nov 2026)
+
+| Slide | Table / Chart | JSON key | DOAU_Viz | Source |
+| :-: | :--- | :--- | :--- | :--- |
+| 6 | Sales by SKU mix table + Δ share chart | `sales_mix_yoy.items` / `totals` | `Sales_Mix_YoY` (SKU Mix YoY), `Raw_Sales_2025_Nov` | `SALES/DOAU (6).xlsx` sheet `2025` (Month=2025-11) + `Top_Customer_SKU` (Nov 2026) |
+| 7 | Sales by Customer mix table + Δ share chart | `sales_mix_yoy.customers` / `totals` | `Sales_Mix_YoY` (Customer Mix YoY), `Raw_Sales_2025_Nov` | `SALES/DOAU (6).xlsx` sheet `2025` (Month=2025-11) + `Top_Customer_SKU` (Nov 2026) |
+
+Basis: third-party eligible sales (`Interco=No`, `COGS!=0`, `Amount!=0`, Type Invoice/Credit Memo); share = % of eligible sales; 2025 eligible $649,024.35 (348 rows, 19 customers, 29 SKUs) vs 2026 eligible $2,022,233.97 (28 customers, 66 SKUs); source SHA-256 and reconciliation (FS coverage 89.3% vs 77.8%) are in `Sales_Mix_YoY`.
