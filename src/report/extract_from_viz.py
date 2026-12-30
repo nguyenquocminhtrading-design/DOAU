@@ -1198,6 +1198,203 @@ def extract_from_viz(
             )
     data["sales_mix_yoy"] = sales_mix_yoy
 
+    sales_top5_nov: dict[str, Any] = {
+        "available": False,
+        "reason": "top5_nov_sheet_missing",
+        "skus_2025": [],
+        "skus_2026": [],
+        "customers_2025": [],
+        "customers_2026": [],
+    }
+    if "Sales_Top5_Nov" in wb.sheetnames:
+        ws_top = wb["Sales_Top5_Nov"]
+        top_status = str(ws_top.cell(3, 2).value or "").strip()
+        if top_status == "READY":
+            prior_period_txt = str(ws_top.cell(6, 2).value or "").strip()
+            current_period_txt = str(ws_top.cell(7, 2).value or "").strip()
+            prior_year_txt = prior_period_txt[:4] or str(
+                int(str(latest_month).split()[-1]) - 1
+            )
+            current_year_txt = (
+                current_period_txt.split()[-1]
+                if current_period_txt
+                else str(int(prior_year_txt) + 1)
+            )
+            sales_top5_nov = {
+                "available": True,
+                "status": top_status,
+                "source": {
+                    "file": str(ws_top.cell(4, 2).value or "").strip(),
+                    "sha256": str(ws_top.cell(5, 2).value or "").strip(),
+                    "prior_period": prior_period_txt,
+                    "current_period": current_period_txt,
+                },
+                "basis": str(ws_top.cell(8, 2).value or "").strip(),
+                "totals": {
+                    "sales_2025": _num(ws_top.cell(9, 2).value, "Sales_Top5_Nov!B9"),
+                    "sales_2026": _num(ws_top.cell(10, 2).value, "Sales_Top5_Nov!B10"),
+                },
+                "skus_2025": [],
+                "skus_2026": [],
+                "customers_2025": [],
+                "customers_2026": [],
+            }
+
+            def _find_top5_section(prefix: str, year_txt: str) -> int | None:
+                for r_i in range(1, ws_top.max_row + 1):
+                    v = ws_top.cell(r_i, 1).value
+                    if v and str(v).strip().startswith(prefix) and year_txt in str(v):
+                        return r_i
+                return None
+
+            def _parse_top5(
+                prefix: str, year_txt: str, is_sku: bool
+            ) -> list[dict[str, Any]]:
+                out: list[dict[str, Any]] = []
+                sec = _find_top5_section(prefix, year_txt)
+                if sec is None:
+                    return out
+                row_i = sec + 2
+                while row_i <= ws_top.max_row:
+                    rank_val = ws_top.cell(row_i, 1).value
+                    if not isinstance(rank_val, (int, float)):
+                        break
+                    name = str(ws_top.cell(row_i, 2).value or "").strip()
+                    if not name:
+                        break
+                    if is_sku:
+                        out.append(
+                            {
+                                "rank": int(rank_val),
+                                "name": name,
+                                "code": str(ws_top.cell(row_i, 3).value or "").strip(),
+                                "sales": _num(
+                                    ws_top.cell(row_i, 4).value,
+                                    f"Sales_Top5_Nov!D{row_i}",
+                                ),
+                                "share": _num(
+                                    ws_top.cell(row_i, 5).value,
+                                    f"Sales_Top5_Nov!E{row_i}",
+                                ),
+                                "gm_pct": _num(
+                                    ws_top.cell(row_i, 6).value,
+                                    f"Sales_Top5_Nov!F{row_i}",
+                                ),
+                            }
+                        )
+                    else:
+                        out.append(
+                            {
+                                "rank": int(rank_val),
+                                "name": name,
+                                "code": "",
+                                "sales": _num(
+                                    ws_top.cell(row_i, 3).value,
+                                    f"Sales_Top5_Nov!C{row_i}",
+                                ),
+                                "share": _num(
+                                    ws_top.cell(row_i, 4).value,
+                                    f"Sales_Top5_Nov!D{row_i}",
+                                ),
+                                "gm_pct": _num(
+                                    ws_top.cell(row_i, 5).value,
+                                    f"Sales_Top5_Nov!E{row_i}",
+                                ),
+                            }
+                        )
+                    row_i += 1
+                return out
+
+            sales_top5_nov["skus_2025"] = _parse_top5(
+                "Top 5 SKUs", prior_year_txt, True
+            )
+            sales_top5_nov["skus_2026"] = _parse_top5(
+                "Top 5 SKUs", current_year_txt, True
+            )
+            sales_top5_nov["customers_2025"] = _parse_top5(
+                "Top 5 Customers", prior_year_txt, False
+            )
+            sales_top5_nov["customers_2026"] = _parse_top5(
+                "Top 5 Customers", current_year_txt, False
+            )
+
+    if sales_top5_nov.get("available") and sales_mix_yoy.get("available"):
+        top_map = [
+            ("skus_2025", "items", "sales_2025"),
+            ("skus_2026", "items", "sales_2026"),
+            ("customers_2025", "customers", "sales_2025"),
+            ("customers_2026", "customers", "sales_2026"),
+        ]
+        for top_key, mix_key, sales_field in top_map:
+            top_rows = sales_top5_nov[top_key]
+            mix_rows = sales_mix_yoy[mix_key]
+            expected = sorted(
+                [r for r in mix_rows if float(r.get(sales_field) or 0.0) > 0],
+                key=lambda r: (
+                    -float(r.get(sales_field) or 0.0),
+                    str(r.get("name", "")).casefold(),
+                ),
+            )[:5]
+            _require_reconciles(
+                f"Top 5 {top_key} count vs mix top 5",
+                len(top_rows),
+                len(expected),
+                tolerance=0.0,
+            )
+            _require_reconciles(
+                f"Top 5 {top_key} sales sum vs mix top 5",
+                sum(float(r.get("sales") or 0.0) for r in top_rows),
+                sum(float(r.get(sales_field) or 0.0) for r in expected),
+            )
+            if expected:
+                _require_reconciles(
+                    f"Top 5 {top_key} top 1 vs mix top 1",
+                    float(top_rows[0].get("sales") or 0.0) if top_rows else 0.0,
+                    float(expected[0].get(sales_field) or 0.0),
+                )
+            year_suffix = "2025" if sales_field == "sales_2025" else "2026"
+            share_field = f"share_{year_suffix}"
+            gm_field = f"gm_pct_{year_suffix}"
+            for rank, top_row in enumerate(top_rows, start=1):
+                if rank > len(expected):
+                    break
+                exp_row = expected[rank - 1]
+                if top_row.get("name") != exp_row.get("name"):
+                    raise MissingDataError(
+                        what=f"Top 5 {top_key} rank {rank} name mismatch",
+                        where="DOAU_Viz_YYYY-MM.xlsx (Sales_Top5_Nov)",
+                        why=(
+                            f"Top 5 row name {top_row.get('name')!r} does not match "
+                            f"Sales_Mix_YoY row {exp_row.get('name')!r} at rank {rank}."
+                        ),
+                        fix_hint="Check the Top 5 block links to Sales_Mix_YoY.",
+                    )
+                _require_reconciles(
+                    f"Top 5 {top_key} rank {rank} share vs mix",
+                    float(top_row.get("share") or 0.0),
+                    float(exp_row.get(share_field) or 0.0),
+                    tolerance=0.001,
+                )
+                _require_reconciles(
+                    f"Top 5 {top_key} rank {rank} GM% vs mix",
+                    float(top_row.get("gm_pct") or 0.0),
+                    float(exp_row.get(gm_field) or 0.0),
+                    tolerance=0.001,
+                )
+            for prev, curr in zip(top_rows, top_rows[1:]):
+                if (
+                    float(curr.get("sales") or 0.0)
+                    > float(prev.get("sales") or 0.0) + 0.01
+                ):
+                    raise MissingDataError(
+                        what=f"Top 5 {top_key} is not sorted descending by sales",
+                        where="DOAU_Viz_YYYY-MM.xlsx (Sales_Top5_Nov)",
+                        why=f"Row {curr.get('rank')} sales exceeds previous rank.",
+                        fix_hint="Check the Top 5 block formulas in Sales_Top5_Nov.",
+                    )
+
+    data["sales_top5_nov"] = sales_top5_nov
+
     # ------------------------------------------------------------------
     # 7. Accounting Reconciliation Checks & Metadata
     # ------------------------------------------------------------------
@@ -1312,11 +1509,16 @@ def extract_from_viz(
     if "12M_Check" in wb.sheetnames:
         ws_chk = wb["12M_Check"]
         pos_checks = []
+        top5_checks: dict[str, str] = {}
         for rr in range(1, ws_chk.max_row + 1):
             metric = str(ws_chk.cell(rr, 1).value or "").strip()
             status = str(ws_chk.cell(rr, 17).value or "").strip()
             if metric and status in {"PASS", "FAIL", "INFO"}:
                 pos_checks.append({"metric": metric, "status": status})
+            if metric.startswith("Top 5 "):
+                top5_status = str(ws_chk.cell(rr, 4).value or "").strip()
+                if top5_status in {"PASS", "FAIL"}:
+                    top5_checks[metric] = top5_status
             label_map = {
                 "Sales by cust raw rows (incl. header)": "raw_rows",
                 "Sales by cust raw data rows": "raw_data_rows",
@@ -1346,6 +1548,20 @@ def extract_from_viz(
                 sales_recon[key + "_status"] = str(ws_chk.cell(rr, 5).value or "")
         twelve_month_check["position_checks"] = pos_checks
         twelve_month_check["sales_by_cust"] = sales_recon
+        twelve_month_check["sales_top5_checks"] = top5_checks
+        if sales_top5_nov.get("available"):
+            if len(top5_checks) < 8:
+                raise MissingDataError(
+                    what=f"Expected 8 Top 5 checks in 12M_Check, found {len(top5_checks)}",
+                    where="DOAU_Viz_YYYY-MM.xlsx (12M_Check)",
+                    why="Sales_Top5_Nov is present but its reconciliation checks are missing.",
+                    fix_hint="Rebuild DOAU_Viz with build_viz_workbook and recalc via Excel COM.",
+                )
+            failed_top5 = [k for k, v in top5_checks.items() if v == "FAIL"]
+            if failed_top5:
+                raise ValueError(
+                    "Top 5 Nov reconciliation FAILED: " + ", ".join(sorted(failed_top5))
+                )
         failed_sales_checks = [
             k[:-7]
             for k, v in sales_recon.items()
@@ -1366,6 +1582,7 @@ def extract_from_viz(
         "cash_flow_source": {"workbook": viz_name, "sheet": "Cash_Flow"},
         "yoy_source": {"workbook": viz_name, "sheet": "YoY_Comparison"},
         "sales_mix_source": {"workbook": viz_name, "sheet": "Sales_Mix_YoY"},
+        "sales_top5_source": {"workbook": viz_name, "sheet": "Sales_Top5_Nov"},
     }
     data["data_quality"] = {
         "monthly_revenue_total": monthly_revenue_total,
@@ -1390,6 +1607,7 @@ def extract_from_viz(
             py_months_ytd and all("ebitda" in m for m in py_months_ytd)
         ),
         "sales_mix_yoy_available": bool(sales_mix_yoy.get("available")),
+        "sales_top5_nov_available": bool(sales_top5_nov.get("available")),
         "cf_available": cf_available,
         "headcount_data_available": False,
         "twelve_month_check": twelve_month_check,

@@ -3645,8 +3645,10 @@ def build_viz_workbook(
             cogs_range = f"Raw_Sales_2025_Nov!$M$4:$M${raw_end}"
             key_range = f"Raw_Sales_2025_Nov!${raw_key_col}$4:${raw_key_col}${raw_end}"
             elig_range = f"Raw_Sales_2025_Nov!$U$4:$U${raw_end}"
+            row_by_key: dict[str, int] = {}
             for item in mix_rows:
                 key_ref = f"$L{rr}"
+                row_by_key[item["key"]] = rr
                 row26 = item["row_2026"]
                 ws_mix.cell(rr, 1, item["name"])
                 ws_mix.cell(
@@ -3718,11 +3720,163 @@ def build_viz_workbook(
                 "LIVE_SUMIFS",
             )
             rr = total_row + 1
-            return total_row
+            return total_row, row_by_key, mix_rows
 
-        sku_total_row = _write_mix_table("SKU Mix YoY", True)
-        cust_total_row = _write_mix_table("Customer Mix YoY", False)
+        sku_total_row, sku_row_map, sku_mix_rows = _write_mix_table("SKU Mix YoY", True)
+        cust_total_row, cust_row_map, cust_mix_rows = _write_mix_table(
+            "Customer Mix YoY", False
+        )
         ws_mix.column_dimensions["L"].hidden = True
+
+        # --- SHEET 8E: Sales_Top5_Nov — explicit Top 5 tables backing slides 6-7 ---
+        ws_top = viz.create_sheet("Sales_Top5_Nov")
+        ws_top.cell(
+            1,
+            1,
+            f"Sales Top 5 — {latest_short} {prior_year} vs {latest_short} {period_inputs.year}",
+        ).font = SECTION_FONT
+        ws_top.cell(
+            2,
+            1,
+            "Top 5 SKUs and customers by third-party eligible sales; live links to Sales_Mix_YoY; "
+            "share = % of eligible sales; GM% = (Sales - COGS) / Sales.",
+        ).font = REGULAR_FONT
+        top_meta = [
+            (3, "Status", "READY"),
+            (4, "Source File", source["filename"]),
+            (5, "Source SHA256", source["sha256"]),
+            (6, "Prior Period", source["month"]),
+            (7, "Current Period", f"{latest_short} {period_inputs.year}"),
+            (
+                8,
+                "Basis",
+                "Third-party eligible sales (Interco=No, COGS!=0, Amount!=0, "
+                "Type in Invoice/Credit Memo); top 5 ranked by eligible sales for each year",
+            ),
+            (9, "Eligible Sales 2025", f"='Sales_Mix_YoY'!B{sku_total_row}"),
+            (10, "Eligible Sales 2026", f"='Sales_Mix_YoY'!D{sku_total_row}"),
+        ]
+        for row_i, key, value in top_meta:
+            ws_top.cell(row_i, 1, key).font = BOLD_FONT
+            cell = ws_top.cell(row_i, 2, value)
+            if key.startswith("Eligible Sales"):
+                cell.number_format = CURRENCY_FMT
+
+        top_r = 12
+
+        def _write_top5_table(
+            title: str,
+            rows: list[dict[str, Any]],
+            row_map: dict[str, int],
+            is_sku: bool,
+            year: int,
+        ) -> tuple[int, int]:
+            nonlocal top_r
+            ws_top.cell(top_r, 1, title).font = SECTION_FONT
+            top_r += 1
+            headers = ["Rank", "Product / SKU" if is_sku else "Customer"]
+            if is_sku:
+                headers.append("Item Code")
+            headers += [f"Sales {year}", f"Share {year}", f"GM % {year}"]
+            top_r = _write_table_header(ws_top, top_r, headers)
+            start_row = top_r
+            src_cols = ("B", "C", "H") if year == prior_year else ("D", "E", "G")
+            for rank, item in enumerate(rows[:5], start=1):
+                mix_row = row_map[item["key"]]
+                ws_top.cell(top_r, 1, rank)
+                ws_top.cell(top_r, 2, f"='Sales_Mix_YoY'!A{mix_row}")
+                col = 3
+                if is_sku:
+                    if item.get("code"):
+                        ws_top.cell(top_r, col, f"='Sales_Mix_YoY'!K{mix_row}")
+                    col += 1
+                ws_top.cell(
+                    top_r, col, f"='Sales_Mix_YoY'!{src_cols[0]}{mix_row}"
+                ).number_format = CURRENCY_FMT
+                ws_top.cell(
+                    top_r, col + 1, f"='Sales_Mix_YoY'!{src_cols[1]}{mix_row}"
+                ).number_format = PCT_FMT
+                ws_top.cell(
+                    top_r, col + 2, f"='Sales_Mix_YoY'!{src_cols[2]}{mix_row}"
+                ).number_format = PCT_FMT
+                top_r += 1
+            end_row = top_r - 1
+            sales_col = 4 if is_sku else 3
+            share_col = 5 if is_sku else 4
+            sales_letter = get_column_letter(sales_col)
+            share_letter = get_column_letter(share_col)
+            ws_top.cell(top_r, 1, "Top 5 total").font = BOLD_FONT
+            ws_top.cell(
+                top_r,
+                sales_col,
+                f"=SUM({sales_letter}{start_row}:{sales_letter}{end_row})",
+            ).number_format = CURRENCY_FMT
+            ws_top.cell(
+                top_r,
+                share_col,
+                f"=SUM({share_letter}{start_row}:{share_letter}{end_row})",
+            ).number_format = PCT_FMT
+            total_row = top_r
+            row_label = f"{latest_short} {year}"
+            record_audit(
+                f"sales_top5_{'sku' if is_sku else 'customer'}_{year}",
+                "Sales_Top5_Nov",
+                start_row,
+                sales_col,
+                str(year),
+                source["path"],
+                source["sheet"],
+                f"Sales_Mix_YoY rows (top 5 by Sales {year}, {row_label})",
+                f"='Sales_Mix_YoY'!{sales_letter}{start_row}:{sales_letter}{end_row}",
+                "LINKED",
+            )
+            top_r += 2
+            return start_row, total_row
+
+        sku_top25 = sorted(
+            [r for r in sku_mix_rows if float(r["sales_2025"]) > 0],
+            key=lambda r: (-float(r["sales_2025"]), str(r["name"]).casefold()),
+        )[:5]
+        sku_top26 = sorted(
+            [r for r in sku_mix_rows if float(r["sales_2026"]) > 0],
+            key=lambda r: (-float(r["sales_2026"]), str(r["name"]).casefold()),
+        )[:5]
+        cust_top25 = sorted(
+            [r for r in cust_mix_rows if float(r["sales_2025"]) > 0],
+            key=lambda r: (-float(r["sales_2025"]), str(r["name"]).casefold()),
+        )[:5]
+        cust_top26 = sorted(
+            [r for r in cust_mix_rows if float(r["sales_2026"]) > 0],
+            key=lambda r: (-float(r["sales_2026"]), str(r["name"]).casefold()),
+        )[:5]
+        sku25_start, sku25_total = _write_top5_table(
+            f"Top 5 SKUs — {latest_short} {prior_year}",
+            sku_top25,
+            sku_row_map,
+            True,
+            prior_year,
+        )
+        sku26_start, sku26_total = _write_top5_table(
+            f"Top 5 SKUs — {latest_short} {period_inputs.year}",
+            sku_top26,
+            sku_row_map,
+            True,
+            period_inputs.year,
+        )
+        cust25_start, cust25_total = _write_top5_table(
+            f"Top 5 Customers — {latest_short} {prior_year}",
+            cust_top25,
+            cust_row_map,
+            False,
+            prior_year,
+        )
+        cust26_start, cust26_total = _write_top5_table(
+            f"Top 5 Customers — {latest_short} {period_inputs.year}",
+            cust_top26,
+            cust_row_map,
+            False,
+            period_inputs.year,
+        )
 
         # --- 12M_Check additions for prior-year sales mix ---
         mix_chk_r = ws_check.max_row + 2
@@ -3778,6 +3932,46 @@ def build_viz_workbook(
                 fs_rev_25,
                 fs_rev_25,
             ),
+            (
+                "Top 5 SKUs — 2025 top 1 sales",
+                f"='Sales_Top5_Nov'!D{sku25_start}",
+                float(sku_top25[0]["sales_2025"]),
+            ),
+            (
+                "Top 5 SKUs — 2025 top 5 sum",
+                f"='Sales_Top5_Nov'!D{sku25_total}",
+                sum(float(r["sales_2025"]) for r in sku_top25),
+            ),
+            (
+                "Top 5 SKUs — 2026 top 1 sales",
+                f"='Sales_Top5_Nov'!D{sku26_start}",
+                float(sku_top26[0]["sales_2026"]),
+            ),
+            (
+                "Top 5 SKUs — 2026 top 5 sum",
+                f"='Sales_Top5_Nov'!D{sku26_total}",
+                sum(float(r["sales_2026"]) for r in sku_top26),
+            ),
+            (
+                "Top 5 Customers — 2025 top 1 sales",
+                f"='Sales_Top5_Nov'!C{cust25_start}",
+                float(cust_top25[0]["sales_2025"]),
+            ),
+            (
+                "Top 5 Customers — 2025 top 5 sum",
+                f"='Sales_Top5_Nov'!C{cust25_total}",
+                sum(float(r["sales_2025"]) for r in cust_top25),
+            ),
+            (
+                "Top 5 Customers — 2026 top 1 sales",
+                f"='Sales_Top5_Nov'!C{cust26_start}",
+                float(cust_top26[0]["sales_2026"]),
+            ),
+            (
+                "Top 5 Customers — 2026 top 5 sum",
+                f"='Sales_Top5_Nov'!C{cust26_total}",
+                sum(float(r["sales_2026"]) for r in cust_top26),
+            ),
         ]
         for label, value_formula, expected in mix_checks:
             ws_check.cell(mix_chk_r, 1, label)
@@ -3816,6 +4010,32 @@ def build_viz_workbook(
                 8,
                 f"='Sales_Mix_YoY'!B{sku_total_row if fig_id.endswith('S6-F01') else cust_total_row}",
             ).number_format = CURRENCY_FMT
+            ws_fig.cell(fig_row, 9, "LIVE")
+            fig_row += 1
+        for fig_id, page, fig_title, cells_ref, value_formula in [
+            (
+                "EXCO-S6-T05",
+                "6",
+                "Sales by SKU — Top 5 Nov 2025 vs Nov 2026 tables",
+                f"Sales_Top5_Nov!A{sku25_start}:F{sku26_total}",
+                f"='Sales_Top5_Nov'!D{sku26_total}",
+            ),
+            (
+                "EXCO-S7-T05",
+                "7",
+                "Sales by Customer — Top 5 Nov 2025 vs Nov 2026 tables",
+                f"Sales_Top5_Nov!A{cust25_start}:E{cust26_total}",
+                f"='Sales_Top5_Nov'!C{cust26_total}",
+            ),
+        ]:
+            ws_fig.cell(fig_row, 1, fig_id)
+            ws_fig.cell(fig_row, 2, "Exco")
+            ws_fig.cell(fig_row, 3, page)
+            ws_fig.cell(fig_row, 4, fig_title)
+            ws_fig.cell(fig_row, 5, "Sales_Top5_Nov")
+            ws_fig.cell(fig_row, 6, cells_ref)
+            ws_fig.cell(fig_row, 7, "Links to Sales_Mix_YoY row values")
+            ws_fig.cell(fig_row, 8, value_formula).number_format = CURRENCY_FMT
             ws_fig.cell(fig_row, 9, "LIVE")
             fig_row += 1
 

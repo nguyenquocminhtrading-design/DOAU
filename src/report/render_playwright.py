@@ -144,7 +144,7 @@ def render_multi_page_report(
                             rect.right > box.right + 2 || rect.left < box.left - 2;
                     });
                     const textOverflow = [...el.querySelectorAll(
-                        ".exco-header-title,.exco-header-sub,.exco-slide-num,.card-heading,.exco-bullets li,th,td,.cover-brand,.cover-tagline,.cover-title,.cover-period,.cover-chip,.stat-value,.stat-label,.takeaway-label"
+                        ".exco-header-title,.exco-header-sub,.exco-slide-num,.card-heading,.exco-bullets li,th,td,.cover-brand,.cover-tagline,.cover-title,.cover-period,.stat-value,.stat-label,.takeaway-label"
                     )].filter(child =>
                         child.scrollWidth > child.clientWidth + 2 ||
                         (!child.matches(".cover-title") && child.scrollHeight > child.clientHeight + 2)

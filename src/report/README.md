@@ -18,7 +18,7 @@ Monthly reporting modules orchestrated by [`run.py`](../../run.py) at the reposi
 | `exco_charts.py` | Inline SVG chart builders + matching `data-chart-spec` Plotly specs (quarterly, monthly, hbar, aging, OPEX, waterfall, cash bridge) |
 | `exco_insights.py` | Data-driven headlines and 2–3 bullet FA takeaways per slide from `extracted_data.json` |
 | `exco_visual_review.py` | Monthly visual QA loop: per-slide layout metrics, `exco_visual_review.md/.json`, density gate, PPTX structure check |
-| `sales_yoy.py` | Prior-year sales history loader (`SALES/DOAU (6).xlsx`): month filter, third-party eligible basis, SKU/customer aggregation, reconciliation |
+| `sales_yoy.py` | Prior-year sales history loader (`SALES/DOAU (6).xlsx`): month filter, third-party eligible basis, SKU/customer aggregation, reconciliation; feeds `Sales_Mix_YoY` and `Sales_Top5_Nov` (Top 5 Nov tables for slides 6–7) |
 | `plotly_charts.py` | Renders Exco chart specs to high-DPI Plotly PNGs for PPTX (`scale=3`, dynamic axes) |
 | `render_playwright.py` | Renders vector PDFs (CFA) and per-page/slide PNGs via Playwright Chromium with overflow/overlap checks |
 | `chart_assets.py` | Exports standalone editable SVGs from generated HTML |

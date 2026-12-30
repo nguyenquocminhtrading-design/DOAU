@@ -162,5 +162,10 @@ def test_mix_yoy_paths_render_tables_and_diverging_charts(tmp_path: Path):
     report = report_path.read_text(encoding="utf-8")
     assert "SKU Mix Shift" in report
     assert "Customer Mix Shift" in report
-    assert "Share 25" in report and "Δ pp" in report
+    assert "Top 5 SKUs — Feb 2026" in report
+    assert "Top 5 SKUs — Feb 2027" in report
+    assert "Top 5 Customers — Feb 2026" in report
+    assert "Top 5 Customers — Feb 2027" in report
+    assert "Top 8 SKUs — Sales Mix" not in report
+    assert "Top 8 Customers — Sales Mix" not in report
     assert report.count("data-chart-spec=") == 12

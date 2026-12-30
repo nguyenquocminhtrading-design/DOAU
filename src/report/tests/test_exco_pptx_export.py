@@ -37,9 +37,9 @@ def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
     assert check["ok"], check["issues"]
     assert check["slide_count"] == 15
     assert check["cover_pictures"] == 2
-    assert check["cover_text_shapes"] == 7
-    # 1 background picture + 1 logo picture + 3 chip shapes + 7 text shapes
-    assert check["cover_shapes"] == 12
+    assert check["cover_text_shapes"] == 4
+    # 1 background picture + 1 logo picture + 4 text shapes (no KPI chips)
+    assert check["cover_shapes"] == 6
     # Aptos regular + bold are embedded (deck renders identically without local install).
     assert len(check["embedded_fonts"]) == 2
     assert all(name.endswith(".fntdata") for name in check["embedded_fonts"])
@@ -79,7 +79,8 @@ def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
     ]
     assert sum(1 for t in cover_texts if "DAN-D FOODS / DOAU" in t) == 1
     assert sum(1 for t in cover_texts if "Monthly Exco Report" in t) == 1
-    assert sum(1 for t in cover_texts if "Revenue" in t and "MoM" in t) == 1
+    assert len(cover_texts) == 4
+    assert not any("MoM" in t or "EBITDA" in t for t in cover_texts)
 
     # Charts are embedded as high-DPI PNG screenshots of the HTML SVG; tables
     # are native PPTX tables. Every chart shape must preserve the PNG aspect.
@@ -120,9 +121,9 @@ def test_record_pptx_check_appends_to_review_artifacts(tmp_path: Path):
         "ok": True,
         "issues": [],
         "slide_count": 15,
-        "cover_pictures": 1,
-        "cover_text_shapes": 7,
-        "cover_shapes": 11,
+        "cover_pictures": 2,
+        "cover_text_shapes": 4,
+        "cover_shapes": 6,
     }
     record_pptx_check(md_path, json_path, result)
     md = md_path.read_text(encoding="utf-8")

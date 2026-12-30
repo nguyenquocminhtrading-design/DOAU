@@ -151,8 +151,6 @@ body { font-family: "Aptos", "Segoe UI", Calibri, Arial, sans-serif; background:
 .cover-divider { width: 96px; height: 5px; background: #E11D48; margin: 26px 0 22px 0; }
 .cover-title { font-size: 44px; font-weight: 700; line-height: 1.2; }
 .cover-period { font-size: 23px; color: #93C5FD; font-weight: 500; margin-top: 8px; line-height: 1.2; }
-.cover-chips { margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; width: 100%; }
-.cover-chip { border: 1px solid rgba(147,197,253,0.75); border-radius: 12px; background: rgba(255,255,255,0.10); padding: 14px 16px; text-align: center; font-size: 18px; font-weight: 700; color: #FFFFFF; line-height: 1.2; white-space: nowrap; }
 
 /* Header */
 .exco-header { height: 76px; background: #1E3A5F; color: #FFFFFF; display: flex; align-items: center; padding: 0 28px; gap: 18px; flex-shrink: 0; border-bottom: 2px solid #93C5FD; }
@@ -487,14 +485,6 @@ def _table(thead: str, rows: list[str]) -> str:
 # Slide builders
 # ---------------------------------------------------------------------------
 def _slide_cover(ctx: dict) -> str:
-    data, cur, pri = ctx["data"], ctx["cur"], ctx["pri"]
-    mom = pct_change(cur.get("revenue"), pri.get("revenue")) or 0.0
-    chips = [
-        f"Revenue {fmt_m(cur.get('revenue'))} | {mom * 100:+.1f}% MoM",
-        f"GM {pct(cur.get('gm_pct'))}",
-        f"YTD EBITDA {fmt_k(ctx['ytd_ebitda'])}",
-    ]
-    chips_html = "".join(f'<div class="cover-chip">{esc(chip)}</div>' for chip in chips)
     bg_style = (
         f'background-image: url("{ctx["factory_uri"]}");' if ctx["factory_uri"] else ""
     )
@@ -514,7 +504,6 @@ def _slide_cover(ctx: dict) -> str:
         '<div class="cover-divider"></div>'
         '<div class="cover-title">Monthly Exco Report</div>'
         f'<div class="cover-period">{esc(ctx["latest_month"])} Management &amp; Financial Review</div>'
-        f'<div class="cover-chips">{chips_html}</div>'
         "</div></div>"
     )
 
@@ -763,6 +752,99 @@ def _slide_monthly(ctx: dict) -> str:
     )
 
 
+def _top5_rows(data: dict, kind: str) -> tuple[list[dict], list[dict]]:
+    """Return Top 5 rows for prior/current November by eligible sales.
+
+    Prefers the explicit ``sales_top5_nov`` block extracted from DOAU_Viz;
+    falls back to deriving the ranking from ``sales_mix_yoy`` rows.
+    """
+    top = data.get("sales_top5_nov") or {}
+    keys = (
+        ("skus_2025", "skus_2026")
+        if kind == "items"
+        else ("customers_2025", "customers_2026")
+    )
+    if top.get("available") and top.get(keys[0]) and top.get(keys[1]):
+        return top[keys[0]], top[keys[1]]
+    mix = data.get("sales_mix_yoy") or {}
+    mix_rows = [r for r in (mix.get(kind) or []) if r.get("name")]
+
+    def _pick(year: str) -> list[dict]:
+        sales_key = f"sales_{year}"
+        share_key = f"share_{year}"
+        gm_key = f"gm_pct_{year}"
+        picked = sorted(
+            [r for r in mix_rows if float(r.get(sales_key) or 0.0) > 0],
+            key=lambda r: (
+                -float(r.get(sales_key) or 0.0),
+                str(r.get("name", "")).casefold(),
+            ),
+        )[:5]
+        return [
+            {
+                "rank": idx,
+                "name": r.get("name", ""),
+                "code": r.get("code", ""),
+                "sales": float(r.get(sales_key) or 0.0),
+                "share": float(r.get(share_key) or 0.0),
+                "gm_pct": float(r.get(gm_key) or 0.0),
+            }
+            for idx, r in enumerate(picked, start=1)
+        ]
+
+    return _pick("2025"), _pick("2026")
+
+
+def _top5_table_html(rows: list[dict], is_sku: bool) -> str:
+    label = "Product / SKU" if is_sku else "Customer"
+    body = []
+    for idx, row in enumerate(rows[:5], start=1):
+        sales = float(row.get("sales") or 0.0)
+        gm = float(row.get("gm_pct") or 0.0)
+        body.append(
+            _tr(
+                [
+                    _td(str(idx), True),
+                    _td(esc(row.get("name"))),
+                    _td(_mix_money(sales), True),
+                    _td(_mix_share(row.get("share"), sales), True),
+                    _td(
+                        pct(gm) if sales > 0 else "—",
+                        True,
+                        "neg" if gm < 0 and sales > 0 else "",
+                    ),
+                ]
+            )
+        )
+    table = _table(
+        _thead(
+            [
+                ("#", True),
+                (label, False),
+                ("Sales", True),
+                ("Share %", True),
+                ("GM %", True),
+            ]
+        ),
+        body,
+    )
+    return table
+
+
+def _mix_footnote_suffix(data: dict, ctx: dict) -> str:
+    mix_source = (data.get("sales_mix_yoy") or {}).get("source") or {}
+    cov25 = (data.get("sales_mix_yoy") or {}).get("coverage_2025")
+    cov26 = (data.get("sales_mix_yoy") or {}).get("coverage_2026")
+    cov_txt = (
+        f" Coverage vs FS revenue: {cov25 * 100:.1f}% ({ctx['prior_year']}) / {cov26 * 100:.1f}% ({ctx['year']})."
+        if cov25 is not None and cov26 is not None
+        else ""
+    )
+    src_file = mix_source.get("file") or "DOAU (6).xlsx"
+    src_sheet = mix_source.get("sheet") or str(ctx["prior_year"])
+    return src_file, src_sheet, cov_txt
+
+
 def _slide_sku(ctx: dict) -> str:
     data = ctx["data"]
     items, total = top_items(data)
@@ -773,44 +855,22 @@ def _slide_sku(ctx: dict) -> str:
         if r.get("name")
     ]
     if mix_items:
-        mix_top = sorted(
-            mix_items, key=lambda r: float(r.get("sales_2026") or 0.0), reverse=True
-        )[:8]
-        rows = [
-            _tr(
-                [
-                    _td(esc(r.get("name"))),
-                    _td(_mix_money(r.get("sales_2025")), True),
-                    _td(_mix_money(r.get("sales_2026")), True),
-                    _td(_mix_share(r.get("share_2025"), r.get("sales_2025")), True),
-                    _td(_mix_share(r.get("share_2026"), r.get("sales_2026")), True),
-                    _td(
-                        _mix_delta_pp(r.get("delta_share_pp")),
-                        True,
-                        "neg" if float(r.get("delta_share_pp") or 0.0) < -0.05 else "",
-                    ),
-                ]
+        skus_25, skus_26 = _top5_rows(data, "items")
+        left = (
+            '<div class="col-stack">'
+            + _table_card(
+                f"Top 5 SKUs — {ctx['latest_short']} {ctx['prior_year']} (Third-Party Eligible)",
+                _top5_table_html(skus_25, True),
+                style="flex:1;--th-size:13px;--td-size:13.5px",
+                heading_size=16,
             )
-            for r in mix_top
-        ]
-        table = _table(
-            _thead(
-                [
-                    ("Product / SKU", False),
-                    (f"{ctx['latest_short']} {ctx['prior_year']}", True),
-                    (ctx["latest_month"], True),
-                    ("Share 25", True),
-                    ("Share 26", True),
-                    ("Δ pp", True),
-                ]
-            ),
-            rows,
-        )
-        left = _table_card(
-            f"Top 8 SKUs — Sales Mix ({ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']})",
-            table,
-            heading_size=17.5,
-            style="--th-size:12.5px;--td-size:13.5px",
+            + _table_card(
+                f"Top 5 SKUs — {ctx['latest_month']} (Third-Party Eligible)",
+                _top5_table_html(skus_26, True),
+                style="flex:1;--th-size:13px;--td-size:13.5px",
+                heading_size=16,
+            )
+            + "</div>"
         )
         movers = [
             {
@@ -826,22 +886,15 @@ def _slide_sku(ctx: dict) -> str:
         right = (
             '<div class="col-stack">'
             f"{_chart_card(esc('SKU Mix Shift — Δ share (pp)'), mix_shift_svg(movers, 'SKU mix shift'), extra_cls='', style='flex:1', heading_size=17.5)}"
-            f"{_analysis_card(sku_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=17.5)}"
+            f"{_analysis_card(sku_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto;--bullet-size:16.2px', heading_size=17.5)}"
             "</div>"
         )
-        mix_source = (data.get("sales_mix_yoy") or {}).get("source") or {}
-        cov25 = (data.get("sales_mix_yoy") or {}).get("coverage_2025")
-        cov26 = (data.get("sales_mix_yoy") or {}).get("coverage_2026")
-        cov_txt = (
-            f" Coverage vs FS revenue: {cov25 * 100:.1f}% ({ctx['prior_year']}) / {cov26 * 100:.1f}% ({ctx['year']})."
-            if cov25 is not None and cov26 is not None
-            else ""
-        )
-        src_file = mix_source.get("file") or "DOAU (6).xlsx"
-        src_sheet = mix_source.get("sheet") or str(ctx["prior_year"])
+        src_file, src_sheet, cov_txt = _mix_footnote_suffix(data, ctx)
         sku_note = (
-            f"Third-party eligible sales; share = % of eligible sales; intercompany and cost = 0 rows excluded; "
-            f"Δ pp = share change YoY; source: {src_file} sheet {src_sheet} ({ctx['latest_short']} {ctx['prior_year']})."
+            f"Tables = Top 5 SKUs (third-party eligible sales, {ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']}); "
+            f"Chart = mix shift (Δ share pp, {ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']}). "
+            f"Share = % of eligible sales; intercompany and cost = 0 rows excluded; "
+            f"source: {src_file} sheet {src_sheet} ({ctx['latest_short']} {ctx['prior_year']}) + {ctx['latest_month']} Sales by cust."
             f"{cov_txt}"
         )
         body = (
@@ -851,7 +904,7 @@ def _slide_sku(ctx: dict) -> str:
         return _slide(
             6,
             "Sales by SKU",
-            f"Third-party only | mix comparison {ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']}",
+            f"Third-party only | Top 5 {ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']} | mix shift",
             ctx["logo_uri"],
             body,
         )
@@ -942,44 +995,22 @@ def _slide_customer(ctx: dict) -> str:
         if r.get("name")
     ]
     if mix_rows:
-        mix_top = sorted(
-            mix_rows, key=lambda r: float(r.get("sales_2026") or 0.0), reverse=True
-        )[:8]
-        rows = [
-            _tr(
-                [
-                    _td(esc(r.get("name"))),
-                    _td(_mix_money(r.get("sales_2025")), True),
-                    _td(_mix_money(r.get("sales_2026")), True),
-                    _td(_mix_share(r.get("share_2025"), r.get("sales_2025")), True),
-                    _td(_mix_share(r.get("share_2026"), r.get("sales_2026")), True),
-                    _td(
-                        _mix_delta_pp(r.get("delta_share_pp")),
-                        True,
-                        "neg" if float(r.get("delta_share_pp") or 0.0) < -0.05 else "",
-                    ),
-                ]
+        cust_25, cust_26 = _top5_rows(data, "customers")
+        left = (
+            '<div class="col-stack">'
+            + _table_card(
+                f"Top 5 Customers — {ctx['latest_short']} {ctx['prior_year']} (Third-Party Eligible)",
+                _top5_table_html(cust_25, False),
+                style="flex:1;--th-size:13px;--td-size:13.5px",
+                heading_size=16,
             )
-            for r in mix_top
-        ]
-        table = _table(
-            _thead(
-                [
-                    ("Customer", False),
-                    (f"{ctx['latest_short']} {ctx['prior_year']}", True),
-                    (ctx["latest_month"], True),
-                    ("Share 25", True),
-                    ("Share 26", True),
-                    ("Δ pp", True),
-                ]
-            ),
-            rows,
-        )
-        left = _table_card(
-            f"Top 8 Customers — Sales Mix ({ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']})",
-            table,
-            heading_size=17.5,
-            style="--th-size:12.5px;--td-size:13.5px",
+            + _table_card(
+                f"Top 5 Customers — {ctx['latest_month']} (Third-Party Eligible)",
+                _top5_table_html(cust_26, False),
+                style="flex:1;--th-size:13px;--td-size:13.5px",
+                heading_size=16,
+            )
+            + "</div>"
         )
         movers = [
             {
@@ -998,19 +1029,12 @@ def _slide_customer(ctx: dict) -> str:
             f"{_analysis_card(customer_bullets(data), 'Internal FA Analysis', style='flex:0 0 auto', heading_size=17.5)}"
             "</div>"
         )
-        mix_source = (data.get("sales_mix_yoy") or {}).get("source") or {}
-        cov25 = (data.get("sales_mix_yoy") or {}).get("coverage_2025")
-        cov26 = (data.get("sales_mix_yoy") or {}).get("coverage_2026")
-        cov_txt = (
-            f" Coverage vs FS revenue: {cov25 * 100:.1f}% ({ctx['prior_year']}) / {cov26 * 100:.1f}% ({ctx['year']})."
-            if cov25 is not None and cov26 is not None
-            else ""
-        )
-        src_file = mix_source.get("file") or "DOAU (6).xlsx"
-        src_sheet = mix_source.get("sheet") or str(ctx["prior_year"])
+        src_file, src_sheet, cov_txt = _mix_footnote_suffix(data, ctx)
         cust_note = (
-            f"Third-party eligible sales; share = % of eligible sales; intercompany and cost = 0 rows excluded; "
-            f"Δ pp = share change YoY; source: {src_file} sheet {src_sheet} ({ctx['latest_short']} {ctx['prior_year']})."
+            f"Tables = Top 5 Customers (third-party eligible sales, {ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']}); "
+            f"Chart = mix shift (Δ share pp, {ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']}). "
+            f"Share = % of eligible sales; intercompany and cost = 0 rows excluded; "
+            f"source: {src_file} sheet {src_sheet} ({ctx['latest_short']} {ctx['prior_year']}) + {ctx['latest_month']} Sales by cust."
             f"{cov_txt}"
         )
         body = (
@@ -1020,7 +1044,7 @@ def _slide_customer(ctx: dict) -> str:
         return _slide(
             7,
             "Sales by Customer",
-            f"Third-party only | mix comparison {ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']}",
+            f"Third-party only | Top 5 {ctx['latest_short']} {ctx['prior_year']} vs {ctx['latest_month']} | mix shift",
             ctx["logo_uri"],
             body,
         )
@@ -1810,7 +1834,7 @@ el => {
     logos: [...el.querySelectorAll('.exco-logo')].map(e => ({...rel(e)})),
     kpis: [...el.querySelectorAll('.kpi-strip')].map(e => ({...rel(e), ...style(e), runs: richRuns(e)})),
     free_texts: [...el.querySelectorAll('.stat-label,.stat-value,.takeaway-label,.master-footnote')].map(e => ({...rel(e), ...style(e), text: e.innerText, cls: e.className})),
-    cover: [...el.querySelectorAll('.cover-brand,.cover-tagline,.cover-title,.cover-period,.cover-chip')].map(e => ({...rel(e), ...style(e), text: e.innerText, cls: e.className})),
+    cover: [...el.querySelectorAll('.cover-brand,.cover-tagline,.cover-title,.cover-period')].map(e => ({...rel(e), ...style(e), text: e.innerText, cls: e.className})),
     native_charts: [...el.querySelectorAll('svg[data-chart-spec]')].map(e => ({...rel(e), view_w: e.viewBox.baseVal.width, view_h: e.viewBox.baseVal.height, spec: JSON.parse(e.getAttribute('data-chart-spec'))})),
     svgs: [...el.querySelectorAll('svg:not([data-chart-spec]):not(.exco-logo):not(.exco-logo-svg)')].map(e => ({...rel(e)}))
   };
@@ -2071,27 +2095,14 @@ def export_exco_pptx(
                         )
                 for v in data["cover"]:
                     cls = str(v.get("cls", ""))
-                    if "cover-chip" in cls:
-                        x, y, w, h = box(v)
-                        chip = ppt_slide.shapes.add_shape(
-                            MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h
-                        )
-                        chip.adjustments[0] = 0.12
-                        chip.fill.solid()
-                        chip.fill.fore_color.rgb = RGBColor.from_string("1B4965")
-                        chip.line.color.rgb = RGBColor.from_string("93C5FD")
-                        add_text(
-                            ppt_slide, v["text"], v, 14, True, "FFFFFF", PP_ALIGN.CENTER
-                        )
-                    else:
-                        add_text(
-                            ppt_slide,
-                            v["text"],
-                            v,
-                            14,
-                            "cover-title" in cls or "cover-brand" in cls,
-                            "FFFFFF",
-                        )
+                    add_text(
+                        ppt_slide,
+                        v["text"],
+                        v,
+                        14,
+                        "cover-title" in cls or "cover-brand" in cls,
+                        "FFFFFF",
+                    )
                 continue
 
             for v in data["headers"]:

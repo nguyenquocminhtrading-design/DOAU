@@ -36,7 +36,14 @@ el => {
   const body = el.querySelector('.exco-body');
   const rect = e => { const r = e.getBoundingClientRect(); return {x: r.left, y: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height}; };
   if (!body) {
-    return {is_cover: true, title: '', cover_svg_count: el.querySelectorAll('svg').length};
+    const coverText = (el.querySelector('.cover-content') || el).innerText || '';
+    return {
+      is_cover: true,
+      title: '',
+      cover_svg_count: el.querySelectorAll('svg').length,
+      cover_chip_count: el.querySelectorAll('.cover-chip,.cover-chips').length,
+      cover_kpi_text_count: /\bMoM\b|EBITDA|\bGM\s*[-+$]/.test(coverText) ? 1 : 0
+    };
   }
   const br = rect(body);
   const bodyArea = Math.max(1, br.w * br.h);
@@ -72,7 +79,7 @@ el => {
   const bottom = inkRects.reduce((m, r) => Math.max(m, r.y + r.h), 0);
   const bottomGap = (br.h - bottom) / br.h * 100;
 
-  const textSel = '.exco-header-title,.exco-header-sub,.exco-slide-num,.card-heading,.exco-bullets li,th,td,.stat-value,.stat-label,.takeaway-label,.cover-brand,.cover-tagline,.cover-title,.cover-period,.cover-chip';
+  const textSel = '.exco-header-title,.exco-header-sub,.exco-slide-num,.card-heading,.exco-bullets li,th,td,.stat-value,.stat-label,.takeaway-label,.cover-brand,.cover-tagline,.cover-title,.cover-period';
   const clips = [];
   for (const e of el.querySelectorAll(textSel)) {
     if (!visible(e)) continue;
@@ -163,6 +170,12 @@ def _evaluate_slide(
             fails.append(
                 f"cover contains {metrics['cover_svg_count']} inline <svg> (risk of baked text in PPTX)"
             )
+        if metrics.get("cover_chip_count", 0):
+            fails.append(
+                f"cover still shows {metrics['cover_chip_count']} KPI chip element(s) (expected none)"
+            )
+        if metrics.get("cover_kpi_text_count", 0):
+            fails.append("cover still shows KPI chip text (MoM / GM / EBITDA)")
         review["status"] = "FAIL" if fails else "PASS"
         return review
 
@@ -453,13 +466,21 @@ def check_pptx_structure(pptx_path: str | Path, expected_slides: int = 15) -> di
                 issues.append(
                     f"cover text '{required}' appears {hits} times (expected 1)"
                 )
-        chips = sum(
+        if len(cover_texts) != 4:
+            issues.append(
+                f"cover text shapes = {len(cover_texts)} (expected 4: brand, tagline, title, period)"
+            )
+        if cover_shapes != 6:
+            issues.append(
+                f"cover total shapes = {cover_shapes} (expected 6: 2 pictures + 4 text)"
+            )
+        kpi_chips = sum(
             1
             for text in cover_texts
-            if "Revenue" in text or "GM " in text or "EBITDA" in text
+            if "MoM" in text or "EBITDA" in text or text.strip().startswith("GM ")
         )
-        if chips < 3:
-            issues.append(f"cover KPI chips found = {chips} (expected 3)")
+        if kpi_chips:
+            issues.append(f"cover still shows {kpi_chips} KPI chip(s) (expected none)")
     import zipfile
 
     result: dict = {
