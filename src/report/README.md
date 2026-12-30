@@ -13,7 +13,7 @@ Monthly reporting modules orchestrated by [`run.py`](../../run.py) at the reposi
 | `build_viz_workbook.py` | Builds traceable `DOAU_Viz_YYYY-MM.xlsx` and runs Excel COM recalculation |
 | `extract_from_viz.py` | Extracts & reconciles `extracted_data.json` strictly from `DOAU_Viz` |
 | `generate_cfa_agenda_report.py` | Generates English & Vietnamese CFA-style HTML reports |
-| `generate_exco_report.py` | Generates the 15-slide 16:9 Exco HTML and exports native-object PPTX (`export_exco_pptx`) with Plotly PNG charts |
+| `generate_exco_report.py` | Generates the 15-slide 16:9 Exco HTML and exports native-object PPTX (`export_exco_pptx`) with high-DPI chart PNGs |
 | `exco_format.py` | Shared number/HTML formatting helpers for Exco |
 | `exco_charts.py` | Inline SVG chart builders + matching `data-chart-spec` Plotly specs (quarterly, monthly, hbar, aging, OPEX, waterfall, cash bridge) |
 | `exco_insights.py` | Data-driven headlines and 2–3 bullet FA takeaways per slide from `extracted_data.json` |

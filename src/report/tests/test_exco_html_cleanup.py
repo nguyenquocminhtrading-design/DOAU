@@ -38,7 +38,7 @@ def test_agenda_toc_lists_15_slide_sections_without_removed_working_capital():
     assert "Working Capital" not in html
     assert "Slides 3–4" in html
     assert "Slides 5–7" in html
-    assert "Slide 14 | Capital structure and cash bridge" in html
+    assert "Slide 14 | Cash flow drivers and cash bridge" in html
     assert "x / 15" not in html
     assert "/ 15" in html
 

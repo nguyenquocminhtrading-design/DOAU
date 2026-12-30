@@ -491,7 +491,10 @@ def cogs_monthly_svg(data: dict) -> str:
     if not rows:
         return _empty_svg("Monthly Direct Labor and Factory OH unavailable")
     cats = [short_month(m.get("month")) for m in rows]
-    first_lbl, last_lbl = str(rows[0].get("month") or ""), str(rows[-1].get("month") or "")
+    first_lbl, last_lbl = (
+        str(rows[0].get("month") or ""),
+        str(rows[-1].get("month") or ""),
+    )
     period_txt = f"{cats[0]}–{cats[-1]} {str(last_lbl).split()[-1]}".strip()
     dl_labels = [fmt_k(m.get("direct_labor")) for m in rows]
     oh_labels = [fmt_k(m.get("factory_oh")) for m in rows]
@@ -911,4 +914,454 @@ def aging_svg(data: dict, kind: str) -> str:
         height=540,
         tick_fmt=lambda v: _money_axis_label(v, "K", 0),
         title=svg_title,
+    )
+
+
+# ---------------------------------------------------------------------------
+# YoY / mix comparison charts (2025 vs 2026)
+# ---------------------------------------------------------------------------
+def prior_year_map(data: dict) -> dict[str, dict]:
+    """Map short month name -> prior-year monthly record."""
+    out: dict[str, dict] = {}
+    for item in data.get("monthly_trend_2025") or []:
+        key = short_month(item.get("month"))
+        if key:
+            out[key] = item
+    return out
+
+
+def prior_year_ytd_records(data: dict) -> list[dict]:
+    """Prior-year monthly records matching the months in the current trend."""
+    prior = prior_year_map(data)
+    out: list[dict] = []
+    for item in data.get("monthly_trend") or []:
+        rec = prior.get(short_month(item.get("month")))
+        if rec is not None:
+            out.append(rec)
+    return out
+
+
+def cumulative_yoy_rows(data: dict) -> list[dict]:
+    """Return cumulative YTD YoY rows (Q1/H1/9M/YTD), deriving if needed."""
+    rows = data.get("cumulative_yoy") or []
+    if rows:
+        return rows
+    trend = data.get("monthly_trend") or []
+    prior_map = prior_year_map(data)
+    if not trend:
+        return []
+    derived: list[dict] = []
+    endpoints = [
+        (f"Q1 YTD", min(3, len(trend))),
+        ("H1 YTD", min(6, len(trend))),
+        ("9M YTD", min(9, len(trend))),
+        (f"YTD {short_month(trend[-1].get('month'))}", len(trend)),
+    ]
+    seen: set[int] = set()
+    for label, count in endpoints:
+        if count <= 0 or count in seen:
+            continue
+        seen.add(count)
+        cur = trend[:count]
+        prior = [prior_map.get(short_month(m.get("month")), {}) for m in cur]
+        if not all(prior):
+            continue
+        derived.append(
+            {
+                "period": label,
+                "revenue_2025": sum(float(m.get("revenue") or 0.0) for m in prior),
+                "revenue_2026": sum(float(m.get("revenue") or 0.0) for m in cur),
+                "ebitda_2025": sum(float(m.get("ebitda") or 0.0) for m in prior),
+                "ebitda_2026": sum(float(m.get("ebitda") or 0.0) for m in cur),
+            }
+        )
+    return derived
+
+
+def gross_profit_yoy_svg(data: dict) -> str:
+    trend = data.get("monthly_trend") or []
+    prior = prior_year_map(data)
+    if not trend or not prior:
+        return _empty_svg("Gross profit prior-year data unavailable")
+    cats = [short_month(m.get("month")) for m in trend]
+    if not all(cat in prior and "gross_profit" in prior[cat] for cat in cats):
+        return _empty_svg("Gross profit prior-year data unavailable")
+    v25 = [round(float(prior[cat]["gross_profit"]) / 1000.0, 1) for cat in cats]
+    v26 = [round(float(m.get("gross_profit") or 0.0) / 1000.0, 1) for m in trend]
+    l25 = [fmt_k(prior[cat]["gross_profit"]) for cat in cats]
+    l26 = [fmt_k(m.get("gross_profit")) for m in trend]
+    series = [
+        {"name": "2025 GP ($K)", "values": v25, "labels": l25, "color": SLATE},
+        {"name": "2026 GP ($K)", "values": v26, "labels": l26, "color": BLUE},
+    ]
+    spec = {
+        "kind": "column",
+        "title": "Gross Profit — 2025 vs 2026 ($K)",
+        "categories": cats,
+        "series": [
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
+            for s in series
+        ],
+        "show_data_labels": True,
+        "data_label_size": 8,
+        "value_format": '$#,##0"K"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=620,
+        height=386,
+        tick_fmt=lambda v: _money_axis_label(v, "K", 0),
+        title="Gross profit 2025 vs 2026",
+        label_font_size=8.0,
+    )
+
+
+def quarterly_cumulative_yoy_svg(data: dict) -> str:
+    rows = cumulative_yoy_rows(data)
+    if not rows:
+        return _empty_svg("Cumulative YoY data unavailable")
+    cats = []
+    for row in rows:
+        label = str(row.get("period") or "").strip()
+        if label.lower().startswith("q1"):
+            cats.append("Q1 YTD")
+        elif label.lower().startswith("h1"):
+            cats.append("H1 YTD")
+        elif label.lower().startswith("9m"):
+            cats.append("9M YTD")
+        else:
+            cats.append(label or "YTD")
+    keys = [
+        ("revenue_2025", "Revenue 2025 ($M)", BLUE, "#94A3B8"),
+        ("revenue_2026", "Revenue 2026 ($M)", BLUE, None),
+        ("ebitda_2025", "EBITDA 2025 ($M)", AMBER, None),
+        ("ebitda_2026", "EBITDA 2026 ($M)", RED, None),
+    ]
+    # Revenue 2025 slate, Revenue 2026 blue, EBITDA 2025 amber, EBITDA 2026 red.
+    colors = [SLATE, BLUE, AMBER, RED]
+    series = []
+    for idx, (key, name, _c, _alt) in enumerate(keys):
+        vals = [round(float(r.get(key) or 0.0) / 1_000_000.0, 2) for r in rows]
+        labels = [fmt_m(r.get(key)) for r in rows]
+        series.append(
+            {
+                "name": name,
+                "values": vals,
+                "labels": labels,
+                "color": colors[idx],
+            }
+        )
+    spec = {
+        "kind": "column",
+        "title": "Cumulative YTD Revenue & EBITDA — 2025 vs 2026 ($M)",
+        "categories": cats,
+        "series": [
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
+            for s in series
+        ],
+        "show_data_labels": True,
+        "data_label_size": 8,
+        "value_format": '$#,##0.00"M"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=1160,
+        height=420,
+        tick_fmt=lambda v: _money_axis_label(v, "M", 1),
+        title="Cumulative YTD revenue and EBITDA 2025 vs 2026",
+        label_font_size=8.5,
+    )
+
+
+def mix_shift_svg(items: list[dict], title: str = "Mix shift") -> str:
+    """Diverging horizontal bars for share change (pp)."""
+    rows = [it for it in (items or []) if it.get("label")]
+    if not rows:
+        return _empty_svg("Prior-year mix detail unavailable")
+    rows = sorted(
+        rows, key=lambda it: abs(float(it.get("value") or 0.0)), reverse=True
+    )[:8]
+    width, height = 620, 340
+    top = 8.0
+    row_h = (height - 2 * top) / len(rows)
+    bar_h = min(22.0, row_h * 0.58)
+    label_x = 204.0
+    zero_x = 330.0
+    max_half = 115.0
+    max_abs = (
+        max((abs(float(it.get("value") or 0.0)) for it in rows), default=1.0) or 1.0
+    )
+    parts: list[str] = [
+        f'<line x1="{zero_x:.1f}" y1="{top:.1f}" x2="{zero_x:.1f}" y2="{height - top:.1f}" stroke="{AXIS}" stroke-width="1.2"/>'
+    ]
+    for idx, it in enumerate(rows):
+        cy = top + idx * row_h + row_h / 2.0
+        line1, line2 = _wrap_two(str(it.get("label")), 30)
+        if line2:
+            parts.append(
+                f'<text x="{label_x:.1f}" y="{cy - 1:.1f}" text-anchor="end" font-size="10" fill="#334155">{esc(line1)}</text>'
+            )
+            parts.append(
+                f'<text x="{label_x:.1f}" y="{cy + 10.5:.1f}" text-anchor="end" font-size="10" fill="#334155">{esc(line2)}</text>'
+            )
+        else:
+            parts.append(
+                f'<text x="{label_x:.1f}" y="{cy + 3.5:.1f}" text-anchor="end" font-size="10" fill="#334155">{esc(line1)}</text>'
+            )
+        val = float(it.get("value") or 0.0)
+        width_px = max(2.0, abs(val) / max_abs * max_half)
+        x0 = zero_x if val >= 0 else zero_x - width_px
+        color = it.get("color") or (BLUE if val >= 0 else RED)
+        parts.append(
+            f'<rect x="{x0:.1f}" y="{cy - bar_h / 2:.1f}" width="{width_px:.1f}" height="{bar_h:.1f}" rx="3" fill="{color}"/>'
+        )
+        display = str(it.get("display") or f"{val:+.1f}pp")
+        anchor = "start" if val >= 0 else "end"
+        tx = (zero_x + width_px + 6) if val >= 0 else (zero_x - width_px - 6)
+        parts.append(
+            f'<text x="{tx:.1f}" y="{cy + 3.5:.1f}" text-anchor="{anchor}" font-size="10" font-weight="700" fill="{NAVY}">{esc(display)}</text>'
+        )
+    spec = {
+        "kind": "bar",
+        "title": title,
+        "categories": [str(it.get("label")) for it in rows],
+        "series": [
+            {
+                "name": "Δ share (pp)",
+                "values": [round(float(it.get("value") or 0.0), 2) for it in rows],
+                "color": BLUE.lstrip("#"),
+                "point_labels": [str(it.get("display") or "") for it in rows],
+            }
+        ],
+        "show_data_labels": True,
+        "legend": False,
+    }
+    return (
+        f'<svg viewBox="0 0 {width} {height}" class="exco-svg-chart" role="img" '
+        f'preserveAspectRatio="xMidYMid meet" {chart_spec_attr(spec)}>'
+        f"<title>{esc(title)}</title>{''.join(parts)}</svg>"
+    )
+
+
+def pl_yoy_svg(data: dict) -> str:
+    trend = data.get("monthly_trend") or []
+    prior_map = prior_year_map(data)
+    if not trend or not prior_map:
+        return _empty_svg("Prior-year P&L detail unavailable")
+    cur = trend[-1]
+    cur_short = short_month(cur.get("month"))
+    py = prior_map.get(cur_short)
+    if not py or "gross_profit" not in py or "ebitda" not in py:
+        return _empty_svg("Prior-year P&L detail unavailable")
+    prior_ytd = prior_year_ytd_records(data)
+    if not prior_ytd:
+        return _empty_svg("Prior-year P&L detail unavailable")
+    ytd25_rev = sum(float(m.get("revenue") or 0.0) for m in prior_ytd)
+    ytd26_rev = sum(float(m.get("revenue") or 0.0) for m in trend)
+    ytd25_gp = sum(float(m.get("gross_profit") or 0.0) for m in prior_ytd)
+    ytd26_gp = sum(float(m.get("gross_profit") or 0.0) for m in trend)
+    ytd25_eb = sum(float(m.get("ebitda") or 0.0) for m in prior_ytd)
+    ytd26_eb = sum(float(m.get("ebitda") or 0.0) for m in trend)
+    cats = [
+        f"Rev {cur_short}",
+        "Rev YTD",
+        f"GP {cur_short}",
+        "GP YTD",
+        f"EBITDA {cur_short}",
+        "EBITDA YTD",
+    ]
+    v25 = [
+        float(py.get("revenue") or 0.0),
+        ytd25_rev,
+        float(py.get("gross_profit") or 0.0),
+        ytd25_gp,
+        float(py.get("ebitda") or 0.0),
+        ytd25_eb,
+    ]
+    v26 = [
+        float(cur.get("revenue") or 0.0),
+        ytd26_rev,
+        float(cur.get("gross_profit") or 0.0),
+        ytd26_gp,
+        float(cur.get("ebitda") or 0.0),
+        ytd26_eb,
+    ]
+    series = [
+        {
+            "name": "2025 ($M)",
+            "values": [round(v / 1e6, 2) for v in v25],
+            "labels": [fmt_m(v) for v in v25],
+            "color": SLATE,
+        },
+        {
+            "name": "2026 ($M)",
+            "values": [round(v / 1e6, 2) for v in v26],
+            "labels": [fmt_m(v) for v in v26],
+            "color": BLUE,
+        },
+    ]
+    spec = {
+        "kind": "column",
+        "title": f"P&L YoY — {cur_short} and YTD 2025 vs 2026 ($M)",
+        "categories": cats,
+        "series": [
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
+            for s in series
+        ],
+        "show_data_labels": True,
+        "data_label_size": 8,
+        "value_format": '$#,##0.00"M"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=700,
+        height=386,
+        tick_fmt=lambda v: _money_axis_label(v, "M", 1),
+        title="P&L YoY comparison",
+        label_font_size=8.5,
+    )
+
+
+def opex_yoy_svg(data: dict) -> str:
+    opex = data.get("opex_deep_dive") or {}
+    s26 = opex.get("series_2026") or []
+    s25 = opex.get("series_2025") or []
+    if not s26:
+        return _empty_svg("OPEX monthly data unavailable")
+    prior = {short_month(m.get("month")): m for m in s25}
+    cats = [short_month(m.get("month")) for m in s26]
+    if not all(cat in prior for cat in cats):
+        return _empty_svg("Prior-year OPEX monthly data unavailable")
+    v25 = [
+        round(float(prior[cat].get("total_opex") or 0.0) / 1000.0, 1) for cat in cats
+    ]
+    v26 = [round(float(m.get("total_opex") or 0.0) / 1000.0, 1) for m in s26]
+    l25 = [fmt_k(prior[cat].get("total_opex")) for cat in cats]
+    l26 = [fmt_k(m.get("total_opex")) for m in s26]
+    series = [
+        {"name": "2025 OPEX ($K)", "values": v25, "labels": l25, "color": SLATE},
+        {"name": "2026 OPEX ($K)", "values": v26, "labels": l26, "color": AMBER},
+    ]
+    spec = {
+        "kind": "column",
+        "title": "Total OPEX by month — 2025 vs 2026 ($K)",
+        "categories": cats,
+        "series": [
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
+            for s in series
+        ],
+        "show_data_labels": True,
+        "data_label_size": 8,
+        "value_format": '$#,##0"K"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=700,
+        height=340,
+        tick_fmt=lambda v: f"${v:,.0f}K",
+        title="Total OPEX by month 2025 vs 2026",
+        label_font_size=7.5,
+    )
+
+
+def cogs_yoy_svg(data: dict) -> str:
+    rows = data.get("cogs_monthly") or []
+    if not rows or not all(
+        "direct_labor_2025" in m and "factory_oh_2025" in m for m in rows
+    ):
+        return _empty_svg("Prior-year monthly COGS detail unavailable")
+    cats = [short_month(m.get("month")) for m in rows]
+    v25 = [
+        round(
+            (
+                float(m.get("direct_labor_2025") or 0.0)
+                + float(m.get("factory_oh_2025") or 0.0)
+            )
+            / 1000.0,
+            1,
+        )
+        for m in rows
+    ]
+    v26 = [
+        round(
+            (float(m.get("direct_labor") or 0.0) + float(m.get("factory_oh") or 0.0))
+            / 1000.0,
+            1,
+        )
+        for m in rows
+    ]
+    l25 = [
+        fmt_k(
+            float(m.get("direct_labor_2025") or 0.0)
+            + float(m.get("factory_oh_2025") or 0.0)
+        )
+        for m in rows
+    ]
+    l26 = [
+        fmt_k(float(m.get("direct_labor") or 0.0) + float(m.get("factory_oh") or 0.0))
+        for m in rows
+    ]
+    series = [
+        {"name": "2025 DL + OH ($K)", "values": v25, "labels": l25, "color": SLATE},
+        {"name": "2026 DL + OH ($K)", "values": v26, "labels": l26, "color": BLUE},
+    ]
+    spec = {
+        "kind": "column",
+        "title": "Direct Labor + Factory OH by month — 2025 vs 2026 ($K)",
+        "categories": cats,
+        "series": [
+            {
+                "name": s["name"],
+                "values": s["values"],
+                "color": s["color"].lstrip("#"),
+                "point_labels": s["labels"],
+            }
+            for s in series
+        ],
+        "show_data_labels": True,
+        "data_label_size": 8,
+        "value_format": '$#,##0"K"',
+        "legend": True,
+    }
+    return _column_svg(
+        cats,
+        series,
+        spec,
+        width=1160,
+        height=360,
+        tick_fmt=lambda v: _money_axis_label(v, "K", 0),
+        title="Monthly Direct Labor and Factory OH 2025 vs 2026",
+        label_font_size=8.0,
     )

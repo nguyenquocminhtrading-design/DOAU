@@ -145,7 +145,11 @@ def _evaluate_slide(
         "title": metrics.get("title", ""),
         "kind": "cover"
         if metrics.get("is_cover")
-        else ("closing" if index in closing else ("control" if index in control_slides else "data")),
+        else (
+            "closing"
+            if index in closing
+            else ("control" if index in control_slides else "data")
+        ),
         "status": "PASS",
         "fails": [],
         "warns": [],
@@ -439,9 +443,9 @@ def check_pptx_structure(pptx_path: str | Path, expected_slides: int = 15) -> di
                 and shape.text_frame.text.strip()
             ):
                 cover_texts.append(shape.text_frame.text.strip())
-        if cover_pictures != 1:
+        if cover_pictures != 2:
             issues.append(
-                f"cover background pictures = {cover_pictures} (expected exactly 1)"
+                f"cover pictures = {cover_pictures} (expected 2: background + logo)"
             )
         for required in ("DAN-D FOODS / DOAU", "Monthly Exco Report"):
             hits = sum(1 for text in cover_texts if required in text)

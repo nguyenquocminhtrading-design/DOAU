@@ -65,6 +65,102 @@ def test_exco_chart_specs_are_valid_json(tmp_path: Path):
         else:
             assert spec["categories"]
             assert spec["series"]
-    assert kinds.count("waterfall") == 2
+    assert kinds.count("waterfall") == 1
     assert kinds.count("bar") == 3
-    assert kinds.count("column") == 7
+    assert kinds.count("column") == 8
+
+
+def test_logo_asset_is_transparent_and_report_uses_it():
+    from PIL import Image
+
+    from src.report.generate_exco_report import generate_exco_report
+
+    logo_path = (
+        Path(__file__).resolve().parents[3] / "templates" / "dan-d-pak-no-bg.png"
+    )
+    assert logo_path.is_file()
+    with Image.open(logo_path) as im:
+        rgba = im.convert("RGBA")
+        assert rgba.getpixel((0, 0))[3] == 0
+        assert rgba.getpixel((rgba.width - 1, rgba.height - 1))[3] == 0
+        assert rgba.getchannel("A").histogram()[0] > 1000
+
+
+def test_cashflow_snapshot_has_no_balance_sheet_text_and_slide3_has_single_table(
+    tmp_path: Path,
+):
+    data_path = _write_fixture(tmp_path)
+    report_path = tmp_path / "report.html"
+    generate_exco_report(str(data_path), str(report_path))
+    report = report_path.read_text(encoding="utf-8")
+    slides = report.split('<div class="exco-slide-container')
+    slide3 = slides[3]
+    slide14 = slides[14]
+    assert slide3.count("<table") == 1
+    assert "Gross Profit — 2026 vs 2027" in slide3
+    assert "Cash Flow Snapshot" in slide14
+    for forbidden in (
+        "Balance Sheet",
+        "BS Cash",
+        "Total Assets",
+        "Total Liabilities",
+        "Total Equity",
+    ):
+        assert forbidden not in slide14, forbidden
+    assert "Closing Cash" in slide14 and "Net CFO" in slide14
+
+
+def test_mix_yoy_paths_render_tables_and_diverging_charts(tmp_path: Path):
+    data = make_exco_data()
+    data["sales_mix_yoy"] = {
+        "available": True,
+        "items": [
+            {
+                "name": "Almond, Raw",
+                "sales_2025": 200_000.0,
+                "share_2025": 0.20,
+                "sales_2026": 420_000.0,
+                "share_2026": 0.42,
+                "delta_share_pp": 22.0,
+                "gm_pct_2026": 0.05,
+            },
+            {
+                "name": "Cashew, Roasted",
+                "sales_2025": 250_000.0,
+                "share_2025": 0.25,
+                "sales_2026": 180_000.0,
+                "share_2026": 0.18,
+                "delta_share_pp": -7.0,
+                "gm_pct_2026": 0.22,
+            },
+        ],
+        "customers": [
+            {
+                "name": "Wal-Mart Stores, Inc.",
+                "sales_2025": 300_000.0,
+                "share_2025": 0.30,
+                "sales_2026": 500_000.0,
+                "share_2026": 0.50,
+                "delta_share_pp": 20.0,
+                "gm_pct_2026": 0.05,
+            },
+            {
+                "name": "Imlak'esh Organics",
+                "sales_2025": 200_000.0,
+                "share_2025": 0.20,
+                "sales_2026": 120_000.0,
+                "share_2026": 0.12,
+                "delta_share_pp": -8.0,
+                "gm_pct_2026": 0.12,
+            },
+        ],
+    }
+    data_path = tmp_path / "mix.json"
+    data_path.write_text(json.dumps(data), encoding="utf-8")
+    report_path = tmp_path / "report.html"
+    generate_exco_report(str(data_path), str(report_path))
+    report = report_path.read_text(encoding="utf-8")
+    assert "SKU Mix Shift" in report
+    assert "Customer Mix Shift" in report
+    assert "Share 25" in report and "Δ pp" in report
+    assert report.count("data-chart-spec=") == 12

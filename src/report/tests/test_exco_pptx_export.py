@@ -36,10 +36,10 @@ def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
     check = check_pptx_structure(pptx_path, expected_slides=15)
     assert check["ok"], check["issues"]
     assert check["slide_count"] == 15
-    assert check["cover_pictures"] == 1
+    assert check["cover_pictures"] == 2
     assert check["cover_text_shapes"] == 7
-    # 1 background picture + 3 chip shapes + 7 text shapes
-    assert check["cover_shapes"] == 11
+    # 1 background picture + 1 logo picture + 3 chip shapes + 7 text shapes
+    assert check["cover_shapes"] == 12
     # Aptos regular + bold are embedded (deck renders identically without local install).
     assert len(check["embedded_fonts"]) == 2
     assert all(name.endswith(".fntdata") for name in check["embedded_fonts"])
@@ -61,10 +61,17 @@ def test_export_pptx_has_clean_cover_and_native_objects(tmp_path: Path):
     prs = Presentation(str(pptx_path))
     slide_one = prs.slides[0]
     pictures = [s for s in slide_one.shapes if s.shape_type == MSO_SHAPE_TYPE.PICTURE]
-    assert len(pictures) == 1
-    assert (
-        pictures[0].width == prs.slide_width and pictures[0].height == prs.slide_height
+    assert len(pictures) == 2
+    assert any(
+        p.width == prs.slide_width and p.height == prs.slide_height for p in pictures
     )
+    logo_pic = next(p for p in pictures if p.width < prs.slide_width)
+    from PIL import Image
+    import io
+
+    with Image.open(io.BytesIO(logo_pic.image.blob)) as logo_im:
+        rgba = logo_im.convert("RGBA")
+        assert rgba.getpixel((0, 0))[3] == 0
     cover_texts = [
         s.text_frame.text
         for s in slide_one.shapes

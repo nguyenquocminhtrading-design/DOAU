@@ -12,7 +12,12 @@ from typing import Any
 
 import openpyxl
 
-from src.report.aging_scope import add_row_to_buckets, empty_buckets, is_intercompany_row, with_pcts
+from src.report.aging_scope import (
+    add_row_to_buckets,
+    empty_buckets,
+    is_intercompany_row,
+    with_pcts,
+)
 from src.report.diagnostics import MissingDataError
 from src.report.input_resolver import REPO_ROOT
 from src.report.paths import AUDIT_CHECK_DIR
@@ -49,7 +54,9 @@ def _num(val: Any, context: str, allow_none: bool = False) -> float:
     return float(val)
 
 
-def _require_reconciles(label: str, calculated: float, reported: float, tolerance: float = 1.00) -> float:
+def _require_reconciles(
+    label: str, calculated: float, reported: float, tolerance: float = 1.00
+) -> float:
     diff = calculated - reported
     if abs(diff) > tolerance:
         raise MissingDataError(
@@ -78,12 +85,18 @@ def _read_kv_block(ws, start_row: int, val_col: int = 3) -> dict[str, float]:
         if k is None or str(k).strip() == "":
             break
         key = str(k).strip()
-        out[key] = _num(ws.cell(r, val_col).value, f"{ws.title}!R{r}C{val_col} ({key})", allow_none=True)
+        out[key] = _num(
+            ws.cell(r, val_col).value,
+            f"{ws.title}!R{r}C{val_col} ({key})",
+            allow_none=True,
+        )
         r += 1
     return out
 
 
-def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict[str, Any]:
+def extract_from_viz(
+    viz_path: str, output_json_path: str = OUTPUT_FILE
+) -> dict[str, Any]:
     """Read DOAU_Viz_<YYYY-MM>.xlsx (data_only=True) and emit extracted_data.json."""
     if not os.path.isfile(viz_path):
         raise FileNotFoundError(f"Viz workbook not found: {viz_path}")
@@ -122,26 +135,30 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
     def _pnl_val(key: str, m_idx: int) -> float:
         row_i = pnl_rows[key]
         col_i = 3 + m_idx
-        return _num(ws_pnl.cell(row_i, col_i).value, f"Monthly_PnL!R{row_i}C{col_i} ({key})")
+        return _num(
+            ws_pnl.cell(row_i, col_i).value, f"Monthly_PnL!R{row_i}C{col_i} ({key})"
+        )
 
     monthly_trend = []
     for idx_m, m_lbl in enumerate(months):
         rev = _pnl_val("revenue", idx_m)
         gp = _pnl_val("gross_profit", idx_m)
-        monthly_trend.append({
-            "month": m_lbl,
-            "revenue": rev,
-            "cogs": _pnl_val("cogs", idx_m),
-            "gross_profit": gp,
-            "gm_pct": _pnl_val("gm_pct", idx_m),
-            "admin_exp": _pnl_val("admin_exp", idx_m),
-            "sales_exp": _pnl_val("sales_exp", idx_m),
-            "total_opex": _pnl_val("total_opex", idx_m),
-            "net_operating_income": _pnl_val("net_operating_income", idx_m),
-            "interest": _pnl_val("interest", idx_m),
-            "depreciation": _pnl_val("depreciation", idx_m),
-            "ebitda": _pnl_val("ebitda", idx_m),
-        })
+        monthly_trend.append(
+            {
+                "month": m_lbl,
+                "revenue": rev,
+                "cogs": _pnl_val("cogs", idx_m),
+                "gross_profit": gp,
+                "gm_pct": _pnl_val("gm_pct", idx_m),
+                "admin_exp": _pnl_val("admin_exp", idx_m),
+                "sales_exp": _pnl_val("sales_exp", idx_m),
+                "total_opex": _pnl_val("total_opex", idx_m),
+                "net_operating_income": _pnl_val("net_operating_income", idx_m),
+                "interest": _pnl_val("interest", idx_m),
+                "depreciation": _pnl_val("depreciation", idx_m),
+                "ebitda": _pnl_val("ebitda", idx_m),
+            }
+        )
     data["monthly_trend"] = monthly_trend
 
     idx_prior = max(0, len(months) - 2)
@@ -152,8 +169,16 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         **{
             k: {"sep": _pnl_val(k, idx_prior), "oct": _pnl_val(k, idx_latest)}
             for k in (
-                "revenue", "cogs", "gross_profit", "admin_exp", "sales_exp",
-                "total_opex", "net_operating_income", "other_income", "other_expense", "ebitda",
+                "revenue",
+                "cogs",
+                "gross_profit",
+                "admin_exp",
+                "sales_exp",
+                "total_opex",
+                "net_operating_income",
+                "other_income",
+                "other_expense",
+                "ebitda",
             )
         },
     }
@@ -165,33 +190,94 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         p_lbl = ws_pnl.cell(q_r, 1).value
         if not p_lbl:
             break
-        quarterly_summary.append({
-            "period": str(p_lbl).strip(),
-            "revenue": _num(ws_pnl.cell(q_r, 2).value, f"Monthly_PnL!B{q_r}"),
-            "cogs": _num(ws_pnl.cell(q_r, 3).value, f"Monthly_PnL!C{q_r}"),
-            "gross_profit": _num(ws_pnl.cell(q_r, 4).value, f"Monthly_PnL!D{q_r}"),
-            "gm_pct": _num(ws_pnl.cell(q_r, 5).value, f"Monthly_PnL!E{q_r}"),
-            "total_opex": _num(ws_pnl.cell(q_r, 6).value, f"Monthly_PnL!F{q_r}"),
-            "ebitda": _num(ws_pnl.cell(q_r, 7).value, f"Monthly_PnL!G{q_r}"),
-        })
+        quarterly_summary.append(
+            {
+                "period": str(p_lbl).strip(),
+                "revenue": _num(ws_pnl.cell(q_r, 2).value, f"Monthly_PnL!B{q_r}"),
+                "cogs": _num(ws_pnl.cell(q_r, 3).value, f"Monthly_PnL!C{q_r}"),
+                "gross_profit": _num(ws_pnl.cell(q_r, 4).value, f"Monthly_PnL!D{q_r}"),
+                "gm_pct": _num(ws_pnl.cell(q_r, 5).value, f"Monthly_PnL!E{q_r}"),
+                "total_opex": _num(ws_pnl.cell(q_r, 6).value, f"Monthly_PnL!F{q_r}"),
+                "ebitda": _num(ws_pnl.cell(q_r, 7).value, f"Monthly_PnL!G{q_r}"),
+            }
+        )
         q_r += 1
     data["quarterly_summary"] = quarterly_summary
 
     monthly_trend_2025 = []
-    try:
-        r25_sec = _find_section_row(ws_pnl, "2025 Monthly Revenue")
-        r25 = r25_sec + 2
-        while r25 <= ws_pnl.max_row:
-            m_lbl = ws_pnl.cell(r25, 1).value
-            if not m_lbl:
-                break
-            monthly_trend_2025.append({
-                "month": str(m_lbl).strip(),
-                "revenue": _num(ws_pnl.cell(r25, 2).value, f"Monthly_PnL!B{r25}"),
-            })
-            r25 += 1
-    except ValueError:
-        pass
+    ws_yoy = wb["YoY_Comparison"] if "YoY_Comparison" in wb.sheetnames else None
+    if ws_yoy is not None:
+        try:
+            sec25 = _find_section_row(ws_yoy, "Monthly P&L 2025")
+            row25: dict[str, int] = {}
+            rr = sec25 + 2
+            while rr <= ws_yoy.max_row:
+                k = ws_yoy.cell(rr, 1).value
+                if not k:
+                    break
+                row25[str(k).strip()] = rr
+                rr += 1
+            metric_keys = [
+                "revenue",
+                "cogs",
+                "gross_profit",
+                "gm_pct",
+                "admin_exp",
+                "sales_exp",
+                "total_opex",
+                "net_ordinary_income",
+                "interest",
+                "depreciation",
+                "ebitda",
+            ]
+            if all(k in row25 for k in metric_keys):
+                for idx_m, mon in enumerate(
+                    [
+                        "Jan",
+                        "Feb",
+                        "Mar",
+                        "Apr",
+                        "May",
+                        "Jun",
+                        "Jul",
+                        "Aug",
+                        "Sep",
+                        "Oct",
+                        "Nov",
+                        "Dec",
+                    ]
+                ):
+                    rec: dict[str, Any] = {"month": f"{mon} 2025"}
+                    for k in metric_keys:
+                        field = (
+                            "net_operating_income" if k == "net_ordinary_income" else k
+                        )
+                        rec[field] = _num(
+                            ws_yoy.cell(row25[k], 3 + idx_m).value,
+                            f"YoY_Comparison!R{row25[k]}C{3 + idx_m} ({k})",
+                        )
+                    monthly_trend_2025.append(rec)
+        except ValueError:
+            monthly_trend_2025 = []
+    if not monthly_trend_2025:
+        try:
+            r25_sec = _find_section_row(ws_pnl, "2025 Monthly Revenue")
+            r25 = r25_sec + 2
+            while r25 <= ws_pnl.max_row:
+                m_lbl = ws_pnl.cell(r25, 1).value
+                if not m_lbl:
+                    break
+                monthly_trend_2025.append(
+                    {
+                        "month": str(m_lbl).strip(),
+                        "revenue": _num(
+                            ws_pnl.cell(r25, 2).value, f"Monthly_PnL!B{r25}"
+                        ),
+                    }
+                )
+                r25 += 1
+        except ValueError:
+            pass
     data["monthly_trend_2025"] = monthly_trend_2025
 
     # Monthly Direct Labor and Factory OH for the COGS 11-month chart.
@@ -207,6 +293,98 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
                 }
             )
     data["cogs_monthly"] = cogs_monthly
+
+    quarterly_yoy: list[dict[str, Any]] = []
+    cumulative_yoy: list[dict[str, Any]] = []
+    if ws_yoy is not None:
+
+        def _parse_yoy_periods(title_prefix: str) -> list[dict[str, Any]]:
+            try:
+                sec = _find_section_row(ws_yoy, title_prefix)
+            except ValueError:
+                return []
+            out: list[dict[str, Any]] = []
+            rr = sec + 2
+            while rr <= ws_yoy.max_row:
+                period = ws_yoy.cell(rr, 1).value
+                if not period:
+                    break
+                out.append(
+                    {
+                        "period": str(period).strip(),
+                        "revenue_2025": _num(
+                            ws_yoy.cell(rr, 2).value, f"YoY_Comparison!B{rr}"
+                        ),
+                        "revenue_2026": _num(
+                            ws_yoy.cell(rr, 3).value, f"YoY_Comparison!C{rr}"
+                        ),
+                        "revenue_delta": _num(
+                            ws_yoy.cell(rr, 4).value, f"YoY_Comparison!D{rr}"
+                        ),
+                        "revenue_delta_pct": _num(
+                            ws_yoy.cell(rr, 5).value, f"YoY_Comparison!E{rr}"
+                        ),
+                        "gross_profit_2025": _num(
+                            ws_yoy.cell(rr, 6).value, f"YoY_Comparison!F{rr}"
+                        ),
+                        "gross_profit_2026": _num(
+                            ws_yoy.cell(rr, 7).value, f"YoY_Comparison!G{rr}"
+                        ),
+                        "ebitda_2025": _num(
+                            ws_yoy.cell(rr, 8).value, f"YoY_Comparison!H{rr}"
+                        ),
+                        "ebitda_2026": _num(
+                            ws_yoy.cell(rr, 9).value, f"YoY_Comparison!I{rr}"
+                        ),
+                        "ebitda_delta": _num(
+                            ws_yoy.cell(rr, 10).value, f"YoY_Comparison!J{rr}"
+                        ),
+                        "ebitda_delta_pct": _num(
+                            ws_yoy.cell(rr, 11).value, f"YoY_Comparison!K{rr}"
+                        ),
+                    }
+                )
+                rr += 1
+            return out
+
+        quarterly_yoy = _parse_yoy_periods("Quarterly YoY")
+        cumulative_yoy = _parse_yoy_periods("Cumulative YTD YoY")
+
+        try:
+            cogs_sec = _find_section_row(ws_yoy, "COGS Monthly 2025 vs 2026")
+            cr = cogs_sec + 2
+            idx_c = 0
+            while cr <= ws_yoy.max_row and idx_c < len(cogs_monthly):
+                if not ws_yoy.cell(cr, 1).value:
+                    break
+                cogs_monthly[idx_c].update(
+                    {
+                        "direct_labor_2025": _num(
+                            ws_yoy.cell(cr, 2).value, f"YoY_Comparison!B{cr}"
+                        ),
+                        "factory_oh_2025": _num(
+                            ws_yoy.cell(cr, 3).value, f"YoY_Comparison!C{cr}"
+                        ),
+                        "direct_labor_2026": _num(
+                            ws_yoy.cell(cr, 4).value, f"YoY_Comparison!D{cr}"
+                        ),
+                        "factory_oh_2026": _num(
+                            ws_yoy.cell(cr, 5).value, f"YoY_Comparison!E{cr}"
+                        ),
+                        "total_dl_oh_2025": _num(
+                            ws_yoy.cell(cr, 6).value, f"YoY_Comparison!F{cr}"
+                        ),
+                        "total_dl_oh_2026": _num(
+                            ws_yoy.cell(cr, 7).value, f"YoY_Comparison!G{cr}"
+                        ),
+                    }
+                )
+                cr += 1
+                idx_c += 1
+        except ValueError:
+            pass
+    data["quarterly_yoy"] = quarterly_yoy
+    data["cumulative_yoy"] = cumulative_yoy
 
     # ------------------------------------------------------------------
     # 2. KPI_Summary -> ytd_summary, pl_oct, ebitda_schedule
@@ -253,6 +431,32 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         "net_income_ytd26": ytd_26["net_income_ytd"],
         "net_income_ytd25": ytd_25["net_income_ytd"],
     }
+    latest_short_tokens = {m.split()[0] for m in months}
+    py_months_ytd = [
+        m
+        for m in monthly_trend_2025
+        if str(m.get("month", "")).split()[0] in latest_short_tokens
+    ]
+    if py_months_ytd and all("ebitda" in m for m in py_months_ytd):
+        data["ytd_summary"]["ebitda_ytd25"] = sum(
+            float(m.get("ebitda") or 0.0) for m in py_months_ytd
+        )
+    if monthly_trend and all("ebitda" in m for m in monthly_trend):
+        data["ytd_summary"]["ebitda_ytd26"] = sum(
+            float(m.get("ebitda") or 0.0) for m in monthly_trend
+        )
+    if py_months_ytd and all("gross_profit" in m for m in py_months_ytd):
+        data["ytd_summary"]["gross_margin_ytd25"] = (
+            sum(float(m.get("gross_profit") or 0.0) for m in py_months_ytd)
+            / data["ytd_summary"]["revenue_ytd25"]
+            if data["ytd_summary"]["revenue_ytd25"]
+            else 0.0
+        )
+    data["ytd_summary"]["gross_margin_ytd26"] = (
+        data["ytd_summary"]["gross_profit_ytd26"] / data["ytd_summary"]["revenue_ytd26"]
+        if data["ytd_summary"]["revenue_ytd26"]
+        else 0.0
+    )
 
     pl_sec = _find_section_row(ws_kpi, "Periodic P&L")
     data["pl_oct"] = _read_kv_block(ws_kpi, pl_sec + 2, val_col=3)
@@ -300,20 +504,36 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         cat = ws_opx.cell(lr, 1).value
         if not cat:
             break
-        line_items.append({
-            "category": str(cat).strip(),
-            "label": str(ws_opx.cell(lr, 2).value).strip(),
-            "oct25": _num(ws_opx.cell(lr, 3).value, f"OPEX_YoY!C{lr}"),
-            "oct26": _num(ws_opx.cell(lr, 4).value, f"OPEX_YoY!D{lr}"),
-            "yoy_pct": _num(ws_opx.cell(lr, 5).value, f"OPEX_YoY!E{lr}"),
-            "ytd25": _num(ws_opx.cell(lr, 6).value, f"OPEX_YoY!F{lr}"),
-            "ytd26": _num(ws_opx.cell(lr, 7).value, f"OPEX_YoY!G{lr}"),
-        })
+        month_prior = _num(ws_opx.cell(lr, 3).value, f"OPEX_YoY!C{lr}")
+        month_current = _num(ws_opx.cell(lr, 4).value, f"OPEX_YoY!D{lr}")
+        line_items.append(
+            {
+                "category": str(cat).strip(),
+                "label": str(ws_opx.cell(lr, 2).value).strip(),
+                "month_prior_year": month_prior,
+                "month_current": month_current,
+                "delta": month_current - month_prior,
+                "yoy_pct": _num(ws_opx.cell(lr, 5).value, f"OPEX_YoY!E{lr}"),
+                "ytd25": _num(ws_opx.cell(lr, 6).value, f"OPEX_YoY!F{lr}"),
+                "ytd26": _num(ws_opx.cell(lr, 7).value, f"OPEX_YoY!G{lr}"),
+                # Backward-compatible aliases (legacy keys were mislabelled Oct 2026).
+                "oct25": month_prior,
+                "oct26": month_current,
+            }
+        )
         lr += 1
 
     m_idx_latest = len(months) - 1
-    oct_25_admin = series_2025[m_idx_latest]["admin_exp"] if len(series_2025) > m_idx_latest else 0.0
-    oct_25_sales = series_2025[m_idx_latest]["sales_exp"] if len(series_2025) > m_idx_latest else 0.0
+    oct_25_admin = (
+        series_2025[m_idx_latest]["admin_exp"]
+        if len(series_2025) > m_idx_latest
+        else 0.0
+    )
+    oct_25_sales = (
+        series_2025[m_idx_latest]["sales_exp"]
+        if len(series_2025) > m_idx_latest
+        else 0.0
+    )
     oct_26_admin = series_2026[-1]["admin_exp"] if series_2026 else 0.0
     oct_26_sales = series_2026[-1]["sales_exp"] if series_2026 else 0.0
     tot_25 = oct_25_admin + oct_25_sales
@@ -324,10 +544,14 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         "oct_yoy": {
             "admin_oct25": oct_25_admin,
             "admin_oct26": oct_26_admin,
-            "admin_yoy_pct": ((oct_26_admin - oct_25_admin) / oct_25_admin) if oct_25_admin else 0.0,
+            "admin_yoy_pct": ((oct_26_admin - oct_25_admin) / oct_25_admin)
+            if oct_25_admin
+            else 0.0,
             "sales_oct25": oct_25_sales,
             "sales_oct26": oct_26_sales,
-            "sales_yoy_pct": ((oct_26_sales - oct_25_sales) / oct_25_sales) if oct_25_sales else 0.0,
+            "sales_yoy_pct": ((oct_26_sales - oct_25_sales) / oct_25_sales)
+            if oct_25_sales
+            else 0.0,
             "total_oct25": tot_25,
             "total_oct26": tot_26,
             "total_yoy_pct": ((tot_26 - tot_25) / tot_25) if tot_25 else 0.0,
@@ -337,13 +561,19 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             {
                 "group": item["category"],
                 "name": item["label"],
-                "oct": item["oct25"],
-                "nov": item["oct26"],
+                "prior_year": item["month_prior_year"],
+                "current": item["month_current"],
+                "delta": item["delta"],
                 "ytd25": item["ytd25"],
                 "ytd26": item["ytd26"],
                 "yoy_pct": item["yoy_pct"],
+                # Backward-compatible aliases.
+                "oct": item["month_prior_year"],
+                "nov": item["month_current"],
             }
-            for item in sorted(line_items, key=lambda item: abs(item["ytd26"]), reverse=True)[:5]
+            for item in sorted(
+                line_items, key=lambda item: abs(item["ytd26"]), reverse=True
+            )[:8]
         ],
     }
 
@@ -369,8 +599,10 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         r += 1
 
     other_wc_fields = [
-        "wc_delta_undeposited", "wc_delta_employee_advances",
-        "wc_delta_credit_cards", "wc_delta_accrued_expenses",
+        "wc_delta_undeposited",
+        "wc_delta_employee_advances",
+        "wc_delta_credit_cards",
+        "wc_delta_accrued_expenses",
         "wc_delta_payroll_liabilities",
     ]
     cf_ytd["wc_delta_other"] = sum(cf_ytd[f] for f in other_wc_fields)
@@ -392,7 +624,9 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             cf_ytd_derived[key] = sum(arr)
 
     data["cash_flow"] = {
-        "title": str(ws_cf.cell(1, 1).value or "Statement of Cash Flows (Indirect Method)"),
+        "title": str(
+            ws_cf.cell(1, 1).value or "Statement of Cash Flows (Indirect Method)"
+        ),
         "cf_available": cf_available,
         **cf_ytd_derived,
         "months": months,
@@ -426,7 +660,9 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         }
         return {
             "opening_cash": float((cf_monthly.get("opening_cash") or [0.0])[0]),
-            "closing_cash": float((cf_monthly.get("closing_cash") or [0.0])[closing_idx]),
+            "closing_cash": float(
+                (cf_monthly.get("closing_cash") or [0.0])[closing_idx]
+            ),
             "net_cfo": _sum_upto("net_cfo", count),
             "net_cfi": _sum_upto("net_cfi", count),
             "net_cff": _sum_upto("net_cff", count),
@@ -497,29 +733,37 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             break
         n_str = str(name).strip()
         if n_str == "AR_REPORTED_TOTAL":
-            ar_totals.update({
-                "current": _num(ws_bs.cell(ar_r, 2).value, f"AR_AP_BS!B{ar_r}"),
-                "d1_30": _num(ws_bs.cell(ar_r, 3).value, f"AR_AP_BS!C{ar_r}"),
-                "d31_60": _num(ws_bs.cell(ar_r, 4).value, f"AR_AP_BS!D{ar_r}"),
-                "d61_90": _num(ws_bs.cell(ar_r, 5).value, f"AR_AP_BS!E{ar_r}"),
-                "over90": _num(ws_bs.cell(ar_r, 6).value, f"AR_AP_BS!F{ar_r}"),
-                "total": _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}"),
-            })
+            ar_totals.update(
+                {
+                    "current": _num(ws_bs.cell(ar_r, 2).value, f"AR_AP_BS!B{ar_r}"),
+                    "d1_30": _num(ws_bs.cell(ar_r, 3).value, f"AR_AP_BS!C{ar_r}"),
+                    "d31_60": _num(ws_bs.cell(ar_r, 4).value, f"AR_AP_BS!D{ar_r}"),
+                    "d61_90": _num(ws_bs.cell(ar_r, 5).value, f"AR_AP_BS!E{ar_r}"),
+                    "over90": _num(ws_bs.cell(ar_r, 6).value, f"AR_AP_BS!F{ar_r}"),
+                    "total": _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}"),
+                }
+            )
         elif n_str == "AR_INTERCOMPANY":
-            ar_totals["intercompany"] = _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}")
+            ar_totals["intercompany"] = _num(
+                ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}"
+            )
         elif n_str == "AR_THIRD_PARTY":
-            ar_totals["third_party"] = _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}")
+            ar_totals["third_party"] = _num(
+                ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}"
+            )
         else:
-            ar_rows.append({
-                "name": n_str,
-                "current": _num(ws_bs.cell(ar_r, 2).value, f"AR_AP_BS!B{ar_r}"),
-                "d1_30": _num(ws_bs.cell(ar_r, 3).value, f"AR_AP_BS!C{ar_r}"),
-                "d31_60": _num(ws_bs.cell(ar_r, 4).value, f"AR_AP_BS!D{ar_r}"),
-                "d61_90": _num(ws_bs.cell(ar_r, 5).value, f"AR_AP_BS!E{ar_r}"),
-                "over90": _num(ws_bs.cell(ar_r, 6).value, f"AR_AP_BS!F{ar_r}"),
-                "total": _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}"),
-                "nature": str(ws_bs.cell(ar_r, 8).value or "3rd Party"),
-            })
+            ar_rows.append(
+                {
+                    "name": n_str,
+                    "current": _num(ws_bs.cell(ar_r, 2).value, f"AR_AP_BS!B{ar_r}"),
+                    "d1_30": _num(ws_bs.cell(ar_r, 3).value, f"AR_AP_BS!C{ar_r}"),
+                    "d31_60": _num(ws_bs.cell(ar_r, 4).value, f"AR_AP_BS!D{ar_r}"),
+                    "d61_90": _num(ws_bs.cell(ar_r, 5).value, f"AR_AP_BS!E{ar_r}"),
+                    "over90": _num(ws_bs.cell(ar_r, 6).value, f"AR_AP_BS!F{ar_r}"),
+                    "total": _num(ws_bs.cell(ar_r, 7).value, f"AR_AP_BS!G{ar_r}"),
+                    "nature": str(ws_bs.cell(ar_r, 8).value or "3rd Party"),
+                }
+            )
         ar_r += 1
 
     ar_rows.sort(key=lambda x: x["total"], reverse=True)
@@ -566,31 +810,41 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             break
         n_str = str(name).strip()
         if n_str == "AP_REPORTED_TOTAL":
-            ap_totals.update({
-                "current": _num(ws_bs.cell(ap_r, 2).value, f"AR_AP_BS!B{ap_r}"),
-                "d1_30": _num(ws_bs.cell(ap_r, 3).value, f"AR_AP_BS!C{ap_r}"),
-                "d31_60": _num(ws_bs.cell(ap_r, 4).value, f"AR_AP_BS!D{ap_r}"),
-                "d61_90": _num(ws_bs.cell(ap_r, 5).value, f"AR_AP_BS!E{ap_r}"),
-                "over90": _num(ws_bs.cell(ap_r, 6).value, f"AR_AP_BS!F{ap_r}"),
-                "total": _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"),
-            })
+            ap_totals.update(
+                {
+                    "current": _num(ws_bs.cell(ap_r, 2).value, f"AR_AP_BS!B{ap_r}"),
+                    "d1_30": _num(ws_bs.cell(ap_r, 3).value, f"AR_AP_BS!C{ap_r}"),
+                    "d31_60": _num(ws_bs.cell(ap_r, 4).value, f"AR_AP_BS!D{ap_r}"),
+                    "d61_90": _num(ws_bs.cell(ap_r, 5).value, f"AR_AP_BS!E{ap_r}"),
+                    "over90": _num(ws_bs.cell(ap_r, 6).value, f"AR_AP_BS!F{ap_r}"),
+                    "total": _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"),
+                }
+            )
         elif n_str == "AP_ADVANCE_SUPPLIER":
-            ap_totals["advance_to_supplier"] = _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}")
+            ap_totals["advance_to_supplier"] = _num(
+                ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"
+            )
         elif n_str == "AP_INTERCOMPANY":
-            ap_totals["intercompany"] = _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}")
+            ap_totals["intercompany"] = _num(
+                ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"
+            )
         elif n_str == "AP_PAYABLE_3RD":
-            ap_totals["payable_to_3rd"] = _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}")
+            ap_totals["payable_to_3rd"] = _num(
+                ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"
+            )
         else:
-            ap_rows.append({
-                "name": n_str,
-                "current": _num(ws_bs.cell(ap_r, 2).value, f"AR_AP_BS!B{ap_r}"),
-                "d1_30": _num(ws_bs.cell(ap_r, 3).value, f"AR_AP_BS!C{ap_r}"),
-                "d31_60": _num(ws_bs.cell(ap_r, 4).value, f"AR_AP_BS!D{ap_r}"),
-                "d61_90": _num(ws_bs.cell(ap_r, 5).value, f"AR_AP_BS!E{ap_r}"),
-                "over90": _num(ws_bs.cell(ap_r, 6).value, f"AR_AP_BS!F{ap_r}"),
-                "total": _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"),
-                "kind": str(ws_bs.cell(ap_r, 8).value or "3rd Party"),
-            })
+            ap_rows.append(
+                {
+                    "name": n_str,
+                    "current": _num(ws_bs.cell(ap_r, 2).value, f"AR_AP_BS!B{ap_r}"),
+                    "d1_30": _num(ws_bs.cell(ap_r, 3).value, f"AR_AP_BS!C{ap_r}"),
+                    "d31_60": _num(ws_bs.cell(ap_r, 4).value, f"AR_AP_BS!D{ap_r}"),
+                    "d61_90": _num(ws_bs.cell(ap_r, 5).value, f"AR_AP_BS!E{ap_r}"),
+                    "over90": _num(ws_bs.cell(ap_r, 6).value, f"AR_AP_BS!F{ap_r}"),
+                    "total": _num(ws_bs.cell(ap_r, 7).value, f"AR_AP_BS!G{ap_r}"),
+                    "kind": str(ws_bs.cell(ap_r, 8).value or "3rd Party"),
+                }
+            )
         ap_r += 1
 
     ap_rows.sort(key=lambda x: x["total"], reverse=True)
@@ -614,7 +868,9 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
     ap_3rd = with_pcts(ap_3rd)
     ap_ico = with_pcts(ap_ico)
     ap_ex_interco = with_pcts(ap_ex_interco)
-    ap_3rd_rows = [row for row in ap_rows if row["kind"] == "3rd Party" and row["total"] > 0]
+    ap_3rd_rows = [
+        row for row in ap_rows if row["kind"] == "3rd Party" and row["total"] > 0
+    ]
     ap_3rd_tot = ap_3rd["total"] or 1.0
     data["ap_aging"] = {
         "rows": ap_rows,
@@ -658,7 +914,9 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             "production_payroll": hr_m["production_payroll"],
             "admin_payroll": hr_m["admin_payroll"],
             "payroll_processing_fees": hr_m["payroll_processing_fees"],
-            "total_labor_oct": hr_m["direct_labor"] + hr_m["production_payroll"] + hr_m["admin_payroll"],
+            "total_labor_oct": hr_m["direct_labor"]
+            + hr_m["production_payroll"]
+            + hr_m["admin_payroll"],
         },
         "ytd": {
             "direct_labor": hr_y26["direct_labor"],
@@ -669,8 +927,12 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             "admin_payroll_prior": hr_y25["admin_payroll"],
             "payroll_processing_fees": hr_y26["payroll_processing_fees"],
             "payroll_processing_fees_prior": hr_y25["payroll_processing_fees"],
-            "total_labor_ytd26": hr_y26["direct_labor"] + hr_y26["production_payroll"] + hr_y26["admin_payroll"],
-            "total_labor_ytd25": hr_y25["direct_labor"] + hr_y25["production_payroll"] + hr_y25["admin_payroll"],
+            "total_labor_ytd26": hr_y26["direct_labor"]
+            + hr_y26["production_payroll"]
+            + hr_y26["admin_payroll"],
+            "total_labor_ytd25": hr_y25["direct_labor"]
+            + hr_y25["production_payroll"]
+            + hr_y25["admin_payroll"],
         },
     }
 
@@ -685,14 +947,16 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         if str(cname).strip() == "TOTAL_CUSTOMERS":
             total_sales_cust = _num(ws_top.cell(cr, 2).value, f"Top_Customer_SKU!B{cr}")
             break
-        top_customers.append({
-            "name": str(cname).strip(),
-            "sales": _num(ws_top.cell(cr, 2).value, f"Top_Customer_SKU!B{cr}"),
-            "cost": _num(ws_top.cell(cr, 3).value, f"Top_Customer_SKU!C{cr}"),
-            "gp": _num(ws_top.cell(cr, 4).value, f"Top_Customer_SKU!D{cr}"),
-            "gm_pct": _num(ws_top.cell(cr, 5).value, f"Top_Customer_SKU!E{cr}"),
-            "share_pct": _num(ws_top.cell(cr, 6).value, f"Top_Customer_SKU!F{cr}"),
-        })
+        top_customers.append(
+            {
+                "name": str(cname).strip(),
+                "sales": _num(ws_top.cell(cr, 2).value, f"Top_Customer_SKU!B{cr}"),
+                "cost": _num(ws_top.cell(cr, 3).value, f"Top_Customer_SKU!C{cr}"),
+                "gp": _num(ws_top.cell(cr, 4).value, f"Top_Customer_SKU!D{cr}"),
+                "gm_pct": _num(ws_top.cell(cr, 5).value, f"Top_Customer_SKU!E{cr}"),
+                "share_pct": _num(ws_top.cell(cr, 6).value, f"Top_Customer_SKU!F{cr}"),
+            }
+        )
         cr += 1
     data["top_customers"] = top_customers
     data["total_sales_cust"] = total_sales_cust
@@ -708,14 +972,16 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         if str(iname).strip() == "TOTAL_ITEMS":
             total_item_sales = _num(ws_top.cell(ir, 2).value, f"Top_Customer_SKU!B{ir}")
             break
-        top_items.append({
-            "name": str(iname).strip(),
-            "sales": _num(ws_top.cell(ir, 2).value, f"Top_Customer_SKU!B{ir}"),
-            "cogs": _num(ws_top.cell(ir, 3).value, f"Top_Customer_SKU!C{ir}"),
-            "gp": _num(ws_top.cell(ir, 4).value, f"Top_Customer_SKU!D{ir}"),
-            "gm_pct": _num(ws_top.cell(ir, 5).value, f"Top_Customer_SKU!E{ir}"),
-            "share_pct": _num(ws_top.cell(ir, 6).value, f"Top_Customer_SKU!F{ir}"),
-        })
+        top_items.append(
+            {
+                "name": str(iname).strip(),
+                "sales": _num(ws_top.cell(ir, 2).value, f"Top_Customer_SKU!B{ir}"),
+                "cogs": _num(ws_top.cell(ir, 3).value, f"Top_Customer_SKU!C{ir}"),
+                "gp": _num(ws_top.cell(ir, 4).value, f"Top_Customer_SKU!D{ir}"),
+                "gm_pct": _num(ws_top.cell(ir, 5).value, f"Top_Customer_SKU!E{ir}"),
+                "share_pct": _num(ws_top.cell(ir, 6).value, f"Top_Customer_SKU!F{ir}"),
+            }
+        )
         ir += 1
     data["top_items"] = top_items
     data["total_item_sales"] = total_item_sales
@@ -729,12 +995,18 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         if not sname:
             break
         if str(sname).strip() == "TOTAL_INVENTORY_SKUS":
-            inventory_sku_total = _num(ws_top.cell(sr, 2).value, f"Top_Customer_SKU!B{sr}")
+            inventory_sku_total = _num(
+                ws_top.cell(sr, 2).value, f"Top_Customer_SKU!B{sr}"
+            )
             break
-        inventory_skus.append({
-            "name": str(sname).strip(),
-            "asset_value": _num(ws_top.cell(sr, 2).value, f"Top_Customer_SKU!B{sr}"),
-        })
+        inventory_skus.append(
+            {
+                "name": str(sname).strip(),
+                "asset_value": _num(
+                    ws_top.cell(sr, 2).value, f"Top_Customer_SKU!B{sr}"
+                ),
+            }
+        )
         sr += 1
     data["inventory_skus"] = inventory_skus
     data["inventory_sku_total"] = inventory_sku_total
@@ -747,26 +1019,185 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             pname = ws_top.cell(pr, 1).value
             if not pname:
                 break
-            customers_2025_pivot.append({
-                "name": str(pname).strip(),
-                "revenue": _num(ws_top.cell(pr, 2).value, f"Top_Customer_SKU!B{pr}"),
-                "share": _num(ws_top.cell(pr, 3).value, f"Top_Customer_SKU!C{pr}"),
-            })
+            customers_2025_pivot.append(
+                {
+                    "name": str(pname).strip(),
+                    "revenue": _num(
+                        ws_top.cell(pr, 2).value, f"Top_Customer_SKU!B{pr}"
+                    ),
+                    "share": _num(ws_top.cell(pr, 3).value, f"Top_Customer_SKU!C{pr}"),
+                }
+            )
             pr += 1
     except ValueError:
         pass
     data["customers_2025_pivot"] = customers_2025_pivot
 
+    sales_mix_yoy: dict[str, Any] = {
+        "available": False,
+        "reason": "prior_year_sales_detail_missing",
+        "items": [],
+        "customers": [],
+        "totals": {},
+    }
+    if "Sales_Mix_YoY" in wb.sheetnames:
+        ws_mix = wb["Sales_Mix_YoY"]
+        mix_status = str(ws_mix.cell(3, 2).value or "").strip()
+        if mix_status and mix_status != "MISSING_PRIOR_YEAR_DETAIL":
+            sales_mix_yoy["available"] = True
+            sales_mix_yoy["status"] = mix_status
+            try:
+                items_sec = _find_section_row(ws_mix, "SKU Mix YoY")
+                ir = items_sec + 2
+                while ir <= ws_mix.max_row:
+                    nm = ws_mix.cell(ir, 1).value
+                    if not nm or str(nm).strip() == "TOTAL":
+                        break
+                    sales_mix_yoy["items"].append(
+                        {
+                            "name": str(nm).strip(),
+                            "sales_2025": _num(
+                                ws_mix.cell(ir, 2).value, f"Sales_Mix_YoY!B{ir}"
+                            ),
+                            "share_2025": _num(
+                                ws_mix.cell(ir, 3).value, f"Sales_Mix_YoY!C{ir}"
+                            ),
+                            "sales_2026": _num(
+                                ws_mix.cell(ir, 4).value, f"Sales_Mix_YoY!D{ir}"
+                            ),
+                            "share_2026": _num(
+                                ws_mix.cell(ir, 5).value, f"Sales_Mix_YoY!E{ir}"
+                            ),
+                            "delta_share_pp": _num(
+                                ws_mix.cell(ir, 6).value, f"Sales_Mix_YoY!F{ir}"
+                            ),
+                            "gm_pct_2026": _num(
+                                ws_mix.cell(ir, 7).value, f"Sales_Mix_YoY!G{ir}"
+                            ),
+                        }
+                    )
+                    ir += 1
+            except ValueError:
+                pass
+            try:
+                cust_sec = _find_section_row(ws_mix, "Customer Mix YoY")
+                cr = cust_sec + 2
+                while cr <= ws_mix.max_row:
+                    nm = ws_mix.cell(cr, 1).value
+                    if not nm or str(nm).strip() == "TOTAL":
+                        break
+                    sales_mix_yoy["customers"].append(
+                        {
+                            "name": str(nm).strip(),
+                            "sales_2025": _num(
+                                ws_mix.cell(cr, 2).value, f"Sales_Mix_YoY!B{cr}"
+                            ),
+                            "share_2025": _num(
+                                ws_mix.cell(cr, 3).value, f"Sales_Mix_YoY!C{cr}"
+                            ),
+                            "sales_2026": _num(
+                                ws_mix.cell(cr, 4).value, f"Sales_Mix_YoY!D{cr}"
+                            ),
+                            "share_2026": _num(
+                                ws_mix.cell(cr, 5).value, f"Sales_Mix_YoY!E{cr}"
+                            ),
+                            "delta_share_pp": _num(
+                                ws_mix.cell(cr, 6).value, f"Sales_Mix_YoY!F{cr}"
+                            ),
+                            "gm_pct_2026": _num(
+                                ws_mix.cell(cr, 7).value, f"Sales_Mix_YoY!G{cr}"
+                            ),
+                        }
+                    )
+                    cr += 1
+            except ValueError:
+                pass
+            if not sales_mix_yoy["items"] and not sales_mix_yoy["customers"]:
+                sales_mix_yoy["available"] = False
+                sales_mix_yoy["reason"] = "prior_year_sales_detail_missing"
+    data["sales_mix_yoy"] = sales_mix_yoy
+
     # ------------------------------------------------------------------
     # 7. Accounting Reconciliation Checks & Metadata
     # ------------------------------------------------------------------
     monthly_revenue_total = sum(m["revenue"] for m in monthly_trend)
-    _require_reconciles("Monthly revenue total vs YTD P&L revenue", monthly_revenue_total, data["ytd_summary"]["revenue_ytd26"])
-    _require_reconciles("YTD gross profit vs revenue less COGS", data["ytd_summary"]["revenue_ytd26"] - data["ytd_summary"]["cogs_ytd26"], data["ytd_summary"]["gross_profit_ytd26"])
-    _require_reconciles("Balance Sheet assets vs liabilities and equity", data["balance_sheet"]["total_assets"], data["balance_sheet"]["total_liabilities_and_equity"])
-    _require_reconciles("AR aging total vs Balance Sheet net AR", data["ar_aging"]["totals"]["total"], data["balance_sheet"]["ar_net"])
-    _require_reconciles("AP aging total vs Balance Sheet accounts payable", data["ap_aging"]["totals"]["total"], data["balance_sheet"]["accounts_payable"])
-    _require_reconciles("Inventory SKU total vs INV sheet total", inventory_sku_total, data["inventory_breakdown"]["total_inventory_asset_value"])
+    _require_reconciles(
+        "Monthly revenue total vs YTD P&L revenue",
+        monthly_revenue_total,
+        data["ytd_summary"]["revenue_ytd26"],
+    )
+    if py_months_ytd:
+        _require_reconciles(
+            "2025 monthly revenue total vs YTD 2025 P&L revenue",
+            sum(float(m.get("revenue") or 0.0) for m in py_months_ytd),
+            data["ytd_summary"]["revenue_ytd25"],
+        )
+        if all("gross_profit" in m for m in py_months_ytd):
+            _require_reconciles(
+                "2025 monthly gross profit total vs YTD 2025 gross profit",
+                sum(float(m.get("gross_profit") or 0.0) for m in py_months_ytd),
+                data["ytd_summary"]["gross_profit_ytd25"],
+            )
+        if all("total_opex" in m for m in py_months_ytd):
+            _require_reconciles(
+                "2025 monthly OPEX total vs YTD 2025 OPEX",
+                sum(float(m.get("total_opex") or 0.0) for m in py_months_ytd),
+                data["ytd_summary"]["total_opex_ytd25"],
+            )
+        if all("ebitda" in m for m in py_months_ytd):
+            _require_reconciles(
+                "2025 monthly EBITDA total vs YTD 2025 EBITDA",
+                sum(float(m.get("ebitda") or 0.0) for m in py_months_ytd),
+                data["ytd_summary"].get("ebitda_ytd25", 0.0),
+            )
+    if cumulative_yoy:
+        ytd_row = cumulative_yoy[-1]
+        _require_reconciles(
+            "Cumulative YoY YTD revenue 2025 vs YTD 2025 P&L revenue",
+            float(ytd_row.get("revenue_2025") or 0.0),
+            data["ytd_summary"]["revenue_ytd25"],
+        )
+        _require_reconciles(
+            "Cumulative YoY YTD revenue 2026 vs YTD 2026 P&L revenue",
+            float(ytd_row.get("revenue_2026") or 0.0),
+            data["ytd_summary"]["revenue_ytd26"],
+        )
+        if "ebitda_ytd25" in data["ytd_summary"]:
+            _require_reconciles(
+                "Cumulative YoY YTD EBITDA 2025 vs YTD 2025 EBITDA",
+                float(ytd_row.get("ebitda_2025") or 0.0),
+                data["ytd_summary"]["ebitda_ytd25"],
+            )
+            _require_reconciles(
+                "Cumulative YoY YTD EBITDA 2026 vs YTD 2026 EBITDA",
+                float(ytd_row.get("ebitda_2026") or 0.0),
+                data["ytd_summary"]["ebitda_ytd26"],
+            )
+    _require_reconciles(
+        "YTD gross profit vs revenue less COGS",
+        data["ytd_summary"]["revenue_ytd26"] - data["ytd_summary"]["cogs_ytd26"],
+        data["ytd_summary"]["gross_profit_ytd26"],
+    )
+    _require_reconciles(
+        "Balance Sheet assets vs liabilities and equity",
+        data["balance_sheet"]["total_assets"],
+        data["balance_sheet"]["total_liabilities_and_equity"],
+    )
+    _require_reconciles(
+        "AR aging total vs Balance Sheet net AR",
+        data["ar_aging"]["totals"]["total"],
+        data["balance_sheet"]["ar_net"],
+    )
+    _require_reconciles(
+        "AP aging total vs Balance Sheet accounts payable",
+        data["ap_aging"]["totals"]["total"],
+        data["balance_sheet"]["accounts_payable"],
+    )
+    _require_reconciles(
+        "Inventory SKU total vs INV sheet total",
+        inventory_sku_total,
+        data["inventory_breakdown"]["total_inventory_asset_value"],
+    )
     _cfy_nov = (data.get("cash_flow_ytd") or {}).get("nov") or {}
     if _cfy_nov:
         _require_reconciles(
@@ -826,7 +1257,11 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             key = label_map.get(metric)
             if key:
                 raw_v = ws_chk.cell(rr, 4).value
-                sales_recon[key] = _num(raw_v, f"12M_Check!D{rr}") if isinstance(raw_v, (int, float)) else 0.0
+                sales_recon[key] = (
+                    _num(raw_v, f"12M_Check!D{rr}")
+                    if isinstance(raw_v, (int, float))
+                    else 0.0
+                )
                 sales_recon[key + "_status"] = str(ws_chk.cell(rr, 5).value or "")
         twelve_month_check["position_checks"] = pos_checks
         twelve_month_check["sales_by_cust"] = sales_recon
@@ -848,18 +1283,32 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
         "ytd_source": {"workbook": viz_name, "sheet": "KPI_Summary"},
         "balance_sheet_source": {"workbook": viz_name, "sheet": "AR_AP_BS"},
         "cash_flow_source": {"workbook": viz_name, "sheet": "Cash_Flow"},
+        "yoy_source": {"workbook": viz_name, "sheet": "YoY_Comparison"},
+        "sales_mix_source": {"workbook": viz_name, "sheet": "Sales_Mix_YoY"},
     }
     data["data_quality"] = {
         "monthly_revenue_total": monthly_revenue_total,
-        "monthly_revenue_ytd_difference": monthly_revenue_total - data["ytd_summary"]["revenue_ytd26"],
+        "monthly_revenue_ytd_difference": monthly_revenue_total
+        - data["ytd_summary"]["revenue_ytd26"],
         "monthly_gross_profit_total": sum(m["gross_profit"] for m in monthly_trend),
         "ytd_gross_profit": data["ytd_summary"]["gross_profit_ytd26"],
-        "monthly_ytd_gross_profit_difference": sum(m["gross_profit"] for m in monthly_trend) - data["ytd_summary"]["gross_profit_ytd26"],
-        "balance_sheet_difference": data["balance_sheet"]["total_assets"] - data["balance_sheet"]["total_liabilities_and_equity"],
-        "ar_aging_bs_net_difference": data["ar_aging"]["totals"]["total"] - data["balance_sheet"]["ar_net"],
-        "ap_aging_bs_difference": data["ap_aging"]["totals"]["total"] - data["balance_sheet"]["accounts_payable"],
-        "inventory_bs_difference": data["inventory_breakdown"]["bs_total_inventory"] - inventory_sku_total,
+        "monthly_ytd_gross_profit_difference": sum(
+            m["gross_profit"] for m in monthly_trend
+        )
+        - data["ytd_summary"]["gross_profit_ytd26"],
+        "balance_sheet_difference": data["balance_sheet"]["total_assets"]
+        - data["balance_sheet"]["total_liabilities_and_equity"],
+        "ar_aging_bs_net_difference": data["ar_aging"]["totals"]["total"]
+        - data["balance_sheet"]["ar_net"],
+        "ap_aging_bs_difference": data["ap_aging"]["totals"]["total"]
+        - data["balance_sheet"]["accounts_payable"],
+        "inventory_bs_difference": data["inventory_breakdown"]["bs_total_inventory"]
+        - inventory_sku_total,
         "prior_year_monthly_comparison_available": len(series_2025) > 0,
+        "prior_year_monthly_pnl_available": bool(
+            py_months_ytd and all("ebitda" in m for m in py_months_ytd)
+        ),
+        "sales_mix_yoy_available": bool(sales_mix_yoy.get("available")),
         "cf_available": cf_available,
         "headcount_data_available": False,
         "twelve_month_check": twelve_month_check,
@@ -868,13 +1317,19 @@ def extract_from_viz(viz_path: str, output_json_path: str = OUTPUT_FILE) -> dict
             "top_customers_total": data.get("total_sales_cust", 0.0),
             "top_items_total": data.get("total_item_sales", 0.0),
             "monthly_revenue": monthly_trend[-1]["revenue"] if monthly_trend else 0.0,
-            "customer_minus_items": data.get("total_sales_cust", 0.0) - data.get("total_item_sales", 0.0),
-            "other_revenue_adjustments": (monthly_trend[-1]["revenue"] if monthly_trend else 0.0) - float(sales_recon.get("eligible_sales", 0.0)),
+            "customer_minus_items": data.get("total_sales_cust", 0.0)
+            - data.get("total_item_sales", 0.0),
+            "other_revenue_adjustments": (
+                monthly_trend[-1]["revenue"] if monthly_trend else 0.0
+            )
+            - float(sales_recon.get("eligible_sales", 0.0)),
         },
     }
 
     if output_json_path == OUTPUT_FILE:
-        output_json_path = os.path.join(os.path.dirname(viz_path), "extracted_data.json")
+        output_json_path = os.path.join(
+            os.path.dirname(viz_path), "extracted_data.json"
+        )
     wb.close()
     os.makedirs(os.path.dirname(output_json_path), exist_ok=True)
     with open(output_json_path, "w", encoding="utf-8") as f:

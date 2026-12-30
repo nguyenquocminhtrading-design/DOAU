@@ -9,8 +9,15 @@ import calendar
 from datetime import datetime
 
 from src.report.aging_scope import is_intercompany_row, resolve_ex_intercompany_buckets
-from src.report.exco_charts import month_year, quarter_rows, short_month
-from src.report.exco_format import esc, fmt_k, fmt_m, pct, pct_change
+from src.report.exco_charts import (
+    cumulative_yoy_rows,
+    month_year,
+    prior_year_map,
+    prior_year_ytd_records,
+    quarter_rows,
+    short_month,
+)
+from src.report.exco_format import esc, fmt_delta, fmt_k, fmt_m, pct, pct_change
 
 GM_TARGET = 0.15
 LOW_GM = 0.10
@@ -26,6 +33,22 @@ def _cur_pri(data: dict) -> tuple[dict, dict]:
 
 def _ytd_ebitda(data: dict) -> float:
     return sum(float(m.get("ebitda") or 0.0) for m in data.get("monthly_trend") or [])
+
+
+def _ytd_ebitda_prior(data: dict) -> float:
+    ytd = data.get("ytd_summary") or {}
+    if ytd.get("ebitda_ytd25") is not None:
+        return float(ytd.get("ebitda_ytd25") or 0.0)
+    prior = prior_year_ytd_records(data)
+    if prior and all("ebitda" in m for m in prior):
+        return sum(float(m.get("ebitda") or 0.0) for m in prior)
+    return 0.0
+
+
+def _prior_year_label(data: dict) -> str:
+    latest = str(data.get("latest_month") or "")
+    yr = month_year(latest)
+    return str(yr - 1) if yr else "prior year"
 
 
 def _ytd_gm(ytd: dict) -> float:
@@ -122,24 +145,25 @@ def aging_rows(data: dict, kind: str) -> tuple[list[dict], float, dict]:
 def exec_highlights(data: dict) -> list[str]:
     cur, pri = _cur_pri(data)
     ytd = data.get("ytd_summary") or {}
-    bs = data.get("balance_sheet") or {}
     latest = data.get("latest_month", "")
     mom = pct_change(cur.get("revenue"), pri.get("revenue"))
     yoy = ytd.get("revenue_chg_pct")
     if yoy is None:
         yoy = pct_change(ytd.get("revenue_ytd26"), ytd.get("revenue_ytd25"))
-    ca = float(bs.get("total_current_assets") or 0.0)
-    cl = float(bs.get("total_current_liabilities") or 0.0)
-    nwc = ca - cl
-    cr = (ca / cl) if cl else 0.0
+    gp26 = float(ytd.get("gross_profit_ytd26") or 0.0)
+    gp25 = float(ytd.get("gross_profit_ytd25") or 0.0)
+    eb26 = _ytd_ebitda(data)
+    eb25 = _ytd_ebitda_prior(data)
     return [
         f"<strong>Top-line:</strong> {esc(latest)} revenue hit <strong>{fmt_k(cur.get('revenue'))}</strong> "
         f"({_signed_pct(mom)} MoM vs {esc(short_month(pri.get('month')))}), but YTD sales remain "
         f"<strong>{_signed_pct(yoy)}</strong> YoY.",
         f"<strong>Margin:</strong> {esc(latest)} GM at <strong>{pct(cur.get('gm_pct'))}</strong> vs YTD "
-        f"<strong>{pct(_ytd_gm(ytd))}</strong>; reprice negative-GM SKUs and defend COGS.",
-        f"<strong>Liquidity ({_as_of_label(latest)}):</strong> BS cash <strong>{fmt_k(bs.get('cash_and_equiv'))}</strong>, NWC "
-        f"<strong>{fmt_m(nwc)}</strong>, Current Ratio <strong>{cr:.2f}x</strong>; target remains unconfirmed.",
+        f"<strong>{pct(_ytd_gm(ytd))}</strong>; YTD gross profit <strong>{fmt_k(gp26)}</strong> vs "
+        f"<strong>{fmt_k(gp25)}</strong> in {_prior_year_label(data)}.",
+        f"<strong>Earnings:</strong> YTD EBITDA <strong>{fmt_k(eb26)}</strong> vs "
+        f"<strong>{fmt_k(eb25)}</strong> in {_prior_year_label(data)}; operating cash flow YTD "
+        f"<strong>{fmt_k((data.get('cash_flow') or {}).get('net_cfo'))}</strong>.",
     ]
 
 
@@ -164,7 +188,43 @@ def title_quarterly(data: dict) -> str:
 
 
 def quarterly_bullets(data: dict) -> list[str]:
+    cum_rows = cumulative_yoy_rows(data)
     rows = quarter_rows(data)
+    if cum_rows:
+        first, last = cum_rows[0], cum_rows[-1]
+        rev25, rev26 = (
+            float(last.get("revenue_2025") or 0.0),
+            float(last.get("revenue_2026") or 0.0),
+        )
+        eb25, eb26 = (
+            float(last.get("ebitda_2025") or 0.0),
+            float(last.get("ebitda_2026") or 0.0),
+        )
+        rev_pct = pct_change(rev26, rev25)
+        eb_pct = pct_change(eb26, eb25)
+        worst_q = min(rows, key=lambda r: r["ebitda"]) if rows else None
+        if eb25 > 0 > eb26:
+            eb_phrase = (
+                f"YTD {fmt_k(eb26)} vs {fmt_k(eb25)} in prior year "
+                f"(swung negative YoY); gap widened materially."
+            )
+        else:
+            eb_phrase = (
+                f"YTD {fmt_k(eb26)} vs {fmt_k(eb25)} in prior year "
+                f"({_signed_pct(eb_pct)}); gap widened materially YoY."
+            )
+        bullets = [
+            f"<strong>Cumulative revenue:</strong> YTD {fmt_m(rev26)} vs {fmt_m(rev25)} in prior year "
+            f"({_signed_pct(rev_pct)}); {first.get('period')} {fmt_m(first.get('revenue_2026'))} vs "
+            f"{fmt_m(first.get('revenue_2025'))}.",
+            f"<strong>Cumulative EBITDA:</strong> {eb_phrase}",
+        ]
+        if worst_q is not None:
+            bullets.append(
+                f"<strong>Quarterly trend:</strong> Revenue {fmt_m(rows[0]['revenue'])} ({rows[0]['label']}) to "
+                f"{fmt_m(rows[-1]['revenue'])} ({rows[-1]['label']}); worst EBITDA {fmt_k(worst_q['ebitda'])} in {worst_q['label']}."
+            )
+        return bullets
     if not rows:
         return []
     first, last = rows[0], rows[-1]
@@ -249,8 +309,37 @@ def title_sku(data: dict) -> str:
     return f"Top SKU = {share * 100:.1f}% of {month_tag} Total Revenue at {'only ' if gm < GM_TARGET else ''}{pct(gm)} GM"
 
 
+def _mix_rows(data: dict, key: str) -> list[dict]:
+    mix = data.get("sales_mix_yoy") or {}
+    return [r for r in (mix.get(key) or []) if r.get("name")]
+
+
 def sku_bullets(data: dict) -> list[str]:
     items, total = top_items(data)
+    mix_items = _mix_rows(data, "items")
+    if mix_items:
+        movers = sorted(
+            mix_items,
+            key=lambda r: abs(float(r.get("delta_share_pp") or 0.0)),
+            reverse=True,
+        )
+        top_m = movers[0]
+        delta = float(top_m.get("delta_share_pp") or 0.0)
+        direction = "gained" if delta >= 0 else "lost"
+        low = [r for r in mix_items if float(r.get("gm_pct_2026") or 0.0) < LOW_GM]
+        negative = [r for r in mix_items if float(r.get("gm_pct_2026") or 0.0) < 0]
+        return [
+            f"<strong>Mix shift:</strong> {esc(top_m.get('name'))} {direction} {abs(delta):.1f}pp of sales mix "
+            f"({pct(top_m.get('share_2025'))} → {pct(top_m.get('share_2026'))}) Nov 2025 vs Nov 2026.",
+            f"<strong>Concentration:</strong> {len(mix_items)} SKUs compared; next movers: "
+            + ", ".join(
+                f"{esc(m.get('name'))} {float(m.get('delta_share_pp') or 0.0):+.1f}pp"
+                for m in movers[1:3]
+            )
+            + ".",
+            f"<strong>Margin mix:</strong> {len(low)} of {len(mix_items)} tracked SKUs sit below {LOW_GM * 100:.0f}% GM "
+            f"({len(negative)} negative) — reprice or de-prioritise.",
+        ]
     if not items:
         return []
     top = items[0]
@@ -264,7 +353,7 @@ def sku_bullets(data: dict) -> list[str]:
     return [
         f"<strong>Third-party SKU concentration:</strong> top SKU ({esc(top.get('name'))}) drives {share * 100:.1f}% of {month_tag} Total Revenue at {pct(gm)} GM.",
         f"<strong>Margin mix:</strong> {len(low)} of top {len(items)} SKUs sit below {LOW_GM * 100:.0f}% GM ({len(negative)} negative) — reprice or de-prioritise.",
-        "<strong>Action:</strong> shift volume toward higher-margin nut/snack SKUs and renegotiate low-margin bulk lines.",
+        "<strong>Data gap:</strong> Nov 2025 prior-year sales detail not supplied — YoY mix comparison pending; renegotiate low-margin bulk lines.",
     ]
 
 
@@ -285,6 +374,28 @@ def title_customer(data: dict) -> str:
 
 def customer_bullets(data: dict) -> list[str]:
     items, total = top_customers(data)
+    mix_customers = _mix_rows(data, "customers")
+    if mix_customers:
+        movers = sorted(
+            mix_customers,
+            key=lambda r: abs(float(r.get("delta_share_pp") or 0.0)),
+            reverse=True,
+        )
+        top_m = movers[0]
+        delta = float(top_m.get("delta_share_pp") or 0.0)
+        direction = "gained" if delta >= 0 else "lost"
+        top2_26 = sum(float(r.get("share_2026") or 0.0) for r in mix_customers[:2])
+        return [
+            f"<strong>Customer mix shift:</strong> {esc(top_m.get('name'))} {direction} {abs(delta):.1f}pp of sales mix "
+            f"({pct(top_m.get('share_2025'))} → {pct(top_m.get('share_2026'))}) Nov 2025 vs Nov 2026.",
+            f"<strong>Concentration:</strong> top 2 customers = {top2_26:.1f}% of third-party sales; next movers: "
+            + ", ".join(
+                f"{esc(m.get('name'))} {float(m.get('delta_share_pp') or 0.0):+.1f}pp"
+                for m in movers[1:3]
+            )
+            + ".",
+            f"<strong>Action:</strong> cap single-buyer dependency and reprice accounts below the {GM_TARGET * 100:.0f}% GM threshold.",
+        ]
     if not items:
         return []
     rev = _current_revenue(data)
@@ -308,7 +419,7 @@ def customer_bullets(data: dict) -> list[str]:
             "<strong>Margin mix:</strong> no negative-GM account in the top 8; protect GM while diversifying buyers."
         )
     bullets.append(
-        f"<strong>Action:</strong> cap single-buyer dependency and reprice accounts below the {GM_TARGET * 100:.0f}% GM threshold."
+        f"<strong>Data gap:</strong> Nov 2025 customer detail not supplied — YoY mix pending; cap dependency and reprice accounts below the {GM_TARGET * 100:.0f}% GM threshold."
     )
     return bullets
 
@@ -333,24 +444,54 @@ def title_pl(data: dict) -> str:
 def pl_bullets(data: dict) -> list[str]:
     cur, pri = _cur_pri(data)
     ytd = data.get("ytd_summary") or {}
-    delta = float(cur.get("total_opex") or 0.0) - float(pri.get("total_opex") or 0.0)
-    word = "fell" if delta < 0 else "rose"
+    rev26 = float(ytd.get("revenue_ytd26") or 0.0)
+    rev25 = float(ytd.get("revenue_ytd25") or 0.0)
+    gp26 = float(ytd.get("gross_profit_ytd26") or 0.0)
+    gp25 = float(ytd.get("gross_profit_ytd25") or 0.0)
+    opx26 = float(ytd.get("total_opex_ytd26") or 0.0)
+    opx25 = float(ytd.get("total_opex_ytd25") or 0.0)
+    eb26 = _ytd_ebitda(data)
+    eb25 = _ytd_ebitda_prior(data)
+    rev_pct = pct_change(rev26, rev25)
+    gm26 = gp26 / rev26 if rev26 else 0.0
+    gm25 = gp25 / rev25 if rev25 else 0.0
+    py_rec = prior_year_map(data).get(short_month(cur.get("month")), {})
+    gm_cur = float(cur.get("gm_pct") or 0.0)
+    gm_py = float(py_rec.get("gm_pct") or 0.0) if "gm_pct" in py_rec else None
+    month_txt = (
+        f"{esc(short_month(cur.get('month')))} GM {pct(gm_cur)} vs {pct(gm_py)} prior year"
+        if gm_py is not None
+        else f"{esc(short_month(cur.get('month')))} GM {pct(gm_cur)}"
+    )
     return [
-        f"<strong>SG&amp;A control:</strong> {esc(short_month(cur.get('month')))} OPEX {fmt_k(cur.get('total_opex'))} "
-        f"{word} {fmt_k(abs(delta))} MoM vs {esc(short_month(pri.get('month')))} {fmt_k(pri.get('total_opex'))}.",
-        f"<strong>Cost structure:</strong> YTD COGS {fmt_m(ytd.get('cogs_ytd26'))} vs revenue "
-        f"{fmt_m(ytd.get('revenue_ytd26'))} leaves gross profit {fmt_k(ytd.get('gross_profit_ytd26'))}; "
-        "margin recovery needs COGS/pricing action.",
+        f"<strong>YTD revenue &amp; margin:</strong> Revenue {fmt_m(rev26)} vs {fmt_m(rev25)} "
+        f"({_signed_pct(rev_pct)}); gross profit {fmt_k(gp26)} vs {fmt_k(gp25)}; "
+        f"GM {pct(gm26)} vs {pct(gm25)}.",
+        f"<strong>YTD cost &amp; EBITDA:</strong> OPEX {fmt_m(opx26)} vs {fmt_m(opx25)} "
+        f"({fmt_delta(opx26 - opx25)}); EBITDA {fmt_k(eb26)} vs {fmt_k(eb25)}.",
+        f"<strong>Month margin:</strong> {month_txt}; YTD gross profit swings on COGS/pricing action.",
     ]
 
 
 # ---------------------------------------------------------------------------
 # Slide 9 — COGS Structure & OPEX Deep-Dive
 # ---------------------------------------------------------------------------
+def _drv_prior(d: dict) -> float:
+    if d.get("prior_year") is not None:
+        return float(d.get("prior_year") or 0.0)
+    return float(d.get("oct") or 0.0)
+
+
+def _drv_current(d: dict) -> float:
+    if d.get("current") is not None:
+        return float(d.get("current") or 0.0)
+    return float(d.get("nov") or 0.0)
+
+
 def _drivers(data: dict) -> list[dict]:
     return sorted(
         (data.get("opex_deep_dive") or {}).get("top_drivers") or [],
-        key=lambda item: float(item.get("nov") or 0.0),
+        key=_drv_current,
         reverse=True,
     )
 
@@ -360,22 +501,23 @@ def title_opex(data: dict) -> str:
     drivers = _drivers(data)
     total_opex = float(cur.get("total_opex") or 0.0) or 1.0
     if not drivers:
-        return "OPEX concentration and month-on-month drivers"
+        return "OPEX concentration and prior-year drivers"
     top = drivers[0]
     head = (
         f"{esc(str(top.get('name')))} is "
-        f"{float(top.get('nov') or 0.0) / total_opex * 100:.0f}% of OPEX"
+        f"{_drv_current(top) / total_opex * 100:.0f}% of OPEX"
     )
     bad = next(
         (d for d in drivers if "bad debt" in str(d.get("name", "")).lower()), None
     )
     if bad is None:
         return head
-    prior, latest = float(bad.get("oct") or 0.0), float(bad.get("nov") or 0.0)
+    prior, latest = _drv_prior(bad), _drv_current(bad)
+    prior_yr = _prior_year_label(data)
     if abs(latest - prior) < max(1.0, abs(latest) * 0.005):
-        tail = f"bad debt flat at {fmt_k(latest)} vs Oct"
+        tail = f"bad debt flat at {fmt_k(latest)} vs {prior_yr}"
     else:
-        tail = f"bad debt {'eased' if latest < prior else 'rose'} to {fmt_k(latest)} vs Oct"
+        tail = f"bad debt {'eased' if latest < prior else 'rose'} to {fmt_k(latest)} vs {prior_yr}"
     return f"{head}; {tail}"
 
 
@@ -385,23 +527,27 @@ def opex_bullets(data: dict) -> list[str]:
     total_opex = float(cur.get("total_opex") or 0.0) or 1.0
     ar = aging_buckets(data, "ar")
     overdue = float(ar.get("d61_90") or 0.0) + float(ar.get("over90") or 0.0)
+    prior_yr = _prior_year_label(data)
+    month_lbl = esc(short_month(cur.get("month")))
     bullets: list[str] = []
     if drivers:
         top = drivers[0]
-        oct_v, nov_v = float(top.get("oct") or 0.0), float(top.get("nov") or 0.0)
-        delta = nov_v - oct_v
+        prior_v, cur_v = _drv_prior(top), _drv_current(top)
+        delta = cur_v - prior_v
         direction = "up" if delta >= 0 else "down"
+        yoy_pct = (delta / prior_v * 100.0) if prior_v else 0.0
         bullets.append(
             f"<strong>Top driver:</strong> {esc(top.get('name'))} is "
-            f"{nov_v / total_opex * 100:.1f}% of {esc(short_month(cur.get('month')))} OPEX "
-            f"({fmt_k(nov_v)}), {direction} {fmt_k(abs(delta))} vs Oct ({fmt_k(oct_v)})."
+            f"{cur_v / total_opex * 100:.1f}% of {month_lbl} OPEX "
+            f"({fmt_k(cur_v)}), {direction} {fmt_k(abs(delta))} ({yoy_pct:+.1f}%) YoY vs {month_lbl} {prior_yr} ({fmt_k(prior_v)})."
         )
         if len(drivers) > 1:
             second = drivers[1]
-            oct2, nov2 = float(second.get("oct") or 0.0), float(second.get("nov") or 0.0)
+            p2, c2 = _drv_prior(second), _drv_current(second)
+            y2 = ((c2 - p2) / p2 * 100.0) if p2 else 0.0
             bullets.append(
-                f"<strong>Watch item:</strong> {esc(second.get('name'))} at {fmt_k(nov2)} "
-                f"({nov2 / total_opex * 100:.1f}% of OPEX), vs Oct {fmt_k(oct2)}; "
+                f"<strong>Watch item:</strong> {esc(second.get('name'))} at {fmt_k(c2)} "
+                f"({c2 / total_opex * 100:.1f}% of OPEX), {y2:+.1f}% YoY vs {fmt_k(p2)}; "
                 f"AR 61+ DPD net {fmt_k(overdue)} — see AR Aging."
             )
     return bullets
@@ -432,6 +578,7 @@ def cogs_structure_bullets(data: dict) -> list[str]:
     prev = dl25 + oh25
     delta = total - prev
     direction = "down" if delta < 0 else "up"
+    cogs_ytd = float(ytd.get("cogs_ytd26") or 0.0)
     latest = str(data.get("latest_month") or "2026")
     try:
         prior_year = str(int(latest.split()[-1]) - 1)
@@ -439,22 +586,40 @@ def cogs_structure_bullets(data: dict) -> list[str]:
         prior_year = "prior year"
     bullets = [
         f"<strong>YTD DL + OH:</strong> {fmt_m(total)} vs {fmt_m(prev)} in {prior_year} "
-        f"({direction} {fmt_k(abs(delta))}); Factory OH is {(oh / dl) if dl else 0:.1f}x Direct Labor.",
+        f"({direction} {fmt_k(abs(delta))}); Factory OH is {(oh / dl) if dl else 0:.1f}x Direct Labor "
+        f"and total DL + OH represents {(total / cogs_ytd * 100.0) if cogs_ytd else 0.0:.1f}% of YTD COGS.",
     ]
     if total > 0:
+        oh_share = oh / total * 100.0
+        dl_share = dl / total * 100.0
+        oh_share_25 = (oh25 / prev * 100.0) if prev else 0.0
+        dl_share_25 = (dl25 / prev * 100.0) if prev else 0.0
         bullets.append(
-            f"<strong>YTD mix:</strong> Factory OH {fmt_m(oh)} ({oh / total * 100:.1f}% of DL + OH) and "
-            f"Direct Labor {fmt_m(dl)} ({dl / total * 100:.1f}%)."
+            f"<strong>YTD mix shift:</strong> Factory OH {fmt_m(oh)} ({oh_share:.1f}% vs {oh_share_25:.1f}% in {prior_year}) and "
+            f"Direct Labor {fmt_m(dl)} ({dl_share:.1f}% vs {dl_share_25:.1f}%)."
         )
     rows = data.get("cogs_monthly") or []
     if rows:
         peak_oh = max(rows, key=lambda r: float(r.get("factory_oh") or 0.0))
         peak_dl = max(rows, key=lambda r: float(r.get("direct_labor") or 0.0))
-        bullets.append(
-            f"<strong>11-month trend:</strong> Factory OH peaks at {fmt_k(peak_oh.get('factory_oh'))} "
+        trend_txt = (
+            f"<strong>Monthly trend:</strong> Factory OH peaks at {fmt_k(peak_oh.get('factory_oh'))} "
             f"({esc(short_month(peak_oh.get('month')))}); Direct Labor peaks at "
             f"{fmt_k(peak_dl.get('direct_labor'))} ({esc(short_month(peak_dl.get('month')))})."
         )
+        if all("total_dl_oh_2025" in r for r in rows) and all(
+            "total_dl_oh_2026" in r for r in rows
+        ):
+            hi25 = max(rows, key=lambda r: float(r.get("total_dl_oh_2025") or 0.0))
+            hi26 = max(rows, key=lambda r: float(r.get("total_dl_oh_2026") or 0.0))
+            trend_txt = (
+                f"<strong>Monthly trend:</strong> 2026 peak DL + OH {fmt_k(hi26.get('total_dl_oh_2026'))} "
+                f"({esc(short_month(hi26.get('month')))}) vs {fmt_k(hi25.get('total_dl_oh_2025'))} "
+                f"in {esc(short_month(hi25.get('month')))} 2025; Factory OH 2026 peak "
+                f"{fmt_k(peak_oh.get('factory_oh'))} ({esc(short_month(peak_oh.get('month')))}) keeps "
+                "the cost base above prior-year monthly peaks."
+            )
+        bullets.append(trend_txt)
     return bullets
 
 
@@ -704,7 +869,9 @@ def cashflow_waterfall_steps(data: dict, top_n: int = 6) -> list[dict]:
 def cashflow_summary(data: dict, top_n: int = 6) -> list[str]:
     v = cashflow_driver_view(data, top_n=top_n)
     neg = sorted([i for i in v["top"] if i["nov"] < 0], key=lambda x: x["nov"])
-    pos = sorted([i for i in v["top"] if i["nov"] > 0], key=lambda x: x["nov"], reverse=True)
+    pos = sorted(
+        [i for i in v["top"] if i["nov"] > 0], key=lambda x: x["nov"], reverse=True
+    )
     parts = []
     if neg:
         parts.append(
@@ -713,15 +880,14 @@ def cashflow_summary(data: dict, top_n: int = 6) -> list[str]:
         )
     if pos:
         parts.append(
-            "offsets: "
-            + ", ".join(f"{i['label']} {fmt_k(i['nov'])}" for i in pos[:2])
+            "offsets: " + ", ".join(f"{i['label']} {fmt_k(i['nov'])}" for i in pos[:2])
         )
     drag = "; ".join(parts) if parts else "no material CFO driver"
     return [
         f"<strong>CFO drivers:</strong> {drag}.",
         f"<strong>YTD cash tie:</strong> opening {fmt_k(v['opening_cash'])} + Net CFO {fmt_k(v['total_nov'])} "
         f"+ Net CFI {fmt_k(v['net_cfi'])} + Net CFF {fmt_k(v['net_cff'])} = closing {fmt_k(v['closing_cash'])} "
-        f"(ties to BS cash).",
+        f"(reconciles to closing cash).",
     ]
 
 

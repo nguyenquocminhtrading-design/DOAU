@@ -111,8 +111,9 @@ Useful flags:
   1. Cover · 2. Table of Contents · 3. Executive Summary · 4. Quarterly Run-Rate
   5. Monthly Revenue Trajectory · 6. Sales by SKU (third-party) · 7. Sales by Customer (third-party)
   8. Monthly & YTD P&L · 9. OPEX Deep-Dive · 10. COGS Structure
-  11. Inventory Valuation · 12. AR Aging · 13. AP Aging · 14. Balance Sheet & Cash Flow · 15. Thank You
-- **Monthly-generic content**: every headline, KPI strip and 2–3 bullet FA takeaway is computed from `extracted_data.json` by `src/report/exco_insights.py` (no month-specific literals). Chart SVGs + Plotly specs live in `src/report/exco_charts.py`.
+  11. Inventory Valuation · 12. AR Aging · 13. AP Aging · 14. Cash Flow Snapshot · 15. Thank You
+- **Logo**: all Exco slides use the transparent `templates/dan-d-pak-no-bg.png` (RGBA) with no white background/padding; slide 1 carries the logo above the brand title. `src/report/assets/dandpak_logo.png` is synced to the same RGBA file for CFA.
+- **YoY & mix support**: `DOAU_Viz_YYYY-MM.xlsx` now carries a `YoY_Comparison` sheet (2025 monthly P&L, quarterly and cumulative YTD Revenue/GP/EBITDA vs 2026, COGS monthly YoY) and a `Sales_Mix_YoY` sheet (status `MISSING_PRIOR_YEAR_DETAIL` until a Nov 2025 `Sales by cust` / `GP` workbook is supplied). Slides 3–4, 6–10 and 14 render 2025-vs-2026 comparisons from these keys; the logo is loaded from `templates/dan-d-pak-no-bg.png` (transparent RGBA).
 - **Native PPTX Primitives** (`src/report/generate_exco_report.py` → `export_exco_pptx`):
   - Text boxes, rounded cards, headers, KPI strips, stat tiles, and tables are generated as native editable PowerPoint shapes/tables from Chromium DOM geometry.
   - Charts tagged with `data-chart-spec` are rendered by Plotly to high-DPI PNGs (`plotly_charts/slide_NN_<kind>_<n>.png`, `scale=3`) with explicit X/Y axes and embedded as pictures at the exact DOM size.
