@@ -1,6 +1,6 @@
 {
   "period": "2026-11",
-  "generated": "2026-12-30 15:01",
+  "generated": "2026-12-30 20:18",
   "gate": "PASS",
   "expected_slides": 15,
   "thresholds": {
@@ -26,7 +26,9 @@
       "metrics": {
         "is_cover": true,
         "title": "",
-        "cover_svg_count": 0
+        "cover_svg_count": 0,
+        "cover_chip_count": 0,
+        "cover_kpi_text_count": 0
       }
     },
     {
@@ -155,19 +157,19 @@
       "metrics": {
         "is_cover": false,
         "title": "Sales by SKU",
-        "content_fill_pct": 78.8,
-        "visual_share_pct": 60.4,
+        "content_fill_pct": 76.5,
+        "visual_share_pct": 55.4,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 325,
+        "chart_max_height_px": 324,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
         "overlap_count": 0,
         "overlap_details": [],
         "overflow_count": 0,
-        "min_table_font_px": 12.5,
-        "min_bullet_font_px": 17.55,
+        "min_table_font_px": 13,
+        "min_bullet_font_px": 16.2,
         "takeaway_texts": [
           "Mix shift: Almond, NP EXTRA #1 27/30 Unpasteurized gained 44.3pp of sales mix (0.0% → 44.3%) Nov 2025 vs Nov 2026.",
           "Concentration: 83 SKUs in mix (66 active in 2026); next movers: Peanuts, Butter Stock DR Honey Roasted Splits 30 lbs -14.7pp, Almond, Hickory Smoke 30 x 75g -14.5pp.",
@@ -185,18 +187,18 @@
       "metrics": {
         "is_cover": false,
         "title": "Sales by Customer",
-        "content_fill_pct": 78.8,
-        "visual_share_pct": 61.4,
+        "content_fill_pct": 76.5,
+        "visual_share_pct": 55.7,
         "bottom_gap_pct": 2.2,
         "takeaway_share_pct": 0,
-        "chart_max_height_px": 340,
+        "chart_max_height_px": 327,
         "chart_count": 1,
         "text_clip_count": 0,
         "text_clip_details": [],
         "overlap_count": 0,
         "overlap_details": [],
         "overflow_count": 0,
-        "min_table_font_px": 12.5,
+        "min_table_font_px": 13,
         "min_bullet_font_px": 15.77,
         "takeaway_texts": [
           "Customer mix shift: Long An Food Processing Export Joint Stoc gained 44.3pp of sales mix (0.0% → 44.3%) Nov 2025 vs Nov 2026.",
@@ -442,12 +444,12 @@
     "issues": [],
     "slide_count": 15,
     "cover_pictures": 2,
-    "cover_text_shapes": 7,
-    "cover_shapes": 12,
+    "cover_text_shapes": 4,
+    "cover_shapes": 6,
     "embedded_fonts": [
       "ppt/fonts/font1.fntdata",
       "ppt/fonts/font2.fntdata"
     ],
-    "checked_at": "2026-12-30 15:01"
+    "checked_at": "2026-12-30 20:19"
   }
 }

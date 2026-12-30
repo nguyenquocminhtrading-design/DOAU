@@ -7776,6 +7776,189 @@
     "coverage_2025": 0.8933467790055581,
     "coverage_2026": 0.7775412254779731
   },
+  "sales_top5_nov": {
+    "available": true,
+    "status": "READY",
+    "source": {
+      "file": "DOAU (6).xlsx",
+      "sha256": "1a926d69f9e97ac6b7649a9600ded5aba6335577bda8bed9172da2e920e453c7",
+      "prior_period": "2025-11",
+      "current_period": "Nov 2026"
+    },
+    "basis": "Third-party eligible sales (Interco=No, COGS!=0, Amount!=0, Type in Invoice/Credit Memo); top 5 ranked by eligible sales for each year",
+    "totals": {
+      "sales_2025": 649024.3500000001,
+      "sales_2026": 2022233.9699999995
+    },
+    "skus_2025": [
+      {
+        "rank": 1,
+        "name": "Almond, Hickory Smoke 30 x 75g",
+        "code": "DP710132",
+        "sales": 117556.8,
+        "share": 0.18112848924697508,
+        "gm_pct": 0.3513692955235257
+      },
+      {
+        "rank": 2,
+        "name": "Peanuts, Butter Stock DR Honey Roasted Splits 30 lbs",
+        "code": "DB610639",
+        "sales": 113886.0,
+        "share": 0.1754726151645928,
+        "gm_pct": 0.28274616721985146
+      },
+      {
+        "rank": 3,
+        "name": "Cashew, Everything Bagel 12x7oz/200g GV",
+        "code": "DP710428",
+        "sales": 89126.4,
+        "share": 0.13732366127711537,
+        "gm_pct": 0.5306808083800086
+      },
+      {
+        "rank": 4,
+        "name": "Pistachio, Meat DR No Salt 25 lbs",
+        "code": "DB610811",
+        "sales": 81200.0,
+        "share": 0.1251108683364499,
+        "gm_pct": 0.046053817733990234
+      },
+      {
+        "rank": 5,
+        "name": "Raisin, Japan 28x400g",
+        "code": "DP722210",
+        "sales": 44814.0,
+        "share": 0.06904825681809934,
+        "gm_pct": 0.21609898692372922
+      }
+    ],
+    "skus_2026": [
+      {
+        "rank": 1,
+        "name": "Almond, NP EXTRA #1 27/30 Unpasteurized",
+        "code": "",
+        "sales": 895400.0,
+        "share": 0.44277764753402904,
+        "gm_pct": 0.0171990171990172
+      },
+      {
+        "rank": 2,
+        "name": "Almond, Raw Carmel Unpasteurised 25lb",
+        "code": "",
+        "sales": 134750.0,
+        "share": 0.06663422828368373,
+        "gm_pct": 0.1805564378478664
+      },
+      {
+        "rank": 3,
+        "name": "Cashew, Dry Roasted Salted 25 lbs",
+        "code": "",
+        "sales": 117705.0,
+        "share": 0.058205431095591786,
+        "gm_pct": 0.10165693895756339
+      },
+      {
+        "rank": 4,
+        "name": "Almond, Natural Raw 25oz/4 (Great Value)",
+        "code": "",
+        "sales": 75443.72,
+        "share": 0.03730711733618045,
+        "gm_pct": 0.1962774370086735
+      },
+      {
+        "rank": 5,
+        "name": "Peanuts, Butter Stock DR NS Hunter Dark Splits 30 lbs",
+        "code": "",
+        "sales": 74001.9,
+        "share": 0.03659413356605814,
+        "gm_pct": 0.3292633026989847
+      }
+    ],
+    "customers_2025": [
+      {
+        "rank": 1,
+        "name": "Falcon Trading Co., Inc. & SunRidge Farms",
+        "code": "",
+        "sales": 153450.6,
+        "share": 0.23643273168410392,
+        "gm_pct": 0.3015340441809938
+      },
+      {
+        "rank": 2,
+        "name": "Dollarama",
+        "code": "",
+        "sales": 146587.2,
+        "share": 0.22585778176119273,
+        "gm_pct": 0.3245440256720915
+      },
+      {
+        "rank": 3,
+        "name": "Walmart Canada Corp.",
+        "code": "",
+        "sales": 89126.4,
+        "share": 0.13732366127711537,
+        "gm_pct": 0.5306808083800086
+      },
+      {
+        "rank": 4,
+        "name": "Pockets Chocolates",
+        "code": "",
+        "sales": 81200.0,
+        "share": 0.12511086833644988,
+        "gm_pct": 0.046053817733990234
+      },
+      {
+        "rank": 5,
+        "name": "Kobe Bussan",
+        "code": "",
+        "sales": 44814.0,
+        "share": 0.06904825681809933,
+        "gm_pct": 0.21609898692372922
+      }
+    ],
+    "customers_2026": [
+      {
+        "rank": 1,
+        "name": "Long An Food Processing Export Joint Stoc",
+        "code": "",
+        "sales": 895400.0,
+        "share": 0.442777647534029,
+        "gm_pct": 0.0171990171990172
+      },
+      {
+        "rank": 2,
+        "name": "Natural Grocers",
+        "code": "",
+        "sales": 168105.0,
+        "share": 0.0831283632328657,
+        "gm_pct": 0.09384682192677193
+      },
+      {
+        "rank": 3,
+        "name": "Falcon Trading Co., Inc. & SunRidge Farms",
+        "code": "",
+        "sales": 142841.1,
+        "share": 0.07063529844669755,
+        "gm_pct": 0.32271937138540663
+      },
+      {
+        "rank": 4,
+        "name": "Dollarama",
+        "code": "",
+        "sales": 135046.5,
+        "share": 0.06678084831103892,
+        "gm_pct": 0.20352715546126707
+      },
+      {
+        "rank": 5,
+        "name": "Yanching",
+        "code": "",
+        "sales": 134750.0,
+        "share": 0.06663422828368372,
+        "gm_pct": 0.1805564378478664
+      }
+    ]
+  },
   "report_metadata": {
     "reporting_period": "Nov 2026",
     "viz_workbook": "DOAU_Viz_2026-11.xlsx",
@@ -7802,6 +7985,10 @@
     "sales_mix_source": {
       "workbook": "DOAU_Viz_2026-11.xlsx",
       "sheet": "Sales_Mix_YoY"
+    },
+    "sales_top5_source": {
+      "workbook": "DOAU_Viz_2026-11.xlsx",
+      "sheet": "Sales_Top5_Nov"
     }
   },
   "data_quality": {
@@ -7817,6 +8004,7 @@
     "prior_year_monthly_comparison_available": true,
     "prior_year_monthly_pnl_available": true,
     "sales_mix_yoy_available": true,
+    "sales_top5_nov_available": true,
     "cf_available": true,
     "headcount_data_available": false,
     "twelve_month_check": {
@@ -7897,6 +8085,16 @@
         "customer_minus_items_status": "PASS",
         "other_adjustments": 1578.9900000030175,
         "other_adjustments_status": "INFO"
+      },
+      "sales_top5_checks": {
+        "Top 5 SKUs — 2025 top 1 sales": "PASS",
+        "Top 5 SKUs — 2025 top 5 sum": "PASS",
+        "Top 5 SKUs — 2026 top 1 sales": "PASS",
+        "Top 5 SKUs — 2026 top 5 sum": "PASS",
+        "Top 5 Customers — 2025 top 1 sales": "PASS",
+        "Top 5 Customers — 2025 top 5 sum": "PASS",
+        "Top 5 Customers — 2026 top 1 sales": "PASS",
+        "Top 5 Customers — 2026 top 5 sum": "PASS"
       }
     },
     "sales_by_cust": {

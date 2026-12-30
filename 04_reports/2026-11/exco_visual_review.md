@@ -1,6 +1,6 @@
 # Exco Visual Review — 2026-11
 
-> Generated: 2026-12-30 15:01 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 0
+> Generated: 2026-12-30 20:18 | Gate: **PASS** | Slides: 15 | Fail: 0 | Warn: 0
 
 ## Summary
 
@@ -11,8 +11,8 @@
 | 03 | Executive Summary | data | 79.9 | 66.4 | 3.6 | 0.0 | 405 | 0 | 0 | PASS |
 | 04 | Quarterly Run-Rate | data | 77.2 | 57.8 | 3.7 | 12.2 | 403 | 0 | 0 | PASS |
 | 05 | Monthly Revenue Trajectory | data | 79.0 | 64.6 | 3.7 | 8.8 | 450 | 0 | 0 | PASS |
-| 06 | Sales by SKU | data | 78.8 | 60.4 | 2.2 | 0.0 | 325 | 0 | 0 | PASS |
-| 07 | Sales by Customer | data | 78.8 | 61.4 | 2.2 | 0.0 | 340 | 0 | 0 | PASS |
+| 06 | Sales by SKU | data | 76.5 | 55.4 | 2.2 | 0.0 | 324 | 0 | 0 | PASS |
+| 07 | Sales by Customer | data | 76.5 | 55.7 | 2.2 | 0.0 | 327 | 0 | 0 | PASS |
 | 08 | Monthly & YTD P&L | data | 79.9 | 66.4 | 3.6 | 0.0 | 403 | 0 | 0 | PASS |
 | 09 | OPEX Deep-Dive | data | 78.3 | 68.3 | 2.2 | 5.6 | 479 | 0 | 0 | PASS |
 | 10 | COGS Structure | data | 75.8 | 60.2 | 3.6 | 0.0 | 359 | 0 | 0 | PASS |
@@ -61,8 +61,8 @@
   - Run-rate: Q4 QTD $3.96M (partial quarter) vs Q3 total $3.65M — not like-for-like.
 
 ### Slide 06 — Sales by SKU
-- **Layout:** fill 78.8% (target ≥ 75%) · visual share 60.4% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 325px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 12.5px · min bullet font 17.6px.
+- **Layout:** fill 76.5% (target ≥ 75%) · visual share 55.4% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 324px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 13.0px · min bullet font 16.2px.
 - **Status:** PASS
 - **FA takeaway:**
   - Mix shift: Almond, NP EXTRA #1 27/30 Unpasteurized gained 44.3pp of sales mix (0.0% → 44.3%) Nov 2025 vs Nov 2026.
@@ -70,8 +70,8 @@
   - Margin mix: 12 of 66 active 2026 SKUs sit below 10% GM (5 negative) — reprice or de-prioritise.
 
 ### Slide 07 — Sales by Customer
-- **Layout:** fill 78.8% (target ≥ 75%) · visual share 61.4% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 340px.
-- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 12.5px · min bullet font 15.8px.
+- **Layout:** fill 76.5% (target ≥ 75%) · visual share 55.7% (target ≥ 55%) · bottom gap 2.2% (≤ 8%) · takeaway 0.0% (≤ 22%) · chart max 327px.
+- **Checks:** clip 0 · overlap 0 · overflow 0 · min table font 13.0px · min bullet font 15.8px.
 - **Status:** PASS
 - **FA takeaway:**
   - Customer mix shift: Long An Food Processing Export Joint Stoc gained 44.3pp of sales mix (0.0% → 44.3%) Nov 2025 vs Nov 2026.
@@ -143,5 +143,5 @@
 
 ## PPTX structural check — PASS
 
-- Slides: 15 · cover pictures: 2 · cover text shapes: 7 · cover total shapes: 12.
+- Slides: 15 · cover pictures: 2 · cover text shapes: 4 · cover total shapes: 6.
 - Issues: none.

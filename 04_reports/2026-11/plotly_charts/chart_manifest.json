@@ -1,6 +1,6 @@
 {
   "period_html": "DOAU_Exco_Report_2026-11.html",
-  "generated_at": "2026-12-30T15:01:27",
+  "generated_at": "2026-12-30T20:19:06",
   "chart_count": 12,
   "charts": [
     {
@@ -14,7 +14,7 @@
       "box_height_px": 405.39,
       "view_width": 620.0,
       "view_height": 386.0,
-      "generated_at": "2026-12-30T15:01:24"
+      "generated_at": "2026-12-30T20:19:02"
     },
     {
       "slide": 4,
@@ -27,7 +27,7 @@
       "box_height_px": 403.3,
       "view_width": 1160.0,
       "view_height": 420.0,
-      "generated_at": "2026-12-30T15:01:24"
+      "generated_at": "2026-12-30T20:19:03"
     },
     {
       "slide": 5,
@@ -40,7 +40,7 @@
       "box_height_px": 450.25,
       "view_width": 1160.0,
       "view_height": 420.0,
-      "generated_at": "2026-12-30T15:01:25"
+      "generated_at": "2026-12-30T20:19:03"
     },
     {
       "slide": 6,
@@ -48,12 +48,12 @@
       "kind": "bar",
       "file": "slide_06_bar_1.png",
       "pixel_width": 2288,
-      "pixel_height": 1304,
+      "pixel_height": 1296,
       "box_width_px": 572.0,
-      "box_height_px": 325.48,
+      "box_height_px": 323.56,
       "view_width": 620.0,
       "view_height": 340.0,
-      "generated_at": "2026-12-30T15:01:25"
+      "generated_at": "2026-12-30T20:19:03"
     },
     {
       "slide": 7,
@@ -61,12 +61,12 @@
       "kind": "bar",
       "file": "slide_07_bar_1.png",
       "pixel_width": 2288,
-      "pixel_height": 1364,
+      "pixel_height": 1312,
       "box_width_px": 572.0,
-      "box_height_px": 340.47,
+      "box_height_px": 327.28,
       "view_width": 620.0,
       "view_height": 340.0,
-      "generated_at": "2026-12-30T15:01:25"
+      "generated_at": "2026-12-30T20:19:03"
     },
     {
       "slide": 8,
@@ -79,7 +79,7 @@
       "box_height_px": 402.67,
       "view_width": 700.0,
       "view_height": 386.0,
-      "generated_at": "2026-12-30T15:01:25"
+      "generated_at": "2026-12-30T20:19:04"
     },
     {
       "slide": 9,
@@ -92,7 +92,7 @@
       "box_height_px": 478.86,
       "view_width": 700.0,
       "view_height": 340.0,
-      "generated_at": "2026-12-30T15:01:25"
+      "generated_at": "2026-12-30T20:19:04"
     },
     {
       "slide": 10,
@@ -105,7 +105,7 @@
       "box_height_px": 359.17,
       "view_width": 1160.0,
       "view_height": 360.0,
-      "generated_at": "2026-12-30T15:01:26"
+      "generated_at": "2026-12-30T20:19:04"
     },
     {
       "slide": 11,
@@ -118,7 +118,7 @@
       "box_height_px": 398.7,
       "view_width": 620.0,
       "view_height": 320.0,
-      "generated_at": "2026-12-30T15:01:26"
+      "generated_at": "2026-12-30T20:19:05"
     },
     {
       "slide": 12,
@@ -131,7 +131,7 @@
       "box_height_px": 546.62,
       "view_width": 600.0,
       "view_height": 540.0,
-      "generated_at": "2026-12-30T15:01:26"
+      "generated_at": "2026-12-30T20:19:05"
     },
     {
       "slide": 13,
@@ -144,7 +144,7 @@
       "box_height_px": 544.5,
       "view_width": 600.0,
       "view_height": 540.0,
-      "generated_at": "2026-12-30T15:01:26"
+      "generated_at": "2026-12-30T20:19:05"
     },
     {
       "slide": 14,
@@ -157,7 +157,7 @@
       "box_height_px": 486.72,
       "view_width": 760.0,
       "view_height": 390.0,
-      "generated_at": "2026-12-30T15:01:27"
+      "generated_at": "2026-12-30T20:19:06"
     }
   ]
 }
